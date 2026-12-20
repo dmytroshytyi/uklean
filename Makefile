@@ -40,3 +40,12 @@ $(OUT)/test-langue: tests/langue.c $(LANGUE) | $(OUT)
 
 $(OUT)/test-logique: tests/logique.c src/logique.c src/logique.h src/langue.h | $(OUT)
 	$(COMPILE)
+
+PREUVE = src/logique.c src/preuve.c src/verification.c src/preuve.h src/logique.h src/langue.h src/entete.h
+$(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
+	$(COMPILE)
+
+.PHONY: test-lean
+test-lean: $(OUT)/test-preuve
+	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
+	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }

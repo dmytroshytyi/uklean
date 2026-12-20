@@ -54,6 +54,15 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
 .fichiers a{width:fit-content;text-decoration:underline;text-underline-offset:3px}
 #maths{border-top:1px solid;padding-top:12px;max-width:none}
 #maths p{max-width:42em}
+#parcours{max-width:none;padding-top:12px;border-top:1px solid;scroll-margin-top:1em}
+#parcours p{max-width:43em;font-size:18px}
+#parcours h3{margin:0 0 5px;font:normal 23px/1.2 Georgia,serif}
+#parcours section{display:grid;grid-template-columns:34% minmax(0,1fr);gap:5%;border-top:1px dotted;padding:18px 0}
+#parcours section p{margin:6px 0 0;font:15px/1.5 Arial,sans-serif}
+#parcours pre{border-left:2px solid;padding-left:16px;align-self:start;user-select:all}
+#parcours a{text-decoration:underline;text-underline-offset:3px}
+#copier{margin:0 0 18px;padding:10px 15px;background:#000;color:#fff}
+#etat{display:inline-block;margin:0 0 12px 12px;font:14px Arial,sans-serif}
 @media(max-width:750px){
  .colonnes{display:none}
  .paire{display:block}
@@ -63,6 +72,10 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
  .liaison p{font-size:17px;margin-bottom:5px}
  .liaison h2{display:block}
  .liaison h2 b{display:block;font-size:22px}
+ #parcours section{display:block}
+ #parcours pre{font-size:13px;margin-top:12px;padding-left:10px}
+ #parcours h3{font-size:21px}
+ .outils{flex-wrap:wrap}
  main{width:90vw;padding:15px 0 28px}
  nav{width:100%;gap:8px}
  header{flex-wrap:wrap;gap:7px;padding-bottom:6px}
@@ -90,7 +103,7 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
 <button lang="fr" data-lang="fr">La langue française</button>
 <button lang="en" data-lang="en">English language</button>
 </nav>
-<div class="outils"><button id="mode"></button><button id="preuve"></button></div>
+<div class="outils"><button id="mode"></button><button id="preuve"></button><button id="workflow" aria-controls="parcours"></button></div>
 </header>
 <section id="lecture">
 <article><h1 id="titre"></h1><div id="vers" aria-live="polite"></div></article>
@@ -112,6 +125,14 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
 <a id="images" download="Contexte.lean"></a>
 <a id="fichier" download="CentFenetres.lean"></a>
 </div>
+</details>
+<details id="parcours">
+<summary id="depart"></summary>
+<p id="plateforme"></p>
+<button id="copier"></button><span id="etat" role="status"></span>
+<div id="phases"></div>
+<p id="resultats"></p>
+<a id="guide" href="https://github.com/dmytroshytyi/uklean/blob/main/docs/demonstration.md"></a>
 </details>
 </main>
 <script type="text/plain" id="lean">-- Author : Dmytro Shytyi , date 20:12:2026
@@ -618,6 +639,84 @@ function correspondances(p){
    });
  });
 }
+// La page présente les commandes qui seront lancées dans un terminal local.
+const commandes=[
+  "sudo apt update\nsudo apt install -y build-essential libssl-dev git ca-certificates curl bzip2 tar zstd coreutils diffutils python3 xdg-utils",
+  "git clone https://github.com/dmytroshytyi/uklean.git\ncd uklean\ngit submodule update --init --recursive --single-branch --depth=1 --jobs=4",
+  "sh scripts/lean.sh\nexport PATH=\"$PWD/build/lean-4.37.1-linux/bin:$PATH\"\nmake vesum",
+  "make demonstration",
+  "xdg-open build/demo/ArithmetiqueDuSoir.html"
+];
+const guides={
+ uk:{
+   bouton:"Запуск",titre:"Від чистої системи до демонстрації",
+   intro:"Ubuntu 24.04, x86_64. Потрібні інтернет, браузер і щонайменше 6 ГБ вільного місця. Виконайте команди по черзі в одному терміналі. Дані ВЕСУМ поширюються за ліцензією CC BY-NC-SA 4.0.",
+   phases:[
+    ["Інструменти","Встановіть компілятор C17, Git та засоби для збирання й перевірки файлів."],
+    ["Код і підмодулі","Завантажте uklean і всі вкладені залежності у версіях, які вказано в репозиторії."],
+    ["Lean 4 і ВЕСУМ","Скрипти перевірять контрольні суми. ВЕСУМ 6.8.6 потрібен для аналізу українського тексту."],
+    ["Від тексту до доказу","Компілятор читає Angle.txt і дев’ять речень з poeme.txt кожною мовою. Lean перевіряє докази й ручні анотації. Скрипт звіряє код на сторінці з перевіреними файлами."],
+    ["Відкрити сторінку","Після успішної перевірки відкрийте HTML у браузері. Сторінка працює без мережі."] ],
+   sortie:"У каталозі build/demo/ будуть сторінка та чотири файли Lean. Щоб побачити всі пари тексту й формул, виберіть «Весь вірш».",
+   suite:"Докладна інструкція французькою",copier:"Скопіювати команди",ok:"Скопійовано",manuel:"Виділіть команди й скопіюйте їх вручну."
+ },
+ fr:{
+   bouton:"Reproduire",titre:"De l’installation à la démonstration",
+   intro:"Ubuntu 24.04, x86_64. Prévoir Internet, un navigateur et au moins 6 Go libres. Exécuter les commandes dans l’ordre dans un même terminal. Les données de VESUM sont sous licence CC BY-NC-SA 4.0.",
+   phases:[
+    ["Outils","Installer le compilateur C17, Git et les outils de construction et de vérification."],
+    ["Code et sous-modules","Récupérer uklean et ses dépendances imbriquées aux révisions fixées par le dépôt."],
+    ["Lean 4 et VESUM","Les scripts vérifient les empreintes des archives. VESUM 6.8.6 est requis pour l’analyse de l’ukrainien."],
+    ["Du texte à la preuve","Le compilateur lit Angle.txt et les neuf phrases de poeme.txt dans chaque langue. Lean vérifie les preuves et les annotations manuelles. Le script compare le code intégré à la page aux fichiers vérifiés."],
+    ["Ouvrir la page","Après vérification, ouvrir le fichier HTML dans un navigateur. Il fonctionne hors ligne."] ],
+   sortie:"Le dossier build/demo/ contient la page et quatre fichiers Lean. Choisir « Poème entier » pour afficher toutes les correspondances.",
+   suite:"Guide détaillé",copier:"Copier les commandes",ok:"Commandes copiées",manuel:"Sélectionner les commandes pour les copier manuellement."
+ },
+ en:{
+   bouton:"Reproduce",titre:"From a clean system to the demo",
+   intro:"Ubuntu 24.04, x86_64. Allow at least 6 GB of free space. You need internet access and a browser. Run the commands in order in the same terminal. VESUM data is licensed under CC BY-NC-SA 4.0.",
+   phases:[
+    ["Tools","Install the C17 compiler, Git and the tools for building and checking the files."],
+    ["Code and submodules","Fetch uklean and all nested dependencies at the revisions recorded in the repository."],
+    ["Lean 4 and VESUM","The scripts verify archive checksums. VESUM 6.8.6 is required to analyse the Ukrainian text."],
+    ["From text to proof","The compiler reads Angle.txt and the nine sentences per language in poeme.txt. Lean checks the proofs and manual annotations. The script compares the embedded code with the verified files."],
+    ["Open the page","After the checks pass, open the HTML file in a browser. The page works offline."] ],
+   sortie:"The build/demo/ directory contains the page and four Lean files. Choose “Full poem” to see all text and formula pairs.",
+   suite:"Detailed guide in French",copier:"Copy commands",ok:"Commands copied",manuel:"Select the commands and copy them manually."
+ }
+};
+function parcours(){
+ const g=guides[langue],phases=el("phases");
+ el("workflow").textContent=g.bouton;
+ el("depart").textContent=g.titre;
+ el("plateforme").textContent=g.intro;
+ el("copier").textContent=g.copier;
+ el("etat").textContent="";
+ phases.replaceChildren();
+ g.phases.forEach(([titre,note],i)=>{
+    const section=ajouter(phases,"section","");
+    const texte=ajouter(section,"div","");
+    ajouter(texte,"h3",(i+1)+". "+titre);
+    ajouter(texte,"p",note);
+    ajouter(section,"pre",commandes[i]);
+ });
+ el("resultats").textContent=g.sortie;
+ el("guide").textContent=g.suite;
+}
+el("workflow").onclick=()=>{
+ el("parcours").open=true;
+ el("depart").focus();
+ el("parcours").scrollIntoView();
+};
+el("copier").onclick=async()=>{
+ try{
+   const chaine=commandes.join("\n").split("\n").join(" &&\n");
+   await navigator.clipboard.writeText(chaine+"\n");
+   el("etat").textContent=guides[langue].ok;
+ }catch{
+   el("etat").textContent=guides[langue].manuel;
+ }
+};
 let horloge;
 function allumer(debut,fin){
  let cote=debut;
@@ -653,6 +752,7 @@ function afficher(animer=false){
  el("preuve").textContent=el("resume").textContent=m[5]+" / Lean 4";
  el("note").textContent=p.note;
  correspondances(p);
+ parcours();
  el("lecture").classList.toggle("entier",entier);
  const vers=el("vers");
  vers.replaceChildren();

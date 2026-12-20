@@ -63,7 +63,11 @@ integration: dictionnaire $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
 	LC_ALL=C sh tests/semantique.sh $(OUT)/uklean
 
-verification: test test-lean integration test-vesum
+verification: test test-lean integration test-vesum demonstration
+
+.PHONY: demonstration
+demonstration: dictionnaire $(OUT)/uklean
+	sh scripts/demonstration.sh $(OUT)/uklean
 
 .PHONY: dictionnaire
 dictionnaire:

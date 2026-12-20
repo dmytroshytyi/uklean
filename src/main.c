@@ -81,6 +81,13 @@ static int emission(void *ptr, size_t voie)
     return produire(t->sortie, t->regles, t->temoin);
 }
 
+static int projection(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return miroir_lexical(t->sortie, t->lexique.lemmes, t->lexique.n) ? 5 : 0;
+}
+
 static int condensation(void *ptr, size_t voie)
 {
     (void)voie;
@@ -102,7 +109,7 @@ static int publication(void *ptr, size_t voie)
     return publier(t->sortie);
 }
 
-enum { LIRE, DICO, SENS, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, LEAN, SORTIR };
+enum { LIRE, DICO, SENS, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, PROJECTION, LEAN, SORTIR };
 static const Noeud phrases[] = {
     [LIRE]   = {"Lecture des trois lignes", 0, lecture, 0},
     [DICO]   = {"Vérification et lecture de VESUM", BIT(LIRE), dictionnaire, UK},
@@ -113,7 +120,8 @@ static const Noeud phrases[] = {
     [ACCORD] = {"Accord des trois arbres", BIT(UKR)|BIT(FRA)|BIT(ANG), comparer, 0},
     [TEMOIN] = {"Recherche du témoin", BIT(UKR), chercher_temoin, UK},
     [ECRIRE] = {"Génération Lean", BIT(ACCORD)|BIT(TEMOIN), emission, 0},
-    [LEAN]   = {"Vérification Lean", BIT(ECRIRE), verification, 0},
+    [PROJECTION] = {"Condensation du lexique", BIT(ECRIRE), projection, 0},
+    [LEAN]   = {"Vérification Lean", BIT(PROJECTION), verification, 0},
     [SORTIR] = {"Publication", BIT(LEAN), publication, 0}
 };
 

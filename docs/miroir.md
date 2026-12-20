@@ -70,3 +70,37 @@ L'appartenance au même groupe concerne les chemins du graphe. Les mots
 gardent des identités distinctes. L'export ne déclare ni synonymie, ni
 axiome sur leur sens. Les limites de taille réservent cet outil aux
 sous-graphes sélectionnés.
+
+## Graphe intégré à une traduction
+
+La fonction C `miroir_lexical` reçoit le fichier de sortie et les lemmes
+ukrainiens déjà choisis par la grammaire. Elle ajoute un espace de noms
+`Miroir` après l'import de `Std`. Elle renvoie zéro si l'écriture réussit.
+L'appelant vérifie ensuite le fichier complet avec Lean.
+
+`Miroir.lemmes` énumère les mots demandés dans l'ordre de leur première
+apparition. La fonction accepte de 1 à 128 occurrences et jusqu'à 16
+lemmes distincts pour limiter le coût de la vérification. La grammaire
+en utilise douze. Un mot sans règle reste un sommet isolé. Ce traitement
+ne change pas les conditions d'admission du texte par la grammaire.
+
+Chaque règle ajoute un lien nommé. Les étiquettes sont des chaînes de
+caractères. Par exemple, `число` et `натуральний` pointent vers `Nat` dans
+ce domaine. `менший` et `більший` sont des comparatifs inverses. Si la
+phrase utilise seulement le premier, le second apparaît parmi les sommets
+ajoutés. Ils partagent un groupe et conservent deux cibles différentes,
+`Inférieur_strict` et `Supérieur_strict`.
+
+Pour cette petite instance, Lean vérifie aussi `Miroir.certificat`.
+
+1. Chaque nom de sommet est unique. Chaque lemme demandé figure dans le graphe.
+2. Chaque relation relie deux sommets connus.
+3. Lean remplace les noms par les numéros de groupe, retire les boucles et
+   les doublons, puis vérifie que la liste obtenue est exactement `Miroir.arcs`.
+4. Chaque paire de mots distincts du même groupe possède un lien
+   `inverse` dans les deux sens.
+
+Le dernier contrôle est propre au lexique intégré. Un graphe TSV général
+peut comporter des cycles plus longs sans lien direct entre deux mots.
+La sélection des lemmes et la rédaction des règles restent à contrôler
+séparément. La preuve arithmétique demeure indépendante de ces étiquettes.

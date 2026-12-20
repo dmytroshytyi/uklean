@@ -3,6 +3,7 @@
 #include "lexique.h"
 #include "miroir.h"
 #include "preuve.h"
+#include "semantique.h"
 #include <locale.h>
 #include <string.h>
 
@@ -141,6 +142,7 @@ static void usage(FILE *flux)
     fputs("Usage\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
+          "  uklean semantique [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  uklean miroir [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -149,16 +151,23 @@ int main(int argc, char **argv)
 {
     Travail t = {0};
     bool trace = false;
+    bool dernier = false;
+    const char *regles = NULL;
+    bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
     if (argc == 2 && !strcmp(argv[1], "--help")) {
         usage(stdout);
         return 0;
     }
-    for (int i = mode_graphe ? 2 : 1; i < argc; ++i) {
+    for (int i = mode_graphe || recit ? 2 : 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)
             trace = true;
         else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
             t.chemin = argv[++i];
+        else if (recit && !strcmp(argv[i], "--regles") && !regles && i + 1 < argc)
+            regles = argv[++i];
+        else if (recit && !strcmp(argv[i], "--dernier") && !dernier)
+            dernier = true;
         else {
             usage(stderr);
             return 2;
@@ -176,9 +185,14 @@ int main(int argc, char **argv)
         perror("Fichier temporaire");
         return 5;
     }
-    int code = mode_graphe ?
-        executer(graphe, sizeof graphe / sizeof *graphe, &t, trace) :
-        executer(phrases, sizeof phrases / sizeof *phrases, &t, trace);
+    int code;
+    if (recit)
+        code = semantique(stdin, t.sortie, regles ? regles : "regles/recits.tsv",
+                          t.chemin, dernier, trace);
+    else if (mode_graphe)
+        code = executer(graphe, sizeof graphe / sizeof *graphe, &t, trace);
+    else
+        code = executer(phrases, sizeof phrases / sizeof *phrases, &t, trace);
     morpho_free(t.dico);
     if (fclose(t.sortie) || code < 0)
         code = 5;

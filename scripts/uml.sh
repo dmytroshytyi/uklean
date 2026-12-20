@@ -19,4 +19,5 @@ dessiner architecture architecture
 dessiner architecture architecture.uk -DUKRAINIEN
 dessiner architecture architecture.en -DANGLAIS
 dessiner modele modele
+dessiner semantique semantique
 cp "$dossier"/*.svg docs/

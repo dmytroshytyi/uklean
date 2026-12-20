@@ -1,0 +1,73 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+# Chaque nombre est suivi de ses formes ukrainienne, française et anglaise.
+nombre	1	одне	une	one
+nombre	3	три	trois	three
+nombre	5	п’ять	cinq	five
+nombre	7	сім	sept	seven
+nombre	9	дев’ять	neuf	nine
+nombre	10	десять	dix	ten
+nombre	100	сто	cent	a hundred
+
+# Les noms ont une forme adaptée au cadre de comptage dans chaque langue.
+objet	livre	книг	livres	book
+objet	fenetre	вікон	fenêtres	window
+
+# Les trois champs désignent la forme, le lemme et les traits requis dans VESUM.
+trait	засвітив	засвітити	verb:perf:past:m
+trait	одне	один	numr:n:v_zna
+trait	вікно	вікно	noun:inanim:n:v_zna
+trait	тоді	тоді	adv:pron:dem
+trait	ще	ще	adv
+trait	три	три	numr:p:v_zna
+trait	п’ять	п’ять	numr:p:v_zna
+trait	сім	сім	numr:p:v_zna
+trait	дев’ять	дев’ять	numr:p:v_zna
+trait	десять	десять	numr:p:v_zna
+trait	на	на	prep
+trait	я	я	noun:anim:s:v_naz:pron:pers:1
+trait	нарахував	нарахувати	verb:perf:past:m
+trait	сто	сто	numr:p:v_zna
+trait	вікон	вікно	noun:inanim:p:v_rod
+trait	ти	ти	noun:anim:s:v_naz:pron:pers:2
+trait	підійшла	підійти	verb:perf:past:f
+trait	до	до	prep
+trait	свого	свій	adj:n:v_rod:pron:pos
+trait	полічив	полічити	verb:perf:past:m
+trait	знову	знову	adv
+trait	усі	увесь	adj:p:v_zna:rinanim:pron:gen
+trait	вікна	вікно	noun:inanim:p:v_zna
+trait	лише	лише	part
+trait	це	цей	adj:n:v_zna:pron:dem
+trait	кількість	кількість	noun:inanim:f:v_naz
+trait	книг	книга	noun:inanim:p:v_rod
+trait	кроків	крок	noun:inanim:p:v_rod
+trait	разом	разом	adv
+trait	обираю	обирати	verb:imperf:pres:s:1
+trait	цю	цей	adj:f:v_zna:pron:dem
+trait	книгу	книга	noun:inanim:f:v_zna
+
+# Une ligne fixe une expression. Deux lignes de même identifiant font varier un nombre ou un objet.
+# Les champs donnent l’identifiant, l’action, l’objet, la valeur et les trois phrases.
+fenetre_initiale	debut	fenetre	1	Засвітив одне вікно.	Il alluma une fenêtre.	It lit one window.
+premier_ajout	ajout	-	3	Тоді ще три.	Puis trois de plus.	Then three more.
+ajout	ajout	-	5	Ще п’ять.	Puis cinq.	Five more.
+ajout	ajout	-	7	Ще сім.	Puis sept.	Seven more.
+facade	carre	-	10	Десять на десять.	Dix rangées de dix.	Ten rows of ten.
+facade	carre	-	9	Дев’ять на дев’ять.	Neuf rangées de neuf.	Nine rows of nine.
+fenetres_comptees	total	fenetre	100	Я нарахував сто вікон.	J’ai compté cent fenêtres.	I counted a hundred windows.
+fenetre_visee	cible	fenetre	-	Ти підійшла до свого.	Tu t’es approchée de la tienne.	You came to yours.
+nouveau_compte	reprise	-	-	Я полічив знову.	J’ai recompté.	I counted again.
+resultat_observe	resultat	fenetre	1	Одне.	Une seule.	One.
+toutes_fenetres	ensemble	fenetre	-	Я полічив усі вікна.	J’ai compté toutes les fenêtres.	I counted all the windows.
+fenetre_seule	unique	fenetre	-	Я полічив лише це вікно.	J’ai compté seulement cette fenêtre.	I counted only this window.
+
+# Les livres partagent les mêmes règles d’ajout que les fenêtres.
+compte	debut	livre	2	Кількість книг 2.	Total des livres 2.	Book count 2.
+compte	debut	fenetre	4	Кількість вікон 4.	Total des fenêtres 4.	Window count 4.
+etapes	etapes	-	4	Кількість кроків 4.	Nombre d’étapes 4.	Number of steps 4.
+etapes	etapes	-	8	Кількість кроків 8.	Nombre d’étapes 8.	Number of steps 8.
+total	total	-	12	Разом 12.	Au total 12.	Total 12.
+total	total	-	16	Разом 16.	Au total 16.	Total 16.
+livre_vise	cible	livre	-	Я обираю цю книгу.	Je choisis ce livre.	I choose this book.
+reponse	resultat	-	4	Я полічив 4.	J’ai compté 4.	I counted 4.
+reponse	resultat	-	8	Я полічив 8.	J’ai compté 8.	I counted 8.

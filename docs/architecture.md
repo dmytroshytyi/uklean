@@ -24,6 +24,8 @@ La trace montre ces deux contrôles. Dans les noms du code et des preuves, `UK` 
 
 Un graphe orienté sans cycle, ou DAG, décrit les dépendances entre traitements. Chaque nœud contient un nom, les numéros de ses prédécesseurs, une fonction C et un indice de langue. Le moteur calcule un ordre valide avant de lancer les fonctions. Il refuse un cycle et s'arrête au premier échec.
 
+La commande [semantique](semantique.md) applique ce moteur à plusieurs phrases. Deux exemples annotés permettent de construire une règle paramétrée. Le [diagramme du récit](semantique.svg) montre le rôle de chaque langue et le passage des événements à la preuve.
+
 La commande [miroir](miroir.md) est un outil séparé. Elle accepte directement des relations lexicales et vérifie leur graphe sans compiler de phrases.
 
 ## Parcours d'une phrase

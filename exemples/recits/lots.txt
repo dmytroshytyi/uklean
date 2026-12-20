@@ -1,0 +1,13 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Кількість книг 5.
+Ще 9.
+Ще 7.
+Разом 21.
+Total des livres 5.
+Puis 9.
+Puis 7.
+Au total 21.
+Book count 5.
+9 more.
+7 more.
+Total 21.

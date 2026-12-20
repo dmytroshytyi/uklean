@@ -8,7 +8,7 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
-[Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
+[Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
@@ -93,6 +93,7 @@ Deux tests complémentaires sont disponibles. La commande `make test-tagtext` co
 - [Parcours d'une phrase et limites de la preuve](docs/conformite.md)
 - [Architecture UML et guide de modification](docs/architecture.md)
 - [Règles sémantiques et preuves de comptage](docs/semantique.md)
+- [Reproduire la démonstration depuis une installation minimale](docs/demonstration.md)
 - [Grammaire, limites et diagnostics](docs/grammaire.md)
 - [Condensation du graphe lexical](docs/miroir.md)
 - [Données et licence de VESUM](docs/vesum.md)

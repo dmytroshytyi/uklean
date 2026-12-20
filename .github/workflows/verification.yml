@@ -30,3 +30,7 @@ jobs:
         run: sh tests/entetes.sh && make verification
       - name: Vérifier les accès mémoire et les comportements indéfinis
         run: make sanitizers
+      - name: Comparer les lectures ukrainiennes avec TagText
+        run: |
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          make test-tagtext

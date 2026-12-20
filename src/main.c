@@ -24,15 +24,13 @@ static int lecture(void *ptr, size_t voie)
 static int dictionnaire(void *ptr, size_t voie)
 {
     Travail *t = ptr;
-    if (!t->chemin)
-        return 0;
     const Phrase *p = &t->phrases[voie];
     const char *formes[MOTS];
     for (size_t i = 0; i < p->n; ++i)
         formes[i] = p->texte[i];
-    t->dico = morpho_load(t->chemin, formes, p->n);
+    t->dico = vesum_load(t->chemin, formes, p->n);
     if (!t->dico) {
-        perror("Impossible de charger VESUM");
+        perror("VESUM 6.8.6 obligatoire. Vérifier le fichier ou lancer make vesum");
         return 5;
     }
     return 0;
@@ -96,7 +94,7 @@ static int publication(void *ptr, size_t voie)
 enum { LIRE, DICO, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, LEAN, SORTIR };
 static const Noeud phrases[] = {
     [LIRE]   = {"Lecture des trois lignes", 0, lecture, 0},
-    [DICO]   = {"Sélection du lexique ukrainien", BIT(LIRE), dictionnaire, UK},
+    [DICO]   = {"Vérification et lecture de VESUM", BIT(LIRE), dictionnaire, UK},
     [UKR]    = {"Analyse ukrainienne", BIT(DICO), syntaxe, UK},
     [FRA]    = {"Analyse française", BIT(LIRE), syntaxe, FR},
     [ANG]    = {"Analyse anglaise", BIT(LIRE), syntaxe, EN},
@@ -117,6 +115,7 @@ static void usage(FILE *flux)
 {
     fputs("Usage\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
+          "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
           "  uklean miroir [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -144,6 +143,8 @@ int main(int argc, char **argv)
         fputs("Locale C.UTF-8 indisponible.\n", stderr);
         return 5;
     }
+    if (!mode_graphe && !t.chemin)
+        t.chemin = "build/dict_corp_vis.txt";
     t.sortie = tmpfile();
     if (!t.sortie) {
         perror("Fichier temporaire");

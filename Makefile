@@ -4,10 +4,11 @@ CFLAGS ?= -O2 -g -D_FORTIFY_SOURCE=2 -fstack-protector-strong
 CPPFLAGS += -Isrc -D_POSIX_C_SOURCE=200809L
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Werror
 OUT ?= build
-COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
+COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
+LDLIBS += -lcrypto
 
 .PHONY: test
-test: $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+test: dictionnaire $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
 	$(OUT)/test-miroir 2>$(OUT)/miroir.log || { cat $(OUT)/miroir.log; exit 1; }
@@ -27,7 +28,7 @@ $(OUT)/test-morpho: tests/morpho.c src/morpho.c src/morpho.h | $(OUT)
 vesum:
 	sh scripts/vesum.sh
 
-test-vesum: $(OUT)/test-morpho
+test-vesum: dictionnaire $(OUT)/test-morpho
 	$(OUT)/test-morpho build/dict_corp_vis.txt
 
 $(OUT)/test-miroir: tests/test_miroir.c src/miroir.c src/miroir.h src/entete.h | $(OUT)
@@ -58,15 +59,14 @@ $(OUT)/uklean: $(wildcard src/*.c src/*.h) | $(OUT)
 	$(COMPILE)
 
 .PHONY: integration verification
-integration: $(OUT)/uklean
+integration: dictionnaire $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
 
-verification: test test-lean integration
+verification: test test-lean integration test-vesum
 
-test-vesum: integration-vesum
-.PHONY: integration-vesum
-integration-vesum: $(OUT)/uklean
-	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean build/dict_corp_vis.txt
+.PHONY: dictionnaire
+dictionnaire:
+	@test -r build/dict_corp_vis.txt || { echo "VESUM obligatoire. Lancer make vesum." >&2; exit 1; }
 
 .PHONY: sanitizers
 sanitizers:

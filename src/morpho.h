@@ -10,6 +10,10 @@ typedef struct Morpho Morpho;
  * Les chaînes sont copiées. En cas d'échec, renvoie NULL et renseigne errno. */
 Morpho *morpho_load(const char *path, const char *const forms[], size_t count);
 
+/* Le compilateur exige l'export complet de la version retenue. */
+Morpho *vesum_load(const char *path, const char *const forms[], size_t count);
+int vesum_valide(const Morpho *m);
+
 /* Compte les analyses compatibles. NULL désactive le filtre correspondant.
  * Chaque trait demandé doit être présent en entier. Exemple : "noun:n:v_dav". */
 size_t morpho_count(const Morpho *m, const char *form, const char *lemma, const char *tags);

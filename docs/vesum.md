@@ -35,7 +35,7 @@ printf '%s  %s\n' bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae
 
 ## Fonctionnement
 
-1. Appeler `morpho_load` avec le chemin du fichier et les formes utiles.
+1. Appeler `vesum_load` avec le chemin du fichier et les formes utiles.
    La fonction trie ces formes et regroupe les doublons. Elle lit le fichier
    une fois et conserve chaque analyse des formes demandées.
 2. Appeler `morpho_count` pour filtrer les analyses par lemme et par traits.
@@ -56,15 +56,18 @@ ordre est libre. Les comparaisons portent sur des traits entiers.
 L'index accepte entre 1 et 4 096 formes demandées, répétitions comprises,
 65 536 analyses retenues au total et 511 octets par ligne, fin de ligne
 comprise. Une erreur de structure ou de lecture invalide tout le chargement.
-Utiliser un fichier de confiance. La vérification de l'empreinte s'effectue
-lors de l'installation. Le lecteur ne peut pas détecter une coupure propre
-entre deux lignes. Réutiliser l'index pour traiter plusieurs phrases.
+La fonction vesum_load calcule le SHA-256 des octets lus avant de découper
+chaque ligne. Elle rejette tout fichier différent de la version publiée,
+y compris une coupure entre deux lignes. Une modification légitime de
+version exige donc de revoir les empreintes et de rejouer les essais.
+La fonction morpho_load sert aux tests du format sur des exemples artificiels.
+La grammaire ukrainienne refuse un index non vérifié.
 
 ## Tests
 
 ```sh
 mkdir -p build
-cc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc tests/morpho.c src/morpho.c -o build/test-morpho
+cc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc tests/morpho.c src/morpho.c -lcrypto -o build/test-morpho
 build/test-morpho
 build/test-morpho build/dict_corp_vis.txt
 ```

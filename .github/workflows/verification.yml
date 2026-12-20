@@ -24,10 +24,9 @@ jobs:
         run: |
           sh scripts/lean.sh
           echo "$PWD/build/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Installer et vérifier VESUM 6.8.6
+        run: make vesum
       - name: Contrôler le compilateur et les preuves
         run: sh tests/entetes.sh && make verification
       - name: Vérifier les accès mémoire et les comportements indéfinis
         run: make sanitizers
-      - name: Tester le dictionnaire complet à la demande
-        if: github.event_name == 'workflow_dispatch'
-        run: make vesum && make test-vesum

@@ -37,8 +37,6 @@ static const char *courant(const Lecteur *l)
 
 static bool unique(const Lecteur *l, const Entree *e)
 {
-    if (!l->dico)
-        return true;
     size_t n = morpho_count(l->dico, e->forme, e->lemme, e->traits);
     if (n != 1)
         fprintf(stderr, "VESUM, mot %zu, %zu analyses compatibles avec %s.\n",
@@ -180,7 +178,7 @@ int analyser(const Phrase *phrase, size_t langue, const Morpho *dico, Regle *reg
     static const char *const et[] = {"і", "et", "and"};
     static const char *const alors[] = {"то", "alors", "then"};
     static const char *const nom[] = {"UK", "FR", "EN"};
-    if (langue >= LANGUES)
+    if (langue >= LANGUES || (langue == UK && !vesum_valide(dico)))
         return 2;
     Lecteur l = {phrase, dico, langue, 0};
     *regle = (Regle){0};

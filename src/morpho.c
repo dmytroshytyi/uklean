@@ -2,6 +2,7 @@
 #include "morpho.h"
 
 #include <errno.h>
+#include <openssl/evp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,6 +22,7 @@ typedef struct {
 } Form;
 
 struct Morpho {
+    int verifie;
     size_t count;
     size_t analyses;
     Form forms[];
@@ -114,18 +116,47 @@ static int read_line(Morpho *m, char *line, char *lemma)
     return 0;
 }
 
-static int read_dict(Morpho *m, const char *path)
+/* Empreinte de l'export décompressé de VESUM 6.8.6. */
+static int verifier_empreinte(EVP_MD_CTX *ctx)
+{
+    static const char attendu[] =
+        "bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae11";
+    unsigned char octets[EVP_MAX_MD_SIZE];
+    unsigned n = 0;
+    if (!EVP_DigestFinal_ex(ctx, octets, &n) || n != 32)
+        return EIO;
+    char texte[65];
+    for (unsigned i = 0; i < n; ++i)
+        snprintf(texte + 2*i, 3, "%02x", (unsigned)octets[i]);
+    return strcmp(texte, attendu) ? EBADMSG : 0;
+}
+
+static int read_dict(Morpho *m, const char *path, int verifier)
 {
     FILE *f = fopen(path, "rb");
     if (!f)
         return errno;
     char line[LINE_SIZE], lemma[LINE_SIZE] = "";
     int error = 0;
-    while (fgets(line, sizeof(line), f)) {
+    EVP_MD_CTX *ctx = NULL;
+    if (verifier) {
+        ctx = EVP_MD_CTX_new();
+        if (!ctx || !EVP_DigestInit_ex(ctx, EVP_sha256(), NULL))
+            error = EIO;
+    }
+    while (!error && fgets(line, sizeof(line), f)) {
+        /* Calculer sur les mêmes octets que le lecteur, avant son découpage. */
+        if (ctx && !EVP_DigestUpdate(ctx, line, strlen(line))) {
+            error = EIO;
+            break;
+        }
         error = read_line(m, line, lemma);
         if (error)
             break;
     }
+    if (ctx && !error)
+        error = verifier_empreinte(ctx);
+    EVP_MD_CTX_free(ctx);
     if (ferror(f))
         error = EIO;
     if (fclose(f) != 0)
@@ -135,7 +166,7 @@ static int read_dict(Morpho *m, const char *path)
     return error;
 }
 
-Morpho *morpho_load(const char *path, const char *const forms[], size_t count)
+static Morpho *charger(const char *path, const char *const forms[], size_t count, int verifier)
 {
     if (!path || !forms || !count || count > MAX_FORMS) {
         errno = EINVAL;
@@ -161,13 +192,29 @@ Morpho *morpho_load(const char *path, const char *const forms[], size_t count)
             m->forms[m->count++] = m->forms[i];
     }
 
-    int error = read_dict(m, path);
+    int error = read_dict(m, path, verifier);
     if (error) {
         morpho_free(m);
         errno = error;
         return NULL;
     }
+    m->verifie = verifier;
     return m;
+}
+
+Morpho *morpho_load(const char *path, const char *const forms[], size_t count)
+{
+    return charger(path, forms, count, 0);
+}
+
+Morpho *vesum_load(const char *path, const char *const forms[], size_t count)
+{
+    return charger(path, forms, count, 1);
+}
+
+int vesum_valide(const Morpho *m)
+{
+    return m && m->verifie;
 }
 
 /* "n" ne doit correspondre ni à "noun" ni à "inanim". */

@@ -38,7 +38,31 @@ details p{font-size:19px;line-height:1.5}
 #lecture.entier{align-items:start}
 .entier #vers{font-size:21px}
 .entier figure{position:sticky;top:24px}
+.liaison{padding:26px 0 10px}
+.liaison h2,.colonnes,.source,.entrees,.fichiers{font:14px/1.5 Arial,sans-serif}
+.liaison h2{margin:0 0 8px;display:flex;align-items:baseline;gap:14px}
+.liaison h2 b{font:italic 24px Georgia,serif}
+.liaison p{margin:0 0 18px;font:18px/1.45 Georgia,serif}
+.colonnes,.paire{display:grid;grid-template-columns:34% minmax(0,1fr);column-gap:5%;padding:12px 0}
+.colonnes{font-weight:bold;border-bottom:1px solid}
+.paire+.paire{border-top:1px dotted}
+.entree{font:20px/1.45 Georgia,serif;white-space:pre-line}
+pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.paire pre{border-left:2px solid;padding-left:16px}
+.entrees{display:none}
+.fichiers{display:grid;gap:10px}
+.fichiers a{width:fit-content;text-decoration:underline;text-underline-offset:3px}
+#maths{border-top:1px solid;padding-top:12px;max-width:none}
+#maths p{max-width:42em}
 @media(max-width:750px){
+ .colonnes{display:none}
+ .paire{display:block}
+ .entrees{display:block;font-size:12px;font-weight:bold;margin:0 0 5px}
+ .paire pre{padding-left:10px;font-size:13px}
+ .entree{margin-bottom:13px;font-size:18px}
+ .liaison p{font-size:17px;margin-bottom:5px}
+ .liaison h2{display:block}
+ .liaison h2 b{display:block;font-size:22px}
  main{width:90vw;padding:15px 0 28px}
  nav{width:100%;gap:8px}
  header{flex-wrap:wrap;gap:7px;padding-bottom:6px}
@@ -57,7 +81,7 @@ details p{font-size:19px;line-height:1.5}
  #suivant{min-width:92px;padding:10px 12px}
  footer{padding-top:10px}
 }
-@media print{header,footer,details,figure{display:none}#lecture{display:block}main{padding:0}#vers,.entier #vers{font-size:14pt}h1{font-size:26pt}}
+@media print{header,footer,details,figure,#liaisons{display:none}#lecture{display:block}main{padding:0}#vers,.entier #vers{font-size:14pt}h1{font-size:26pt}}
 </style>
 <main>
 <header>
@@ -78,11 +102,16 @@ details p{font-size:19px;line-height:1.5}
 <footer><span id="etape"></span><div class="boutons">
 <button id="precedent"></button><button id="suivant"></button>
 </div></footer>
+<section id="liaisons"></section>
 <details id="maths">
 <summary id="resume"></summary>
 <p id="formule">1 + 3 + 5 + 7 + … + 19 = 10² = 100</p>
 <p id="note"></p>
+<div class="fichiers">
+<a id="automatique" download="Recit.lean"></a>
+<a id="images" download="Contexte.lean"></a>
 <a id="fichier" download="CentFenetres.lean"></a>
+</div>
 </details>
 </main>
 <script type="text/plain" id="lean">-- Author : Dmytro Shytyi , date 20:12:2026
@@ -327,6 +356,168 @@ theorem dernier_vers (k : Fin 100) :
 
 end Fenetres
 </script>
+<script type="text/plain" id="recit">-- Author : Dmytro Shytyi , date 20:12:2026
+import Std
+
+namespace Deduction
+
+-- Chaque ligne contient l'action, l'objet et la valeur.
+-- Un tiret reprend l'objet initial. Une action sans nombre porte zéro.
+abbrev Evenement := String × String × Nat
+
+def ukrainien : List Evenement := [
+  ("debut", "fenetre", 1),
+  ("ajout", "-", 3),
+  ("ajout", "-", 5),
+  ("ajout", "-", 7),
+  ("carre", "-", 10),
+  ("total", "fenetre", 100),
+  ("cible", "fenetre", 0),
+  ("reprise", "-", 0),
+  ("resultat", "fenetre", 1)]
+def francais : List Evenement := [
+  ("debut", "fenetre", 1),
+  ("ajout", "-", 3),
+  ("ajout", "-", 5),
+  ("ajout", "-", 7),
+  ("carre", "-", 10),
+  ("total", "fenetre", 100),
+  ("cible", "fenetre", 0),
+  ("reprise", "-", 0),
+  ("resultat", "fenetre", 1)]
+def anglais : List Evenement := [
+  ("debut", "fenetre", 1),
+  ("ajout", "-", 3),
+  ("ajout", "-", 5),
+  ("ajout", "-", 7),
+  ("carre", "-", 10),
+  ("total", "fenetre", 100),
+  ("cible", "fenetre", 0),
+  ("reprise", "-", 0),
+  ("resultat", "fenetre", 1)]
+
+theorem accord_fr : francais = ukrainien := rfl
+theorem accord_en : anglais = ukrainien := rfl
+
+-- a désigne le premier terme, d le pas et i l'indice à partir de zéro.
+def ajout (a d i : Nat) := a + d * i
+
+def cumul (a d : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => cumul a d n + ajout a d n
+
+-- Chaque ajout observé doit respecter la progression.
+theorem observation_1 : ajout 1 2 0 = 1 := by decide
+theorem observation_2 : ajout 1 2 1 = 3 := by decide
+theorem observation_3 : ajout 1 2 2 = 5 := by decide
+theorem observation_4 : ajout 1 2 3 = 7 := by decide
+
+-- La formule du double de la somme évite la division entière.
+theorem somme (a d n : Nat) : 2 * cumul a d n + d * n = n * (2 * a + d * n) := by
+  induction n <;> grind [cumul, ajout]
+
+-- La somme des n premiers impairs vaut le carré de n.
+theorem carre (n : Nat) : cumul 1 2 n = n ^ 2 := by
+  induction n <;> grind [cumul, ajout]
+
+-- Les dimensions annoncées donnent le même total.
+theorem dimensions : 10 * 10 = 100 := by decide
+
+-- Le cumul doit correspondre au total annoncé.
+def quantite := cumul 1 2 10
+
+theorem total : quantite = 100 := by
+  unfold quantite
+  have h := somme 1 2 10
+  omega
+
+-- Le décompte initial porte sur tous les indices.
+theorem effectif : (List.range quantite).length = 100 := by
+  rw [List.length_range, total]
+
+-- Au moins un indice peut désigner la cible.
+theorem cible_possible : Nonempty (Fin 100) := ⟨⟨0, by decide⟩⟩
+
+inductive Portee where
+  | tout
+  | un
+
+def selection {m : Nat} (k : Fin m) : Portee → List Nat
+  | .tout => List.range m
+  | .un => (List.range m).filter (fun i => i == k.val)
+
+-- Le premier choix conserve tous les indices.
+theorem tous {m : Nat} (k : Fin m) : (selection k .tout).length = m := by
+  simp [selection]
+
+-- Le second conserve exactement une occurrence de la cible.
+theorem unique {m : Nat} (k : Fin m) : (selection k .un).length = 1 := by
+  simp [selection, List.filter_beq, List.count_range, k.isLt]
+
+def decompte (k : Fin 100) := (selection k .un).length
+
+theorem resultat (k : Fin 100) : decompte k = 1 := by
+  unfold decompte
+  rw [unique]
+
+-- Une seule des deux portées explique le résultat observé.
+theorem portee_unique (k : Fin 100) (p : Portee) :
+    (selection k p).length = 1 ↔ p = .un := by
+  cases p <;> simp [tous, unique]
+
+
+-- Remplacer les reprises implicites par le nom de l'objet.
+def objet := "fenetre"
+def expliciter (e : Evenement) : Evenement :=
+  if e.2.1 = "-" then (e.1, objet, e.2.2) else e
+
+theorem interpretation (k : Fin 100) : ukrainien.map expliciter = [
+  ("debut", objet, ajout 1 2 0),
+  ("ajout", objet, ajout 1 2 1),
+  ("ajout", objet, ajout 1 2 2),
+  ("ajout", objet, ajout 1 2 3),
+  ("carre", objet, 10),
+  ("total", objet, quantite),
+  ("cible", objet, 0),
+  ("reprise", objet, 0),
+  ("resultat", objet, decompte k)] := by
+  rw [total]
+  rw [resultat]
+  all_goals rfl
+
+end Deduction
+</script>
+<script type="text/plain" id="contexte">-- Author : Dmytro Shytyi , date 20:12:2026
+import Std
+
+namespace Contexte
+
+-- Le vocabulaire commun aux trois lectures est annoté à la main.
+inductive Sujet where
+  | soir
+  | lumiere
+
+inductive Geste where
+  | monter
+  | tournerAGauche
+
+inductive Image where
+  | apprendACompter (sujet : Sujet) (lieu : String)
+  | aChaqueEtape (sujet : Sujet) (gestes : List Geste)
+  | commeSi (sujet : Sujet) (impression : String)
+
+def ouverture : Image :=
+  .apprendACompter .soir "У будинку навпроти"
+
+def mouvement : Image :=
+  .aChaqueEtape .lumiere [.monter, .tournerAGauche]
+
+-- « Наче » marque une comparaison. La lumière ne reçoit aucune faculté de mémoire.
+def comparaison : Image :=
+  .commeSi .lumiere "згадувало дорогу до тебе"
+
+end Contexte
+</script>
 <script>
 const poemes={"uk": {"titre": "Арифметика вечора", "vers": ["У будинку навпроти\nвечір учився лічити.", "Засвітив одне вікно.\nТоді ще три.\nЩе п’ять.\nЩе сім.", "Світло йшло вгору\nі щоразу повертало ліворуч,\nначе згадувало дорогу до тебе.", "Десять на десять.\nЯ нарахував сто вікон.", "Ти підійшла до свого.", "Я полічив знову.\n\nОдне."], "mots": ["Назад", "Далі", "Спочатку", "Весь вірш", "До читання", "Доведення", "Мова", "Засвічені вікна", "У полі зору", "Зберегти файл Lean 4"], "note": "Кожен новий ряд і стовпчик мають спільне кутове вікно. Тому щоразу додається непарна кількість вікон. У фіналі всі сто й далі світяться, а погляд вирізняє одне."}, "fr": {"titre": "L’arithmétique du soir", "vers": ["Dans l’immeuble d’en face,\nle soir apprenait à compter.", "Il alluma une fenêtre.\nPuis trois de plus.\nPuis cinq.\nPuis sept.", "La lumière montait\net tournait chaque fois à gauche,\ncomme si elle se souvenait\ndu chemin qui menait à toi.", "Dix rangées de dix.\nJ’ai compté cent fenêtres.", "Tu t’es approchée de la tienne.", "J’ai recompté.\n\nUne seule."], "mots": ["Retour", "Suite", "Relire", "Poème entier", "Lecture", "Preuve", "Langue", "Fenêtres allumées", "Dans le regard", "Enregistrer le fichier Lean 4"], "note": "Chaque nouvelle rangée et chaque nouvelle colonne partagent la fenêtre d’angle. On ajoute donc un nombre impair de fenêtres à chaque étape. À la fin, les cent fenêtres restent allumées et le regard en retient une."}, "en": {"titre": "The Arithmetic of Dusk", "vers": ["Across the street,\nevening was learning to count.", "It lit one window.\nThen three more.\nFive more.\nSeven more.", "The light climbed,\nalways turning left,\nas if it remembered\nthe way to you.", "Ten rows of ten.\nI counted a hundred windows.", "You came to yours.", "I counted again.\n\nOne."], "mots": ["Back", "Next", "Read again", "Full poem", "Read in parts", "Proof", "Language", "Windows lit", "In my gaze", "Save the Lean 4 file"], "note": "Each new row and column share a corner window, so the number of windows added at each step is odd. At the end, all hundred windows are still lit. The eye singles out one."}};
 const el=id=>document.getElementById(id);
@@ -334,7 +525,99 @@ let langue="uk", page=0, entier=false;
 const cotes=[1,4,7,10,10,10];
 const fenetre=93;
 const cellules=Array.from({length:100},()=>el("nuit").appendChild(document.createElement("span")));
-el("fichier").href=URL.createObjectURL(new Blob([el("lean").textContent],{type:"text/plain;charset=utf-8"}));
+const reperes={
+ uk:{
+   entree:"Вхідний текст",sortie:"Вихід Lean 4",titre:"Від тексту до формули",
+   sources:["Створено uklean","Ручна анотація","Початкове доведення з ручними доповненнями"],
+   notes:[
+     "Вечір стає дійовою особою. Цей образ задає місце й дію для подальшої лічби.",
+     "Кожен рядок додає нову групу вікон. У формулі ajout 1 2 i перше число дорівнює 1, крок дорівнює 2, а індекс i починається з нуля.",
+     "Рух світла й порівняння описано окремо. Слово «наче» зберігає образ спогаду.",
+     "Розміри фасаду та сума десяти груп дають однаковий результат. Загальну формулу суми доведено індукцією.",
+     "Серед ста вікон можна вибрати одне. Його номер k залишається довільним.",
+     "Повторна лічба може охоплювати всі вікна або одне вибране. Лише друге тлумачення узгоджується з останнім рядком."
+   ]},
+ fr:{
+   entree:"Texte en entrée",sortie:"Sortie Lean 4",titre:"Du texte à la formule",
+   sources:["Produit par uklean","Annotation manuelle","Preuve initiale avec compléments manuels"],
+   notes:[
+     "Le soir devient le sujet de la scène. L’image donne un lieu et une action au récit.",
+     "Chaque vers ajoute un lot de fenêtres. Dans ajout 1 2 i, le premier terme vaut 1, le pas vaut 2 et l’indice i commence à zéro.",
+     "Le trajet et la comparaison sont distincts. « Comme si » conserve le caractère figuré du souvenir.",
+     "Les dimensions de la façade et la somme des dix lots donnent le même résultat. La formule générale est prouvée par récurrence.",
+     "Une fenêtre peut être choisie parmi les cent. Son indice k reste arbitraire.",
+     "Le second décompte peut porter sur toutes les fenêtres ou sur une seule. Seule la seconde lecture explique le dernier vers."
+   ]},
+ en:{
+   entree:"Input text",sortie:"Lean 4 output",titre:"From text to formula",
+   sources:["Generated by uklean","Manual annotation","Original proof with manual additions"],
+   notes:[
+     "Evening becomes the subject of the scene. The image gives the story a setting and an action.",
+     "Each line adds a group of windows. In ajout 1 2 i, the first term is 1, the step is 2 and the index i starts at zero.",
+     "The path and the simile are separate. The words “as if” keep the memory figurative.",
+     "The dimensions of the building and the sum of ten groups give the same total. The general formula is proved by induction.",
+     "One window can be chosen from the hundred. Its index k remains arbitrary.",
+     "The second count could include every window or just the chosen one. Only the second reading agrees with the last line."
+   ]}
+};
+const fichiers=[["automatique","recit"],["images","contexte"],["fichier","lean"]];
+for(const [lien,id] of fichiers){
+ el(lien).href=URL.createObjectURL(new Blob([el(id).textContent],{type:"text/plain;charset=utf-8"}));
+}
+
+// Les extraits sont lus dans les modules téléchargeables vérifiés par Lean.
+const declarations=[
+ [["ouverture"]],
+ [["observation_1"],["observation_2"],["observation_3"],["observation_4"]],
+ [["mouvement"],["comparaison"]],
+ [["dimensions"],["quantite","total"]],
+ [["cible_possible"]],
+ [["selection"],["decompte","resultat","portee_unique"]]
+];
+function extraire(id,nom){
+ const lignes=el(id).textContent.split("\n");
+ const debut=lignes.findIndex(l=>l.startsWith("def "+nom+" ")||l.startsWith("theorem "+nom+" "));
+ if(debut<0)throw new Error("Déclaration absente dans "+id+" / "+nom);
+ let fin=debut+1;
+ while(lignes[fin]?.startsWith(" "))fin++;
+ return lignes.slice(debut,fin).join("\n");
+}
+function ajouter(parent,balise,texte,classe=""){
+ const bloc=document.createElement(balise);
+ bloc.className=classe;
+ bloc.textContent=texte;
+ return parent.appendChild(bloc);
+}
+function correspondances(p){
+ const r=reperes[langue], zone=el("liaisons");
+ zone.replaceChildren();
+ zone.setAttribute("aria-label",r.titre);
+ fichiers.forEach(([lien],i)=>{el(lien).textContent=r.sources[i]+" / "+el(lien).download});
+ p.vers.forEach((strophe,i)=>{
+   if(!entier && page!==i)return;
+   const source=i===0||i===2?1:0;
+   const [lien,id]=fichiers[source];
+   const groupe=ajouter(zone,"section","","liaison");
+   const titre=ajouter(groupe,"h2","");
+   ajouter(titre,"b","0"+(i+1)+" / "+r.titre);
+   ajouter(titre,"span",r.sources[source]+" / "+el(lien).download,"source");
+   ajouter(groupe,"p",r.notes[i]);
+   const colonnes=ajouter(groupe,"div","","colonnes");
+   ajouter(colonnes,"span",r.entree);
+   ajouter(colonnes,"span",r.sortie);
+   // Une comparaison peut occuper plusieurs vers selon la langue.
+   const lignes=strophe.split(/\n+/);
+   const morceaux=i===0?[strophe]:i===2?[lignes.slice(0,2).join("\n"),lignes.slice(2).join("\n")]:lignes;
+   declarations[i].forEach((noms,j)=>{
+     const paire=ajouter(groupe,"div","","paire");
+     ajouter(paire,"span",r.entree,"entrees");
+     ajouter(paire,"div",morceaux[j],"entree");
+     ajouter(paire,"span",r.sortie,"entrees");
+     const code=ajouter(paire,"pre",noms.map(nom=>extraire(id,nom)).join("\n\n"));
+     code.setAttribute("aria-label",r.sortie);
+   });
+ });
+}
 let horloge;
 function allumer(debut,fin){
  let cote=debut;
@@ -369,7 +652,7 @@ function afficher(animer=false){
  el("mode").textContent=entier?m[4]:m[3];
  el("preuve").textContent=el("resume").textContent=m[5]+" / Lean 4";
  el("note").textContent=p.note;
- el("fichier").textContent=m[9];
+ correspondances(p);
  el("lecture").classList.toggle("entier",entier);
  const vers=el("vers");
  vers.replaceChildren();

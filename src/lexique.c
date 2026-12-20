@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "lexique.h"
+#include "empreinte.h"
 #include <string.h>
 
 /* Chaque entrée donne une racine autorisée et sa signature morphologique.
@@ -37,7 +38,8 @@ static size_t compter_sens(char *champ, const char *categorie)
     return total;
 }
 
-static int taxonomie(const char *chemin, const char *lemme, const char *categorie)
+static int taxonomie(const char *chemin, const char *lemme, const char *categorie,
+                     const char *empreinte)
 {
     FILE *f = fopen(chemin, "rb");
     if (!f) {
@@ -46,9 +48,12 @@ static int taxonomie(const char *chemin, const char *lemme, const char *categori
     }
     char ligne[512];
     size_t n = 0;
-    bool valide = true;
-    while (fgets(ligne, sizeof ligne, f)) {
-        if (!strchr(ligne, '\n') && !feof(f)) {
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    bool valide = ctx && EVP_DigestInit_ex(ctx, EVP_sha256(), NULL);
+    while (valide && fgets(ligne, sizeof ligne, f)) {
+        /* Les deux tables se terminent par LF. Refuser toute ligne coupée
+           ou contenant un octet nul avant de la découper. */
+        if (!strchr(ligne, '\n') || !EVP_DigestUpdate(ctx, ligne, strlen(ligne))) {
             valide = false;
             break;
         }
@@ -61,10 +66,15 @@ static int taxonomie(const char *chemin, const char *lemme, const char *categori
         champ[strcspn(champ, ",\r\n")] = 0;
         n += compter_sens(champ, categorie);
     }
-    if (ferror(f))
+    valide = valide && !ferror(f) && verifier_empreinte(ctx, empreinte) == 0;
+    EVP_MD_CTX_free(ctx);
+    if (fclose(f))
         valide = false;
-    if (fclose(f) || !valide)
+    /* Signaler une ambiguïté explicite avant tout autre refus. */
+    if (!valide && n <= 1) {
+        fprintf(stderr, "Tables VESUM non conformes, fichier %s.\n", chemin);
         return 5;
+    }
     if (n != 1) {
         fprintf(stderr, "Sens non résolu pour %s, catégorie %s, %zu candidats.\n",
                 lemme, categorie, n);
@@ -128,9 +138,11 @@ int classer(const Phrase *p, const Morpho *dico, Lexique *lexique, bool trace)
             continue;
         lexique->lemmes[lexique->n++] = m->lemme;
         if (m->traits[NOM] || m->traits[GEN] || m->traits[DAT] || m->traits[ACC])
-            code = taxonomie("tiers/dict_uk/data/sem/noun.csv", m->lemme, "quantity");
+            code = taxonomie("tiers/dict_uk/data/sem/noun.csv", m->lemme, "quantity",
+                "396aea4c1753dbb8fb2f56f7590694e0cb8d8407eb709afb36c830ceba47fc17");
         else if (m->traits[INFERIEUR] || m->traits[SUPERIEUR])
-            code = taxonomie("tiers/dict_uk/data/sem/adj.csv", m->lemme, "size");
+            code = taxonomie("tiers/dict_uk/data/sem/adj.csv", m->lemme, "size",
+                "aee91873f9482e626ae69a63bb61470cde556218f4a1d832062987bea8689a23");
         if (code)
             return code;
     }

@@ -15,7 +15,7 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/54ec52e8725b7dcf638eb1bb296bce7309ec10cc/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/1236b647c689e2edeed877745d5bdee2369c211b/demo/Atelier.html#libre)
 
 Enter or paste Ukrainian text in “Custom text”. The Lean 4 code appears after a short pause. Analysis runs in the browser without a language model. Ordinary prose requires no translations.
 

@@ -15,7 +15,7 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/54ec52e8725b7dcf638eb1bb296bce7309ec10cc/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/1236b647c689e2edeed877745d5bdee2369c211b/demo/Atelier.html#libre)
 
 Dans « Texte libre », saisir ou coller un texte ukrainien. Le code Lean 4 apparaît après une courte pause. Le navigateur analyse le texte sans modèle de langue. La prose ordinaire se lit sans traduction.
 

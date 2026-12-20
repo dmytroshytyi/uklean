@@ -8,6 +8,10 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
+**[Démonstration interactive. Saisie, code et exécution Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/6fdbf14c9ee63ad3456e8351c63778b4069c3243/demo/Atelier.html)**
+
+Saisir un récit en ukrainien à partir d’un exemple, générer le module Lean 4 et l’exécuter. La page publique utilise Lean Playground. La commande `make atelier` permet une exécution locale.
+
 [Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 
 1. uklean prend en charge la partie arithmétique.
@@ -94,6 +98,7 @@ Deux tests complémentaires sont disponibles. La commande `make test-tagtext` co
 - [Architecture UML et guide de modification](docs/architecture.md)
 - [Règles sémantiques et preuves de comptage](docs/semantique.md)
 - [Reproduire la démonstration depuis une installation minimale](docs/demonstration.md)
+- [Lancer l’atelier interactif](docs/atelier.md)
 - [Grammaire, limites et diagnostics](docs/grammaire.md)
 - [Condensation du graphe lexical](docs/miroir.md)
 - [Données et licence de VESUM](docs/vesum.md)

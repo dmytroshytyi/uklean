@@ -8,6 +8,10 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
+**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/6fdbf14c9ee63ad3456e8351c63778b4069c3243/demo/Atelier.html)**
+
+Enter Ukrainian text following an example, generate a Lean 4 module and run it. The public page uses Lean Playground. Run `make atelier` for local execution.
+
 [Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 
 1. uklean handles the arithmetic.
@@ -94,6 +98,7 @@ Two additional tests are available. The `make test-tagtext` command compares the
 - [UML architecture and guide to making changes](docs/architecture.md)
 - [Semantic rules and proofs for counting problems](docs/semantique.md)
 - [Reproduce the demo from scratch](docs/demonstration.md)
+- [Run the interactive demo](docs/atelier.md)
 - [Grammar, limits and diagnostics](docs/grammaire.md)
 - [Lexical graph condensation](docs/miroir.md)
 - [VESUM data and licence](docs/vesum.md)

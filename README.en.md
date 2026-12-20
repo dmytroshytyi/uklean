@@ -8,9 +8,15 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
-**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html)**
+**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html)**
 
-Try [“Скільки буде 1 + 1?”](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#calcul) or [the apple problem](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#pommes). You can also enter a whole paragraph in Ukrainian.
+[У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#partage)
+
+uklean generates `#eval (3 + 5 : Nat)`. Lean 4 returns `8`. Change the question to “Скільки яблук у Василя?” to get `5`. You can also ask the question first and spell out the numbers.
+
+For free-form text, open “Free wording and operation choice”. Check the numbers, then select an operation or enter an expression. The original text stays in place. In this mode you choose the mathematical interpretation and Lean checks the expression you confirm.
+
+Try [“Скільки буде 1 + 1?”](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#calcul) or [the apple problem](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#pommes). You can also enter a whole paragraph in Ukrainian.
 
 > У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
 
@@ -35,7 +41,7 @@ The compiler writes the verified module to standard output. An unsupported word,
 
 ## Getting started
 
-On x86_64 Linux, install Git, GNU Make, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
+On x86_64 Linux, install Git, GNU Make, Python 3, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
 
 Compiling sentences requires [VESUM 6.8.6](docs/vesum.md). Its data is licensed under CC BY-NC-SA 4.0. Check that you have the necessary rights before any commercial use.
 

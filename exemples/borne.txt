@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Число x плюс число 1 більше від числа x.
+Le nombre x plus le nombre 1 est supérieur au nombre x.
+The number x is less than the number 1 plus the number x.

@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо число x дорівнює числу y, то число x не більше за число y.
+Si le nombre x est égal au nombre y, alors le nombre x est inférieur ou égal au nombre y.
+If the number x is equal to the number y, then the number y is not less than the number x.

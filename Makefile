@@ -7,10 +7,11 @@ OUT ?= build
 COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
 
 .PHONY: test
-test: $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir
+test: $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
 	$(OUT)/test-miroir
+	$(OUT)/test-langue $(EXEMPLES)
 
 $(OUT):
 	mkdir -p $@
@@ -29,4 +30,9 @@ test-vesum: $(OUT)/test-morpho
 	$(OUT)/test-morpho build/dict_corp_vis.txt
 
 $(OUT)/test-miroir: tests/test_miroir.c src/miroir.c src/miroir.h src/entete.h | $(OUT)
+	$(COMPILE)
+
+EXEMPLES = $(addprefix exemples/,transitivite.txt somme.txt borne.txt negation.txt egalite.txt)
+LANGUE = src/lecture.c src/grammaire.c src/morpho.c src/morpho.h src/langue.h src/entete.h
+$(OUT)/test-langue: tests/langue.c $(LANGUE) | $(OUT)
 	$(COMPILE)

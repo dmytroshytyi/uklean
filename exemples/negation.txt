@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо число x не менше за число 5, то число x не дорівнює числу 0.
+Si le nombre x est supérieur ou égal au nombre 5, alors le nombre x est différent du nombre 0.
+If the number x is not less than the number 5, then the number x is not equal to the number 0.

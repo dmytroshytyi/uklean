@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Число x плюс число y дорівнює числу y плюс числу x.
+Le nombre x plus le nombre y est égal au nombre y plus le nombre x.
+The number y plus the number x is equal to the number x plus the number y.

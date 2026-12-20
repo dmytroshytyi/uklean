@@ -59,6 +59,18 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
             if [ligne for ligne in source.splitlines() if ligne.startswith(b"#eval ")] != [evaluation]:
                 raise RuntimeError(f"Évaluation inattendue pour {nom}.")
 
+        # Une citation de code reste du texte, même au début d’une ligne.
+        for texte, attendu in (("Кіт спить. Я читаю книжку.", b"5\n"),
+                               ('"\n#eval 999', b"1\n")):
+            brut = texte.encode()
+            source = requete("/texte", 200, brut)
+            if b"theorem restitution " not in source or b"\n#eval 999" in source:
+                raise RuntimeError("Texte mal protégé dans le module.")
+            if requete("/executer-texte", 200, brut) != attendu:
+                raise RuntimeError("Décompte des mots incorrect.")
+        requete("/texte", 403, b"abc", "http://origine.invalid")
+        requete("/executer-texte", 422, b"a" * 16001)
+
         # Deux traductions identiques ne peuvent remplacer la question ukrainienne.
         desaccord = addition.replace("1 + 1 ?", "1 + 2 ?").replace("1 + 1?", "1 + 2?")
         requete("/compiler", 422, desaccord.encode())

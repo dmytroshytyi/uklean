@@ -75,6 +75,15 @@ version exige donc de revoir les empreintes et de rejouer les essais.
 La fonction morpho_load sert aux tests du format sur des exemples artificiels.
 La grammaire ukrainienne refuse un index non vérifié.
 
+## Index de la lecture libre
+
+La construction de `build/uklean` génère aussi `build/noms.tsv` et
+`build/lemmes.tsv` à partir de l’export vérifié. Le second contient 934 971
+formes verbales. Le script [lemmes.py](../scripts/lemmes.py) écarte les
+formes qui conduisent à plusieurs lemmes verbaux. Le terminal vérifie
+la taille et l’empreinte des deux index. La page autonome contient une
+copie compressée de ces données dérivées, soumises à la même licence.
+
 ## Tests
 
 ```sh

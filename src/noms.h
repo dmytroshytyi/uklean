@@ -4,7 +4,10 @@
 
 #include <stdbool.h>
 
-/* p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
+/* Vérifier les deux index avant de proposer des lectures verbales. */
+bool lexique_texte(void);
+
+/* v désigne les verbes. p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
    s, f et m distinguent les formes du nom après 1, 2 et 5. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 

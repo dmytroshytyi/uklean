@@ -245,6 +245,9 @@ trait	знайдіть	знайти	verb:perf:impr:p:2
 trait	будь	бути	verb:imperf:impr:s:2
 trait	ласка	ласка	noun:inanim:f:v_naz
 
+trait	що	що	noun:inanim:n:v_naz:pron:int:rel
+trait	додайте	додати	verb:perf:impr:p:2
+
 # Les repères temporels et les comparatifs précisent la question.
 trait	всіх	весь	adj:p:v_rod:pron:gen
 trait	сумарно	сумарно	adv

@@ -138,13 +138,15 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
     }
     if (!demande && position == n)
         return incomplet(ligne, "Quantité manquante.");
-    bool interrogation = false;
+    bool interrogation = false, encore = false;
     for (unsigned j = 0; j < n; ++j) {
         if (j == position) {
             j += longueur - 1;
             continue;
         }
         const char *mot = mots[j], *avant = j ? mots[j - 1] : "";
+        if (!demande && !strcmp(mot, l == UK ? "ще" : l == FR ? "encore" : "more"))
+            encore = true;
         if (demande && dans(mot, l == UK ? "скільки визнач визначте порахуй порахуйте обчисли обчисліть знайди знайдіть яка сума різниця" :
                                  l == EN ? "how what total difference" : "combien quel quelle total différence"))
             interrogation = true;
@@ -174,6 +176,20 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
         for (unsigned i = 0; i < inv->n; ++i)
             if (!attribuer(m.objet, inv->faits[i].objet))
                 return erreur(ligne, "Plusieurs objets possibles.");
+    }
+    /* « Ще » augmente un stock existant. Un autre propriétaire ou un
+       autre objet ouvre un stock distinct. Sans propriétaire explicite,
+       le contrôle ci-dessous exige une seule attribution possible. */
+    if (encore && m.action == '=') {
+        if (!inv->n)
+            return erreur(ligne, "Stock initial manquant pour cet ajout.");
+        for (unsigned i = 0; i < inv->n; ++i) {
+            const Mouvement *f = &inv->faits[i];
+            if (!strcmp(m.objet, f->objet) && (!*m.acteur || !strcmp(m.acteur, f->acteur))) {
+                m.action = '+';
+                break;
+            }
+        }
     }
     if (!*m.acteur && m.action == '=' && inv->n &&
         inv->faits[inv->n - 1].phrase == ligne && *inv->faits[inv->n - 1].acteur)
@@ -247,6 +263,7 @@ int inventaire_lire(const Ligne *lignes, unsigned n, unsigned l, Inventaire *inv
 {
     *inv = (Inventaire){0};
     *p = (Probleme){0};
+    char second[64] = "";
     for (unsigned i = 0; i < n; ++i) {
         Ligne copie = lignes[i];
         const char *mots[MOTS];
@@ -269,6 +286,17 @@ int inventaire_lire(const Ligne *lignes, unsigned n, unsigned l, Inventaire *inv
             }
             if (!strcmp(s, combien) && !k)
                 demande = true;
+            /* Dans « у Маші й Василя », la préposition vaut pour les deux noms. */
+            if (demande && l == UK && k >= 2 &&
+                (dans(mots[k - 1], "і й та") ||
+                 (dans(mots[k - 1], "у в") && dans(mots[k - 2], "і й та")))) {
+                char nom[64];
+                if (nom_vesum(s, 'p', nom)) {
+                    if (*second) return erreur(i, "Plus de deux propriétaires dans la question.");
+                    strcpy(second, nom);
+                    continue;
+                }
+            }
             if (!strcmp(s, ",") || (!demande && dans(s, l == UK ? "і та а й" : l == FR ? "et" : "and"))) {
                 if (!demande && k) {
                     int code = proposition(mots, k, l, i, false, inv);
@@ -287,6 +315,21 @@ int inventaire_lire(const Ligne *lignes, unsigned n, unsigned l, Inventaire *inv
     }
     if (!inv->n || !inv->question.action)
         return incomplet(n - 1, "Question ou quantité manquante.");
+    /* La somme des deux personnes est le total uniquement si elles sont
+       les deux seules à détenir l'objet demandé. */
+    if (*second) {
+        Mouvement *q = &inv->question;
+        bool a = false, b = false;
+        for (unsigned i = 0; i < inv->n; ++i) {
+            const Mouvement *f = &inv->faits[i];
+            if (*q->objet && strcmp(f->objet, q->objet)) continue;
+            if (*q->acteur && !strcmp(f->acteur, q->acteur)) a = true;
+            else if (!strcmp(f->acteur, second)) b = true;
+            else return erreur(q->phrase, "Le total inclut un autre propriétaire.");
+        }
+        if (!a || !b) return erreur(q->phrase, "Deux propriétaires distincts attendus.");
+        q->acteur[0] = 0;
+    }
     return projeter(inv, p);
 }
 

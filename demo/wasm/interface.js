@@ -15,10 +15,10 @@ async function decompresser(base64) {
   return new Uint8Array(await new Response(flux).arrayBuffer());
 }
 
-async function chargerNoms(api) {
-  const bloc = await decompresser("__NOMS_GZIP__");
-  const taille = __TAILLE_NOMS__;
-  const adresse = api.reserver_noms(taille);
+async function chargerLexique(api, verbal) {
+  const bloc = await decompresser(verbal ? "__VERBES_GZIP__" : "__NOMS_GZIP__");
+  const taille = verbal ? __TAILLE_VERBES__ : __TAILLE_NOMS__;
+  const adresse = api.reserver_noms(taille, verbal ? 1 : 0);
   if (!adresse) throw new Error("Mémoire insuffisante pour le lexique.");
   const tsv = new Uint8Array(api.memory.buffer, adresse, taille);
   let lu = 0, ecrit = 0;
@@ -78,10 +78,13 @@ async function initialiserAtelier() {
   const {instance} = await WebAssembly.instantiate(binaire, {wasi_snapshot_preview1: systeme});
   api = instance.exports;
   api._initialize();
-  await chargerNoms(api);
+  await chargerLexique(api, false);
+  let verbes;
 
   // Un appel synchrone possède les tampons jusqu’à la copie de son résultat.
-  return (texte, dernier, suggestions) => {
+  return async (texte, dernier, suggestions) => {
+    // Seule la lecture du texte intégral exige le lexique verbal complet.
+    if (suggestions === 4) await (verbes ??= chargerLexique(api, true));
     diagnostic = "";
     decodeur = new TextDecoder("utf-8", {fatal: true});
     const donnees = new TextEncoder().encode(texte);
@@ -93,7 +96,7 @@ async function initialiserAtelier() {
     diagnostic = diagnostic.replace("Forme absente de VESUM", "Forme absente du lexique embarqué");
     if (code)
       throw Object.assign(new Error(diagnostic.trim() || "Génération impossible."), {code});
-    const sortie = new Uint8Array(api.memory.buffer, api.source(), 65536);
+    const sortie = new Uint8Array(api.memory.buffer, api.source(), 524288);
     const fin = sortie.indexOf(0);
     if (fin <= 0) throw new Error("Source Lean absente ou incomplète.");
     return decodeur.decode(sortie.subarray(0, fin));

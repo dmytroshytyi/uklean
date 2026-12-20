@@ -1,0 +1,67 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+"""Exercer la page autonome avec Chromium en mode tactile."""
+from pathlib import Path
+import os
+import subprocess
+
+from playwright.sync_api import sync_playwright
+
+
+with sync_playwright() as moteur:
+    navigateur = moteur.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    page = navigateur.new_page(viewport={"width": 360, "height": 810},
+                               is_mobile=True, has_touch=True)
+    erreurs, requetes = [], []
+    page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+    page.on("request", lambda r: requetes.append(r.url) if r.url.startswith("http") else None)
+    page.goto(Path("demo/Atelier.html").resolve().as_uri() + "#libre")
+    assert page.input_value("#exemple") == "libre"
+    assert not page.input_value("#uk")
+
+    def saisir(texte, attendu, analyse=True):
+        page.fill("#uk", texte)
+        page.locator("#lancer:enabled").wait_for()
+        assert page.is_visible("#voir")
+        assert page.is_visible("#analyse") == analyse
+        assert page.input_value("#uk") == texte
+        code = page.text_content("#code")
+        assert ("theorem restitution " in code) == analyse
+        resultat = subprocess.check_output(["lean", "--stdin", "-DwarningAsError=true"],
+                                           input=code, text=True, timeout=60)
+        assert resultat.strip() == str(attendu), texte
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    original = "Кіт спить. Я читаю книжку."
+    saisir(original, 5)
+    assert page.locator("#relations tr").count() == 2
+    assert "читати" in page.text_content("#lemmes")
+    page.tap("#voir")
+    page.tap("#fin")
+    assert page.evaluate("document.querySelector('#code').scrollTop > 0")
+    for langue in ("fr", "en", "uk"):
+        page.tap(f"[data-lang={langue}]")
+        assert page.input_value("#uk") == original
+    page.select_option("#exemple", "poeme")
+    page.locator("#lancer:enabled").wait_for()
+    page.select_option("#exemple", "libre")
+    assert page.input_value("#uk") == original
+    saisir("Будь який текст", 3)
+    saisir("День 2026-12-21.", 1)
+    saisir("Привіт, світе!", 2)
+    saisir("Скільки буде 1 + 1 .", 2, False)
+    saisir("У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?", 8, False)
+    saisir("У мене є 4 яблука і ще 6. Скільки яблук?", 10, False)
+    # Une erreur doit invalider le module précédent, même pendant la frappe.
+    for texte in ("1/0", "3+3=5", "а" * 16001):
+        page.fill("#uk", texte)
+        page.tap("#compiler")
+        page.locator("#compiler:enabled").wait_for()
+        assert page.is_disabled("#lancer") and not page.text_content("#code")
+        assert page.input_value("#uk") == texte
+    page.fill("#uk", '"\n#eval 999')
+    page.tap("#texteSeul")
+    page.locator("#lancer:enabled").wait_for()
+    assert "\n#eval 999" not in page.text_content("#code")
+    assert not requetes and not erreurs, (requetes, erreurs)
+    navigateur.close()
+    print("Saisie mobile et exécution des modules vérifiées sans envoi externe.")

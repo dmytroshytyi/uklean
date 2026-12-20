@@ -42,18 +42,25 @@ static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
         texte += lu;
         reste -= lu;
 
-        if (c == ' ' || c == '\t' || c == 0x00a0 || c == 0x202f) {
+        if (c == ' ' || c == '\t' || c == 0x00a0 || c == 0x202f || c == 0x2009) {
             if (liaison)
                 return 2;
             espace = fin != 0;
             continue;
         }
-        if (point)
-            return 2;
-        if (c == '.' || (calcul && (c == '?' || c == '!'))) {
-            if (!fin || liaison)
+        if (c == '.' || (calcul && wcschr(L"?!…？", c))) {
+            if (!fin || liaison || (point && !calcul))
                 return 2;
             point = true;
+            continue;
+        }
+        if (point)
+            return 2;
+        /* Le deux-points peut séparer une consigne de son expression. */
+        if (calcul && c == ':' && (!strcmp(resultat.texte, "скільки буде") ||
+            !strcmp(resultat.texte, "скільки") || !strcmp(resultat.texte, "обчисли") ||
+            !strcmp(resultat.texte, "обчисліть") || !strcmp(resultat.texte, "порахуй"))) {
+            espace = true;
             continue;
         }
         if (calcul && c == L'×')
@@ -78,7 +85,7 @@ static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
             continue;
         }
 
-        if (c == 0x2019 || c == 0x02bc)
+        if (c == 0x2019 || c == 0x2018 || c == 0x02bc)
             c = '\'';
         bool chiffre = c >= '0' && c <= '9';
         if (fin == debut)
@@ -109,6 +116,18 @@ static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
         return 2;
     if (!calcul)
         resultat.texte[fin] = '.';
+    else {
+        /* Écarter une formule d'adresse uniquement devant la question. */
+        static const char *const formules[] = {"а ", "підкажіть , ", "підкажіть , будь ласка , "};
+        for (size_t i = 0; i < sizeof formules / sizeof *formules; ++i) {
+            size_t n = strlen(formules[i]);
+            if (!strncmp(resultat.texte, formules[i], n) &&
+                !strncmp(resultat.texte + n, "скільки ", strlen("скільки "))) {
+                memmove(resultat.texte, resultat.texte + n, fin + 1 - n);
+                break;
+            }
+        }
+    }
     *ligne = resultat;
     return 0;
 }
@@ -157,6 +176,37 @@ static void choisir_mode(const char *texte, Recit *r, const Banque *b, const cha
     r->probleme = commence(texte, problemes);
 }
 
+/* Rendre visibles les séparateurs de phrases avant le découpage. Seul un
+   groupe de trois chiffres peut compléter le chiffre des milliers. */
+static void preparer(char *texte, bool *negatif)
+{
+    char *sortie = texte;
+    for (const char *s = texte; *s;) {
+        if (!strncmp(s, "\xc2\xa0", 2)) {
+            *sortie++ = ' ';
+            s += 2;
+        } else if (!strncmp(s, "\xe2\x80\xaf", 3) || !strncmp(s, "\xe2\x80\x89", 3)) {
+            *sortie++ = ' ';
+            s += 3;
+        } else {
+            if (!strncmp(s, "−", 3) || (*s == '-' && s[1] >= '0' && s[1] <= '9') ||
+                (!strncmp(s, "–", 3) && s[3] >= '0' && s[3] <= '9'))
+                *negatif = true;
+            *sortie++ = *s++;
+        }
+    }
+    *sortie = 0;
+    sortie = texte;
+    for (const char *s = texte; *s;) {
+        if (*s == ' ' && sortie > texte && sortie[-1] >= '1' && sortie[-1] <= '9' &&
+            (sortie == texte + 1 || sortie[-2] < '0' || sortie[-2] > '9') &&
+            strspn(s + 1, "0123456789") == 3)
+            ++s;
+        *sortie++ = *s++;
+    }
+    *sortie = 0;
+}
+
 bool entete_datee(const char *texte)
 {
     const char prefixe[] = "# Author : Dmytro Shytyi , date ";
@@ -175,6 +225,7 @@ static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
     Ligne lignes[LANGUES * PHRASES];
     const unsigned blocs = original ? 1 : LANGUES;
     unsigned total = 0, numero = 0;
+    bool negatif = false;
     *r = (Recit){0};
     for (;;) {
         char texte[LIGNE + 1];
@@ -197,12 +248,15 @@ static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
         texte[taille] = 0;
         if (numero == 1 && entete_datee(texte))
             continue;
+        preparer(texte, &negatif);
         /* Les paragraphes et les phrases séparées par un saut de ligne
            passent par le même découpage dans les trois langues. */
         char *phrase = texte;
         do {
             char *suite = NULL;
             char *fin = strpbrk(phrase, ".?!");
+            if (fin)
+                fin += strspn(fin, ".?!") - 1;
             if (fin && (fin[1] == ' ' || fin[1] == '\t')) {
                 fin[1] = 0;
                 suite = fin + 2;
@@ -230,12 +284,19 @@ static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
         bool classique = r->probleme;
         /* Une question et les faits peuvent partager une seule phrase. */
         const char *debut = lignes[0].texte;
+        /* « На » peut annoncer un facteur ou un diviseur. */
+        bool operation = strstr(debut, " помножити на ") || strstr(debut, " поділити на ") ||
+            strstr(debut, " розділити на ") || strstr(debut, " помнож ") || strstr(debut, " поділи ");
         bool ensemble = strstr(debut, ", скільки ") ||
             (strstr(debut, "скільки ") && strstr(debut, "якщо ") &&
-             (strstr(debut, " у ") || strstr(debut, " в ") || strstr(debut, " на ") ||
+             (strstr(debut, " у ") || strstr(debut, " в ") || (!operation && strstr(debut, " на ")) ||
               strstr(debut, " має ")));
         r->calcul = r->n == 1 && !ensemble;
         r->probleme = !r->calcul;
+        if (r->probleme && negatif) {
+            fputs("Un stock ne peut pas contenir un nombre négatif.\n", stderr);
+            return 3;
+        }
         r->inventaire = r->probleme && !classique;
         /* Un même premier mot peut annoncer un récit simple ou un inventaire.
            Seule la grammaire détaillée des récits simples impose un objet fixe. */

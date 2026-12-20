@@ -1,11 +1,54 @@
-// Author : Dmytro Shytyi , date 20:12:2026
+// Author : Dmytro Shytyi , date 21:12:2026
 // La génération produit une source Lean à vérifier séparément.
-let moduleAtelier;
-async function compilerRecit(texte, dernier = false, suggestions = false) {
-  // Réutiliser la compilation. Chaque demande reçoit sa propre mémoire.
-  moduleAtelier ??= WebAssembly.compile(Uint8Array.from(atob("__MODULE_WASM__"), c => c.charCodeAt(0)));
-  const decodeur = new TextDecoder("utf-8", {fatal: true});
-  let api, diagnostic = "";
+let moteurAtelier;
+
+function octetsAtelier(base64) {
+  const contenu = atob(base64);
+  const octets = new Uint8Array(contenu.length);
+  for (let i = 0; i < contenu.length; ++i) octets[i] = contenu.charCodeAt(i);
+  return octets;
+}
+
+async function chargerNoms(api) {
+  const archive = new Blob([octetsAtelier("__NOMS_GZIP__")]);
+  const flux = archive.stream().pipeThrough(new DecompressionStream("gzip"));
+  const bloc = new Uint8Array(await new Response(flux).arrayBuffer());
+  const taille = __TAILLE_NOMS__;
+  const adresse = api.reserver_noms(taille);
+  if (!adresse) throw new Error("Mémoire insuffisante pour le lexique.");
+  const tsv = new Uint8Array(api.memory.buffer, adresse, taille);
+  let lu = 0, ecrit = 0;
+
+  // Réutiliser le début du mot de référence et recopier la nouvelle fin.
+  function mot(debut, longueur) {
+    const commun = longueur - bloc[lu++];
+    if (commun < 0) throw new Error("Préfixe de mot invalide.");
+    tsv.copyWithin(ecrit, debut, debut + commun);
+    ecrit += commun;
+    while (bloc[lu] >= 127) {
+      const c = bloc[lu++];
+      tsv[ecrit++] = c === 127 ? 39 : c;
+    }
+  }
+
+  // La forme dépend de la précédente. Le lemme dépend de sa propre forme.
+  let precedente = 0, longueur = 0;
+  while (lu < bloc.length) {
+    const debut = ecrit;
+    mot(precedente, longueur);
+    precedente = debut;
+    longueur = ecrit - debut;
+    tsv[ecrit++] = 9;
+    mot(debut, longueur);
+    tsv[ecrit++] = 9;
+    tsv[ecrit++] = bloc[lu++];
+    tsv[ecrit++] = 10;
+  }
+  if (lu !== bloc.length || ecrit !== taille) throw new Error("Index des noms incomplet.");
+}
+
+async function initialiserAtelier() {
+  let api, diagnostic = "", decodeur = new TextDecoder("utf-8", {fatal: true});
   const systeme = {
     fd_close: () => 8,
     fd_seek: () => 8,
@@ -27,20 +70,35 @@ async function compilerRecit(texte, dernier = false, suggestions = false) {
       return 0;
     }
   };
-  const instance = await WebAssembly.instantiate(await moduleAtelier, {wasi_snapshot_preview1: systeme});
+  const binaire = octetsAtelier("__MODULE_WASM__");
+  const {instance} = await WebAssembly.instantiate(binaire, {wasi_snapshot_preview1: systeme});
   api = instance.exports;
   api._initialize();
-  const donnees = new TextEncoder().encode(texte);
-  if (!donnees.length || donnees.length > api.capacite())
-    throw Object.assign(new Error("Le récit est vide ou trop long."), {code: 2});
-  new Uint8Array(api.memory.buffer, api.saisie(), donnees.length).set(donnees);
-  const code = api.generer_source(donnees.length, dernier ? 1 : 0, suggestions ? 1 : 0);
-  diagnostic += decodeur.decode();
-  diagnostic = diagnostic.replace("Forme absente de VESUM", "Forme absente du lexique embarqué");
-  if (code)
-    throw Object.assign(new Error(diagnostic.trim() || "Génération impossible."), {code});
-  const sortie = new Uint8Array(api.memory.buffer, api.source(), 65536);
-  const fin = sortie.indexOf(0);
-  if (fin <= 0) throw new Error("Source Lean absente ou incomplète.");
-  return decodeur.decode(sortie.subarray(0, fin));
+  await chargerNoms(api);
+
+  // Un appel synchrone possède les tampons jusqu’à la copie de son résultat.
+  return (texte, dernier, suggestions) => {
+    diagnostic = "";
+    decodeur = new TextDecoder("utf-8", {fatal: true});
+    const donnees = new TextEncoder().encode(texte);
+    if (!donnees.length || donnees.length > api.capacite())
+      throw Object.assign(new Error("Le récit est vide ou trop long."), {code: 2});
+    new Uint8Array(api.memory.buffer, api.saisie(), donnees.length).set(donnees);
+    const code = api.generer_source(donnees.length, dernier ? 1 : 0, Number(suggestions));
+    diagnostic += decodeur.decode();
+    diagnostic = diagnostic.replace("Forme absente de VESUM", "Forme absente du lexique embarqué");
+    if (code)
+      throw Object.assign(new Error(diagnostic.trim() || "Génération impossible."), {code});
+    const sortie = new Uint8Array(api.memory.buffer, api.source(), 65536);
+    const fin = sortie.indexOf(0);
+    if (fin <= 0) throw new Error("Source Lean absente ou incomplète.");
+    return decodeur.decode(sortie.subarray(0, fin));
+  };
+}
+
+async function compilerRecit(texte, dernier = false, suggestions = false) {
+  // Les appels concurrents attendent la même instance et la même décompression.
+  moteurAtelier ??= initialiserAtelier();
+  const compiler = await moteurAtelier;
+  return compiler(texte, dernier, suggestions);
 }

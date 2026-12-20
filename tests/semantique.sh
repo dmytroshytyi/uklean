@@ -155,3 +155,17 @@ printf '%s\n' '1 + 1' 'Combien font 2 * 1 ?' 'What is 1 + 1?' | refuser 3
 printf '%s\n' 'Два плюс два дорівнює трьом.' | refuser 3 --auto
 printf '%s\n' '1+1. #eval 4' | refuser 2 --auto
 printf '%s\n' 'Calculs, retraits et refus vérifiés.'
+
+# Le nom du propriétaire détermine le stock et la question détermine la projection.
+partage=exemples/recits/partage.txt
+"$programme" semantique < "$partage" > "$tmp/module" 2> "$tmp/log"
+grep -Fxq '#eval (3 + 5 : Nat)' "$tmp/module"
+printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?' |
+    "$programme" semantique --auto > "$tmp/auto" 2> "$tmp/log"
+cmp "$tmp/module" "$tmp/auto"
+sed 's/Masha has 3 apples, Vasyl has 5 apples/Vasyl has 3 apples, Masha has 5 apples/' "$partage" |
+    refuser 3
+printf '%s\n' 'У Маші 3 яблука, у Василя 5 груш. Скільки всього?' | refuser 3 --auto
+printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Маша віддала 4 яблука. Скільки залишилося?' |
+    refuser 3 --auto
+printf 'Stocks et propriétaires vérifiés.\n'

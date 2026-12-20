@@ -18,12 +18,13 @@ build/uklean semantique < exemples/recits/lots.txt > build/Lots.lean
 | Texte | Interprétation retenue | Résultat |
 | --- | --- | --- |
 | [Question](../exemples/recits/calcul.txt) | Addition de deux nombres | 1 + 1 = 2 |
+| [Deux personnes](../exemples/recits/partage.txt) | Sélection par propriétaire et par objet | 3 + 5 = 8 |
 | [Pommes](../exemples/recits/pommes.txt) | Stock initial et réception | 2 + 3 = 5 |
 | [Neuf phrases du poème](../exemples/recits/poeme.txt) | Dix étapes à partir de 1, avec un pas de 2 | 100 fenêtres, dont une seule est retenue au second décompte |
 | [Livres](../exemples/recits/livres.txt) | Six étapes à partir de 5, avec un pas de 3 | 5 + 8 + 11 + 14 + 17 + 20 = 75 |
 | [Lots](../exemples/recits/lots.txt) | Trois lots cités, sans prolongement | 5 + 9 + 7 = 21 |
 
-La [démonstration publiée](../demo/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. Le premier exemple ci-dessus est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue dans l’entrée arrête le traitement.
+La [démonstration publiée](../demo/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. L’exemple des neuf phrases est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue dans l’entrée arrête le traitement.
 
 ## Du texte à la preuve
 
@@ -43,8 +44,7 @@ relie deux branches. La multiplication et la division ont priorité sur l’addi
 soustraction. Les parenthèses modifient cet ordre. Les rôles grammaticaux fixent
 les opérandes dans les consignes. Ainsi, « Відніми два від семи » se lit `7 - 2`.
 
-Les nombres écrits en lettres vont de zéro à dix. Les chiffres permettent de saisir
-0 à 9999 sans zéro initial. Chaque expression accepte jusqu’à 40 nombres et
+Le lecteur [numeraux.c](../src/numeraux.c) reconnaît les nombres ukrainiens de 0 à 9999 en lettres. Les chiffres couvrent la même plage sans zéro initial. Chaque expression accepte jusqu’à 40 nombres et
 16 niveaux de parenthèses. Les résultats intermédiaires doivent tenir sur 32 bits
 signés. Une division exige un diviseur non nul et un reste nul. La soustraction
 et la division utilisent `Int` dans Lean, les autres expressions utilisent `Nat`.
@@ -54,6 +54,24 @@ et le stock initial. Une phrase intermédiaire ajoute ou retire une quantité.
 La dernière demande le solde. Les trois lectures doivent conserver le même arbre,
 les mêmes actions et le même objet. Par exemple, acheter et recevoir sont deux
 actions distinctes, même quand les deux augmentent le stock du même nombre.
+
+Pour un [inventaire](../src/inventaire.c), chaque proposition indique une
+personne ou un lieu, un objet, une quantité et une opération. Les noms de
+l’original servent de référence. Dans « У Маші 3 яблука, у Василя 5 яблук »,
+« яблука » et « яблук » renvoient à « яблуко ». La question choisit un stock,
+la somme des stocks d’un même objet ou la différence absolue entre deux quantités.
+La lecture conserve le signe de chaque mouvement. Le contrôle compare aussi les
+personnes et les objets, même lorsque les totaux coïncident. Un retrait impossible,
+une question sans objet identifiable ou deux stocks initiaux pour la même paire
+interrompent la compilation.
+
+La commande `make` construit [l’index des noms](../scripts/noms.py) après
+`make vesum`. Une forme et un rôle grammatical désignent au plus un lemme.
+Les 565 473 entrées sont communes au programme natif et au navigateur.
+Les [équivalents français et anglais](../src/etiquettes.c) servent à proposer
+des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
+Ce lexique indique comment identifier un objet. Les règles de calcul déterminent
+ensuite ce que l’on peut en déduire.
 
 L’option `--auto` accepte un calcul ou un problème en ukrainien seul. Elle
 prépare les deux autres blocs et les fait relire par le compilateur. Cette

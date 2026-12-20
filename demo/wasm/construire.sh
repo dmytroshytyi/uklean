@@ -1,5 +1,5 @@
 #!/bin/sh
-# Author : Dmytro Shytyi , date 20:12:2026
+# Author : Dmytro Shytyi , date 21:12:2026
 # Exécuter avec sh demo/wasm/construire.sh après make vesum.
 set -eu
 ici=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
@@ -11,9 +11,10 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Utiliser un instantané des règles pour la validation et la génération.
+test -f build/noms.tsv || python3 scripts/noms.py
 cp regles/recits.tsv "$tmp/recits.tsv"
 options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
-cc $options -O2 -Isrc "$ici/navigateur.c" src/mots.c src/morpho.c -lcrypto -o "$tmp/valider"
+cc $options -O2 -Isrc "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"
 "$tmp/valider" "$tmp/recits.tsv" build/dict_corp_vis.txt
 python3 - "$tmp" <<'PY'
 from pathlib import Path
@@ -44,20 +45,29 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
 }
 
 "$sdk/bin/clang" $options -I"$tmp" -Isrc -Oz -flto -mexec-model=reactor \
-    -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source \
-    "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c -o "$tmp/uklean.wasm"
+    -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source,--export=reserver_noms \
+    "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c \
+    src/noms.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 
-# Joindre le module, ses notices et l'empreinte des règles au même script autonome.
-python3 - "$tmp" "$ici" <<'PY'
+# Joindre le module, le lexique et leurs notices au même script autonome.
+python3 -B - "$tmp" "$ici" <<'PY'
 from pathlib import Path
 import base64
 import hashlib
 import sys
+sys.path.insert(0, "scripts")
+from compacter import EMPREINTE, compacter
+
 dossier, sources = map(Path, sys.argv[1:])
+noms, taille = compacter()
 octets = (dossier / "uklean.wasm").read_bytes()
 binaire = base64.b64encode(octets).decode()
 empreinte = hashlib.sha256((dossier / "recits.tsv").read_bytes()).hexdigest()
 texte = (sources / "interface.js").read_text().replace("__MODULE_WASM__", binaire)
+texte = texte.replace("__NOMS_GZIP__", base64.b64encode(noms).decode())
+texte = texte.replace("__TAILLE_NOMS__", str(taille))
+texte += "// Index extrait, normalisé et compressé à partir de VESUM 6.8.6 sous CC BY-NC-SA 4.0.\n"
+texte += "// SHA-256 de build/noms.tsv " + EMPREINTE + "\n"
 texte += "// SHA-256 de regles/recits.tsv " + empreinte + "\n"
 for chemin in (Path("NOTICE"), sources / "LICENCES.txt"):
     texte += "".join(("// " + ligne).rstrip() + "\n" for ligne in chemin.read_text().splitlines())

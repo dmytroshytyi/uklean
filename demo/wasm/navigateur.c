@@ -52,6 +52,7 @@ int main(int argc, char **argv)
 }
 #else
 #include "scenario.c"
+#include "numeraux.h"
 
 /* Le navigateur dispose uniquement des lectures du domaine validées ci-dessus. */
 static struct Morpho { const Scenario *scenario; } index_local;
@@ -86,6 +87,32 @@ char *saisie(void) { return entree; }
 char *source(void) { return sortie; }
 size_t capacite(void) { return sizeof entree; }
 
+/* Repérer des nombres dans une formulation libre pour l'éditeur de formule.
+   Cette liste seule ne lance ni traduction, ni calcul, ni preuve. */
+static int reperer(size_t n, FILE *f)
+{
+    if (n >= sizeof entree || memchr(entree, 0, n))
+        return 2;
+    entree[n] = 0;
+    const char *mots[4096];
+    char *suite = NULL;
+    unsigned total = 0;
+    for (char *s = strtok_r(entree, " ", &suite); s; s = strtok_r(NULL, " ", &suite)) {
+        if (total == sizeof mots / sizeof mots[0])
+            return 2;
+        mots[total++] = s;
+    }
+    for (unsigned i = 0; i < total;) {
+        unsigned v;
+        unsigned lus = lire_numeral(mots + i, total - i, &v);
+        if (lus)
+            fprintf(f, "%u ", v);
+        i += lus ? lus : 1;
+    }
+    fputc('\n', f);
+    return 0;
+}
+
 int generer_source(size_t n, int dernier, int suggestions)
 {
     if (!n || n > sizeof entree)
@@ -101,7 +128,10 @@ int generer_source(size_t n, int dernier, int suggestions)
     if (s.entree && s.sortie) {
         /* S'arrêter après la génération et avant toute vérification Lean. */
         index_local.scenario = &s;
-        code = suggestions ? suggerer(s.entree, s.sortie, false) : executer(graphe, LEAN, &s, 0);
+        if (suggestions == 2)
+            code = reperer(n, s.sortie);
+        else
+            code = suggestions ? suggerer(s.entree, s.sortie, false) : executer(graphe, LEAN, &s, 0);
         index_local.scenario = NULL;
         liberer_regles(s.banque);
         if (!code && (fflush(s.sortie) || ferror(s.sortie)))

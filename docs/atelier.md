@@ -44,13 +44,37 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
-Une situation suit soit les pommes ou les livres d’une personne, soit ceux
-qui se trouvent sur une table. Chaque phrase indique une action. Le nom
-peut être omis quand l’objet a déjà été donné. Un changement d’objet ou un
-retrait supérieur au stock interrompt le calcul. Pour obtenir un contrôle
-indépendant, remplacer les traductions proposées par ses propres phrases.
-Les suggestions reproduisent la lecture du compilateur et peuvent donc
-reproduire ses erreurs.
+## Suivre plusieurs personnes ou plusieurs objets
+
+Choisir « Macha et Vassyl » et modifier la dernière question.
+
+> У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?
+
+| Question | Ce que le compilateur retient | Résultat |
+| --- | --- | --- |
+| Скільки яблук всього? | Les deux stocks, `3 + 5` | 8 |
+| Скільки яблук у Василя? | Les pommes de Vassyl | 5 |
+| Яка різниця? | L’écart entre les deux quantités, `5 - 3` | 2 |
+
+On peut aussi écrire « Скільки яблук разом, якщо у Маші 3 яблука, а у Василя
+5 яблук? » ou « У Маші три яблука, а у Василя п’ять. Скільки в них разом яблук? ».
+Les nombres en ukrainien peuvent être écrits en lettres jusqu’à 9999.
+Le compilateur vérifie les retraits séparément pour chaque personne et chaque
+objet. Si une personne a des pommes et des poires, préciser lesquelles compter.
+Pour un contrôle indépendant, remplacer les traductions proposées par ses propres
+phrases. Une suggestion peut reproduire une erreur de lecture de l’original.
+
+## Conserver une formulation libre
+
+> Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
+
+1. Saisir le texte. Ouvrir « Formulation libre et choix de l’opération ».
+2. Vérifier les valeurs repérées, ici 25 et 6. Choisir `+` ou saisir une expression avec des parenthèses. Écarter les nombres sans rapport avec la question.
+3. Confirmer l’expression. La page conserve les phrases et signale l’interprétation choisie. Lean vérifie `25 + 6` et renvoie 31.
+
+La personne qui confirme l’expression établit le lien avec le texte. Lean vérifie
+le calcul. Le texte libre peut contenir des métaphores ou des informations
+superflues que le compilateur ne sait pas interpréter automatiquement.
 
 ## Utiliser le terminal
 
@@ -62,10 +86,12 @@ printf '%s\n' 'Скільки буде, якщо до двох додати тр
 lean build/Question.lean
 build/uklean semantique < exemples/recits/pommes.txt > build/Pommes.lean
 lean build/Pommes.lean
+printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?' | build/uklean semantique --auto > build/Partage.lean
+lean build/Partage.lean
 ~~~
 
 La première commande de compilation prépare les deux traductions à partir
-de l’ukrainien. La seconde lit les trois blocs fournis. Le compilateur local
+de l’ukrainien. La seconde lit les trois blocs fournis. La dernière compile le paragraphe sur les deux personnes. Le compilateur local
 lance Lean avant de publier le module sur la sortie standard. La valeur de
 `#eval` apparaît déjà sur la sortie d’erreur lors de cette vérification.
 
@@ -92,7 +118,7 @@ générer un nouveau module avant de lire les résultats.
 Dans « L’arithmétique du soir », la première valeur est 100 et la seconde vaut 1.
 Le programme évalue la quantité puis le décompte. L’indice zéro sert d’exemple
 pour cette exécution. Le théorème `resultat` vaut pour tout indice de fenêtre
-admissible. Les cinq exemples contiennent une sortie antérieure clairement
+admissible. Les six exemples contiennent une sortie antérieure clairement
 signalée. Elle est affichée uniquement si l’empreinte du code complet correspond
 à celle d’un module réellement exécuté par Lean 4.37.1 lors de la construction.
 
@@ -141,9 +167,9 @@ Pour publier une nouvelle version après modification des règles ou du code C,
 lancer `make atelier-web`. Cette cible télécharge WASI SDK 35.0 pour Linux
 x86_64 dans le dossier de construction si nécessaire, vérifie l’archive,
 contrôle les analyses dans VESUM, puis compile le module WebAssembly. Elle
-compare les sources produites pour les cinq exemples au résultat natif,
+compare les sources produites pour les six exemples au résultat natif,
 réexécute les évaluations et met à jour [Atelier.html](../demo/Atelier.html).
 
-Le module embarque les contraintes déclarées par le projet. Les conditions
+Le module embarque les contraintes du projet et l’index des noms extrait de VESUM. Le navigateur décompresse cet index une seule fois avec `DecompressionStream`. Les conditions
 de [VESUM](vesum.md) et les [mentions des bibliothèques liées](../demo/wasm/LICENCES.txt)
 sont fournies avec les sources.

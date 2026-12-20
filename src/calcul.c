@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "calcul.h"
 #include "entete.h"
+#include "numeraux.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -63,6 +64,13 @@ static int ajouter(Lecture *l, NoeudCalcul noeud)
 static int nombre(Lecture *l, bool genitif)
 {
     unsigned v;
+    if (l->langue == UK && !genitif) {
+        unsigned longueur = prefixe_numeral(l->suite, &v);
+        if (!longueur)
+            return -1;
+        l->suite += longueur;
+        return ajouter(l, (NoeudCalcul){.nombre = v});
+    }
     char mot[OCTETS];
     size_t n = strcspn(l->suite, " ");
     if (!n || n >= sizeof mot)
@@ -166,17 +174,21 @@ static const Cadre cadres[] = {
 
 static int phrase(Lecture *l)
 {
-    static const char *const debuts[LANGUES][12] = {
+    static const char *const debuts[LANGUES][18] = {
         [UK] = {"скільки буде , якщо", "скільки буде якщо", "скільки буде",
                 "скільки дорівнює", "чому дорівнює", "обчисли", "обчисліть",
-                "знайди", "яка", "який", NULL},
+                "знайди", "яка", "який", "визнач", "визначте", "порахуй", "порахуйте", "знайдіть", NULL},
         [FR] = {"combien font", "combien vaut", "combien fait", "calcule",
                 "quelle est", "quel est", NULL},
         [EN] = {"what is", "how much is", "calculate", "find", NULL}
     };
+    if (l->langue == UK && prendre(l, "будь ласка"))
+        prendre(l, ",");
     for (unsigned i = 0; debuts[l->langue][i]; ++i)
         if (prendre(l, debuts[l->langue][i]))
             break;
+    if (l->langue == UK && prendre(l, ",") && !prendre(l, "будь ласка ,"))
+        return -1;
     for (size_t i = 0; i < sizeof cadres / sizeof *cadres; ++i) {
         const Cadre *c = &cadres[i];
         Lecture essai = *l;
@@ -316,7 +328,7 @@ int proposer_calcul(FILE *f, const Expression *e)
 /* Chaque retrait exige une quantité suffisante à cet instant du récit. */
 static void etapes(FILE *f, const Probleme *p, const char *type)
 {
-    fprintf(f, "\n-- Objet du décompte (%s). Une étape par phrase avant la question.\n",
+    fprintf(f, "\n-- Objet du décompte (%s). Une étape par quantité retenue.\n",
             p->objet);
     fprintf(f, "def phrase_1 : %s := %u\n", type, p->quantites[0]);
     for (unsigned i = 1; i < p->n; ++i) {

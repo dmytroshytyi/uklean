@@ -7,7 +7,7 @@
 /* Une quantité initiale, puis les variations dans l'ordre du récit.
    La dernière phrase pose la question et n'ajoute aucune quantité. */
 typedef struct {
-    char expression[LONGUEUR], objet[32];
+    char expression[LONGUEUR], objet[64];
     bool table, present;
     unsigned n, quantites[PHRASES], actions[PHRASES];
     char signes[PHRASES];

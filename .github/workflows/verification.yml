@@ -14,11 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Lire les sources et les sous-modules
+      - name: Lire les sources du projet
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: recursive
           persist-credentials: false
+      - name: Récupérer les révisions des sous-modules
+        run: git submodule update --init --recursive --single-branch --depth=1 --jobs=4
       - name: Installer Lean et vérifier son empreinte
         run: |
           sh scripts/lean.sh

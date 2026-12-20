@@ -10,8 +10,9 @@ Le domaine comprend les entiers naturels, l'addition, six comparaisons et les im
 Sous Linux x86_64, prévoir Git, GNU Make, un compilateur C17, la locale C.UTF-8, curl, sha256sum, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.
 
 ~~~sh
-git clone --recurse-submodules https://github.com/dmytroshytyi/uklean.git
+git clone https://github.com/dmytroshytyi/uklean.git
 cd uklean
+git submodule update --init --recursive --single-branch --depth=1 --jobs=4
 sh scripts/lean.sh
 export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 make
@@ -19,11 +20,7 @@ build/uklean --trace < exemples/transitivite.txt > build/Transitivite.lean
 lean build/Transitivite.lean
 ~~~
 
-Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes d'installation et de configuration du chemin sont facultatives. Pour un dépôt déjà cloné, lancer simplement la commande suivante.
-
-~~~sh
-git submodule update --init --recursive
-~~~
+Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes d'installation et de configuration du chemin sont facultatives. Pour un dépôt déjà cloné, reprendre à la commande git submodule update. Elle limite l’historique téléchargé et conserve les versions enregistrées dans le projet. Si la connexion est interrompue, relancer cette même commande.
 
 ## Lire un exemple
 

@@ -15,9 +15,17 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/Atelier.html#prose)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/1236b647c689e2edeed877745d5bdee2369c211b/demo/Atelier.html#libre)
 
-Enter a problem in Ukrainian or edit an example from the menu. uklean identifies operations from the words and the relationships between quantities. The analysis runs in the browser without a language model.
+Enter or paste Ukrainian text in “Custom text”. The Lean 4 code appears after a short pause. Analysis runs in the browser without a language model. Ordinary prose requires no translations.
+
+> Кіт спить. Я читаю книжку.
+
+Using VESUM, uklean suggests two relations, “кіт — спати” and “я — читати — книжка”. Lean verifies that joining the segments restores the exact text and reports a word count of `5`. The truth of the statements remains open.
+
+Select “Analyse text” to read a passage without performing arithmetic. Running this module in Lean Playground sends the full text to the service. For private material, use `make atelier`.
+
+For an arithmetic example, select “The wind of the stars”.
 
 > Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
 

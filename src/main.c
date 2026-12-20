@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "dag.h"
+#include "libre.h"
 #include "prose.h"
 #include "calcul.h"
 #include "lexique.h"
@@ -185,6 +186,7 @@ static void usage(FILE *flux)
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
           "  uklean semantique [--auto] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
+          "  uklean texte < original.txt\n"
           "  uklean miroir [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -195,13 +197,14 @@ int main(int argc, char **argv)
     bool trace = false;
     bool dernier = false, auto_traduire = false;
     const char *regles = NULL;
+    bool libre = argc == 2 && !strcmp(argv[1], "texte");
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
     if (argc == 2 && !strcmp(argv[1], "--help")) {
         usage(stdout);
         return 0;
     }
-    for (int i = mode_graphe || recit ? 2 : 1; i < argc; ++i) {
+    for (int i = mode_graphe || recit || libre ? 2 : 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)
             trace = true;
         else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
@@ -230,7 +233,15 @@ int main(int argc, char **argv)
         return 5;
     }
     int code;
-    if (recit) {
+    if (libre) {
+        char original[65537];
+        size_t n = fread(original, 1, sizeof original, stdin);
+        code = ferror(stdin) ? 5 : compiler_texte(t.sortie, original, n);
+        if (code == 2)
+            fputs("Texte UTF-8 non vide attendu, au plus 16 000 unités UTF-16.\n", stderr);
+        if (!code) code = verifier(t.sortie);
+        if (!code) code = publier(t.sortie);
+    } else if (recit) {
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {

@@ -116,6 +116,7 @@ static int produit(Lecture *l, unsigned profondeur)
     while (a >= 0) {
         char signe;
         if (prendre(l, "*") || prendre(l, fois[l->langue]) ||
+            (l->langue == UK && prendre(l, "на")) ||
             (l->langue == EN && prendre(l, "multiplied by")))
             signe = '*';
         else if (prendre(l, "/") || prendre(l, sur[l->langue]) ||
@@ -159,6 +160,9 @@ static const Cadre cadres[] = {
     {UK, "до", "додай", '+', false}, {UK, "до", "додати", '+', false},
     {UK, "від", "відніми", '-', false}, {UK, "від", "відняти", '-', false},
     {UK, "додай", "до", '+', true}, {UK, "відніми", "від", '-', true},
+    {UK, "додайте", "до", '+', true}, {UK, "додати", "до", '+', true},
+    {UK, "додай", "і", '+', false}, {UK, "додайте", "і", '+', false},
+    {UK, "додати", "і", '+', false},
     {UK, "помнож", "на", '*', false}, {UK, "поділи", "на", '/', false},
     {UK, "сума", "і", '+', false}, {UK, "суму", "і", '+', false},
     {UK, "різниця", "і", '-', false}, {UK, "різницю", "і", '-', false},
@@ -172,33 +176,48 @@ static const Cadre cadres[] = {
     {EN, "the sum of", "and", '+', false}, {EN, "the product of", "and", '*', false}
 };
 
+/* La formule de politesse peut précéder la consigne ou suivre le verbe. */
+static void politesse(Lecture *l)
+{
+    if (l->langue == UK && (prendre(l, ", будь ласка") || prendre(l, "будь ласка")))
+        prendre(l, ",");
+}
+
 static int phrase(Lecture *l)
 {
     static const char *const debuts[LANGUES][18] = {
-        [UK] = {"скільки буде , якщо", "скільки буде якщо", "скільки буде",
-                "скільки дорівнює", "чому дорівнює", "обчисли", "обчисліть",
+        [UK] = {"скільки дорівнює", "скільки", "чому дорівнює", "обчисли", "обчисліть",
                 "знайди", "яка", "який", "визнач", "визначте", "порахуй", "порахуйте", "знайдіть", NULL},
         [FR] = {"combien font", "combien vaut", "combien fait", "calcule",
                 "quelle est", "quel est", NULL},
         [EN] = {"what is", "how much is", "calculate", "find", NULL}
     };
-    if (l->langue == UK && prendre(l, "будь ласка"))
-        prendre(l, ",");
-    for (unsigned i = 0; debuts[l->langue][i]; ++i)
-        if (prendre(l, debuts[l->langue][i]))
-            break;
-    if (l->langue == UK && prendre(l, ",") && !prendre(l, "будь ласка ,"))
-        return -1;
+    politesse(l);
+    if (l->langue == UK && (prendre(l, "скільки буде") || prendre(l, "що буде") ||
+                            prendre(l, "скільки вийде") || prendre(l, "що вийде"))) {
+        if (!prendre(l, ", якщо"))
+            prendre(l, "якщо");
+    } else {
+        for (unsigned i = 0; debuts[l->langue][i]; ++i)
+            if (prendre(l, debuts[l->langue][i]))
+                break;
+    }
+    politesse(l);
     for (size_t i = 0; i < sizeof cadres / sizeof *cadres; ++i) {
         const Cadre *c = &cadres[i];
         Lecture essai = *l;
         if (l->langue != c->langue || !prendre(&essai, c->debut))
             continue;
+        politesse(&essai);
         bool paire = !strcmp(c->lien, "і");
-        bool genitif = paire && !prendre(&essai, "чисел");
+        /* « Додай два і три » emploie les cardinaux, « сума двох і трьох »
+           le génitif. */
+        bool ajout = !strcmp(c->debut, "додай") || !strcmp(c->debut, "додайте") ||
+                     !strcmp(c->debut, "додати");
+        bool genitif = paire && !ajout && !prendre(&essai, "чисел");
         unsigned debut = l->e->n;
         int a = nombre(&essai, genitif || !strcmp(c->debut, "до") || !strcmp(c->debut, "від"));
-        if (!prendre(&essai, c->lien) && !(paire && prendre(&essai, "та"))) {
+        if (!prendre(&essai, c->lien) && !(paire && (prendre(&essai, "та") || prendre(&essai, "й")))) {
             l->e->n = debut;
             continue;
         }
@@ -215,7 +234,12 @@ int analyser_calcul(const char *texte, unsigned langue, Expression *e)
     *e = (Expression){0};
     int racine = phrase(&l);
     static const char *const egalite[] = {"дорівнює", "égale", "equals"};
-    if (prendre(&l, "=") || prendre(&l, egalite[langue])) {
+    /* Un signe égal terminal demande le résultat. Toute valeur qui suit
+       le signe reste une affirmation à vérifier. */
+    bool signe = prendre(&l, "=");
+    if (signe && langue == UK && !*l.suite && racine >= 0 && e->noeuds[racine].operation)
+        return 0;
+    if (signe || prendre(&l, egalite[langue])) {
         e->affirmation = true;
         if (!nombre_cardinal(l.suite, langue, &e->annonce)) {
             static const char *const datifs[] = {

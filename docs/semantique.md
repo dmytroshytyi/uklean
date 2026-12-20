@@ -5,6 +5,33 @@ Dans « Ще п’ять. » et « Ще сім. », le nombre change. Un rédact
 
 Le mode `semantique` traite les questions arithmétiques, les problèmes en plusieurs phrases et les récits de comptage. Le fichier [recits.tsv](../regles/recits.tsv) donne le sens des actions et les exemples. Le programme C17 construit les patrons, vérifie les trois lectures et prépare les preuves. Lean 4 vérifie le module avant sa publication.
 
+## Vérifier un texte libre
+
+```sh
+printf '%s' 'Кіт спить. Я читаю книжку.' | build/uklean texte > build/Texte.lean
+lean build/Texte.lean
+```
+
+Le mode `texte` reçoit le texte seul en UTF-8. Il conserve aussi les mots inconnus.
+Dans Lean, `Texte.original` contient la saisie échappée. La fonction `ajouter`
+regroupe les caractères par nature. Le théorème `intact` démontre par induction
+que la séparation est réversible. Le théorème `restitution` applique ce résultat
+à l’original. La commande `#eval` recompte les mots et compare ce nombre à celui
+du lecteur C. Elle affiche ici 5. Les chiffres restent dans le texte sans entrer
+dans ce décompte. Un trait d’union ou une apostrophe peut relier deux lettres.
+
+Le lexique VESUM fournit jusqu’à 128 formes distinctes avec une analyse possible
+par forme. Les verbes ont priorité dans cette liste en cas d’homonymie avec un
+nom. Les propositions simples suivent le patron sujet, négation facultative,
+verbe et complément facultatif. Une question reste sans assertion. Chaque lecture
+de phrase est une proposition paramétrée par une relation `r`. Aucun axiome ne
+l’affirme. Une phrase complexe conserve son texte et ses entrées lexicales.
+
+Le champ accepte 16 000 unités UTF-16. Au-delà, le programme demande un texte
+plus court. Le plafond de 64 propositions concerne les annotations seules.
+La segmentation par lettres est une convention de comptage. Les langues sans
+espaces peuvent demander un découpage linguistique différent.
+
 ## Essayer
 
 Après le [premier lancement](../README.md), exécuter depuis la racine du dépôt.
@@ -25,7 +52,7 @@ build/uklean semantique < exemples/recits/lots.txt > build/Lots.lean
 | [Livres](../exemples/recits/livres.txt) | Six étapes à partir de 5, avec un pas de 3 | 5 + 8 + 11 + 14 + 17 + 20 = 75 |
 | [Lots](../exemples/recits/lots.txt) | Trois lots cités, sans prolongement | 5 + 9 + 7 = 21 |
 
-La [démonstration publiée](../demo/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. L’exemple des neuf phrases est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue dans l’entrée arrête le traitement.
+La [démonstration publiée](../demo/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. L’exemple des neuf phrases est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue interrompt la lecture stricte de ce récit.
 
 ## Du texte à la preuve
 

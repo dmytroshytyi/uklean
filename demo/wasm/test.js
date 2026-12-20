@@ -14,6 +14,7 @@ const compiler = runInNewContext(moteur + "\ncompilerRecit", {
 });
 
 async function tester() {
+  await require("./texte.js")(compiler);
   await require("./inventaire.js")(compiler);
   await require("./prose.js")(compiler);
   for (const nom of ["poeme", "livres", "lots", "calcul", "pommes", "partage"]) {

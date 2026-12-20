@@ -54,6 +54,7 @@ int main(int argc, char **argv)
 #include "scenario.c"
 #include "numeraux.h"
 #include "prose.h"
+#include "libre.h"
 
 /* Le navigateur dispose uniquement des lectures du domaine validées ci-dessus. */
 static struct Morpho { const Scenario *scenario; } index_local;
@@ -83,7 +84,7 @@ size_t morpho_count(const Morpho *d, const char *forme, const char *lemme, const
 int verifier(FILE *f) { (void)f; return 5; }
 int publier(FILE *f) { (void)f; return 5; }
 
-static char entree[524288], sortie[65536];
+static char entree[524288], sortie[524288];
 char *saisie(void) { return entree; }
 char *source(void) { return sortie; }
 size_t capacite(void) { return sizeof entree; }
@@ -129,7 +130,9 @@ int generer_source(size_t n, int dernier, int suggestions)
     if (s.entree && s.sortie) {
         /* S'arrêter après la génération et avant toute vérification Lean. */
         index_local.scenario = &s;
-        if (suggestions == 3) {
+        if (suggestions == 4) {
+            code = compiler_texte(s.sortie, entree, n);
+        } else if (suggestions == 3) {
             Ligne formule;
             code = extraire_prose(entree, n, &formule);
             if (!code)

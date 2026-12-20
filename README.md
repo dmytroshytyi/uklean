@@ -15,9 +15,17 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/Atelier.html#prose)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/1236b647c689e2edeed877745d5bdee2369c211b/demo/Atelier.html#libre)
 
-Saisir un problème en ukrainien ou modifier un exemple du menu. uklean déduit les opérations des mots et des relations entre les quantités. L’analyse se déroule dans le navigateur sans modèle de langue.
+Dans « Texte libre », saisir ou coller un texte ukrainien. Le code Lean 4 apparaît après une courte pause. Le navigateur analyse le texte sans modèle de langue. La prose ordinaire se lit sans traduction.
+
+> Кіт спить. Я читаю книжку.
+
+À partir de VESUM, uklean propose deux relations, « кіт — спати » et « я — читати — книжка ». Lean vérifie que le découpage permet de restituer le texte exact et affiche le nombre de mots `5`. La vérité des phrases reste à établir.
+
+Choisir « Analyser le texte » pour lire un passage sans calcul. Exécuter ce module dans Lean Playground transmet tout le texte au service. Pour un texte confidentiel, utiliser `make atelier`.
+
+Pour essayer un calcul, choisir « Le vent des étoiles ».
 
 > Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
 

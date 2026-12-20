@@ -181,3 +181,12 @@ printf '%s\n' 'У Марка було 6 олівців, а в Інни 2. Мар
     "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
 grep -Fxq '#eval (6 + 2 - 3 + 3 : Int)' "$tmp/module"
 printf 'Lecture automatique de la prose vérifiée.\n'
+
+# Le texte original reste une chaîne même s'il ressemble à une commande.
+printf '%s\n' 'Кіт спить. Я читаю книжку.' '" #eval 888' |
+    "$programme" texte > "$tmp/module" 2> "$tmp/log"
+grep -Fq 'theorem restitution ' "$tmp/module"
+grep -Fq 'r "кіт" "спати" none' "$tmp/module"
+grep -Fq '("читаю", "читати", "v")' "$tmp/module"
+test "$(grep -c '^#eval' "$tmp/module")" = 1
+printf 'Lecture du texte libre vérifiée.\n'

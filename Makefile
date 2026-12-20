@@ -58,11 +58,14 @@ all: $(OUT)/uklean
 build/noms.tsv: scripts/noms.py build/dict_corp_vis.txt | build
 	python3 scripts/noms.py
 
+build/lemmes.tsv: scripts/lemmes.py scripts/noms.py scripts/verbes.py build/dict_corp_vis.txt | build
+	python3 -B scripts/lemmes.py
+
 FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) | $(OUT) build/noms.tsv
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

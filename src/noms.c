@@ -5,60 +5,82 @@
 
 /* Le terminal et le navigateur consultent le même index TSV trié, sans
    construire une seconde table de plusieurs centaines de milliers d'entrées. */
-static char *index_noms;
-static size_t taille;
+typedef struct {
+    char *donnees;
+    size_t taille;
+    const char *chemin, *empreinte;
+} Index;
+
+static Index noms = {
+    NULL, 24945154, "build/noms.tsv",
+    "8c5fefe7a0fa9ab1e111932d7041050a009d2b3335d63fad6e0c68ccd46d4c51"
+};
+static Index verbes = {
+    NULL, 45671577, "build/lemmes.tsv",
+    "ed8682a104af97f4078265c8cf92061d05c44ed865fba354c6fb3c428e19a073"
+};
 
 #ifdef __wasm__
-char *reserver_noms(size_t octets)
+char *reserver_noms(size_t octets, int verbal)
 {
-    if (!octets || octets > 32000000 || index_noms)
+    Index *d = verbal ? &verbes : &noms;
+    if (octets != d->taille || d->donnees)
         return NULL;
-    index_noms = calloc(octets + 1, 1);
-    taille = octets;
-    return index_noms;
+    d->donnees = calloc(octets + 1, 1);
+    return d->donnees;
 }
 #else
 #include "empreinte.h"
 #include <stdio.h>
 
-static bool charger(void)
+static bool charger(Index *d)
 {
-    FILE *f = fopen("build/noms.tsv", "rb");
+    FILE *f = fopen(d->chemin, "rb");
     if (!f) {
-        perror("Index des noms absent. Lancer make");
+        perror(d->chemin);
         return false;
     }
-    const size_t n = 24945154;
+    const size_t n = d->taille;
     char *donnees = calloc(n + 1, 1);
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
     bool ok = donnees && ctx && fread(donnees, 1, n, f) == n && fgetc(f) == EOF &&
         !ferror(f) && EVP_DigestInit_ex(ctx, EVP_sha256(), NULL) &&
         EVP_DigestUpdate(ctx, donnees, n) &&
-        !verifier_empreinte(ctx, "8c5fefe7a0fa9ab1e111932d7041050a009d2b3335d63fad6e0c68ccd46d4c51");
+        !verifier_empreinte(ctx, d->empreinte);
     EVP_MD_CTX_free(ctx);
     fclose(f);
     if (!ok) {
         free(donnees);
-        fputs("Index des noms invalide. Relancer make -B build/noms.tsv.\n", stderr);
+        fprintf(stderr, "Index invalide. Relancer make -B %s.\n", d->chemin);
         return false;
     }
-    index_noms = donnees;
-    taille = n;
+    d->donnees = donnees;
     return true;
 }
 #endif
 
+static bool disponible(Index *d)
+{
+#ifdef __wasm__
+    return d->donnees != NULL;
+#else
+    return d->donnees || charger(d);
+#endif
+}
+
+bool lexique_texte(void)
+{
+    return disponible(&noms) && disponible(&verbes);
+}
+
 bool nom_vesum(const char *forme, char role, char lemme[64])
 {
-#ifndef __wasm__
-    if (!index_noms && !charger())
-        return false;
-#endif
+    Index *d = role == 'v' ? &verbes : &noms;
     size_t n = strlen(forme);
-    if (!index_noms || !n || n >= 64)
+    if (!n || n >= 64 || !disponible(d))
         return false;
     /* Chercher la première ligne dont la forme est au moins égale au mot. */
-    const char *debut = index_noms, *fin = index_noms + taille;
+    const char *debut = d->donnees, *fin = debut + d->taille;
     while (debut < fin) {
         const char *milieu = debut + (fin - debut) / 2;
         while (milieu > debut && milieu[-1] != '\n')

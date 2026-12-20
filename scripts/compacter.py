@@ -7,6 +7,9 @@ from pathlib import Path
 EMPREINTE = "8c5fefe7a0fa9ab1e111932d7041050a009d2b3335d63fad6e0c68ccd46d4c51"
 
 
+VERBES = "ed8682a104af97f4078265c8cf92061d05c44ed865fba354c6fb3c428e19a073"
+
+
 def ajouter(bloc, reference, mot):
     # Ne conserver que le nombre d’octets à retirer et la fin à ajouter.
     commun = 0
@@ -20,10 +23,10 @@ def ajouter(bloc, reference, mot):
     bloc.extend(mot[commun:].replace(b"'", b"\x7f"))
 
 
-def compacter(chemin=Path("build/noms.tsv")):
+def compacter(chemin=Path("build/noms.tsv"), somme=EMPREINTE):
     donnees = chemin.read_bytes()
-    if hashlib.sha256(donnees).hexdigest() != EMPREINTE:
-        raise SystemExit("Index des noms incorrect. Relancer python3 scripts/noms.py.")
+    if hashlib.sha256(donnees).hexdigest() != somme:
+        raise SystemExit(f"Index {chemin} incorrect. Relancer make -B {chemin}.")
     bloc = bytearray()
     precedente = b""
     for ligne in donnees.splitlines():

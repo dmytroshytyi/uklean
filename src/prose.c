@@ -28,7 +28,7 @@ typedef struct {
 typedef struct {
     Donnee faits[PHRASES];
     unsigned n;
-    char objet[64], acteur[64];
+    char objet[64], acteur[64], autre[64];
     bool total, ecart, partage, reste, avant, groupe, chacun, comparaison, calcul, manger;
     unsigned question, fin_question;
 } Lecture;
@@ -85,7 +85,8 @@ static int decouper(Texte *t, const char *s, size_t n)
             return 3;
         s += lu;
         n -= lu;
-        if (c == 0x2019 || c == 0x02bc) c = 39;
+        if (c == 0x2019 || c == 0x2018 || c == 0x02bc) c = 39;
+        if (c == 0x00a0 || c == 0x202f || c == 0x2009) c = ' ';
         bool nombre = c >= '0' && c <= '9';
         if (nombre || iswalpha((wint_t)c) || c == 39) {
             if (debut)
@@ -99,14 +100,21 @@ static int decouper(Texte *t, const char *s, size_t n)
             k += longueur;
             continue;
         }
-        if (chiffre && (c == ',' || c == '.') && n && *s >= '0' && *s <= '9')
+        /* « 1 234 » est un seul entier. Une plage ou une décimale ne
+           fournit jamais deux stocks à additionner. */
+        if (chiffre && c == ' ' && n >= 3 && t->texte + k - t->mots[t->n - 1] == 1 &&
+            s[0] >= '0' && s[0] <= '9' && s[1] >= '0' && s[1] <= '9' &&
+            s[2] >= '0' && s[2] <= '9')
+            continue;
+        if (chiffre && wcschr(L",.…–—", c) && n && *s >= '0' && *s <= '9')
             return 3;
+        if (c == L'–' && n && *s >= '0' && *s <= '9') return 3;
         if (!debut) t->texte[k++] = 0;
         debut = true;
         chiffre = false;
-        if (iswspace((wint_t)c) || wcschr(L"«»“”\"…", c)) continue;
-        if (!wcschr(L".?!,;:—–", c)) return 3;
-        t->mots[t->n++] = wcschr(L".?!;", c) ? "." : ",";
+        if (iswspace((wint_t)c) || wcschr(L"«»“”\"", c)) continue;
+        if (!wcschr(L".?!…？,;:—–", c)) return 3;
+        t->mots[t->n++] = wcschr(L".?!…？;", c) ? "." : ",";
     }
     t->texte[k] = 0;
     return t->n ? 0 : 2;
@@ -191,7 +199,8 @@ static int question(const Texte *t, Lecture *r)
     r->question = t->n;
     for (unsigned i = 0; i < t->n; ++i) {
         const char *s = mot(t, i);
-        if (est(s, "не немає ні або чи десь майже близько приблизно щонайменше щонайбільше кілька декілька комусь хтось невідомо половина половину третину решту відсотків відсотки"))
+        if (est(s, "не немає ні або чи десь майже близько приблизно щонайменше щонайбільше кілька декілька комусь хтось невідомо половина половину третину решту відсотків відсотки") ||
+            est(s, "можливо може мабуть напевно понад орієнтовно зо приблизний приблизна приблизну"))
             return 3;
         if (est(s, "скільки наскільки") || (r->question == t->n &&
             (verbe(s) == '?' || est(s, "яка який яке знайди визнач порахуй обчисли обчисліть")))) {
@@ -220,10 +229,19 @@ static int question(const Texte *t, Lecture *r)
         if (est(s, "першому першій другому другій")) r->groupe = true;
         if (i == r->question || est(s, ", у в на ще вже їх ним них неї нього усіх всіх решта обох стільки саме тільки тепер більше менше")) continue;
         char nom[64];
-        if (prenom(t, i, nom)) {
-            if (*r->acteur && strcmp(r->acteur, nom)) return 3;
-            strcpy(r->acteur, nom);
-        } else if (!*r->objet && !verbe(s) && !repere_temps(s) && pluriel(s, nom))
+        /* Dans « у Маші й Василя », la préposition régit les deux génitifs. */
+        bool lien = *r->acteur && est(mot(t, i-1), "й і та");
+        if ((lien && nom_vesum(s, 'p', nom)) || prenom(t, i, nom)) {
+            if (!*r->acteur)
+                strcpy(r->acteur, nom);
+            else if (strcmp(r->acteur, nom) && !*r->autre && (lien || r->ecart ||
+                     (est(mot(t, i-1), "у в") && est(mot(t, i-2), "й і та"))))
+                strcpy(r->autre, nom);
+            else
+                return 3;
+        } else if (lien)
+            return 3;
+        else if (!*r->objet && !verbe(s) && !repere_temps(s) && pluriel(s, nom))
             strcpy(r->objet, nom);
         else if (repere_temps(s)) return 3;
     }
@@ -254,6 +272,12 @@ static int relever(const Texte *t, Lecture *r)
             if (*s >= '0' && *s <= '9') return 3;
             ++i;
             continue;
+        }
+        if (i && *s >= '0' && *s <= '9') {
+            unsigned j = i;
+            while (j && !strcmp(mot(t, j-1), ",")) --j;
+            const char *precedent = mot(t, j-1);
+            if (*precedent >= '0' && *precedent <= '9') return 3;
         }
         if (repere_temps(mot(t, i+n)) ||
             (appartient_question(r, i) && est(s, "одній одному"))) {
@@ -433,8 +457,22 @@ static int transfert(const Lecture *r, Ligne *l)
     return 0;
 }
 
-static int construire(const Lecture *r, Ligne *l)
+static int construire(Lecture *r, Ligne *l)
 {
+    /* Une question portant sur deux personnes couvre le stock entier
+       seulement si les faits nomment ces deux personnes et elles seules. */
+    if (*r->autre) {
+        bool premier = false, second = false;
+        for (unsigned i = 0; i < r->n; ++i) {
+            const char *nom = r->faits[i].acteur;
+            if (!strcmp(nom, r->acteur)) premier = true;
+            else if (!strcmp(nom, r->autre)) second = true;
+            else return 3;
+        }
+        if (!premier || !second) return 3;
+        *r->acteur = 0;
+        if (!r->ecart) r->total = true;
+    }
     for (unsigned i = 0; i < r->n; ++i)
         if (r->faits[i].transfert && r->faits[i].destinataire && r->n > 2)
             return transfert(r, l);
@@ -512,9 +550,41 @@ static int construire(const Lecture *r, Ligne *l)
     return 0;
 }
 
+/* Une salutation seule ne décrit aucun stock. Le calcul qui suit doit être
+   entièrement reconnu par la même grammaire que la question sans salutation. */
+static bool calcul_apres_salutation(const char *texte, size_t taille, Ligne *formule)
+{
+    if (taille >= LONGUEUR || memchr(texte, 0, taille)) return false;
+    char copie[LONGUEUR];
+    memcpy(copie, texte, taille);
+    copie[taille] = 0;
+    char *suite = strpbrk(copie, "!.,");
+    if (!suite) return false;
+    *suite++ = 0;
+    Ligne salutation, demande;
+    if (normaliser_calcul(copie, &salutation) ||
+        (strcmp(salutation.texte, "добрий день") && strcmp(salutation.texte, "вітаю") &&
+         strcmp(salutation.texte, "привіт") && strcmp(salutation.texte, "добрий вечір")))
+        return false;
+    suite += strspn(suite, "!. \r\n\t");
+    char *fin = suite + strlen(suite);
+    while (fin > suite && (fin[-1] == '\n' || fin[-1] == '\r')) *--fin = 0;
+    if (normaliser_calcul(suite, &demande)) return false;
+    const char prefixe[] = "скільки буде ";
+    if (strncmp(demande.texte, prefixe, sizeof prefixe - 1)) return false;
+    const char *expression = demande.texte + sizeof prefixe - 1;
+    Expression e;
+    int resultat;
+    if (analyser_calcul(expression, UK, &e) || e.affirmation || evaluer_calcul(&e, &resultat))
+        return false;
+    strcpy(formule->texte, expression);
+    return true;
+}
+
 int extraire_prose(const char *texte, size_t taille, Ligne *formule)
 {
     if (!texte || !taille || !formule) return 2;
+    if (calcul_apres_salutation(texte, taille, formule)) return 0;
     Texte *t = calloc(1, sizeof *t);
     if (!t) return 5;
     Lecture r = {0};

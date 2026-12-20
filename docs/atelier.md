@@ -5,9 +5,34 @@ L’atelier montre comment une saisie devient un programme Lean 4 puis un résul
 On peut modifier les exemples, écrire un nouveau récit de comptage ou comparer
 deux traductions. L’ukrainien reste la langue de référence.
 
+## Saisir un texte quelconque
+
+Choisir « Texte libre » ou ouvrir `Atelier.html#libre`. Saisir par exemple
+« Кіт спить. Я читаю книжку. ». Dans la page autonome, le code apparaît
+après une courte pause. Le bouton « Produire le code Lean 4 » lance aussi
+la lecture. Revenir au texte libre après un exemple restaure le brouillon
+tant que la page reste ouverte.
+
+L’atelier essaie d’abord les règles de calcul. En l’absence de calcul reconnu,
+la lecture du texte intégral conserve les mots, les espaces et la ponctuation.
+Le bouton « Analyser le texte » sélectionne directement cette lecture, même si
+un calcul a été refusé. Il fonctionne sans traduction. Le résultat est alors
+le nombre de mots. Il ne répond à aucune question arithmétique.
+
+| Entrée | Lecture possible dans Lean |
+| --- | --- |
+| Кіт спить. | `r "кіт" "спати" none` |
+| Я читаю книжку. | `r "я" "читати" (some "книжка")` |
+| Les deux phrases ensemble | `#eval` affiche 5 |
+
+Le tableau des relations suggère un sujet, un verbe et parfois un complément.
+La rubrique « Mots trouvés dans VESUM » reste utile pour les phrases plus longues.
+Lean vérifie que la recomposition des segments restitue le texte du champ.
+La vérité des deux phrases reste une question distincte.
+
 ## Poser une question
 
-Dans la liste des exemples, choisir « Calcul direct » ou « Texte libre guidé ».
+Dans la liste des exemples, choisir « Calcul direct » ou « Texte libre ».
 Saisir une seule des questions du tableau. Cliquer sur « Produire le code Lean 4 ».
 Les nombres et les opérations peuvent changer.
 
@@ -117,7 +142,7 @@ lance Lean avant de publier le module sur la sortie standard. La valeur de
 
 ## Décrire une progression
 
-1. Choisir « Texte libre guidé ». Saisir les cinq phrases suivantes.
+1. Choisir « Texte libre ». Saisir les cinq phrases suivantes.
 2. Ouvrir « Vérifier le français et l’anglais ». Les traductions proposées sont modifiables. Une correction manuelle désactive les suggestions.
 3. Choisir « Produire le code Lean 4 ». Lire la source ou la télécharger. Le bouton `#eval` affiche les deux dernières commandes du module.
 4. Choisir « Exécuter dans Lean Playground ». Attendre la fin de la vérification, puis ouvrir « All Messages » dans le volet de droite. Si le navigateur limite les cadres intégrés, utiliser le lien qui ouvre l’éditeur dans un nouvel onglet.
@@ -146,14 +171,15 @@ signalée. Elle est affichée uniquement si l’empreinte du code complet corres
 
 | Étape | Page publique | Serveur local |
 | --- | --- | --- |
-| Analyse | Compilateur C17 traduit en WebAssembly. Les formes du lexique embarqué sont vérifiées avec VESUM avant la construction. | Compilateur C17 et export complet de VESUM 6.8.6 à chaque requête |
+| Analyse | Compilateur C17 traduit en WebAssembly. Les formes du lexique embarqué sont vérifiées avec VESUM avant la construction. | Compilateur C17 et données contrôlées de VESUM 6.8.6 |
 | Génération | Le navigateur produit une source à vérifier. | uklean vérifie les théorèmes avant de rendre le code. |
 | Exécution | Le bouton envoie le code généré à [Lean Playground](https://live.lean-lang.org/) pour Lean 4.37.1. Le service affiche ses propres diagnostics. | Le serveur reconstruit le module et exécute Lean 4.37.1 sur la machine. |
 
 La page publique prépare le code sans connexion à Lean Playground. Le bouton
 d’exécution demande l’ouverture du service externe avec le code dans l’URL.
-Les phrases saisies restent dans la page. Les nombres et les identifiants
-des concepts figurent dans le code communiqué. Pour un travail confidentiel,
+Un calcul transmet notamment les nombres et les identifiants des concepts.
+**En mode texte, le code envoyé contient tout le texte saisi.** Le bouton
+porte alors la mention « Envoyer le texte à Lean Playground ». Pour un travail confidentiel,
 utiliser la version locale. Une génération réussie dans le navigateur ne
 garantit pas le succès de la preuve. Toujours lire les diagnostics de Lean.
 
@@ -190,6 +216,14 @@ contrôle les analyses dans VESUM, puis compile le module WebAssembly. Elle
 compare les sources produites pour les sept exemples au résultat natif,
 réexécute les évaluations et met à jour [Atelier.html](../demo/Atelier.html).
 
-Le module embarque les contraintes du projet et l’index des noms extrait de VESUM. Le navigateur décompresse cet index une seule fois avec `DecompressionStream`. Les conditions
+Le module embarque les contraintes du projet et deux index extraits de VESUM.
+Le navigateur décompresse les noms au premier appel et les verbes à la première
+lecture du texte intégral avec `DecompressionStream`. Les conditions
 de [VESUM](vesum.md) et les [mentions des bibliothèques liées](../demo/wasm/LICENCES.txt)
 sont fournies avec les sources.
+
+Pour vérifier le champ de saisie avec un navigateur tactile simulé, lancer
+`python3 tests/saisie.py` avec Playwright pour Python et Chromium installés.
+La variable facultative `CHROMIUM` indique le chemin du navigateur. Le test
+saisit du texte libre, change de langue et d’exemple, vérifie les résultats
+dans Lean et contrôle l’absence de requête externe pendant l’analyse.

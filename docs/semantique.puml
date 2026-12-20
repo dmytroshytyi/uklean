@@ -26,6 +26,16 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Lecture de la prose en C17\nVESUM, quantités et actions] as prose
 [Expression arithmétique] as calcul
 [Choix manuel facultatif] as choix
+[Génération du module Lean en C17] as code
+[Lecture intégrale en C17\nTexte original et segments] as brut
+[Index VESUM\nNoms et verbes] as index
+[Propositions et lemmes\nLectures possibles] as hypotheses
+uk --> brut : choix du lecteur
+prose --> brut : sans calcul reconnu
+brut --> hypotheses
+index --> hypotheses
+brut --> code : texte échappé
+hypotheses --> code
 uk --> lecture
 lecture --> recit : phrase reconnue
 lecture --> prose : tournure inconnue
@@ -63,11 +73,10 @@ source -down-> modele
 cf -[hidden]right- modele
 modele -[hidden]right- ce
 
-[Génération du module Lean en C17] as code
 cf --> code
 modele -down-> code
 ce --> code
-[**Lean 4**\nPreuve du résultat\net des conditions de retrait] as lean
+[**Lean 4**\nCalcul ou restitution du texte\net contrôle du nombre de mots] as lean
 code -down-> lean
 [Publication du module vérifié] as sortie
 lean -down-> sortie

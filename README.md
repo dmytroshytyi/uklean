@@ -10,8 +10,8 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 
 [Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
 
-1. uklean - арифметична частина.
-2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
+1. uklean prend en charge la partie arithmétique.
+2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
 ## Architecture
 

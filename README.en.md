@@ -10,8 +10,8 @@ The first examples use natural numbers. They combine addition, six comparison re
 
 [Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
 
-1. uklean - арифметична частина.
-2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
+1. uklean handles the arithmetic.
+2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
 ## Architecture
 

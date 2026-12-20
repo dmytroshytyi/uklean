@@ -7,9 +7,10 @@ OUT ?= build
 COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
 
 .PHONY: test
-test: $(OUT)/test-dag $(OUT)/test-morpho
+test: $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
+	$(OUT)/test-miroir
 
 $(OUT):
 	mkdir -p $@
@@ -26,3 +27,6 @@ vesum:
 
 test-vesum: $(OUT)/test-morpho
 	$(OUT)/test-morpho build/dict_corp_vis.txt
+
+$(OUT)/test-miroir: tests/test_miroir.c src/miroir.c src/miroir.h src/entete.h | $(OUT)
+	$(COMPILE)

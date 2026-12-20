@@ -1,0 +1,204 @@
+/* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "entete.h"
+#include "miroir.h"
+
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { SOMMETS = 128, RELATIONS = 256, OCTETS = 96 };
+
+typedef struct {
+    int source, cible;
+    char type[OCTETS + 1];
+} Relation;
+
+typedef struct {
+    int n, m;
+    char nom[SOMMETS][OCTETS + 1];
+    Relation lien[RELATIONS];
+    bool visite[SOMMETS];
+    int ordre[SOMMETS], rang[SOMMETS];
+    int termines, groupes;
+} Graphe;
+
+/* Alphabet fermé. Une valeur ne peut ni quitter une chaîne Lean ni
+   changer le sens de lecture du code. Les entrées sont déjà découpées. */
+static bool mot_valide(const char *texte)
+{
+    size_t n = strlen(texte);
+    if (!n || n > OCTETS) return false;
+    const unsigned char *p = (const unsigned char *)texte;
+    while (*p) {
+        unsigned c = *p++;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+            (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '\'')
+            continue;
+        if (c == 0xe2 && p[0] == 0x80 && p[1] == 0x99) {
+            p += 2;  /* Apostrophe typographique. */
+            continue;
+        }
+        if (*p < 0x80 || *p > 0xbf) return false;
+        unsigned d = *p++;
+        if ((c == 0xd0 || c == 0xd1) || (c == 0xd2 && (d == 0x90 || d == 0x91)) ||
+            (c == 0xc3 && d != 0x97 && d != 0xb7) ||
+            (c == 0xc5 && (d == 0x92 || d == 0x93 || d == 0xb8)) ||
+            (c == 0xca && d == 0xbc))
+            continue;
+        return false;
+    }
+    return true;
+}
+
+static int sommet(Graphe *g, const char *nom)
+{
+    for (int i = 0; i < g->n; ++i)
+        if (!strcmp(g->nom[i], nom)) return i;
+    if (g->n == SOMMETS) return -1;
+    strcpy(g->nom[g->n], nom);
+    return g->n++;
+}
+
+static bool ajouter(Graphe *g, char *ligne)
+{
+    char *type = strchr(ligne, '\t');
+    if (!type || g->m == RELATIONS) return false;
+    *type++ = 0;
+    char *cible = strchr(type, '\t');
+    if (!cible) return false;
+    *cible++ = 0;
+    if (!mot_valide(ligne) || !mot_valide(type) || !mot_valide(cible))
+        return false;
+    Relation *r = &g->lien[g->m];
+    r->source = sommet(g, ligne);
+    r->cible = sommet(g, cible);
+    if (r->source < 0 || r->cible < 0) return false;
+    strcpy(r->type, type);
+    ++g->m;
+    return true;
+}
+
+static bool lire(Graphe *g, FILE *entree)
+{
+    char ligne[3 * OCTETS + 4];
+    size_t n = 0;
+    bool debut = true;
+    int c;
+    while ((c = fgetc(entree)) != EOF) {
+        if (c == '\n') {
+            if (n && ligne[n - 1] == '\r') --n;
+            ligne[n] = 0;
+            if (!(debut && !strcmp(ligne, ENTETE_TEXTE)) && !ajouter(g, ligne))
+                return false;
+            debut = false;
+            n = 0;
+        } else {
+            if (!c || n == sizeof ligne - 1) return false;
+            ligne[n++] = (char)c;
+        }
+    }
+    ligne[n] = 0;
+    if (ferror(entree) || (n && !ajouter(g, ligne))) return false;
+    return g->m > 0;
+}
+
+/* Premier parcours de Kosaraju. Inscrire chaque mot après ses voisins. */
+static void explorer(Graphe *g, int i)
+{
+    g->visite[i] = true;
+    for (int k = 0; k < g->m; ++k) {
+        const Relation *r = &g->lien[k];
+        if (r->source == i && !g->visite[r->cible]) explorer(g, r->cible);
+    }
+    g->ordre[g->termines++] = i;
+}
+
+/* Second parcours. Remonter les flèches entre les mots encore libres. */
+static void grouper(Graphe *g, int i)
+{
+    g->rang[i] = g->groupes;
+    for (int k = 0; k < g->m; ++k) {
+        const Relation *r = &g->lien[k];
+        if (r->cible == i && g->rang[r->source] < 0) grouper(g, r->source);
+    }
+}
+
+static void condenser(Graphe *g)
+{
+    for (int i = 0; i < g->n; ++i) {
+        g->rang[i] = -1;
+        if (!g->visite[i]) explorer(g, i);
+    }
+    for (int k = g->n - 1; k >= 0; --k) {
+        int i = g->ordre[k];
+        if (g->rang[i] < 0) {
+            grouper(g, i);
+            ++g->groupes;
+        }
+    }
+}
+
+static bool exporter(const Graphe *g, FILE *sortie)
+{
+    fputs(ENTETE_LEAN "import Std\n\nnamespace Miroir\n\n"
+          "-- Chaque mot conserve son nom et reçoit un numéro de composante.\n"
+          "def sommets : List (String × Nat) := [\n", sortie);
+    for (int i = 0; i < g->n; ++i)
+        fprintf(sortie, "  (\"%s\", %d)%s\n", g->nom[i], g->rang[i],
+                i + 1 < g->n ? "," : "");
+    fputs("]\n\ndef relations : List (String × String × String) := [\n", sortie);
+    for (int k = 0; k < g->m; ++k) {
+        const Relation *r = &g->lien[k];
+        fprintf(sortie, "  (\"%s\", \"%s\", \"%s\")%s\n",
+                g->nom[r->source], r->type, g->nom[r->cible],
+                k + 1 < g->m ? "," : "");
+    }
+    fputs("]\n\n-- Seuls les liens entre composantes figurent dans ce graphe.\n"
+          "def arcs : List (Nat × Nat) := [", sortie);
+    bool vu[SOMMETS][SOMMETS] = {0};
+    bool premier = true;
+    for (int k = 0; k < g->m; ++k) {
+        int a = g->rang[g->lien[k].source], b = g->rang[g->lien[k].cible];
+        if (a > b) return false;
+        if (a == b || vu[a][b]) continue;
+        fprintf(sortie, "%s\n  (%d, %d)", premier ? "" : ",", a, b);
+        premier = false;
+        vu[a][b] = true;
+    }
+    fputs("\n]\n\n"
+          "set_option maxRecDepth 4096 in\n"
+          "theorem ordre : arcs.all (fun e => decide (e.1 < e.2)) = true := by decide\n\n"
+          "-- Un chemin contient au moins un arc.\n"
+          "inductive Chemin : Nat → Nat → Prop where\n"
+          "  | arc {i j : Nat} : (i, j) ∈ arcs → Chemin i j\n"
+          "  | suite {i j k : Nat} : Chemin i j → Chemin j k → Chemin i k\n\n"
+          "theorem croissant {i j : Nat} (h : Chemin i j) : i < j := by\n"
+          "  induction h with\n"
+          "  | arc h => exact of_decide_eq_true (List.all_eq_true.mp ordre _ h)\n"
+          "  | suite _ _ a b => exact Nat.lt_trans a b\n\n"
+          "theorem acyclique (i : Nat) : ¬ Chemin i i := by\n"
+          "  intro h\n"
+          "  exact Nat.lt_irrefl i (croissant h)\n\nend Miroir\n", sortie);
+    return !ferror(sortie) && fflush(sortie) == 0;
+}
+
+int miroir(FILE *entree, FILE *sortie)
+{
+    if (!entree || !sortie || entree == sortie) return 1;
+    Graphe *g = calloc(1, sizeof *g);
+    if (!g) {
+        fputs("Mémoire insuffisante pour le graphe.\n", stderr);
+        return 1;
+    }
+    int statut = 1;
+    if (!lire(g, entree)) {
+        fprintf(stderr, "Graphe absent, illisible ou hors limites à la ligne %d.\n",
+                g->m + 1);
+    } else {
+        condenser(g);
+        if (exporter(g, sortie)) statut = 0;
+        else fputs("Échec de la production du graphe Lean.\n", stderr);
+    }
+    free(g);
+    return statut;
+}

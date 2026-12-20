@@ -8,7 +8,7 @@
 
 Перші приклади стосуються натуральних чисел. У них поєднано додавання, шість відношень порівняння та імплікації.
 
-[Демонстрація «Арифметика вечора»](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
+[Демонстрація «Арифметика вечора»](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 
 1. uklean - арифметична частина.
 2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
@@ -93,6 +93,7 @@ make sanitizers
 - [Етапи опрацювання речення та межі доведення](docs/conformite.md)
 - [Архітектура в нотації UML та настанови щодо внесення змін](docs/architecture.md)
 - [Семантичні правила та доведення для задач на лічбу](docs/semantique.md)
+- [Відтворення демонстрації з нуля](docs/demonstration.md)
 - [Граматика, обмеження та діагностичні повідомлення](docs/grammaire.md)
 - [Конденсація лексичного графа](docs/miroir.md)
 - [Дані та ліцензія ВЕСУМ](docs/vesum.md)

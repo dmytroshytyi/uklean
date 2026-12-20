@@ -8,7 +8,7 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
-[Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
+[Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
@@ -93,6 +93,7 @@ Two additional tests are available. The `make test-tagtext` command compares the
 - [How the compiler processes a sentence and what the proof covers](docs/conformite.md)
 - [UML architecture and guide to making changes](docs/architecture.md)
 - [Semantic rules and proofs for counting problems](docs/semantique.md)
+- [Reproduce the demo from scratch](docs/demonstration.md)
 - [Grammar, limits and diagnostics](docs/grammaire.md)
 - [Lexical graph condensation](docs/miroir.md)
 - [VESUM data and licence](docs/vesum.md)

@@ -1,10 +1,79 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # uklean
 
-Compilateur de phrases mathématiques contrôlées en ukrainien, français et anglais vers Lean 4.
+uklean vérifie une même proposition mathématique écrite en ukrainien, en français et en anglais. Le compilateur C17 lit les trois phrases, compare leur structure et demande à Lean 4 de démontrer la proposition. Il écrit le module Lean sur la sortie standard après validation.
 
-Pour récupérer les quatre sous-modules à la révision retenue, exécuter la commande suivante.
+Le domaine comprend les entiers naturels, l'addition, six comparaisons et les implications. Chaque construction autorisée a une traduction explicite. Le compilateur refuse le texte libre, les mots sans définition et les hypothèses pour lesquelles il ne trouve aucun témoin.
+
+## Premier essai
+
+Sous Linux x86_64, prévoir Git, GNU Make, un compilateur C17, la locale C.UTF-8, curl, sha256sum, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.
+
+~~~sh
+git clone --recurse-submodules https://github.com/dmytroshytyi/uklean.git
+cd uklean
+sh scripts/lean.sh
+export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
+make
+build/uklean --trace < exemples/transitivite.txt > build/Transitivite.lean
+lean build/Transitivite.lean
+~~~
+
+Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes d'installation et de configuration du chemin sont facultatives. Pour un dépôt déjà cloné, lancer simplement la commande suivante.
 
 ~~~sh
 git submodule update --init --recursive
 ~~~
+
+## Lire un exemple
+
+L'entrée contient trois lignes dans l'ordre UK, FR, EN. Chaque phrase se termine par un point. Le fichier peut commencer par l'en-tête fourni dans les exemples.
+
+~~~text
+Число x плюс число 1 більше від числа x.
+Le nombre x plus le nombre 1 est supérieur au nombre x.
+The number x is less than the number 1 plus the number x.
+~~~
+
+Les deux premières phrases donnent « x + 1 > x ». La troisième donne « x < 1 + x ». Le comparateur autorise l'inversion des arguments avec inversion de la relation, ainsi que l'échange des termes d'une somme. Lean vérifie ensuite l'équivalence et le théorème pour toute valeur naturelle de x.
+
+Remplacer 1 par 2 dans la seule phrase française conserve une proposition vraie. Cette modification change pourtant le calcul demandé. uklean la refuse avant d'appeler Lean.
+
+## Utiliser le dictionnaire
+
+Le lexique intégré suffit aux exemples. L'option suivante vérifie aussi le lemme et les traits grammaticaux dans l'export complet de VESUM. L'installation nécessite bzip2. Consulter les [conditions relatives aux données](docs/vesum.md) avant utilisation.
+
+~~~sh
+make vesum
+build/uklean --vesum build/dict_corp_vis.txt < exemples/egalite.txt > build/Egalite.lean
+make test-vesum
+~~~
+
+## Examiner un cycle lexical
+
+~~~sh
+build/uklean miroir < exemples/cycle.tsv > build/Miroir.lean
+~~~
+
+La commande conserve les noms et les relations, regroupe les mots reliés dans les deux sens et démontre l'absence de cycle entre les groupes. Cette analyse est indépendante des preuves arithmétiques.
+
+## Tester
+
+~~~sh
+make test
+make verification
+make sanitizers
+~~~
+
+La première commande teste les modules C. La deuxième ajoute Lean et les essais de bout en bout. La troisième recompile avec AddressSanitizer et UndefinedBehaviorSanitizer.
+
+## Architecture
+
+![Composants et dépendances du compilateur](docs/architecture.svg)
+
+- [Architecture UML et guide de modification](docs/architecture.md)
+- [Grammaire, limites et diagnostics](docs/grammaire.md)
+- [Condensation du graphe lexical](docs/miroir.md)
+- [Données et licence de VESUM](docs/vesum.md)
+- [Vérifications et conditions de déploiement](docs/validation.md)
+- [Dépendances et licences tierces](docs/dependances.md)

@@ -18,6 +18,13 @@ int vesum_valide(const Morpho *m);
  * Chaque trait demandé doit être présent en entier. Exemple : "noun:n:v_dav". */
 size_t morpho_count(const Morpho *m, const char *form, const char *lemma, const char *tags);
 
+/* Énumère les analyses retenues par traits, à partir de l'indice zéro.
+ * Avec traits à NULL, toutes les analyses sont retenues. Les deux sorties
+ * distinctes désignent des chaînes valides jusqu'à morpho_free. Une absence
+ * ou une erreur donne zéro et remet les sorties fournies à NULL. */
+int morpho_candidat(const Morpho *m, const char *forme, const char *traits,
+                    size_t index, const char **lemme, const char **etiquettes);
+
 void morpho_free(Morpho *m);
 
 #endif

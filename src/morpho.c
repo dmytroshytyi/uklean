@@ -236,17 +236,44 @@ static int matches(const char *actual, const char *wanted)
     return 1;
 }
 
+static const Analysis *analyses(const Morpho *m, const char *forme, const char *traits)
+{
+    if (!m || !forme || (traits && !valid_tags(traits)))
+        return NULL;
+    const Form *entree = lookup(m, forme);
+    return entree ? entree->head : NULL;
+}
+
 size_t morpho_count(const Morpho *m, const char *form, const char *lemma, const char *tags)
 {
-    if (!m || !form || (tags && !valid_tags(tags)))
-        return 0;
-    const Form *entry = lookup(m, form);
-    if (!entry)
-        return 0;
     size_t count = 0;
-    for (const Analysis *a = entry->head; a; a = a->next) {
+    for (const Analysis *a = analyses(m, form, tags); a; a = a->next) {
         if ((!lemma || strcmp(a->lemma, lemma) == 0) && (!tags || matches(a->tags, tags)))
             ++count;
     }
     return count;
+}
+
+int morpho_candidat(const Morpho *m, const char *forme, const char *traits,
+                    size_t index, const char **lemme, const char **etiquettes)
+{
+    if (lemme)
+        *lemme = NULL;
+    if (etiquettes)
+        *etiquettes = NULL;
+    if (!lemme || !etiquettes || lemme == etiquettes)
+        return 0;
+
+    /* Ne décompter que les analyses compatibles avec la demande. */
+    for (const Analysis *a = analyses(m, forme, traits); a; a = a->next) {
+        if (traits && !matches(a->tags, traits))
+            continue;
+        if (index == 0) {
+            *lemme = a->lemma;
+            *etiquettes = a->tags;
+            return 1;
+        }
+        --index;
+    }
+    return 0;
 }

@@ -8,26 +8,24 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
-**[Démonstration interactive. Saisie, code et exécution Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html)**
+## Démonstrations
 
-[У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#partage)
-
-uklean produit `#eval (3 + 5 : Nat)`. Lean 4 renvoie `8`. Remplacer la question par « Скільки яблук у Василя? » pour obtenir `5`. La question peut aussi précéder les faits et les nombres peuvent s’écrire en lettres.
-
-Pour conserver un texte libre, ouvrir « Formulation libre et choix de l’opération ». Vérifier les nombres repérés, puis choisir une opération ou saisir une expression. Dans ce mode, la personne qui confirme l’expression choisit son interprétation mathématique. Lean vérifie le calcul.
-
-Essayer [« Скільки буде 1 + 1? »](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#calcul) ou [le problème des pommes](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#pommes). L’atelier accepte aussi un paragraphe en ukrainien.
-
-> У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
-
-uklean produit `#eval (2 + 3 - 1 : Int)`. Lean 4 vérifie chaque retrait et renvoie `4`. La page propose des traductions française et anglaise. Pour un contrôle indépendant, saisir ses propres traductions.
-
-Dans le navigateur, choisir « Exécuter dans Lean Playground » puis ouvrir « All Messages ». La commande `make atelier` permet une exécution locale.
-
-[Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
+### 1. [L’arithmétique du soir](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/ArithmetiqueDuSoir.html)
 
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
+
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/Atelier.html#prose)
+
+Saisir un problème en ukrainien ou modifier un exemple du menu. uklean déduit les opérations des mots et des relations entre les quantités. L’analyse se déroule dans le navigateur sans modèle de langue.
+
+> Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
+
+Le compilateur produit `#eval (25 + 6 : Nat)`. Lean 4 renvoie `31`. Remplacer « приніс ще » par « забрав » puis choisir « Produire le code Lean 4 ». Le calcul devient `25 - 6` et le résultat vaut `19`.
+
+Dans le menu « Macha et Vassyl », la question « У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього? » donne `8`. Une question sur les seules pommes de Vassyl donne `5`.
+
+Choisir « Exécuter dans Lean Playground » puis ouvrir « All Messages ». La commande `make atelier` permet une exécution locale. Lean vérifie le calcul. Comparer la formule avec l’énoncé, surtout en présence de traductions automatiques. Si une donnée manque, préciser le récit ou saisir une expression à la main.
 
 ## Architecture
 
@@ -41,7 +39,7 @@ Le compilateur écrit le module vérifié sur la sortie standard. Un mot hors du
 
 ## Premier essai
 
-Sous Linux x86_64, prévoir Git, GNU Make, Python 3, un compilateur C17, la locale C.UTF-8, les en-têtes OpenSSL 3 (libssl-dev sous Debian), curl, sha256sum, bzip2, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.
+Sous Linux x86_64, prévoir Git, GNU Make 4.3+, Python 3, un compilateur C17, la locale C.UTF-8, les en-têtes OpenSSL 3 (libssl-dev sous Debian), curl, sha256sum, bzip2, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.
 
 La compilation des phrases exige [VESUM 6.8.6](docs/vesum.md). Ses données sont soumises à la licence CC BY-NC-SA 4.0. Vérifier les droits nécessaires avant tout usage commercial.
 

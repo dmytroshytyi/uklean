@@ -39,7 +39,7 @@ static void repondre(int fd, const char *statut, const char *texte, bool html)
     int taille = snprintf(entete, sizeof entete,
         "HTTP/1.1 %s\r\nContent-Type: %s; charset=utf-8\r\nContent-Length: %zu\r\n"
         "Cache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n"
-        "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; "
+        "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; "
         "style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; "
         "base-uri 'none'; form-action 'none'\r\n\r\n",
         statut, html ? "text/html" : "text/plain", n);
@@ -109,9 +109,12 @@ fin:
     return code;
 }
 
-static bool deux_nombres(const char *s)
+/* Une question donne un entier signé. Un récit donne deux effectifs naturels. */
+static bool sortie_valide(const char *s, bool question)
 {
-    for (unsigned i = 0; i < 2; ++i) {
+    if (question && *s == '-') ++s;
+    unsigned lignes = question ? 1 : 2;
+    for (unsigned i = 0; i < lignes; ++i) {
         size_t n = strspn(s, "0123456789");
         if (!n || s[n] != '\n') return false;
         s += n + 1;
@@ -119,23 +122,25 @@ static bool deux_nombres(const char *s)
     return !*s;
 }
 
-/* Même en mode exécution, seul le récit est transmis par le navigateur.
-   Le serveur reconstruit toujours le module vérifié et les deux évaluations. */
-static void traiter(int fd, const char *recit, bool executer)
+/* Seul le compilateur produit le code Lean. Les questions contiennent déjà
+   leur évaluation. Pour les récits, ajouter les deux décomptes. */
+static void traiter(int fd, const char *texte, bool executer)
 {
     char source[MODULE + sizeof cible], resultat[MODULE + 1];
-    int code = lancer(false, recit, source);
+    int code = lancer(false, texte, source);
     if (code) {
         repondre(fd, code == 5 ? "500 Internal Server Error" : "422 Unprocessable Content",
                  *source ? source : "Compilation interrompue. Vérifier uklean et Lean.\n", false);
         return;
     }
-    strcat(source, strstr(source, "theorem cible_possible ") ? cible : calcul);
+    bool question = strstr(source, "\n#eval ") != NULL;
+    if (!question)
+        strcat(source, strstr(source, "theorem cible_possible ") ? cible : calcul);
     if (!executer) {
         repondre(fd, "200 OK", source, false);
         return;
     }
-    if (lancer(true, source, resultat) || !deux_nombres(resultat)) {
+    if (lancer(true, source, resultat) || !sortie_valide(resultat, question)) {
         repondre(fd, "500 Internal Server Error", "Lean n’a pas pu exécuter le module.\n", false);
         return;
     }

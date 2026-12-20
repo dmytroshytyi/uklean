@@ -17,12 +17,20 @@ static bool lettre(wchar_t c)
                   L"АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ", c);
 }
 
-int normaliser(const char *texte, Ligne *ligne)
+static bool operateur(wchar_t c)
+{
+    return c == '+' || c == '-' || c == '*' || c == '/' || c == '=' ||
+           c == '(' || c == ')' || c == ',';
+}
+
+static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
 {
     if (!texte || !ligne)
         return 2;
     Ligne resultat = {0};
     size_t reste = strlen(texte), fin = 0, debut = 0;
+    /* Réserver la fin de chaîne et, dans un récit, le point final. */
+    const size_t limite = sizeof resultat.texte - (calcul ? 1u : 2u);
     mbstate_t lecture = {0}, ecriture = {0};
     bool espace = false, point = false, liaison = false, nombre = false;
     while (reste) {
@@ -41,16 +49,32 @@ int normaliser(const char *texte, Ligne *ligne)
         }
         if (point)
             return 2;
-        if (c == '.') {
+        if (c == '.' || (calcul && c == '?')) {
             if (!fin || liaison)
                 return 2;
             point = true;
             continue;
         }
-        if (espace) {
+        if (calcul && c == L'×')
+            c = '*';
+        if (calcul && c == L'−')
+            c = '-';
+        if (calcul && c == L'÷')
+            c = '/';
+        bool symbole = calcul && operateur(c);
+        if (espace || (symbole && fin)) {
+            if (fin == limite)
+                return 2;
             resultat.texte[fin++] = ' ';
             debut = fin;
             espace = false;
+        }
+        if (symbole) {
+            if (liaison || fin == limite)
+                return 2;
+            resultat.texte[fin++] = (char)c;
+            espace = true;
+            continue;
         }
 
         if (c == 0x2019 || c == 0x02bc)
@@ -75,26 +99,64 @@ int normaliser(const char *texte, Ligne *ligne)
 
         char octets[MB_LEN_MAX];
         size_t taille = wcrtomb(octets, c, &ecriture);
-        /* Réserver deux octets pour le point et la fin de chaîne. */
-        if (taille == (size_t)-1 || fin + taille > sizeof resultat.texte - 2)
+        if (taille == (size_t)-1 || fin + taille > limite)
             return 2;
         memcpy(resultat.texte + fin, octets, taille);
         fin += taille;
     }
-    if (!point)
+    if (!fin || liaison || (!calcul && !point))
         return 2;
-    resultat.texte[fin] = '.';
+    if (!calcul)
+        resultat.texte[fin] = '.';
     *ligne = resultat;
     return 0;
 }
 
-int lire_recit(FILE *entree, Recit *r)
+int normaliser(const char *texte, Ligne *ligne)
+{
+    return normaliser_ligne(texte, ligne, false);
+}
+
+int normaliser_calcul(const char *texte, Ligne *ligne)
+{
+    return normaliser_ligne(texte, ligne, true);
+}
+
+/* Comparer des mots entiers, sans reconnaître un préfixe de mot. */
+static bool commence(const char *texte, const char *const debuts[])
+{
+    for (size_t i = 0; debuts[i]; ++i) {
+        size_t n = strlen(debuts[i]);
+        if (!strncmp(texte, debuts[i], n) && (!texte[n] || texte[n] == ' '))
+            return true;
+    }
+    return false;
+}
+
+static void choisir_mode(const char *texte, Recit *r)
+{
+    static const char *const problemes[] = {
+        "у мене", "в мене", "я маю", "я мав", "я мала", "на столі", NULL
+    };
+    static const char *const calculs[] = {
+        "скільки буде", "скільки дорівнює", "обчисли", "обчисліть", "чому дорівнює",
+        "до", "від", "додай", "відніми", "помнож", "поділи", "знайди", "яка", "який",
+        "сума", "різниця", "добуток", "частка",
+        "нуль", "один", "два", "три", "чотири", "п'ять", "шість", "сім", "вісім",
+        "дев'ять", "десять", NULL
+    };
+    r->probleme = commence(texte, problemes);
+    r->calcul = (*texte >= '0' && *texte <= '9') || *texte == '(' || commence(texte, calculs);
+}
+
+static int lire_blocs(FILE *entree, Recit *r, bool original)
 {
     if (!entree || !r)
         return 2;
     Ligne lignes[LANGUES * PHRASES];
+    const unsigned blocs = original ? 1 : LANGUES;
     unsigned total = 0, numero = 0;
-    r->n = 0;
+    *r = (Recit){0};
     for (;;) {
         char texte[LIGNE + 1];
         size_t taille = 0;
@@ -116,21 +178,58 @@ int lire_recit(FILE *entree, Recit *r)
         texte[taille] = 0;
         if (numero == 1 && !strcmp(texte, ENTETE_TEXTE))
             continue;
-        if (total == LANGUES * PHRASES || normaliser(texte, &lignes[total])) {
-            fprintf(stderr, "Ligne %u invalide ou limite de %d phrases par langue dépassée.\n",
-                    numero, PHRASES);
-            return 2;
-        }
-        ++total;
+        /* Pour le texte libre, découper aussi un paragraphe en phrases.
+           En mode trilingue, conserver les lignes fournies pour l'alignement. */
+        char *phrase = texte;
+        do {
+            char *suite = NULL;
+            if (original) {
+                char *fin = strpbrk(phrase, ".?");
+                if (fin && (fin[1] == ' ' || fin[1] == '\t')) {
+                    fin[1] = 0;
+                    suite = fin + 2;
+                    suite += strspn(suite, " \t");
+                }
+            }
+            if (!total && !normaliser_calcul(phrase, &lignes[0]))
+                choisir_mode(lignes[0].texte, r);
+            if (r->calcul && total == blocs) {
+                fputs("Un calcul exige une seule ligne par langue.\n", stderr);
+                return 2;
+            }
+            if (total == blocs * PHRASES ||
+                normaliser_ligne(phrase, &lignes[total], r->calcul || r->probleme)) {
+                fprintf(stderr, "Ligne %u invalide ou limite de %d phrases par langue dépassée.\n",
+                        numero, PHRASES);
+                return 2;
+            }
+            ++total;
+            phrase = suite;
+        } while (phrase && *phrase);
     }
-    if (!total || total % LANGUES) {
-        fputs("Trois blocs de même taille attendus dans l'ordre UK, FR, EN.\n", stderr);
+    if (!total || total % blocs) {
+        fputs(original ? "Bloc ukrainien vide.\n" :
+              "Trois blocs de même taille attendus dans l'ordre UK, FR, EN.\n", stderr);
         return 2;
     }
-    r->n = total / LANGUES;
-    for (unsigned langue = 0; langue < LANGUES; ++langue)
+    if (r->probleme && total / blocs < 2) {
+        fputs("Un problème exige au moins deux lignes par langue.\n", stderr);
+        return 2;
+    }
+    r->n = total / blocs;
+    for (unsigned langue = 0; langue < blocs; ++langue)
         memcpy(r->phrases[langue], lignes + langue * r->n, r->n * sizeof(Ligne));
     return 0;
+}
+
+int lire_recit(FILE *entree, Recit *r)
+{
+    return lire_blocs(entree, r, false);
+}
+
+int lire_original(FILE *entree, Recit *r)
+{
+    return lire_blocs(entree, r, true);
 }
 
 int verifier_mots(const Recit *r, const char *chemin, bool trace,
@@ -173,7 +272,8 @@ int verifier_mots(const Recit *r, const char *chemin, bool trace,
     int code = 0;
     for (size_t i = 0; i < total && !code; ++i) {
         const char *mot = formes[i];
-        if (mot[0] >= '0' && mot[0] <= '9')
+        if ((mot[0] >= '0' && mot[0] <= '9') ||
+            ((r->calcul || r->probleme) && !mot[1] && operateur((unsigned char)mot[0])))
             continue;
         size_t lectures = morpho_count(dico, mot, NULL, NULL);
         if (trace)

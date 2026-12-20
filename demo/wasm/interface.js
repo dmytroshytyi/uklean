@@ -1,7 +1,9 @@
 // Author : Dmytro Shytyi , date 20:12:2026
 // La génération produit une source Lean à vérifier séparément.
-async function compilerRecit(texte, dernier = false) {
-  const binaire = Uint8Array.from(atob("__MODULE_WASM__"), c => c.charCodeAt(0));
+let moduleAtelier;
+async function compilerRecit(texte, dernier = false, suggestions = false) {
+  // Réutiliser la compilation. Chaque demande reçoit sa propre mémoire.
+  moduleAtelier ??= WebAssembly.compile(Uint8Array.from(atob("__MODULE_WASM__"), c => c.charCodeAt(0)));
   const decodeur = new TextDecoder("utf-8", {fatal: true});
   let api, diagnostic = "";
   const systeme = {
@@ -25,14 +27,14 @@ async function compilerRecit(texte, dernier = false) {
       return 0;
     }
   };
-  const {instance} = await WebAssembly.instantiate(binaire, {wasi_snapshot_preview1: systeme});
+  const instance = await WebAssembly.instantiate(await moduleAtelier, {wasi_snapshot_preview1: systeme});
   api = instance.exports;
   api._initialize();
   const donnees = new TextEncoder().encode(texte);
   if (!donnees.length || donnees.length > api.capacite())
     throw Object.assign(new Error("Le récit est vide ou trop long."), {code: 2});
   new Uint8Array(api.memory.buffer, api.saisie(), donnees.length).set(donnees);
-  const code = api.generer_source(donnees.length, dernier ? 1 : 0);
+  const code = api.generer_source(donnees.length, dernier ? 1 : 0, suggestions ? 1 : 0);
   diagnostic += decodeur.decode();
   diagnostic = diagnostic.replace("Forme absente de VESUM", "Forme absente du lexique embarqué");
   if (code)

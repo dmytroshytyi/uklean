@@ -140,3 +140,18 @@ sed -n 's/^ajout	/doublon	/p' "$regles" >> "$tmp/concurrence"
 refuser 3 --regles "$tmp/concurrence" < "$lots"
 grep -q 'Règles concurrentes' "$tmp/log"
 printf 'Récits vérifiés, %s acceptations et %s refus attendus.\n' "$acceptes" "$refuses"
+
+# Le mode automatique prépare deux lectures, puis reprend le circuit trilingue.
+printf '%s\n' 'Скільки буде 1 + 1 .' |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -Fxq '#eval (1 + 1 : Nat)' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = 2
+printf '%s\n' 'У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?' |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -Fq 'theorem retrait_3' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = 4
+printf '%s\n' '1 + 1' | refuser 5 --auto --vesum "$tmp/absent"
+printf '%s\n' '1 + 1' 'Combien font 2 * 1 ?' 'What is 1 + 1?' | refuser 3
+printf '%s\n' 'Два плюс два дорівнює трьом.' | refuser 3 --auto
+printf '%s\n' '1+1. #eval 4' | refuser 2 --auto
+printf '%s\n' 'Calculs, retraits et refus vérifiés.'

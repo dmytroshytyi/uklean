@@ -16,24 +16,29 @@ skinparam ArrowColor black
 skinparam ArrowThickness 1
 skinparam ranksep 24
 
-title uklean   /   Du récit ukrainien à la preuve
+title uklean   /   De la phrase ukrainienne à la preuve
 
-[Règles TSV\nObjet et nombre paramétrables] as regles
-[Récit en trois blocs\nUkrainien, français, anglais] as recit
+[Grammaire en C17\nLexique et patrons TSV] as regles
+[Texte ukrainien] as uk
+[Traductions fournies\nou proposées par le compilateur] as traductions
+[Texte en trois blocs\nUkrainien, français, anglais] as recit
+uk --> recit
+uk ..> traductions : option
+traductions --> recit
 [**Analyse des trois blocs en C17**] as entrees
 regles --> entrees
 recit --> entrees
 
 [**Référence ukrainienne**\nVESUM 6.8.6\nFormes, lemmes et traits] as dico
-[**Événements ukrainiens**] as source
+[**Lecture ukrainienne**] as source
 dico -down-> source
 
-[Événements français] as fr
-[**Contrôle français**\nAccord avec l’ukrainien\nAction, objet et valeur] as cf
+[Lecture française] as fr
+[**Contrôle français**\nAccord avec l’ukrainien\nArbre, actions et objets] as cf
 fr -down-> cf
 
-[Événements anglais] as en
-[**Contrôle anglais**\nAccord avec l’ukrainien\nAction, objet et valeur] as ce
+[Lecture anglaise] as en
+[**Contrôle anglais**\nAccord avec l’ukrainien\nArbre, actions et objets] as ce
 en -down-> ce
 
 entrees --> dico
@@ -43,7 +48,7 @@ fr -[hidden]right- dico
 dico -[hidden]right- en
 source --> cf
 source --> ce
-[**Modèle du récit**\nLots ou progression\nPortée du décompte] as modele
+[**Modèle ukrainien**\nExpression, suite d’actions\nou progression de lots] as modele
 source -down-> modele
 cf -[hidden]right- modele
 modele -[hidden]right- ce
@@ -52,7 +57,7 @@ modele -[hidden]right- ce
 cf --> code
 modele -down-> code
 ce --> code
-[**Lean 4**\nPreuve du total et du décompte] as lean
+[**Lean 4**\nPreuve du résultat\net des conditions de retrait] as lean
 code -down-> lean
 [Publication du module vérifié] as sortie
 lean -down-> sortie

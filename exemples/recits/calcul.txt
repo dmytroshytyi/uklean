@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Скільки буде 1 + 1?
+Combien font 1 + 1 ?
+What is 1 + 1?

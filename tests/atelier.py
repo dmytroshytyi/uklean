@@ -19,6 +19,17 @@ def requete(chemin, statut, corps=None, origine="http://127.0.0.1:8765"):
         client.close()
 
 
+def verifier(nom, corps, attendu):
+    source = requete("/compiler", 200, corps)
+    resultat = requete("/executer", 200, corps)
+    controle = sp.check_output(["lean", "--stdin", "-DwarningAsError=true"],
+                               input=source, timeout=60)
+    if resultat != controle or resultat != attendu:
+        raise RuntimeError(f"Exécution différente du code affiché pour {nom}.")
+    print(nom, *resultat.decode().split())
+    return source
+
+
 with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
     try:
         if b"127.0.0.1:8765/" not in serveur.stderr.readline():
@@ -27,17 +38,29 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
             raise RuntimeError("La page locale diffère de la page distribuée.")
         for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n")):
             corps = Path(f"exemples/recits/{nom}.txt").read_bytes().split(b"\n", 1)[1]
-            source = requete("/compiler", 200, corps)
-            resultat = requete("/executer", 200, corps)
-            controle = sp.check_output(["lean", "--stdin", "-DwarningAsError=true"],
-                                       input=source, timeout=60)
-            if resultat != controle or resultat != attendu:
-                raise RuntimeError(f"Exécution différente du code affiché pour {nom}.")
-            print(nom, *resultat.decode().split())
+            verifier(nom, corps, attendu)
         requete("/compiler", 403, corps, "http://origine.invalid")
         requete("/compiler", 400, b"abc\0")
         requete("/executer", 422, b"#eval 42")
         requete("/executer", 422, corps.replace(b"21.", b"22."))
         requete("/executer", 422, corps.replace(b"9 more.", b"8 more."))
+
+        # L'atelier conserve l'unique évaluation produite pour une question.
+        addition = "Скільки буде 1 + 1 .\nCombien font 1 + 1 ?\nWhat is 1 + 1?\n"
+        lettres = "Скільки буде один плюс один?\nCombien font un plus un ?\nWhat is one plus one?\n"
+        difference = addition.replace("1 + 1", "1 - 3")
+        for nom, texte, attendu, evaluation in (
+            ("addition", addition, b"2\n", b"#eval (1 + 1 : Nat)"),
+            ("en lettres", lettres, b"2\n", b"#eval (1 + 1 : Nat)"),
+            ("soustraction", difference, b"-2\n", b"#eval (1 - 3 : Int)"),
+        ):
+            source = verifier(nom, texte.encode(), attendu)
+            if [ligne for ligne in source.splitlines() if ligne.startswith(b"#eval ")] != [evaluation]:
+                raise RuntimeError(f"Évaluation inattendue pour {nom}.")
+
+        # Deux traductions identiques ne peuvent remplacer la question ukrainienne.
+        desaccord = addition.replace("1 + 1 ?", "1 + 2 ?").replace("1 + 1?", "1 + 2?")
+        requete("/compiler", 422, desaccord.encode())
+        requete("/executer", 422, desaccord.encode())
     finally:
         serveur.terminate()

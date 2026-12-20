@@ -86,7 +86,7 @@ char *saisie(void) { return entree; }
 char *source(void) { return sortie; }
 size_t capacite(void) { return sizeof entree; }
 
-int generer_source(size_t n, int dernier)
+int generer_source(size_t n, int dernier, int suggestions)
 {
     if (!n || n > sizeof entree)
         return 2;
@@ -101,7 +101,7 @@ int generer_source(size_t n, int dernier)
     if (s.entree && s.sortie) {
         /* S'arrêter après la génération et avant toute vérification Lean. */
         index_local.scenario = &s;
-        code = executer(graphe, LEAN, &s, 0);
+        code = suggestions ? suggerer(s.entree, s.sortie, false) : executer(graphe, LEAN, &s, 0);
         index_local.scenario = NULL;
         liberer_regles(s.banque);
         if (!code && (fflush(s.sortie) || ferror(s.sortie)))

@@ -1,0 +1,421 @@
+<!-- Author : Dmytro Shytyi , date 20:12:2026 -->
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Арифметика вечора</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#000;background:#fff;font-family:Georgia,"Times New Roman",serif}
+main{width:min(1060px,91vw);margin:0 auto;padding:clamp(16px,5vh,58px) 0}
+header,footer,.boutons,.outils,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid;padding-bottom:12px}
+header,button,summary,a,footer,figcaption{font:14px/1.4 Arial,sans-serif}
+.outils{gap:22px}
+button,a,summary{background:none;color:inherit;cursor:pointer;border:none;padding:6px 0}
+button[aria-pressed=true],button:hover,a:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}
+button:disabled{visibility:hidden}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid;outline-offset:3px}
+#lecture{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:5%;padding:clamp(20px,5vh,58px) 0}
+h1{font-size:clamp(34px,4.2vw,53px);letter-spacing:-.042em;font-weight:400;line-height:1.08;margin:0 0 1.15em}
+#vers{font-size:clamp(21px,2.24vw,30px);line-height:1.4;min-height:6em;white-space:pre-line}
+#vers p{margin:0 0 1em}
+#vers p:last-child{margin:0}
+#vers em{font-size:1.5em}
+figure{margin:0}
+#nuit{background:#000;color:white;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:1;padding:8%;font:clamp(17px,2vw,23px)/1 monospace}
+#nuit span{display:grid;place-items:center}
+#nuit .toi{font:italic 1.25em/1 Georgia,serif;text-decoration:underline;text-underline-offset:3px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-variant-numeric:tabular-nums}
+#calcul{font-family:Georgia,serif;font-size:19px}
+footer{padding-top:14px;border-top:1px solid}
+.boutons{gap:24px}
+#etape{font:14px monospace;letter-spacing:1px}
+#suivant{background:#000;color:#fff;min-width:105px;padding:12px 18px}
+details{margin-top:24px;max-width:640px}
+details p{font-size:19px;line-height:1.5}
+#formule{font-size:clamp(20px,3vw,27px);letter-spacing:.02em}
+#lecture.entier{align-items:start}
+.entier #vers{font-size:21px}
+.entier figure{position:sticky;top:24px}
+@media(max-width:750px){
+ main{width:90vw;padding:15px 0 28px}
+ nav{width:100%;gap:8px}
+ header{flex-wrap:wrap;gap:7px;padding-bottom:6px}
+ .outils{width:100%}
+ header,button,a,summary,footer,figcaption{font-size:13px}
+ #lecture{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px 0}
+ h1{font-size:clamp(27px,7vw,34px);margin-bottom:16px}
+ article{width:100%}
+ #vers{font-size:clamp(18px,4.9vw,23px);min-height:6em}
+ figure{width:min(100%,39vh,390px)}
+ #nuit{font-size:clamp(13px,3.8vw,20px)}
+ figcaption{margin-top:7px}
+ #calcul{font-size:16px}
+ .entier figure{position:static;align-self:center}
+ .boutons{gap:12px}
+ #suivant{min-width:92px;padding:10px 12px}
+ footer{padding-top:10px}
+}
+@media print{header,footer,details,figure{display:none}#lecture{display:block}main{padding:0}#vers,.entier #vers{font-size:14pt}h1{font-size:26pt}}
+</style>
+<main>
+<header>
+<nav id="langues">
+<button lang="uk" data-lang="uk">Українська мова</button>
+<button lang="fr" data-lang="fr">La langue française</button>
+<button lang="en" data-lang="en">English language</button>
+</nav>
+<div class="outils"><button id="mode"></button><button id="preuve"></button></div>
+</header>
+<section id="lecture">
+<article><h1 id="titre"></h1><div id="vers" aria-live="polite"></div></article>
+<figure>
+<div id="nuit" aria-hidden="true"></div>
+<figcaption><span id="objet"></span><span id="calcul"></span></figcaption>
+</figure>
+</section>
+<footer><span id="etape"></span><div class="boutons">
+<button id="precedent"></button><button id="suivant"></button>
+</div></footer>
+<details id="maths">
+<summary id="resume"></summary>
+<p id="formule">1 + 3 + 5 + 7 + … + 19 = 10² = 100</p>
+<p id="note"></p>
+<a id="fichier" download="CentFenetres.lean"></a>
+</details>
+</main>
+<script type="text/plain" id="lean">-- Author : Dmytro Shytyi , date 20:12:2026
+/-
+Арифметика вечора
+
+У будинку навпроти
+вечір учився лічити.
+
+Засвітив одне вікно.
+Тоді ще три.
+Ще п’ять.
+Ще сім.
+
+Світло йшло вгору
+і щоразу повертало ліворуч,
+наче згадувало дорогу до тебе.
+
+Десять на десять.
+Я нарахував сто вікон.
+
+Ти підійшла до свого.
+
+Я полічив знову.
+
+Одне.
+
+
+L’arithmétique du soir
+
+Dans l’immeuble d’en face,
+le soir apprenait à compter.
+
+Il alluma une fenêtre.
+Puis trois de plus.
+Puis cinq.
+Puis sept.
+
+La lumière montait
+et tournait chaque fois à gauche,
+comme si elle se souvenait
+du chemin qui menait à toi.
+
+Dix rangées de dix.
+J’ai compté cent fenêtres.
+
+Tu t’es approchée de la tienne.
+
+J’ai recompté.
+
+Une seule.
+
+
+The Arithmetic of Dusk
+
+Across the street,
+evening was learning to count.
+
+It lit one window.
+Then three more.
+Five more.
+Seven more.
+
+The light climbed,
+always turning left,
+as if it remembered
+the way to you.
+
+Ten rows of ten.
+I counted a hundred windows.
+
+You came to yours.
+
+I counted again.
+
+One.
+
+Les trois formulations contrôlées de la règle du coin figurent dans Angle.txt.
+uklean produit les espaces Uklean et Miroir. La partie Fenetres étend cette
+règle par récurrence. Le dernier vers traduit le choix explicite d’une fenêtre.
+-/
+import Std
+
+namespace Uklean
+
+-- Les trois langues utilisent la même signature.
+set_option linter.unusedVariables false
+
+def hypothesesUK (x y z : Nat) : Prop := (x + 1 = y) ∧ (x + x = z)
+def conclusionUK (x y z : Nat) : Prop := (x + y = z + 1)
+
+def hypothesesFR (x y z : Nat) : Prop := (x + 1 = y) ∧ (x + x = z)
+def conclusionFR (x y z : Nat) : Prop := (x + y = z + 1)
+
+def hypothesesEN (x y z : Nat) : Prop := (y = x + 1) ∧ (z = x + x)
+def conclusionEN (x y z : Nat) : Prop := (z + 1 = y + x)
+
+theorem accord_hypotheses_FR (x y z : Nat) :
+    hypothesesUK x y z ↔ hypothesesFR x y z := by
+  unfold hypothesesUK hypothesesFR
+  first | rfl | omega
+
+theorem accord_conclusion_FR (x y z : Nat) :
+    conclusionUK x y z ↔ conclusionFR x y z := by
+  unfold conclusionUK conclusionFR
+  first | rfl | omega
+
+theorem accord_hypotheses_EN (x y z : Nat) :
+    hypothesesUK x y z ↔ hypothesesEN x y z := by
+  unfold hypothesesUK hypothesesEN
+  first | rfl | omega
+
+theorem accord_conclusion_EN (x y z : Nat) :
+    conclusionUK x y z ↔ conclusionEN x y z := by
+  unfold conclusionUK conclusionEN
+  first | rfl | omega
+
+-- Vérifier directement les hypothèses et la conclusion pour ce triplet.
+theorem cas_concret : hypothesesUK 0 1 0 ∧ conclusionUK 0 1 0 := by
+  unfold hypothesesUK conclusionUK
+  decide
+
+theorem temoin : ∃ x y z, hypothesesUK x y z :=
+  ⟨_, _, _, cas_concret.left⟩
+
+-- Le même triplet réfute la règle dont on a nié la conclusion.
+theorem contre_exemple : ¬ (∀ x y z, hypothesesUK x y z → ¬ conclusionUK x y z) := by
+  intro inverse
+  exact inverse _ _ _ cas_concret.left cas_concret.right
+
+-- Le cas concret ne suffit pas pour prouver la règle générale.
+theorem valide (x y z : Nat) : hypothesesUK x y z → conclusionUK x y z := by
+  unfold hypothesesUK conclusionUK
+  omega
+
+end Uklean
+namespace Miroir
+
+-- Chaque mot conserve son nom et reçoit un numéro de composante.
+def sommets : List (String × Nat) := [
+  ("якщо", 9),
+  ("число", 7),
+  ("плюс", 5),
+  ("дорівнювати", 3),
+  ("і", 1),
+  ("то", 0),
+  ("Implication", 10),
+  ("Nat", 8),
+  ("Nat_add", 6),
+  ("Eq", 4),
+  ("And", 2)
+]
+
+def relations : List (String × String × String) := [
+  ("якщо", "prémisse", "Implication"),
+  ("число", "type", "Nat"),
+  ("плюс", "opération", "Nat_add"),
+  ("дорівнювати", "comparaison", "Eq"),
+  ("і", "connecteur", "And"),
+  ("то", "conclusion", "Implication")
+]
+
+-- Seuls les liens entre composantes figurent dans ce graphe.
+def arcs : List (Nat × Nat) := [
+  (9, 10),
+  (7, 8),
+  (5, 6),
+  (3, 4),
+  (1, 2),
+  (0, 10)
+]
+
+set_option maxRecDepth 4096 in
+theorem ordre : arcs.all (fun e => decide (e.1 < e.2)) = true := by decide
+
+-- Un chemin contient au moins un arc.
+inductive Chemin : Nat → Nat → Prop where
+  | arc {i j : Nat} : (i, j) ∈ arcs → Chemin i j
+  | suite {i j k : Nat} : Chemin i j → Chemin j k → Chemin i k
+
+theorem croissant {i j : Nat} (h : Chemin i j) : i < j := by
+  induction h with
+  | arc h => exact of_decide_eq_true (List.all_eq_true.mp ordre _ h)
+  | suite _ _ a b => exact Nat.lt_trans a b
+
+theorem acyclique (i : Nat) : ¬ Chemin i i := by
+  intro h
+  exact Nat.lt_irrefl i (croissant h)
+
+def lemmes : List String := ["якщо", "число", "плюс", "дорівнювати", "і", "то"]
+
+def projeter (r : String × String × String) : Option (Nat × Nat) := do
+  let a ← sommets.lookup r.1
+  let b ← sommets.lookup r.2.2
+  return (a, b)
+
+-- Vérifier les noms, les liens, les arcs et les groupes non triviaux.
+theorem certificat :
+    (sommets.map Prod.fst).Nodup ∧
+    lemmes.all (fun l => (sommets.lookup l).isSome) = true ∧
+    relations.all (fun r => (projeter r).isSome) = true ∧
+    ((relations.filterMap projeter).filter fun e => e.1 != e.2).eraseDups = arcs ∧
+    sommets.all (fun a => sommets.all fun b =>
+      a.1 == b.1 || a.2 != b.2 || relations.contains (a.1, "inverse", b.1)) = true := by decide
+
+end Miroir
+
+namespace Fenetres
+
+-- Chaque agrandissement ajoute un nombre impair de fenêtres.
+def lumieres : Nat → Nat
+  | 0 => 0
+  | n + 1 => lumieres n + (n + n + 1)
+
+-- Un côté de n fenêtres et un côté de n + 1 comptent le coin une seule fois.
+theorem angle (n : Nat) : n + (n + 1) = n + n + 1 :=
+  Uklean.valide n (n + 1) (n + n) ⟨rfl, rfl⟩
+
+-- La somme des n premiers nombres impairs est le carré de n.
+theorem carre (n : Nat) : lumieres n = n ^ 2 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [lumieres, ih, ← angle n, Nat.pow_two, Nat.pow_two,
+        Nat.succ_mul, Nat.mul_succ, Nat.add_assoc]
+
+theorem cent_fenetres : lumieres 10 = 100 := by
+  rw [carre]
+
+
+-- Les lumières restent allumées. Le regard sélectionne une fenêtre.
+theorem fenetre_unique {m k : Nat} (h : k < m) :
+    (List.range m).filter (fun i => i == k) = [k] := by
+  simp [List.filter_beq, List.count_range, h]
+
+-- Les deux comptes portent sur la même façade.
+theorem dernier_vers (k : Fin 100) :
+    (List.range (lumieres 10)).length = 100 ∧
+    ((List.range (lumieres 10)).filter (fun i => i == k.val)).length = 1 := by
+  rw [cent_fenetres, List.length_range, fenetre_unique k.isLt]
+  exact ⟨rfl, rfl⟩
+
+end Fenetres
+</script>
+<script>
+const poemes={"uk": {"titre": "Арифметика вечора", "vers": ["У будинку навпроти\nвечір учився лічити.", "Засвітив одне вікно.\nТоді ще три.\nЩе п’ять.\nЩе сім.", "Світло йшло вгору\nі щоразу повертало ліворуч,\nначе згадувало дорогу до тебе.", "Десять на десять.\nЯ нарахував сто вікон.", "Ти підійшла до свого.", "Я полічив знову.\n\nОдне."], "mots": ["Назад", "Далі", "Спочатку", "Весь вірш", "До читання", "Доведення", "Мова", "Засвічені вікна", "У полі зору", "Зберегти файл Lean 4"], "note": "Кожен новий ряд і стовпчик мають спільне кутове вікно. Тому щоразу додається непарна кількість вікон. У фіналі всі сто й далі світяться, а погляд вирізняє одне."}, "fr": {"titre": "L’arithmétique du soir", "vers": ["Dans l’immeuble d’en face,\nle soir apprenait à compter.", "Il alluma une fenêtre.\nPuis trois de plus.\nPuis cinq.\nPuis sept.", "La lumière montait\net tournait chaque fois à gauche,\ncomme si elle se souvenait\ndu chemin qui menait à toi.", "Dix rangées de dix.\nJ’ai compté cent fenêtres.", "Tu t’es approchée de la tienne.", "J’ai recompté.\n\nUne seule."], "mots": ["Retour", "Suite", "Relire", "Poème entier", "Lecture", "Preuve", "Langue", "Fenêtres allumées", "Dans le regard", "Enregistrer le fichier Lean 4"], "note": "Chaque nouvelle rangée et chaque nouvelle colonne partagent la fenêtre d’angle. On ajoute donc un nombre impair de fenêtres à chaque étape. À la fin, les cent fenêtres restent allumées et le regard en retient une."}, "en": {"titre": "The Arithmetic of Dusk", "vers": ["Across the street,\nevening was learning to count.", "It lit one window.\nThen three more.\nFive more.\nSeven more.", "The light climbed,\nalways turning left,\nas if it remembered\nthe way to you.", "Ten rows of ten.\nI counted a hundred windows.", "You came to yours.", "I counted again.\n\nOne."], "mots": ["Back", "Next", "Read again", "Full poem", "Read in parts", "Proof", "Language", "Windows lit", "In my gaze", "Save the Lean 4 file"], "note": "Each new row and column share a corner window, so the number of windows added at each step is odd. At the end, all hundred windows are still lit. The eye singles out one."}};
+const el=id=>document.getElementById(id);
+let langue="uk", page=0, entier=false;
+const cotes=[1,4,7,10,10,10];
+const fenetre=93;
+const cellules=Array.from({length:100},()=>el("nuit").appendChild(document.createElement("span")));
+el("fichier").href=URL.createObjectURL(new Blob([el("lean").textContent],{type:"text/plain;charset=utf-8"}));
+let horloge;
+function allumer(debut,fin){
+ let cote=debut;
+ function bord(){
+   // Le coin supérieur droit appartient déjà à la colonne.
+   const indices=[];
+   for(let r=0;r<=cote;r++)indices.push((9-r)*10+cote);
+   for(let c=cote-1;c>=0;c--)indices.push((9-cote)*10+c);
+   let j=0;
+   function pas(){
+     cellules[indices[j++]].textContent="▮";
+     if(j<indices.length){
+       horloge=setTimeout(pas,26);
+     }else{
+       cote++;
+       el("calcul").textContent=cote+" × "+cote+" = "+cote*cote;
+       if(cote<fin)horloge=setTimeout(bord,240);
+       else el("nuit").dataset.fini="oui";
+     }
+   }
+   pas();
+ }
+ horloge=setTimeout(bord,100);
+}
+function afficher(animer=false){
+ clearTimeout(horloge);
+ const p=poemes[langue], m=p.mots, i=entier?5:page, n=cotes[i];
+ document.documentElement.lang=langue;
+ document.title=el("titre").textContent=p.titre;
+ el("langues").setAttribute("aria-label",m[6]);
+ for(const b of document.querySelectorAll("[data-lang]"))b.setAttribute("aria-pressed",String(b.dataset.lang===langue));
+ el("mode").textContent=entier?m[4]:m[3];
+ el("preuve").textContent=el("resume").textContent=m[5]+" / Lean 4";
+ el("note").textContent=p.note;
+ el("fichier").textContent=m[9];
+ el("lecture").classList.toggle("entier",entier);
+ const vers=el("vers");
+ vers.replaceChildren();
+ for(const strophe of entier?p.vers:[p.vers[i]]){
+   const lignes=strophe.split("\n\n");
+   for(const [j,l] of lignes.entries()){
+     const bloc=document.createElement("p");
+     (j?bloc.appendChild(document.createElement("em")):bloc).textContent=l;
+     vers.appendChild(bloc);
+   }
+ }
+ // Le rang zéro est en bas. Le nouveau côté monte à droite, puis tourne à gauche.
+ const progressif=animer && i>=1 && i<=3 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const taille=progressif?cotes[i-1]:n;
+ cellules.forEach((s,k)=>{
+    const rang=9-Math.floor(k/10), col=k%10;
+    const vue=i>=4 && k===fenetre;
+    s.textContent=vue?"1":i<5 && rang<taille && col<taille?"▮":"·";
+    s.className=vue?"toi":"";
+ });
+ el("objet").textContent=m[i===5?8:7];
+ el("calcul").textContent=i===5?"1":taille+" × "+taille+" = "+taille*taille;
+ el("nuit").dataset.fini=progressif?"non":"oui";
+ if(progressif)allumer(taille,n);
+ el("etape").textContent=entier?"01 — 06":"0"+(i+1)+" / 06";
+ el("precedent").disabled=entier||i===0;
+ el("precedent").textContent=m[0];
+ el("suivant").textContent=i===5?m[2]:m[1];
+}
+function avancer(delta){
+ page=entier?0:Math.max(0,(page+delta)%6);
+ entier=false; afficher(delta>0);
+}
+for(const b of document.querySelectorAll("[data-lang]"))b.onclick=()=>{langue=b.dataset.lang;afficher()};
+el("mode").onclick=()=>{entier=!entier;afficher()};
+el("preuve").onclick=()=>{el("maths").open=true;el("resume").focus();el("maths").scrollIntoView()};
+el("precedent").onclick=()=>avancer(-1);
+el("suivant").onclick=()=>{const remonter=entier;avancer(1);if(remonter)window.scrollTo(0,0)};
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||entier)return;
+ if(e.key==="ArrowRight")avancer(1);
+ if(e.key==="ArrowLeft")avancer(-1);
+});
+let sauvegarde=false;
+window.onbeforeprint=()=>{sauvegarde=entier;entier=true;afficher()};
+window.onafterprint=()=>{entier=sauvegarde;afficher()};
+afficher();
+</script>
+</html>

@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "probleme.h"
 #include "calcul.h"
+#include "numeraux.h"
 #include <string.h>
 
 /* Une phrase compte un seul objet, dans un seul lieu. */
@@ -169,11 +170,13 @@ static int mouvement(const char *s, unsigned langue, unsigned i, Probleme *p)
         return erreur(2, langue, i, "Nombre attendu.");
     memcpy(mot, s, taille);
     mot[taille] = 0;
-    prendre(&s, mot);
     unsigned n;
     if (*mot == '-' || (taille > 4 && strspn(mot, "0123456789") == taille))
         return erreur(3, langue, i, "Quantité hors des limites de 0 à 9999.");
-    if (!cardinal(mot, langue, &n))
+    unsigned longueur = langue == UK ? prefixe_numeral(s, &n) : 0;
+    if (longueur)
+        s += longueur;
+    else if (!cardinal(mot, langue, &n) || !prendre(&s, mot))
         return erreur(2, langue, i, "Nombre entier attendu entre 0 et 9999.");
     if (n > 9999)
         return erreur(3, langue, i, "Quantité supérieure à 9999.");

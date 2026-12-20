@@ -17,7 +17,7 @@
 #include <unistd.h>
 
 /* Atelier local. Une requête par connexion, un seul calcul à la fois. */
-enum { ENTETES = 8192, RECIT = 65536, MODULE = 131072, PAGE = 262144 };
+enum { ENTETES = 8192, RECIT = 65536, MODULE = 131072, PAGE = 2097152 };
 static const char calcul[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte\n";
 static const char cible[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte ⟨0, by decide⟩\n";
 
@@ -49,7 +49,7 @@ static void repondre(int fd, const char *statut, const char *texte, bool html)
 
 static void page(int fd)
 {
-    char html[PAGE + 1];
+    static char html[PAGE + 1];
     FILE *f = fopen("demo/Atelier.html", "rb");
     size_t n = f ? fread(html, 1, sizeof html, f) : 0;
     bool ok = n && n <= PAGE && !ferror(f);

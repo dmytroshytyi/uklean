@@ -22,23 +22,26 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Texte ukrainien] as uk
 [Traductions fournies\nou proposées par le compilateur] as traductions
 [Texte en trois blocs\nUkrainien, français, anglais] as recit
-uk --> recit
+[Choix explicite de la formule\nsi la lecture reste incertaine] as choix
+uk ..> choix : texte libre
+choix ..> recit : calcul confirmé
+uk --> recit : lecture automatique
 uk ..> traductions : option
 traductions --> recit
 [**Analyse des trois blocs en C17**] as entrees
 regles --> entrees
 recit --> entrees
 
-[**Référence ukrainienne**\nVESUM 6.8.6\nFormes, lemmes et traits] as dico
+[**Référence ukrainienne**\nVESUM 6.8.6\nFormes, lemmes et rôles] as dico
 [**Lecture ukrainienne**] as source
 dico -down-> source
 
 [Lecture française] as fr
-[**Contrôle français**\nAccord avec l’ukrainien\nArbre, actions et objets] as cf
+[**Contrôle français**\nAccord avec l’ukrainien\nArbre, objets et propriétaires] as cf
 fr -down-> cf
 
 [Lecture anglaise] as en
-[**Contrôle anglais**\nAccord avec l’ukrainien\nArbre, actions et objets] as ce
+[**Contrôle anglais**\nAccord avec l’ukrainien\nArbre, objets et propriétaires] as ce
 en -down-> ce
 
 entrees --> dico
@@ -48,7 +51,7 @@ fr -[hidden]right- dico
 dico -[hidden]right- en
 source --> cf
 source --> ce
-[**Modèle ukrainien**\nExpression, suite d’actions\nou progression de lots] as modele
+[**Modèle ukrainien**\nExpression, inventaire\nou progression de lots] as modele
 source -down-> modele
 cf -[hidden]right- modele
 modele -[hidden]right- ce

@@ -167,6 +167,121 @@ trait	книжку	книжка	noun:inanim:f:v_zna
 trait	книжки	книжка	noun:inanim:p:v_zna
 trait	книжок	книжка	noun:inanim:p:v_rod
 
+# Les nombres composés combinent les milliers, les centaines, les dizaines et les unités.
+trait	одно	один	numr:n:v_zna
+trait	одинадцять	одинадцять	numr:p:v_zna
+trait	дванадцять	дванадцять	numr:p:v_zna
+trait	тринадцять	тринадцять	numr:p:v_zna
+trait	чотирнадцять	чотирнадцять	numr:p:v_zna
+trait	п’ятнадцять	п’ятнадцять	numr:p:v_zna
+trait	шістнадцять	шістнадцять	numr:p:v_zna
+trait	сімнадцять	сімнадцять	numr:p:v_zna
+trait	вісімнадцять	вісімнадцять	numr:p:v_zna
+trait	дев’ятнадцять	дев’ятнадцять	numr:p:v_zna
+trait	двадцять	двадцять	numr:p:v_zna
+trait	тридцять	тридцять	numr:p:v_zna
+trait	сорок	сорок	numr:p:v_zna
+trait	п’ятдесят	п’ятдесят	numr:p:v_zna
+trait	шістдесят	шістдесят	numr:p:v_zna
+trait	сімдесят	сімдесят	numr:p:v_zna
+trait	вісімдесят	вісімдесят	numr:p:v_zna
+trait	дев’яносто	дев’яносто	numr:p:v_zna
+trait	двісті	двісті	numr:p:v_zna
+trait	триста	триста	numr:p:v_zna
+trait	чотириста	чотириста	numr:p:v_zna
+trait	п’ятсот	п’ятсот	numr:p:v_zna
+trait	шістсот	шістсот	numr:p:v_zna
+trait	сімсот	сімсот	numr:p:v_zna
+trait	вісімсот	вісімсот	numr:p:v_zna
+trait	дев’ятсот	дев’ятсот	numr:p:v_zna
+trait	тисяча	тисяча	noun:inanim:f:v_naz:numr
+trait	тисячу	тисяча	noun:inanim:f:v_zna:numr
+trait	тисячі	тисяча	noun:inanim:p:v_zna:numr
+trait	тисяч	тисяча	noun:inanim:p:v_rod:numr
+
+# Les conjonctions et les pronoms relient les groupes à compter.
+trait	а	а	conj:coord
+trait	й	й	conj:coord
+trait	або	або	conj:coord
+trait	усього	усього	adv
+trait	загалом	загалом	adv
+trait	них	вони	noun:unanim:p:v_rod:pron:pers:3
+trait	обох	обидва	numr:p:v_rod
+trait	усіх	увесь	adj:p:v_rod:pron:gen
+
+# La possession, la localisation et les changements de quantité décrivent la situation.
+trait	має	мати	verb:imperf:pres:s:3
+trait	мають	мати	verb:imperf:pres:p:3
+trait	знаходиться	знаходитися	verb:rev:imperf:pres:s:3
+trait	знаходяться	знаходитися	verb:rev:imperf:pres:p:3
+trait	зберігається	зберігатися	verb:rev:imperf:pres:s:3
+trait	зберігаються	зберігатися	verb:rev:imperf:pres:p:3
+trait	росте	рости	verb:imperf:pres:s:3
+trait	ростуть	рости	verb:imperf:pres:p:3
+trait	знайшов	знайти	verb:perf:past:m
+trait	знайшла	знайти	verb:perf:past:f
+trait	додав	додати	verb:perf:past:m
+trait	додала	додати	verb:perf:past:f
+trait	зібрав	зібрати	verb:perf:past:m
+trait	зібрала	зібрати	verb:perf:past:f
+trait	приніс	принести	verb:perf:past:m
+trait	принесла	принести	verb:perf:past:f
+trait	подарував	подарувати	verb:perf:past:m
+trait	подарувала	подарувати	verb:perf:past:f
+trait	витратив	витратити	verb:perf:past:m
+trait	витратила	витратити	verb:perf:past:f
+trait	продав	продати	verb:perf:past:m
+trait	продала	продати	verb:perf:past:f
+trait	загубив	загубити	verb:perf:past:m
+trait	загубила	загубити	verb:perf:past:f
+trait	залишаться	залишитися	verb:rev:perf:futr:p:3
+
+# Les consignes et les expressions de politesse introduisent une demande.
+trait	визнач	визначити	verb:perf:impr:s:2
+trait	визначте	визначити	verb:perf:impr:p:2
+trait	порахуй	порахувати	verb:perf:impr:s:2
+trait	порахуйте	порахувати	verb:perf:impr:p:2
+trait	знайдіть	знайти	verb:perf:impr:p:2
+trait	будь	бути	verb:imperf:impr:s:2
+trait	ласка	ласка	noun:inanim:f:v_naz
+
+# Les repères temporels et les comparatifs précisent la question.
+trait	всіх	весь	adj:p:v_rod:pron:gen
+trait	сумарно	сумарно	adv
+trait	спочатку	спочатку	adv
+trait	потім	потім	adv:pron:dem
+trait	згодом	згодом	adv
+trait	вранці	вранці	adv
+trait	сьогодні	сьогодні	adv
+trait	учора	учора	adv
+trait	вчора	вчора	adv
+trait	також	також	adv
+trait	тільки	тільки	part
+trait	більше	більше	adv:compc:predic
+trait	менше	менше	adv:compc:predic
+trait	між	між	prep
+trait	ніж	ніж	conj:subord
+trait	кожен	кожний	adj:m:v_naz:pron:gen:short
+trait	кожна	кожний	adj:f:v_naz:pron:gen
+trait	скласти	скласти	verb:perf:inf
+trait	складіть	скласти	verb:perf:impr:p:2
+trait	спільно	спільно	adv
+trait	ж	ж	part
+trait	їх	вони	noun:unanim:p:v_rod:pron:pers:3
+trait	вийде	вийти	verb:perf:futr:s:3
+trait	треба	треба	noninfl:predic
+trait	по	по	prep
+trait	загальна	загальний	adj:f:v_naz:compb
+trait	загальну	загальний	adj:f:v_zna:compb
+
+# Un ordinal peut reprendre un contenant dont le nom a déjà été donné.
+trait	першому	перший	adj:m:v_mis:numr
+trait	другому	другий	adj:m:v_mis:numr
+trait	третьому	третій	adj:m:v_mis:numr
+trait	першій	перший	adj:f:v_mis:numr
+trait	другій	другий	adj:f:v_mis:numr
+trait	третій	третій	adj:f:v_mis:numr
+
 # Une ligne fixe une expression. Deux lignes de même identifiant font varier un nombre ou un objet.
 # Les champs donnent l’identifiant, l’action, l’objet, la valeur et les trois phrases.
 fenetre_initiale	debut	fenetre	1	Засвітив одне вікно.	Il alluma une fenêtre.	It lit one window.

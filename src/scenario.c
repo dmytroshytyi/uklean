@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "calcul.h"
 #include "dag.h"
+#include "inventaire.h"
 #include "probleme.h"
 #include "preuve.h"
 #include "semantique.h"
@@ -15,6 +16,7 @@ typedef struct {
     Traductions lectures;
     Modele modele;
     Probleme problemes[LANGUES];
+    Inventaire inventaires[LANGUES];
     Expression expressions[LANGUES];
     int resultat;
 } Scenario;
@@ -31,7 +33,7 @@ static int lire_blocs(void *ptr, size_t voie)
 {
     (void)voie;
     Scenario *s = ptr;
-    int code = lire_recit(s->entree, &s->recit);
+    int code = lire_recit(s->entree, &s->recit, s->banque);
     s->lectures.n = s->recit.n;
     return code;
 }
@@ -53,7 +55,9 @@ static int traduire_bloc(void *ptr, size_t voie)
         const char *texte = lignes[0].texte;
         if (s->recit.probleme) {
             Probleme *p = &s->problemes[voie];
-            int code = lire_probleme(lignes, s->recit.n, voie, p);
+            int code = s->recit.inventaire
+                ? inventaire_lire(lignes, s->recit.n, voie, &s->inventaires[voie], p)
+                : lire_probleme(lignes, s->recit.n, voie, p);
             if (code)
                 return code;
             texte = p->expression;
@@ -92,6 +96,8 @@ int suggerer(FILE *entree, FILE *sortie, bool original)
     if (original)
         for (unsigned i = 0; i < s->recit.n; ++i)
             fprintf(sortie, "%s\n", s->recit.phrases[UK][i].texte);
+    if (s->recit.inventaire)
+        return inventaire_proposer(sortie, &s->inventaires[UK]);
     if (s->recit.probleme)
         return proposer_probleme(s->sortie, &s->problemes[UK]);
     return proposer_calcul(s->sortie, &s->expressions[UK]);
@@ -102,7 +108,8 @@ static int comparer(void *ptr, size_t voie)
     Scenario *s = ptr;
     if (s->recit.calcul || s->recit.probleme) {
         const Probleme *a = &s->problemes[UK], *b = &s->problemes[voie];
-        if (meme_calcul(&s->expressions[UK], &s->expressions[voie]) &&
+        if ((!s->recit.inventaire || inventaire_accord(&s->inventaires[UK], &s->inventaires[voie])) &&
+            meme_calcul(&s->expressions[UK], &s->expressions[voie]) &&
             (!s->recit.probleme || (a->present == b->present && !strcmp(a->objet, b->objet) &&
                                     !memcmp(a->actions, b->actions, sizeof a->actions))))
             return 0;
@@ -267,7 +274,7 @@ enum { REGLES, TEXTE, MOTS_UK, UKR, FRA, ANG, ACCORD_FR, ACCORD_EN, SENS, ECRIRE
 
 static const Noeud graphe[] = {
     [REGLES]    = {"Construction des règles", 0, charger, 0},
-    [TEXTE]     = {"Lecture du récit", 0, lire_blocs, 0},
+    [TEXTE]     = {"Lecture du récit", BIT(REGLES), lire_blocs, 0},
     [MOTS_UK]   = {"Morphologie VESUM", BIT(TEXTE)|BIT(REGLES), lexique, UK},
     [UKR]       = {"Référence ukrainienne", BIT(MOTS_UK), traduire_bloc, UK},
     [FRA]       = {"Contrôle français", BIT(TEXTE)|BIT(REGLES), traduire_bloc, FR},

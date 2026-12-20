@@ -10,11 +10,12 @@ const moteur = process.argv.includes("--page")
   ? lire("demo/Atelier.html").split('<script id="moteur">')[1].split('</script>')[0]
   : lire("build/wasm/uklean.js");
 const compiler = runInNewContext(moteur + "\ncompilerRecit", {
-  atob, TextEncoder, TextDecoder, crypto: require("node:crypto").webcrypto
+  atob, TextEncoder, TextDecoder, Blob, Response, DecompressionStream, crypto: require("node:crypto").webcrypto
 });
 
 async function tester() {
-  for (const nom of ["poeme", "livres", "lots", "calcul", "pommes"]) {
+  await require("./inventaire.js")(compiler);
+  for (const nom of ["poeme", "livres", "lots", "calcul", "pommes", "partage"]) {
     const input = lire("exemples/recits/" + nom + ".txt");
     const reference = execFileSync("build/uklean", ["semantique"], {input, encoding: "utf8"});
     assert.equal(await compiler(input), reference);

@@ -1,0 +1,11 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#ifndef UKLEAN_NOMS_H
+#define UKLEAN_NOMS_H
+
+#include <stdbool.h>
+
+/* p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
+   s, f et m distinguent les formes du nom après 1, 2 et 5. */
+bool nom_vesum(const char *forme, char role, char lemme[64]);
+
+#endif

@@ -36,9 +36,10 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
             raise RuntimeError("Atelier indisponible. Vérifier le port local 8765.")
         if requete("/", 200) != Path("demo/Atelier.html").read_bytes():
             raise RuntimeError("La page locale diffère de la page distribuée.")
-        for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n")):
+        for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n"), ("partage", b"8\n")):
             corps = Path(f"exemples/recits/{nom}.txt").read_bytes().split(b"\n", 1)[1]
             verifier(nom, corps, attendu)
+        corps = Path("exemples/recits/lots.txt").read_bytes().split(b"\n", 1)[1]
         requete("/compiler", 403, corps, "http://origine.invalid")
         requete("/compiler", 400, b"abc\0")
         requete("/executer", 422, b"#eval 42")

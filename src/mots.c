@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "entete.h"
+#include "noms.h"
 #include "semantique.h"
 
 #include <limits.h>
@@ -49,7 +50,7 @@ static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
         }
         if (point)
             return 2;
-        if (c == '.' || (calcul && c == '?')) {
+        if (c == '.' || (calcul && (c == '?' || c == '!'))) {
             if (!fin || liaison)
                 return 2;
             point = true;
@@ -57,7 +58,7 @@ static int normaliser_ligne(const char *texte, Ligne *ligne, bool calcul)
         }
         if (calcul && c == L'×')
             c = '*';
-        if (calcul && c == L'−')
+        if (calcul && (c == L'−' || c == L'—' || c == L'–'))
             c = '-';
         if (calcul && c == L'÷')
             c = '/';
@@ -133,23 +134,41 @@ static bool commence(const char *texte, const char *const debuts[])
     return false;
 }
 
-static void choisir_mode(const char *texte, Recit *r)
+static void choisir_mode(const char *texte, Recit *r, const Banque *b, const char *phrase)
 {
     static const char *const problemes[] = {
         "у мене", "в мене", "я маю", "я мав", "я мала", "на столі", NULL
     };
-    static const char *const calculs[] = {
-        "скільки буде", "скільки дорівнює", "обчисли", "обчисліть", "чому дорівнює",
-        "до", "від", "додай", "відніми", "помнож", "поділи", "знайди", "яка", "який",
-        "сума", "різниця", "добуток", "частка",
-        "нуль", "один", "два", "три", "чотири", "п'ять", "шість", "сім", "вісім",
-        "дев'ять", "десять", NULL
-    };
+    /* Une règle de début ajoutée au fichier TSV suffit pour ouvrir un récit. */
+    Ligne premiere;
+    Evenement e;
+    if (b && !normaliser(phrase, &premiere)) {
+        int code = interpreter(b, &premiere, UK, &e, false);
+        if (code == 3 || (!code && e.action == DEBUT))
+            return;
+    }
+    static const char *const recits[] = {"засвітив", "кількість", NULL};
+    if (commence(texte, recits))
+        return;
+    /* Les actions de comptage par lots ont leur propre grammaire.
+       Pour le reste, la présence de plusieurs phrases distingue le problème
+       du calcul direct, y compris si le premier mot est un nombre. */
+    r->calcul = true;
     r->probleme = commence(texte, problemes);
-    r->calcul = (*texte >= '0' && *texte <= '9') || *texte == '(' || commence(texte, calculs);
 }
 
-static int lire_blocs(FILE *entree, Recit *r, bool original)
+static bool entete_datee(const char *texte)
+{
+    const char prefixe[] = "# Author : Dmytro Shytyi , date ";
+    if (strncmp(texte, prefixe, sizeof prefixe - 1))
+        return false;
+    const char *date = texte + sizeof prefixe - 1;
+    return strlen(date) == 10 && strspn(date, "0123456789") == 2 && date[2] == ':' &&
+           strspn(date + 3, "0123456789") == 2 && date[5] == ':' &&
+           strspn(date + 6, "0123456789") == 4;
+}
+
+static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
 {
     if (!entree || !r)
         return 2;
@@ -176,27 +195,21 @@ static int lire_blocs(FILE *entree, Recit *r, bool original)
         if (c == '\n' && taille && texte[taille - 1] == '\r')
             --taille;
         texte[taille] = 0;
-        if (numero == 1 && !strcmp(texte, ENTETE_TEXTE))
+        if (numero == 1 && entete_datee(texte))
             continue;
-        /* Pour le texte libre, découper aussi un paragraphe en phrases.
-           En mode trilingue, conserver les lignes fournies pour l'alignement. */
+        /* Les paragraphes et les phrases séparées par un saut de ligne
+           passent par le même découpage dans les trois langues. */
         char *phrase = texte;
         do {
             char *suite = NULL;
-            if (original) {
-                char *fin = strpbrk(phrase, ".?");
-                if (fin && (fin[1] == ' ' || fin[1] == '\t')) {
-                    fin[1] = 0;
-                    suite = fin + 2;
-                    suite += strspn(suite, " \t");
-                }
+            char *fin = strpbrk(phrase, ".?!");
+            if (fin && (fin[1] == ' ' || fin[1] == '\t')) {
+                fin[1] = 0;
+                suite = fin + 2;
+                suite += strspn(suite, " \t");
             }
             if (!total && !normaliser_calcul(phrase, &lignes[0]))
-                choisir_mode(lignes[0].texte, r);
-            if (r->calcul && total == blocs) {
-                fputs("Un calcul exige une seule ligne par langue.\n", stderr);
-                return 2;
-            }
+                choisir_mode(lignes[0].texte, r, b, phrase);
             if (total == blocs * PHRASES ||
                 normaliser_ligne(phrase, &lignes[total], r->calcul || r->probleme)) {
                 fprintf(stderr, "Ligne %u invalide ou limite de %d phrases par langue dépassée.\n",
@@ -212,24 +225,48 @@ static int lire_blocs(FILE *entree, Recit *r, bool original)
               "Trois blocs de même taille attendus dans l'ordre UK, FR, EN.\n", stderr);
         return 2;
     }
-    if (r->probleme && total / blocs < 2) {
-        fputs("Un problème exige au moins deux lignes par langue.\n", stderr);
-        return 2;
-    }
     r->n = total / blocs;
+    if (r->calcul) {
+        bool classique = r->probleme;
+        /* Une question et les faits peuvent partager une seule phrase. */
+        const char *debut = lignes[0].texte;
+        bool ensemble = strstr(debut, ", скільки ") ||
+            (strstr(debut, "скільки ") && strstr(debut, "якщо ") &&
+             (strstr(debut, " у ") || strstr(debut, " в ") || strstr(debut, " на ") ||
+              strstr(debut, " має ")));
+        r->calcul = r->n == 1 && !ensemble;
+        r->probleme = !r->calcul;
+        r->inventaire = r->probleme && !classique;
+        /* Un même premier mot peut annoncer un récit simple ou un inventaire.
+           Seule la grammaire détaillée des récits simples impose un objet fixe. */
+        if (classique && r->probleme) {
+            const char *s = lignes[0].texte;
+            if (!strstr(s, " яблук") && !strstr(s, " книг") && !strstr(s, " книж"))
+                r->inventaire = true;
+            for (unsigned i = 0; i < r->n; ++i) {
+                s = lignes[i].texte;
+                static const char *const lieu[] = {"у", "в", "на столі", NULL};
+                bool autre = i && i + 1 < r->n && !strstr(s, " мене забрали ") &&
+                    (commence(s, lieu) || strstr(s, " має "));
+                if (autre || strchr(s, ',') || strstr(s, " і ") || strstr(s, " та ") ||
+                    strstr(s, " разом") || strstr(s, " усього") || strstr(s, " загалом"))
+                    r->inventaire = true;
+            }
+        }
+    }
     for (unsigned langue = 0; langue < blocs; ++langue)
         memcpy(r->phrases[langue], lignes + langue * r->n, r->n * sizeof(Ligne));
     return 0;
 }
 
-int lire_recit(FILE *entree, Recit *r)
+int lire_recit(FILE *entree, Recit *r, const Banque *b)
 {
-    return lire_blocs(entree, r, false);
+    return lire_blocs(entree, r, false, b);
 }
 
 int lire_original(FILE *entree, Recit *r)
 {
-    return lire_blocs(entree, r, true);
+    return lire_blocs(entree, r, true, NULL);
 }
 
 int verifier_mots(const Recit *r, const char *chemin, bool trace,
@@ -274,6 +311,10 @@ int verifier_mots(const Recit *r, const char *chemin, bool trace,
         const char *mot = formes[i];
         if ((mot[0] >= '0' && mot[0] <= '9') ||
             ((r->calcul || r->probleme) && !mot[1] && operateur((unsigned char)mot[0])))
+            continue;
+        /* Les noms de l'inventaire sont filtrés ensuite par leur cas et leur
+           nombre dans l'index issu de la même version vérifiée de VESUM. */
+        if (r->inventaire && nom_vesum(mot, 0, NULL))
             continue;
         size_t lectures = morpho_count(dico, mot, NULL, NULL);
         if (trace)

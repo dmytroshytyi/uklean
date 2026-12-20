@@ -55,7 +55,10 @@ test-lean: $(OUT)/test-preuve
 .PHONY: all
 all: $(OUT)/uklean
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) | $(OUT)
+build/noms.tsv: scripts/noms.py build/dict_corp_vis.txt | build
+	python3 scripts/noms.py
+
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) | $(OUT) build/noms.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

@@ -1,0 +1,7 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+У Маші 3 яблука, у Василя 5 яблук.
+Скільки яблук всього?
+Macha a 3 pommes, Vassyl a 5 pommes.
+Combien de pommes au total ?
+Masha has 3 apples, Vasyl has 5 apples.
+How many apples in total?

@@ -14,13 +14,27 @@ for exemple in exemples/*.txt; do
     grep -q '^theorem valide ' "$tmp/$nom.lean"
     test "$(grep -c '^theorem accord_' "$tmp/$nom.lean")" = 4
     if grep -Eq 'sorry|admit|axiom|unsafe|partial' "$tmp/$nom.lean"; then exit 1; fi
-    grep '^def ' "$tmp/$nom.lean" >> "$tmp/obtenu"
+    grep -q '^theorem certificat ' "$tmp/$nom.lean"
+    grep -q '^theorem acyclique ' "$tmp/$nom.lean"
+    grep -q '^theorem contre_exemple ' "$tmp/$nom.lean"
+    grep -E '^def (hypotheses|conclusion)(UK|EN|FR) ' "$tmp/$nom.lean" >> "$tmp/obtenu"
 done
 head -n 1 "$tmp/borne.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
 diff -u tests/attendu.txt "$tmp/obtenu"
 echo "Cinq triplets et trente définitions vérifiés."
 "$programme" --vesum build/dict_corp_vis.txt < exemples/borne.txt > "$tmp/explicite"
 cmp "$tmp/explicite" "$tmp/borne.lean"
+
+# Un datif en tête ne doit pas échanger le sujet et le complément.
+sed '2c\
+Якщо натуральному числу y дорівнює натуральне число x, то натуральне число x не більше від натурального числа y.' exemples/egalite.txt > "$tmp/datif"
+"$programme" --trace < "$tmp/datif" > "$tmp/datif.lean" 2> "$tmp/log"
+grep -q 'Condensation du lexique$' "$tmp/log"
+grep -q 'натуральний' "$tmp/datif.lean"
+for fichier in egalite datif; do
+    grep -E '^def (hypotheses|conclusion)UK ' "$tmp/$fichier.lean" > "$tmp/$fichier.def"
+done
+cmp "$tmp/egalite.def" "$tmp/datif.def"
 
 "$programme" miroir < exemples/cycle.tsv > "$tmp/Cycle.lean"
 head -n 1 "$tmp/Cycle.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
@@ -29,6 +43,11 @@ cmp "$tmp/sans" "$tmp/borne.lean"
 grep -q '^theorem acyclique ' "$tmp/Cycle.lean"
 sed 's/(0, 1)/(1, 0)/' "$tmp/Cycle.lean" > "$tmp/Inverse.lean"
 if lean "$tmp/Inverse.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'error:' "$tmp/log"
+
+# Un lemme sans sommet doit invalider le certificat de projection.
+sed 's/^def lemmes : List String := \[/&"intrus", /' "$tmp/borne.lean" > "$tmp/Orphelin.lean"
+if lean "$tmp/Orphelin.lean" > "$tmp/log" 2>&1; then exit 1; fi
 grep -q 'error:' "$tmp/log"
 
 # Chaque échec doit conserver une sortie vide et produire un diagnostic.
@@ -103,6 +122,21 @@ code=0
 test "$code" -eq 5 && test ! -s "$tmp/sortie" || exit 1
 grep -q 'VESUM' "$tmp/log"
 nombre=$((nombre + 1))
+# La table sémantique est obligatoire et une catégorie doit lever le doute.
+dico=$(realpath build/dict_corp_vis.txt)
+for erreur in 5 3; do
+    code=0
+    (cd "$tmp" && ./uklean --vesum "$dico" < phrase > sortie 2> log) || code=$?
+    test "$code" -eq "$erreur" && test ! -s "$tmp/sortie" || exit 1
+    if [ "$erreur" -eq 5 ]; then
+        grep -q 'Tables VESUM' "$tmp/log"
+        mkdir -p "$tmp/tiers/dict_uk/data/sem"
+        echo 'число,1:quantity:2:quantity,' > "$tmp/tiers/dict_uk/data/sem/noun.csv"
+    else
+        grep -q '2 candidats' "$tmp/log"
+    fi
+    nombre=$((nombre + 1))
+done
 printf 'a\tr\tb"\n' > "$tmp/f"
 refus 2 miroir < "$tmp/f"
 PATH="$tmp" refus 4 < exemples/borne.txt

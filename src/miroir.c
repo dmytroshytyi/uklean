@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { SOMMETS = 128, RELATIONS = 256, OCTETS = 96 };
+enum { SOMMETS = 128, RELATIONS = 256, OCTETS = 96, LEMMES = 16 };
 
 typedef struct {
     int source, cible;
@@ -59,23 +59,28 @@ static int sommet(Graphe *g, const char *nom)
     return g->n++;
 }
 
-static bool ajouter(Graphe *g, char *ligne)
+static bool relier(Graphe *g, const char *source, const char *type, const char *cible)
 {
-    char *type = strchr(ligne, '\t');
-    if (!type || g->m == RELATIONS) return false;
-    *type++ = 0;
-    char *cible = strchr(type, '\t');
-    if (!cible) return false;
-    *cible++ = 0;
-    if (!mot_valide(ligne) || !mot_valide(type) || !mot_valide(cible))
-        return false;
+    if (g->m == RELATIONS || !mot_valide(source) ||
+        !mot_valide(type) || !mot_valide(cible)) return false;
     Relation *r = &g->lien[g->m];
-    r->source = sommet(g, ligne);
+    r->source = sommet(g, source);
     r->cible = sommet(g, cible);
     if (r->source < 0 || r->cible < 0) return false;
     strcpy(r->type, type);
     ++g->m;
     return true;
+}
+
+static bool ajouter(Graphe *g, char *ligne)
+{
+    char *type = strchr(ligne, '\t');
+    if (!type) return false;
+    *type++ = 0;
+    char *cible = strchr(type, '\t');
+    if (!cible) return false;
+    *cible++ = 0;
+    return relier(g, ligne, type, cible);
 }
 
 static bool lire(Graphe *g, FILE *entree)
@@ -138,9 +143,31 @@ static void condenser(Graphe *g)
     }
 }
 
-static bool exporter(const Graphe *g, FILE *sortie)
+/* Lean refait la projection. Dans ce petit domaine, deux mots différents
+   du même groupe sont nécessairement reliés dans les deux sens. */
+static void certificat(const Graphe *g, int demandes, FILE *sortie)
 {
-    fputs(ENTETE_LEAN "import Std\n\nnamespace Miroir\n\n"
+    fputs("def lemmes : List String := [", sortie);
+    for (int i = 0; i < demandes; ++i)
+        fprintf(sortie, "%s\"%s\"", i ? ", " : "", g->nom[i]);
+    fputs("]\n\n"
+          "def projeter (r : String × String × String) : Option (Nat × Nat) := do\n"
+          "  let a ← sommets.lookup r.1\n"
+          "  let b ← sommets.lookup r.2.2\n"
+          "  return (a, b)\n\n"
+          "-- Vérifier les noms, les liens, les arcs et les groupes non triviaux.\n"
+          "theorem certificat :\n"
+          "    (sommets.map Prod.fst).Nodup ∧\n"
+          "    lemmes.all (fun l => (sommets.lookup l).isSome) = true ∧\n"
+          "    relations.all (fun r => (projeter r).isSome) = true ∧\n"
+          "    ((relations.filterMap projeter).filter fun e => e.1 != e.2).eraseDups = arcs ∧\n"
+          "    sommets.all (fun a => sommets.all fun b =>\n"
+          "      a.1 == b.1 || a.2 != b.2 || relations.contains (a.1, \"inverse\", b.1)) = true := by decide\n\n", sortie);
+}
+
+static bool exporter(const Graphe *g, int demandes, FILE *sortie)
+{
+    fputs("namespace Miroir\n\n"
           "-- Chaque mot conserve son nom et reçoit un numéro de composante.\n"
           "def sommets : List (String × Nat) := [\n", sortie);
     for (int i = 0; i < g->n; ++i)
@@ -178,7 +205,9 @@ static bool exporter(const Graphe *g, FILE *sortie)
           "  | suite _ _ a b => exact Nat.lt_trans a b\n\n"
           "theorem acyclique (i : Nat) : ¬ Chemin i i := by\n"
           "  intro h\n"
-          "  exact Nat.lt_irrefl i (croissant h)\n\nend Miroir\n", sortie);
+          "  exact Nat.lt_irrefl i (croissant h)\n\n", sortie);
+    if (demandes) certificat(g, demandes, sortie);
+    fputs("end Miroir\n", sortie);
     return !ferror(sortie) && fflush(sortie) == 0;
 }
 
@@ -196,9 +225,59 @@ int miroir(FILE *entree, FILE *sortie)
                 g->m + 1);
     } else {
         condenser(g);
-        if (exporter(g, sortie)) statut = 0;
+        fputs(ENTETE_LEAN "import Std\n\n", sortie);
+        if (exporter(g, 0, sortie)) statut = 0;
         else fputs("Échec de la production du graphe Lean.\n", stderr);
     }
+    free(g);
+    return statut;
+}
+
+/* Ces liens décrivent les emplois de la grammaire contrôlée.
+   Les deux comparatifs ont des arguments inversés et des sens distincts. */
+static bool enrichir(Graphe *g)
+{
+    static const struct { const char *source, *type, *cible; } regles[] = {
+        {"менший", "inverse", "більший"},
+        {"більший", "inverse", "менший"},
+        {"менший", "comparaison", "Inférieur_strict"},
+        {"більший", "comparaison", "Supérieur_strict"},
+        {"дорівнювати", "comparaison", "Eq"},
+        {"число", "type", "Nat"},
+        {"натуральний", "type", "Nat"},
+        {"плюс", "opération", "Nat_add"},
+        {"не", "opérateur", "Not"},
+        {"і", "connecteur", "And"},
+        {"якщо", "prémisse", "Implication"},
+        {"то", "conclusion", "Implication"},
+        {"за", "régit", "Accusatif"},
+        {"від", "régit", "Génitif"}
+    };
+    /* Chaque sommet, y compris un voisin ajouté, est visité une seule fois. */
+    for (int i = 0; i < g->n; ++i)
+        for (size_t j = 0; j < sizeof regles / sizeof *regles; ++j)
+            if (!strcmp(g->nom[i], regles[j].source) &&
+                !relier(g, g->nom[i], regles[j].type, regles[j].cible))
+                return false;
+    return true;
+}
+
+int miroir_lexical(FILE *sortie, const char *const lemmes[], size_t n)
+{
+    if (!sortie || !lemmes || !n || n > SOMMETS) return 1;
+    Graphe *g = calloc(1, sizeof *g);
+    if (!g) return 1;
+    int statut = 1;
+    for (size_t i = 0; i < n; ++i)
+        if (!lemmes[i] || !mot_valide(lemmes[i]) || sommet(g, lemmes[i]) < 0)
+            goto fin;
+    int demandes = g->n;
+    if (demandes > LEMMES) goto fin;
+    if (enrichir(g)) {
+        condenser(g);
+        if (exporter(g, demandes, sortie)) statut = 0;
+    }
+fin:
     free(g);
     return statut;
 }

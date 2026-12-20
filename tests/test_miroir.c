@@ -99,6 +99,42 @@ static bool essai(const char *texte, size_t taille, bool accepter)
 #define CAS(texte, accepter) \
     if (!essai(texte, sizeof(texte) - 1, accepter)) return 1
 
+/* Le compilateur a déjà fourni l'en-tête et l'import Lean. */
+static bool lexical(const char *const mots[], size_t n, const char *attendu)
+{
+    FILE *f = tmpfile();
+    if (!f) return false;
+    bool ok = miroir_lexical(f, mots, n) == 0;
+    if (attendu) {
+        char texte[8192];
+        rewind(f);
+        texte[fread(texte, 1, sizeof texte - 1, f)] = 0;
+        ok = ok && !ferror(f) && !strncmp(texte, "namespace Miroir", 16) &&
+             !strstr(texte, "import Std") && strstr(texte, attendu) &&
+             strstr(texte, "theorem certificat");
+    } else {
+        ok = !ok && ftell(f) == 0;
+    }
+    return fclose(f) == 0 && ok;
+}
+
+static bool cas_lexicaux(void)
+{
+    const char *mots[] = {
+        "менший", "менший", "число", "натуральний", "дорівнювати",
+        "якщо", "то", "і", "за", "від", "не", "плюс", "більший",
+        "a", "b", "c", "d", "e"
+    };
+    const char *refus[] = {"mot\"", NULL};
+    return lexical(mots, 2, "def lemmes : List String := [\"менший\"]") &&
+           lexical(mots, 1, "(\"більший\", \"inverse\", \"менший\")") &&
+           lexical(mots, 13, "(\"натуральний\", \"type\", \"Nat\")") &&
+           lexical(mots + 13, 1, "def arcs : List (Nat × Nat) := [\n]") &&
+           lexical(mots, 17, "(\"d\",") && lexical(mots, 18, NULL) &&
+           lexical(mots, 0, NULL) && lexical(refus, 1, NULL) &&
+           lexical(refus + 1, 1, NULL);
+}
+
 int main(void)
 {
     for (unsigned masque = 0; masque < 512; ++masque) {
@@ -138,5 +174,7 @@ int main(void)
     memset(long_mot + 4, 'x', 97);
     if (!essai(long_mot, 100, true) || !essai(long_mot, 101, false)) return 1;
     puts("18 cas de lecture vérifiés.");
+    if (!cas_lexicaux()) return 1;
+    puts("9 cas de graphe lexical vérifiés.");
     return 0;
 }

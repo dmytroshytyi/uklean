@@ -1,5 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
-#include "langue.h"
+#include "lexique.h"
 #include <assert.h>
 #include <locale.h>
 
@@ -8,7 +8,7 @@ int main(int argc, char **argv)
     assert(setlocale(LC_CTYPE, "C.UTF-8"));
     assert(argc == 6);
     const char *formes[] = {"число", "числа", "числу", "менше", "більше", "дорівнює",
-                            "якщо", "то", "і", "за", "від", "не", "плюс"};
+                            "якщо", "то", "і", "за", "від", "не", "плюс", "натуральне", "натуральному", "натурального"};
     Morpho *dico = vesum_load("build/dict_corp_vis.txt", formes, sizeof formes / sizeof *formes);
     assert(vesum_valide(dico));
     Relation attendues[] = {LT, EQ, GT, NE, LE};
@@ -18,9 +18,12 @@ int main(int argc, char **argv)
         Regle r[LANGUES];
         assert(f && !lire(f, p));
         assert(!fclose(f));
-        assert(analyser(&p[UK], UK, NULL, &r[UK]) == 2);
-        for (size_t j = 0; j < LANGUES; ++j)
-            assert(!analyser(&p[j], j, dico, &r[j]));
+        Lexique l;
+        assert(classer(&p[UK], NULL, &l, false) == 2);
+        assert(!classer(&p[UK], dico, &l, false));
+        assert(!analyser_uk(&p[UK], &l, &r[UK], false));
+        for (size_t j = FR; j < LANGUES; ++j)
+            assert(!traduire(&p[j], j, &r[j]));
         assert(r[UK].alors.relation == attendues[i-1]);
         assert(r[FR].alors.relation == attendues[i-1]);
         if (i == 1) {
@@ -28,5 +31,20 @@ int main(int argc, char **argv)
             assert(r[UK].si[1].droite.a == Z && r[EN].si[0].droite.a == X);
         }
     }
+    /* Le datif placé au début reste le complément. */
+    Phrase inverse = {.texte={"натуральному","числу","y","дорівнює",
+                              "натуральне","число","x","."}, .n=8};
+    Lexique l;
+    Regle r;
+    assert(!classer(&inverse, dico, &l, false));
+    assert(!analyser_uk(&inverse, &l, &r, false));
+    assert(r.alors.relation == EQ && r.alors.gauche.a == X && r.alors.droite.a == Y);
+
+    /* Simuler un syncrétisme résiduel. Les deux ordres seraient possibles. */
+    l.mots[0].traits[ADJ_NOM] = l.mots[0].traits[ADJ_DAT];
+    l.mots[1].traits[NOM] = l.mots[1].traits[DAT];
+    l.mots[4].traits[ADJ_DAT] = l.mots[4].traits[ADJ_NOM];
+    l.mots[5].traits[DAT] = l.mots[5].traits[NOM];
+    assert(analyser_uk(&inverse, &l, &r, false) == 2);
     morpho_free(dico);
 }

@@ -33,6 +33,7 @@ typedef struct {
 
 /* L'ordre des lignes est fixe. Un enregistrement contient trois phrases. */
 int lire(FILE *entree, Phrase phrases[LANGUES]);
-int analyser(const Phrase *phrase, size_t langue, const Morpho *dico, Regle *regle);
+bool lire_valeur(const char *s, unsigned *valeur);
+int traduire(const Phrase *phrase, size_t langue, Regle *regle);
 
 #endif

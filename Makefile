@@ -35,7 +35,7 @@ $(OUT)/test-miroir: tests/test_miroir.c src/miroir.c src/miroir.h src/entete.h |
 	$(COMPILE)
 
 EXEMPLES = $(addprefix exemples/,transitivite.txt somme.txt borne.txt negation.txt egalite.txt)
-LANGUE = src/lecture.c src/grammaire.c src/morpho.c src/morpho.h src/langue.h src/entete.h
+LANGUE = src/lexique.c src/lexique.h src/ukrainien.c src/lecture.c src/grammaire.c src/morpho.c src/morpho.h src/langue.h src/entete.h
 $(OUT)/test-langue: tests/langue.c $(LANGUE) | $(OUT)
 	$(COMPILE)
 

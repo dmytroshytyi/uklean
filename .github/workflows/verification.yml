@@ -1,0 +1,32 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+name: Vérification
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Lire les sources et les sous-modules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Installer Lean et vérifier son empreinte
+        run: |
+          sh scripts/lean.sh
+          echo "$PWD/build/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Contrôler le compilateur et les preuves
+        run: sh tests/entetes.sh && make verification
+      - name: Vérifier les accès mémoire et les comportements indéfinis
+        run: make sanitizers
+      - name: Tester le dictionnaire complet à la demande
+        if: github.event_name == 'workflow_dispatch'
+        run: make vesum && make test-vesum

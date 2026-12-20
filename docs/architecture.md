@@ -14,7 +14,7 @@ Chaque flèche représente une dépendance de données. Le dessin montre deux en
 | src/main.c | Assembler les nœuds et gérer les ressources | Un contexte par invocation |
 | src/dag.c | Ordonner les traitements | La comparaison attend les trois analyses |
 | src/lecture.c | Délimiter les mots et contrôler l'encodage | Conserver la distinction entre x et X |
-| src/morpho.c | Charger les analyses utiles de VESUM | Le mot числу peut porter le datif |
+| src/morpho.c | Vérifier l'export VESUM obligatoire et charger les analyses utiles | Le mot числу peut porter le datif |
 | src/grammaire.c | Vérifier les arguments et construire les faits | дорівнює exige le datif dans ce fragment |
 | src/logique.c | Comparer les règles et chercher des valeurs admissibles | Pour x < y < z, essayer 0, 1, 2 |
 | src/preuve.c | Traduire chaque arbre en définitions et théorèmes | x < y devient une proposition sur Nat |

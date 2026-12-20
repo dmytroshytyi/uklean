@@ -52,7 +52,7 @@ static void fixture(void)
         "  z noun:m:v_naz:xp2\n"
         "c adj\n";
     Morpho *m = sample(text, sizeof(text) - 1);
-    CHECK(m);
+    CHECK(m && !vesum_valide(m));
     CHECK(morpho_count(m, "z", NULL, NULL) == 3);
     CHECK(morpho_count(m, "z", "b", "v_naz:noun") == 2);
     CHECK(morpho_count(m, "z", "b", "m:xp2") == 1);
@@ -88,9 +88,10 @@ static void fixture(void)
 static void vesum(const char *path)
 {
     const char *forms[] = {"число", "числа", "числу", "замок", "дорівнює", "менше", "більше"};
-    Morpho *m = morpho_load(path, forms, sizeof(forms)/sizeof(forms[0]));
+    Morpho *m = vesum_load(path, forms, sizeof(forms)/sizeof(forms[0]));
     if (!m)
         perror("Lecture de VESUM");
+    CHECK(vesum_valide(m));
     CHECK(m);
     CHECK(morpho_count(m, "число", "число", "noun:n:v_naz") == 1);
     CHECK(morpho_count(m, "числа", "число", "noun:p:v_naz") == 1);

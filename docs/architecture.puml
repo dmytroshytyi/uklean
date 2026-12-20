@@ -14,7 +14,7 @@ skinparam ranksep 26
 title uklean   /   Composants et données
 package "Compilateur C17" {
   [Lecture UTF-8] as lecture
-  [Lexique UK] as dico
+  [Filtre VESUM] as dico
   [Grammaire UK] as uk
   [Grammaire FR] as fr
   [Grammaire EN] as en
@@ -22,7 +22,7 @@ package "Compilateur C17" {
   [Recherche du témoin] as temoin
   [Génération arithmétique] as code
 }
-file "VESUM facultatif" as vesum
+file "VESUM 6.8.6" as vesum
 vesum --> dico
 lecture --> dico
 dico --> uk

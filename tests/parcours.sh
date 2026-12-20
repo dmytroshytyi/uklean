@@ -1,15 +1,12 @@
 #!/bin/sh
 # Author : Dmytro Shytyi , date 20:12:2026
-# Le premier argument est le binaire. Le deuxième, facultatif, est VESUM.
+# Le binaire doit charger VESUM même sans option.
 set -eu
 programme=$1
 shift
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
-if [ "$#" -gt 0 ]; then
-    set -- --vesum "$1"
-fi
 head -n 1 tests/attendu.txt > "$tmp/obtenu"
 for exemple in exemples/*.txt; do
     nom=$(basename "$exemple" .txt)
@@ -22,7 +19,8 @@ done
 head -n 1 "$tmp/borne.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
 diff -u tests/attendu.txt "$tmp/obtenu"
 echo "Cinq triplets et trente définitions vérifiés."
-if [ "$#" -gt 0 ]; then exit 0; fi
+"$programme" --vesum build/dict_corp_vis.txt < exemples/borne.txt > "$tmp/explicite"
+cmp "$tmp/explicite" "$tmp/borne.lean"
 
 "$programme" miroir < exemples/cycle.tsv > "$tmp/Cycle.lean"
 head -n 1 "$tmp/Cycle.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
@@ -87,8 +85,16 @@ refus 2 < /dev/null
 refus 2 --vesum < exemples/borne.txt
 refus 5 --vesum "$tmp/absent" < exemples/borne.txt
 printf 'число noun:n:v_naz\nчисло noun:n:v_naz\n' > "$tmp/dico"
-refus 2 --vesum "$tmp/dico" < exemples/borne.txt
-grep -q '2 analyses' "$tmp/log"
+refus 5 --vesum "$tmp/dico" < exemples/borne.txt
+grep -q 'VESUM' "$tmp/log"
+# Le répertoire isolé ne contient aucun dictionnaire par défaut.
+ln -s "$(realpath "$programme")" "$tmp/uklean"
+cp exemples/borne.txt "$tmp/phrase"
+code=0
+(cd "$tmp" && ./uklean < phrase > sortie 2> log) || code=$?
+test "$code" -eq 5 && test ! -s "$tmp/sortie" || exit 1
+grep -q 'VESUM' "$tmp/log"
+nombre=$((nombre + 1))
 printf 'a\tr\tb"\n' > "$tmp/f"
 refus 2 miroir < "$tmp/f"
 PATH="$tmp" refus 4 < exemples/borne.txt

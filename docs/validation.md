@@ -13,13 +13,12 @@ Dans un espace de travail de confiance, avec Lean 4.37.1 sur le chemin de recher
 
 ~~~sh
 git submodule status --recursive
+make vesum
 make verification
 make sanitizers
-make vesum
-make test-vesum
 ~~~
 
-Les deux dernières commandes sont réservées aux usages autorisés des données externes. Le script de téléchargement contrôle l'empreinte publiée. Le lecteur ne valide pas cette empreinte à chaque invocation.
+Ces essais nécessitent les droits d'utilisation des données. Le script vérifie l'archive téléchargée. Chaque compilation de phrases vérifie aussi l'empreinte de l'export décompressé au cours de la lecture.
 
 | Contrôle | Résultat attendu |
 | --- | --- |
@@ -28,9 +27,9 @@ Les deux dernières commandes sont réservées aux usages autorisés des donnée
 | Morphologie | Rejet des fichiers mal formés, distinction des homonymes |
 | Graphe | 512 configurations sur trois sommets et 18 essais de lecture |
 | Dossier exemples | 5 triplets, 30 définitions comparées aux résultats relus dans tests/attendu.txt |
-| Contrôles négatifs | 24 refus de bout en bout avec sortie vide, dont la proposition fausse x + 0 > x |
+| Contrôles négatifs | 25 refus de bout en bout avec sortie vide, dont la proposition fausse x + 0 > x |
 | Mutations Lean | Rejet d'une conclusion modifiée et d'un arc qui viole l'ordre |
-| Données VESUM | Mêmes définitions que le lexique intégré pour les cinq triplets |
+| Données VESUM | Refus en cas de fichier absent ou de contenu différent de la version fixée |
 
 ## Installation et exploitation
 
@@ -38,7 +37,7 @@ Les deux dernières commandes sont réservées aux usages autorisés des donnée
 - Limiter les ressources du processus appelant. Le processus Lean utilise un fil, une limite mémoire demandée de 1024 Mo, une limite de calcul par tâche et une alarme de 30 secondes. Ces limites ne constituent pas une isolation système. Elles ne couvrent pas la lecture des entrées en C.
 - Ne pas faire dépendre la publication d'un simple nom de fichier. Vérifier le code de sortie. Une redirection du shell peut tronquer un fichier existant avant l'exécution. Pour remplacer un module existant, créer un fichier temporaire dans le même répertoire et le renommer après succès.
 - Conserver les versions du compilateur, les trois phrases, le module et les diagnostics selon les besoins d'audit. Le compilateur ne sauvegarde aucun historique.
-- Mesurer la latence et la mémoire sur les machines de destination avant une mise en service. Le dictionnaire complet est parcouru à chaque démarrage avec l'option VESUM. Aucun service multi-utilisateur ni engagement de débit n'est inclus.
+- Mesurer la latence et la mémoire sur les machines de destination avant une mise en service. Le dictionnaire complet est parcouru à chaque compilation de phrases. Aucun service multi-utilisateur ni engagement de débit n'est inclus.
 
 ## Contrôle manuel
 

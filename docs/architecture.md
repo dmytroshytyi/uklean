@@ -5,6 +5,8 @@
 
 **La phrase ukrainienne définit la proposition à prouver.** Le compilateur part de ses mots pour construire une règle sur le type `Nat` de Lean, celui des entiers naturels. Il utilise cette règle pour rechercher un témoin et produire le théorème. Il construit le graphe lexical à partir des lemmes ukrainiens.
 
+[Українська мова](architecture.uk.svg) | [La langue française](architecture.svg) | [English language](architecture.en.svg)
+
 ![Diagramme UML de la traduction et de ses deux contrôles](architecture.svg)
 
 Chaque flèche représente une dépendance. Le dessin commence après la lecture des trois lignes. Un arbre représente les termes d'une phrase et leurs relations. Les grammaires française et anglaise construisent chacune leur arbre indépendamment. Deux comparaisons sont obligatoires.
@@ -58,12 +60,10 @@ Les étapes sont exécutées séquentiellement. Le modèle reprend l'organisatio
 
 ## Régénérer les dessins
 
-Les sources sont [architecture.puml](architecture.puml) et [modele.puml](modele.puml). Utiliser PlantUML 1.2026.10 avec Graphviz et Java. Depuis la racine, placer le fichier jar de PlantUML dans build/uml.jar puis lancer les commandes suivantes.
+Le diagramme de composants emploie une seule [source UML](architecture.puml). Seuls les libellés changent entre les trois langues. Le [diagramme de classes](modele.puml) conserve les noms des types du programme.
+
+Utiliser PlantUML 1.2026.10 avec Graphviz et Java. Depuis la racine du dépôt, placer le fichier jar de PlantUML dans `build/uml.jar` puis lancer la commande suivante.
 
 ~~~sh
-java -Djava.awt.headless=true -jar build/uml.jar -charset UTF-8 -tsvg -nometadata docs/*.puml
-for f in docs/architecture.svg docs/modele.svg
-do
-    sed -i '1i<!-- Author : Dmytro Shytyi , date 20:12:2026 -->' "$f"
-done
+sh scripts/uml.sh
 ~~~

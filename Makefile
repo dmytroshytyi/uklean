@@ -10,7 +10,7 @@ COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
 test: $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
-	$(OUT)/test-miroir
+	$(OUT)/test-miroir 2>$(OUT)/miroir.log || { cat $(OUT)/miroir.log; exit 1; }
 	$(OUT)/test-langue $(EXEMPLES)
 	$(OUT)/test-logique
 
@@ -49,3 +49,25 @@ $(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
 test-lean: $(OUT)/test-preuve
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
 	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }
+
+.DEFAULT_GOAL := all
+.PHONY: all
+all: $(OUT)/uklean
+
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) | $(OUT)
+	$(COMPILE)
+
+.PHONY: integration verification
+integration: $(OUT)/uklean
+	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
+
+verification: test test-lean integration
+
+test-vesum: integration-vesum
+.PHONY: integration-vesum
+integration-vesum: $(OUT)/uklean
+	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean build/dict_corp_vis.txt
+
+.PHONY: sanitizers
+sanitizers:
+	$(MAKE) OUT=build/san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie" verification

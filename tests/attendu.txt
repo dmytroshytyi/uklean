@@ -1,0 +1,31 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+def hypothesesUK (x y z : Nat) : Prop := True
+def conclusionUK (x y z : Nat) : Prop := (x + 1 > x)
+def hypothesesFR (x y z : Nat) : Prop := True
+def conclusionFR (x y z : Nat) : Prop := (x + 1 > x)
+def hypothesesEN (x y z : Nat) : Prop := True
+def conclusionEN (x y z : Nat) : Prop := (x < 1 + x)
+def hypothesesUK (x y z : Nat) : Prop := (x = y)
+def conclusionUK (x y z : Nat) : Prop := (x ≤ y)
+def hypothesesFR (x y z : Nat) : Prop := (x = y)
+def conclusionFR (x y z : Nat) : Prop := (x ≤ y)
+def hypothesesEN (x y z : Nat) : Prop := (x = y)
+def conclusionEN (x y z : Nat) : Prop := (y ≥ x)
+def hypothesesUK (x y z : Nat) : Prop := (x ≥ 5)
+def conclusionUK (x y z : Nat) : Prop := (x ≠ 0)
+def hypothesesFR (x y z : Nat) : Prop := (x ≥ 5)
+def conclusionFR (x y z : Nat) : Prop := (x ≠ 0)
+def hypothesesEN (x y z : Nat) : Prop := (x ≥ 5)
+def conclusionEN (x y z : Nat) : Prop := (x ≠ 0)
+def hypothesesUK (x y z : Nat) : Prop := True
+def conclusionUK (x y z : Nat) : Prop := (x + y = y + x)
+def hypothesesFR (x y z : Nat) : Prop := True
+def conclusionFR (x y z : Nat) : Prop := (x + y = y + x)
+def hypothesesEN (x y z : Nat) : Prop := True
+def conclusionEN (x y z : Nat) : Prop := (y + x = x + y)
+def hypothesesUK (x y z : Nat) : Prop := (x < y) ∧ (y < z)
+def conclusionUK (x y z : Nat) : Prop := (x < z)
+def hypothesesFR (x y z : Nat) : Prop := (x < y) ∧ (y < z)
+def conclusionFR (x y z : Nat) : Prop := (x < z)
+def hypothesesEN (x y z : Nat) : Prop := (y > x) ∧ (y < z)
+def conclusionEN (x y z : Nat) : Prop := (z > x)

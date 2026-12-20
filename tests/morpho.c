@@ -64,6 +64,21 @@ static void fixture(void)
     CHECK(morpho_count(m, "a", "a", "noun") == 1);
     CHECK(morpho_count(m, "c", NULL, NULL) == 0);
     CHECK(morpho_count(m, "d", NULL, NULL) == 0);
+    const char *lemme, *traits;
+    CHECK(morpho_candidat(m, "z", "v_dav:noun", 0, &lemme, &traits));
+    CHECK(strcmp(lemme, "a") == 0 && strcmp(traits, "noun:inanim:n:v_dav") == 0);
+    CHECK(!morpho_candidat(m, "z", "v_dav:noun", 1, &lemme, &traits));
+    CHECK(!lemme && !traits);
+    CHECK(morpho_candidat(m, "z", NULL, 2, &lemme, &traits));
+    CHECK(!morpho_candidat(m, "z", NULL, 3, &lemme, &traits));
+    CHECK(!morpho_candidat(m, "z", "anim", 0, &lemme, &traits));
+    CHECK(!morpho_candidat(m, "z", "noun:", 0, &lemme, &traits));
+    CHECK(!morpho_candidat(m, "c", NULL, 0, &lemme, &traits));
+    CHECK(!morpho_candidat(NULL, "z", NULL, 0, &lemme, &traits));
+    CHECK(!morpho_candidat(m, NULL, NULL, 0, &lemme, &traits));
+    CHECK(!morpho_candidat(m, "z", NULL, 0, NULL, &traits));
+    CHECK(!morpho_candidat(m, "z", NULL, 0, &lemme, NULL));
+    CHECK(!morpho_candidat(m, "z", NULL, 0, &lemme, &lemme));
     morpho_free(m);
 
     const char *bad[] = {
@@ -85,9 +100,33 @@ static void fixture(void)
     morpho_free(NULL);
 }
 
+static void homonymes(const Morpho *m)
+{
+    const char *lemme, *traits;
+    int serrure = 0, chateau = 0;
+    size_t i = 0;
+    while (morpho_candidat(m, "замок", "noun:m:v_naz", i, &lemme, &traits)) {
+        CHECK(i < 2 && strcmp(lemme, "замок") == 0);
+        serrure += strcmp(traits, "noun:inanim:m:v_naz:xp1") == 0;
+        chateau += strcmp(traits, "noun:inanim:m:v_naz:xp2") == 0;
+        ++i;
+    }
+    CHECK(serrure == 1 && chateau == 1);
+    CHECK(i == morpho_count(m, "замок", NULL, "noun:m:v_naz"));
+    CHECK(!lemme && !traits);
+    CHECK(morpho_candidat(m, "замок", "verb", 0, &lemme, &traits));
+    CHECK(strcmp(lemme, "замокти") == 0);
+    CHECK(strcmp(traits, "verb:perf:past:m") == 0);
+    CHECK(morpho_count(m, "замок", NULL, NULL) == 5);
+}
+
 static void vesum(const char *path)
 {
-    const char *forms[] = {"число", "числа", "числу", "замок", "дорівнює", "менше", "більше"};
+    const char *forms[] = {
+        "число", "числа", "числу", "замок", "дорівнює", "менше", "більше",
+        "натуральне", "натурального", "натуральному", "натуральні",
+        "прилад", "пристрій", "обладнання"
+    };
     Morpho *m = vesum_load(path, forms, sizeof(forms)/sizeof(forms[0]));
     if (!m)
         perror("Lecture de VESUM");
@@ -102,6 +141,14 @@ static void vesum(const char *path)
     CHECK(morpho_count(m, "дорівнює", "дорівнювати", "verb:pres:s:3") == 1);
     CHECK(morpho_count(m, "менше", "менший", "adj:n:v_naz") == 1);
     CHECK(morpho_count(m, "більше", "більше", "adv:compc") == 1);
+    CHECK(morpho_count(m, "натуральне", "натуральний", "adj:n:v_naz") == 1);
+    CHECK(morpho_count(m, "натурального", "натуральний", "adj:n:v_rod") == 1);
+    CHECK(morpho_count(m, "натуральному", "натуральний", "adj:n:v_dav") == 1);
+    CHECK(morpho_count(m, "натуральні", "натуральний", "adj:p:v_naz") == 1);
+    CHECK(morpho_count(m, "прилад", "прилад", "noun:m:v_naz") == 1);
+    CHECK(morpho_count(m, "пристрій", "пристрій", "noun:m:v_naz") == 1);
+    CHECK(morpho_count(m, "обладнання", "обладнання", "noun:n:v_naz") == 1);
+    homonymes(m);
     morpho_free(m);
 }
 

@@ -1,0 +1,17 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+[submodule "tiers/dict_uk"]
+	path = tiers/dict_uk
+	url = https://github.com/brown-uk/dict_uk.git
+	shallow = true
+[submodule "tiers/lean4"]
+	path = tiers/lean4
+	url = https://github.com/leanprover/lean4.git
+	shallow = true
+[submodule "tiers/mathlib4"]
+	path = tiers/mathlib4
+	url = https://github.com/leanprover-community/mathlib4.git
+	shallow = true
+[submodule "tiers/nlp_uk"]
+	path = tiers/nlp_uk
+	url = https://github.com/brown-uk/nlp_uk.git
+	shallow = true

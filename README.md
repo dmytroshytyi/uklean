@@ -8,6 +8,11 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
+[Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
+
+1. uklean - арифметична частина.
+2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
+
 ## Architecture
 
 L’énoncé ukrainien définit la règle à démontrer. Le compilateur C17 s’appuie sur VESUM pour analyser les mots et sur une grammaire contrôlée pour interpréter la phrase. Il recherche ensuite un témoin, c’est-à-dire un exemple de valeurs qui satisfont toutes les hypothèses.

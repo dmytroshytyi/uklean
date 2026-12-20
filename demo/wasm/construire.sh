@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Utiliser un instantané des règles pour la validation et la génération.
-test -f build/noms.tsv || python3 scripts/noms.py
+make build/noms.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
 cp regles/recits.tsv "$tmp/recits.tsv"
 options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
 cc $options -O2 -Isrc "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"
@@ -47,12 +47,13 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
 "$sdk/bin/clang" $options -I"$tmp" -Isrc -Oz -flto -mexec-model=reactor \
     -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source,--export=reserver_noms \
     "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c \
-    src/noms.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
+    src/noms.c -Ibuild src/prose.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 
 # Joindre le module, le lexique et leurs notices au même script autonome.
 python3 -B - "$tmp" "$ici" <<'PY'
 from pathlib import Path
 import base64
+import gzip
 import hashlib
 import sys
 sys.path.insert(0, "scripts")
@@ -61,7 +62,7 @@ from compacter import EMPREINTE, compacter
 dossier, sources = map(Path, sys.argv[1:])
 noms, taille = compacter()
 octets = (dossier / "uklean.wasm").read_bytes()
-binaire = base64.b64encode(octets).decode()
+binaire = base64.b64encode(gzip.compress(octets, mtime=0)).decode()
 empreinte = hashlib.sha256((dossier / "recits.tsv").read_bytes()).hexdigest()
 texte = (sources / "interface.js").read_text().replace("__MODULE_WASM__", binaire)
 texte = texte.replace("__NOMS_GZIP__", base64.b64encode(noms).decode())

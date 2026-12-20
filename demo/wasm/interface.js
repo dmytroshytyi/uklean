@@ -9,10 +9,14 @@ function octetsAtelier(base64) {
   return octets;
 }
 
-async function chargerNoms(api) {
-  const archive = new Blob([octetsAtelier("__NOMS_GZIP__")]);
+async function decompresser(base64) {
+  const archive = new Blob([octetsAtelier(base64)]);
   const flux = archive.stream().pipeThrough(new DecompressionStream("gzip"));
-  const bloc = new Uint8Array(await new Response(flux).arrayBuffer());
+  return new Uint8Array(await new Response(flux).arrayBuffer());
+}
+
+async function chargerNoms(api) {
+  const bloc = await decompresser("__NOMS_GZIP__");
   const taille = __TAILLE_NOMS__;
   const adresse = api.reserver_noms(taille);
   if (!adresse) throw new Error("Mémoire insuffisante pour le lexique.");
@@ -70,7 +74,7 @@ async function initialiserAtelier() {
       return 0;
     }
   };
-  const binaire = octetsAtelier("__MODULE_WASM__");
+  const binaire = await decompresser("__MODULE_WASM__");
   const {instance} = await WebAssembly.instantiate(binaire, {wasi_snapshot_preview1: systeme});
   api = instance.exports;
   api._initialize();

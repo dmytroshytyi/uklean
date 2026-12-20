@@ -20,6 +20,12 @@ static bool dans(const char *mot, const char *liste)
     return false;
 }
 
+static int incomplet(unsigned i, const char *raison)
+{
+    fprintf(stderr, "Inventaire, phrase %u. %s\n", i + 1, raison);
+    return 2;
+}
+
 static int erreur(unsigned i, const char *raison)
 {
     fprintf(stderr, "Inventaire, phrase %u. %s\n", i + 1, raison);
@@ -124,14 +130,14 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
                              : (unsigned)nombre_cardinal(mots[j], l, &valeur);
         if (!k) continue;
         if (position != n || demande)
-            return erreur(ligne, "Plusieurs valeurs sans relation explicite.");
+            return incomplet(ligne, "Plusieurs valeurs sans relation explicite.");
         position = j;
         longueur = k;
         m.valeur = valeur;
         j += k - 1;
     }
     if (!demande && position == n)
-        return erreur(ligne, "Quantité manquante.");
+        return incomplet(ligne, "Quantité manquante.");
     bool interrogation = false;
     for (unsigned j = 0; j < n; ++j) {
         if (j == position) {
@@ -145,18 +151,18 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
         char signe = action(mot, l);
         if (signe && !demande) {
             if (m.action != '=')
-                return erreur(ligne, "Deux mouvements pour une seule quantité.");
+                return incomplet(ligne, "Deux mouvements pour une seule quantité.");
             m.action = signe;
             continue;
         }
         bool acteur = demande ? dans(avant, l == FR ? "pour" : "for does") : j < position;
         if (l == UK ? !ukrainien(mot, avant, &m, demande) :
                       !lire_traduction(mot, l, acteur, &m, demande))
-            return erreur(ligne, "Rôle du mot ou accord à préciser.");
+            return incomplet(ligne, "Rôle du mot ou accord à préciser.");
     }
     if (demande) {
         if (!interrogation || inv->question.action)
-            return erreur(ligne, "Une seule question attendue.");
+            return incomplet(ligne, "Une seule question attendue.");
         inv->question = m;
         return 0;
     }
@@ -164,7 +170,7 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
         return erreur(ligne, "Limite de mouvements dépassée.");
     if (!*m.objet) {
         if (!inv->n)
-            return erreur(ligne, "Objet initial manquant.");
+            return incomplet(ligne, "Objet initial manquant.");
         for (unsigned i = 0; i < inv->n; ++i)
             if (!attribuer(m.objet, inv->faits[i].objet))
                 return erreur(ligne, "Plusieurs objets possibles.");
@@ -280,7 +286,7 @@ int inventaire_lire(const Ligne *lignes, unsigned n, unsigned l, Inventaire *inv
         if (code) return code;
     }
     if (!inv->n || !inv->question.action)
-        return erreur(n - 1, "Question ou quantité manquante.");
+        return incomplet(n - 1, "Question ou quantité manquante.");
     return projeter(inv, p);
 }
 

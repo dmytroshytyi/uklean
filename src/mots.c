@@ -157,7 +157,7 @@ static void choisir_mode(const char *texte, Recit *r, const Banque *b, const cha
     r->probleme = commence(texte, problemes);
 }
 
-static bool entete_datee(const char *texte)
+bool entete_datee(const char *texte)
 {
     const char prefixe[] = "# Author : Dmytro Shytyi , date ";
     if (strncmp(texte, prefixe, sizeof prefixe - 1))

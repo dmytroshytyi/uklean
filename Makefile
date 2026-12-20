@@ -1,7 +1,7 @@
 # Author : Dmytro Shytyi , date 20:12:2026
 CC ?= cc
 CFLAGS ?= -O2 -g -D_FORTIFY_SOURCE=2 -fstack-protector-strong
-CPPFLAGS += -Isrc -D_POSIX_C_SOURCE=200809L
+CPPFLAGS += -Isrc -Ibuild -D_POSIX_C_SOURCE=200809L
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Werror
 OUT ?= build
 COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
@@ -58,7 +58,11 @@ all: $(OUT)/uklean
 build/noms.tsv: scripts/noms.py build/dict_corp_vis.txt | build
 	python3 scripts/noms.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) | $(OUT) build/noms.tsv
+FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
+$(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
+	python3 -B scripts/verbes.py
+
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) | $(OUT) build/noms.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

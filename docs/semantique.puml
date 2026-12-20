@@ -22,10 +22,17 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Texte ukrainien] as uk
 [Traductions fournies\nou proposées par le compilateur] as traductions
 [Texte en trois blocs\nUkrainien, français, anglais] as recit
-[Choix explicite de la formule\nsi la lecture reste incertaine] as choix
-uk ..> choix : texte libre
-choix ..> recit : calcul confirmé
-uk --> recit : lecture automatique
+[Grammaire ukrainienne] as lecture
+[Lecture de la prose en C17\nVESUM, quantités et actions] as prose
+[Expression arithmétique] as calcul
+[Choix manuel facultatif] as choix
+uk --> lecture
+lecture --> recit : phrase reconnue
+lecture --> prose : tournure inconnue
+prose --> calcul : rôles identifiés
+prose ..> choix : sens à préciser
+choix ..> calcul
+calcul --> recit
 uk ..> traductions : option
 traductions --> recit
 [**Analyse des trois blocs en C17**] as entrees

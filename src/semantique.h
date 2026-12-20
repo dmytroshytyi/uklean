@@ -24,6 +24,7 @@ typedef struct {
     Portee portee;
 } Modele;
 
+bool entete_datee(const char *texte);
 int normaliser(const char *texte, Ligne *ligne);
 /* Chaque opérateur forme un mot. La ponctuation finale est facultative. */
 int normaliser_calcul(const char *texte, Ligne *ligne);

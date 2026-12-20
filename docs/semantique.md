@@ -18,6 +18,7 @@ build/uklean semantique < exemples/recits/lots.txt > build/Lots.lean
 | Texte | Interprétation retenue | Résultat |
 | --- | --- | --- |
 | [Question](../exemples/recits/calcul.txt) | Addition de deux nombres | 1 + 1 = 2 |
+| [Le vent des étoiles](../exemples/recits/prose.txt) | Lecture automatique du récit ukrainien avec `--auto` | 25 + 6 = 31 |
 | [Deux personnes](../exemples/recits/partage.txt) | Sélection par propriétaire et par objet | 3 + 5 = 8 |
 | [Pommes](../exemples/recits/pommes.txt) | Stock initial et réception | 2 + 3 = 5 |
 | [Neuf phrases du poème](../exemples/recits/poeme.txt) | Dix étapes à partir de 1, avec un pas de 2 | 100 fenêtres, dont une seule est retenue au second décompte |
@@ -78,6 +79,36 @@ prépare les deux autres blocs et les fait relire par le compilateur. Cette
 vérification contrôle la cohérence interne. Seules des traductions fournies
 séparément apportent une lecture indépendante. Les deux modes exigent VESUM.
 Les [exemples de l’atelier](atelier.md) montrent les phrases et leurs résultats.
+
+## Déduire une expression à partir de la prose
+
+Le mode automatique commence par les règles précises. Si cette grammaire ne
+reconnaît pas une formulation, [prose.c](../src/prose.c) cherche une lecture
+par rôles. Une incohérence déjà établie bloque le calcul. Les traductions
+saisies manuellement restent soumises au contrôle trilingue initial.
+
+1. Identifier la demande, les nombres et leurs voisins. Écarter les dates et les âges explicitement repérés pour une question portant sur d’autres objets.
+2. Associer à chaque quantité un objet, une personne si elle est indiquée et une opération. Le datif dans « Марко віддав Інні 3 олівці » désigne la destinataire. Une personne perd trois crayons et l’autre en reçoit trois.
+3. Appliquer la relation demandée. Par exemple, « по » peut donner la taille de chaque groupe et « порівну » impose une division exacte. Un total récapitulatif doit correspondre aux quantités précédentes.
+4. Relire le calcul avec l’analyseur arithmétique. Le compilateur produit les deux traductions de cette expression puis les obligations Lean. Le texte libre ne peut jamais fournir de code à exécuter.
+
+La construction [verbes.py](../scripts/verbes.py) extrait de VESUM 6.8.6
+2 785 formes verbales et 8 031 formes de prénoms au datif. La commande
+`python3 -B scripts/verbes.py --verifier` compare les tables locales à leur
+source. Les entrées restent sous la licence du [dictionnaire](vesum.md).
+Les fonctions du programme C17 sont identiques dans le terminal et dans le
+navigateur. Aucun modèle génératif ni service de traduction ne participe à la lecture.
+
+La méthode reprend deux idées décrites par [Roy et Roth](https://aclanthology.org/D15-1202/)
+et [Hosseini et ses coauteurs](https://aclanthology.org/D14-1058/). Les propriétés
+associées à chaque quantité permettent de construire une expression. La catégorie
+du verbe décrit une évolution des stocks. Dans uklean, les règles sont écrites
+explicitement et les flexions proviennent de VESUM.
+
+Le [corpus de régression](../tests/prose.tsv) contient des résultats attendus
+et des cas à refuser. Il couvre ces constructions précises. Une formulation
+inédite peut encore conduire à un refus ou à une interprétation incorrecte.
+Le résultat de Lean porte sur la formule extraite.
 
 ## Ajouter une règle de comptage par lots
 

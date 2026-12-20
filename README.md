@@ -1,7 +1,9 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # uklean
 
-uklean vérifie une même proposition mathématique écrite en ukrainien, en français et en anglais. Le compilateur C17 lit les trois phrases, compare leur structure et demande à Lean 4 de démontrer la proposition. Il écrit le module Lean sur la sortie standard après validation.
+**L'ukrainien est la langue de référence.** uklean traduit une proposition ukrainienne en une règle sur les entiers naturels. Le français et l'anglais servent à la triangulation. Le compilateur compare séparément chaque traduction à la règle ukrainienne. Une divergence dans une seule langue bloque la publication.
+
+Lean 4 vérifie les équivalences et démontre la règle ukrainienne. Le compilateur C17 publie ensuite le module vérifié sur la sortie standard.
 
 Le domaine comprend les entiers naturels, l'addition, six comparaisons et les implications. Chaque construction autorisée a une traduction explicite. Le compilateur refuse le texte libre, les mots sans définition et les hypothèses pour lesquelles il ne trouve aucun témoin.
 
@@ -27,7 +29,7 @@ Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes 
 
 ## Lire un exemple
 
-L'entrée contient trois lignes dans l'ordre UK, FR, EN. Chaque phrase se termine par un point. Le fichier peut commencer par l'en-tête fourni dans les exemples.
+L'entrée contient trois lignes dans l'ordre ukrainien, français, anglais. Chaque phrase se termine par un point. Le fichier peut commencer par l'en-tête fourni dans les exemples.
 
 ~~~text
 Число x плюс число 1 більше від числа x.
@@ -37,11 +39,11 @@ The number x is less than the number 1 plus the number x.
 
 Les deux premières phrases donnent « x + 1 > x ». La troisième donne « x < 1 + x ». Le comparateur autorise l'inversion des arguments avec inversion de la relation, ainsi que l'échange des termes d'une somme. Lean vérifie ensuite l'équivalence et le théorème pour toute valeur naturelle de x.
 
-Remplacer 1 par 2 dans la seule phrase française conserve une proposition vraie. Cette modification change pourtant le calcul demandé. uklean la refuse avant d'appeler Lean.
+Remplacer 1 par 2 dans la seule phrase française conserve une proposition vraie. Cette modification change pourtant le calcul demandé. uklean la refuse avant d'appeler Lean. Si les deux traductions remplacent 1 par 2, le refus reste le même. Les traductions ne peuvent pas modifier la référence.
 
 ## Utiliser le dictionnaire
 
-Par défaut, uklean charge build/dict_corp_vis.txt. L'option --vesum change uniquement son emplacement. Le compilateur vérifie le contenu intégral de l'export, puis exige une seule analyse compatible par mot lexical ukrainien. Un fichier absent ou modifié produit le code 5 et une sortie vide.
+Depuis la racine du dépôt, uklean lit l'export build/dict_corp_vis.txt et les tables sémantiques du sous-module tiers/dict_uk. L'option --vesum change uniquement son emplacement. Le compilateur vérifie le contenu intégral de l'export, puis exige une seule analyse compatible par mot lexical ukrainien. Un fichier absent ou modifié produit le code 5 et une sortie vide.
 
 La grammaire fixe les constructions admises. VESUM fournit les analyses morphologiques. Les règles mathématiques donnent leur sens aux expressions.
 
@@ -56,7 +58,7 @@ make test-vesum
 build/uklean miroir < exemples/cycle.tsv > build/Miroir.lean
 ~~~
 
-Cette commande lit des relations déjà identifiées et fonctionne sans dictionnaire. Elle conserve les noms et les relations, regroupe les mots reliés dans les deux sens et démontre l'absence de cycle entre les groupes. Cette analyse est indépendante des preuves arithmétiques.
+Pour chaque triplet accepté, le module contient déjà le graphe des lemmes ukrainiens. La commande miroir lit des relations déjà identifiées et fonctionne sans dictionnaire. Elle conserve les noms et les relations, regroupe les mots reliés dans les deux sens et démontre l'absence de cycle entre les groupes. Cette analyse est indépendante des preuves arithmétiques.
 
 ## Tester
 
@@ -70,7 +72,7 @@ La première commande teste les modules C. La deuxième ajoute Lean et les essai
 
 ## Architecture
 
-![Composants et dépendances du compilateur](docs/architecture.svg)
+![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
 
 - [Architecture UML et guide de modification](docs/architecture.md)
 - [Grammaire, limites et diagnostics](docs/grammaire.md)

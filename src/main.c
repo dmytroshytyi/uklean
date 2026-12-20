@@ -55,14 +55,14 @@ static int syntaxe(void *ptr, size_t voie)
 
 static int comparer(void *ptr, size_t voie)
 {
-    (void)voie;
     Travail *t = ptr;
-    for (size_t i = FR; i <= EN; ++i)
-        if (!accord(&t->regles[UK], &t->regles[i])) {
-            fprintf(stderr, "Désaccord structurel entre UK et %s.\n", i == FR ? "FR" : "EN");
-            return 3;
-        }
-    return 0;
+    /* Les traductions peuvent bloquer la publication. Seul l'ukrainien
+       détermine la proposition à démontrer. */
+    if (accord(&t->regles[UK], &t->regles[voie]))
+        return 0;
+    fprintf(stderr, "Désaccord structurel entre l'ukrainien et %s.\n",
+            voie == FR ? "le français" : "l'anglais");
+    return 3;
 }
 
 static int chercher_temoin(void *ptr, size_t voie)
@@ -109,20 +109,25 @@ static int publication(void *ptr, size_t voie)
     return publier(t->sortie);
 }
 
-enum { LIRE, DICO, SENS, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, PROJECTION, LEAN, SORTIR };
+enum {
+    LIRE, DICO, SENS, UKR, FRA, ANG, ACCORD_FR, ACCORD_EN, TEMOIN,
+    ECRIRE, PROJECTION, LEAN, SORTIR
+};
+
 static const Noeud phrases[] = {
-    [LIRE]   = {"Lecture des trois lignes", 0, lecture, 0},
-    [DICO]   = {"Vérification et lecture de VESUM", BIT(LIRE), dictionnaire, UK},
-    [SENS]   = {"Lemmes et catégories sémantiques", BIT(DICO), lexique, UK},
-    [UKR]    = {"Valence et accord en ukrainien", BIT(SENS), syntaxe, UK},
-    [FRA]    = {"Analyse française", BIT(LIRE), syntaxe, FR},
-    [ANG]    = {"Analyse anglaise", BIT(LIRE), syntaxe, EN},
-    [ACCORD] = {"Accord des trois arbres", BIT(UKR)|BIT(FRA)|BIT(ANG), comparer, 0},
-    [TEMOIN] = {"Recherche du témoin", BIT(UKR), chercher_temoin, UK},
-    [ECRIRE] = {"Génération Lean", BIT(ACCORD)|BIT(TEMOIN), emission, 0},
-    [PROJECTION] = {"Condensation du lexique", BIT(ECRIRE), projection, 0},
-    [LEAN]   = {"Vérification Lean", BIT(PROJECTION), verification, 0},
-    [SORTIR] = {"Publication", BIT(LEAN), publication, 0}
+    [LIRE]       = {"Lecture des trois lignes", 0, lecture, 0},
+    [DICO]       = {"Vérification et lecture de VESUM", BIT(LIRE), dictionnaire, UK},
+    [SENS]       = {"Lemmes et catégories sémantiques", BIT(DICO), lexique, UK},
+    [UKR]        = {"Règle de référence en ukrainien", BIT(SENS), syntaxe, UK},
+    [FRA]        = {"Analyse française", BIT(LIRE), syntaxe, FR},
+    [ANG]        = {"Analyse anglaise", BIT(LIRE), syntaxe, EN},
+    [ACCORD_FR]  = {"Accord du français avec l'ukrainien", BIT(UKR)|BIT(FRA), comparer, FR},
+    [ACCORD_EN]  = {"Accord de l'anglais avec l'ukrainien", BIT(UKR)|BIT(ANG), comparer, EN},
+    [TEMOIN]     = {"Témoin des hypothèses ukrainiennes", BIT(UKR), chercher_temoin, UK},
+    [ECRIRE]     = {"Génération Lean", BIT(ACCORD_FR)|BIT(ACCORD_EN)|BIT(TEMOIN), emission, 0},
+    [PROJECTION] = {"Condensation du lexique ukrainien", BIT(SENS)|BIT(ECRIRE), projection, 0},
+    [LEAN]       = {"Vérification Lean", BIT(PROJECTION), verification, 0},
+    [SORTIR]     = {"Publication", BIT(LEAN), publication, 0}
 };
 
 static const Noeud graphe[] = {

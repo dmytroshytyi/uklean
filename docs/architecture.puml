@@ -10,40 +10,49 @@ skinparam componentStyle rectangle
 skinparam backgroundColor white
 skinparam roundcorner 0
 skinparam nodesep 28
-skinparam ranksep 26
-title uklean   /   Composants et données
-package "Compilateur C17" {
-  [Lecture UTF-8] as lecture
-  [Filtre VESUM] as dico
-  [Grammaire UK] as uk
-  [Grammaire FR] as fr
-  [Grammaire EN] as en
-  [Accord des arbres] as accord
-  [Recherche du témoin] as temoin
-  [Génération arithmétique] as code
+skinparam packageBackgroundColor white
+skinparam packageStyle rectangle
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam ranksep 24
+title uklean   /   De la phrase ukrainienne à la preuve
+
+package "Langue de référence" {
+  [**Phrase ukrainienne**] as source
+  [VESUM 6.8.6 obligatoire\nFormes, lemmes et catégories] as dico
+  [Sens, valence et accord] as sens
+  [**Règle ukrainienne sur Nat**] as regle
+  source -down-> dico
+  dico -down-> sens
+  sens -down-> regle
 }
-file "VESUM 6.8.6" as vesum
-vesum --> dico
-lecture --> dico
-dico --> uk
-lecture --> fr
-lecture --> en
-uk --> accord
-fr --> accord
-en --> accord
-uk --> temoin
-accord --> code
-temoin --> code
-package "Commande miroir" {
-  [Relations TSV] as tsv
-  [Condensation] as condensation
-  tsv --> condensation
+package "Triangulation en anglais" {
+  [Arbre anglais] as en
+  [Comparaison avec la\nrègle ukrainienne] as ce
+  en -down-> ce
 }
-[Module temporaire] as tmp
-code --> tmp
-condensation --> tmp
-[Lean 4] as lean
-tmp --> lean
-[Sortie standard] as sortie
-lean --> sortie : validation réussie
+
+package "Triangulation en français" {
+  [Arbre français] as fr
+  [Comparaison avec la\nrègle ukrainienne] as cf
+  fr -down-> cf
+}
+
+en -[hidden]right- regle
+regle -[hidden]right- fr
+regle --> ce
+regle --> cf
+[Témoin des hypothèses\nukrainiennes] as temoin
+regle -down-> temoin
+[Génération du module Lean] as code
+temoin -down-> code
+ce --> code
+cf --> code
+[Condensation du lexique ukrainien] as graphe
+code --> graphe
+sens --> graphe : lemmes
+[**Lean 4**\nÉquivalences, certificat et preuve\nde la règle ukrainienne] as lean
+graphe --> lean
+[Publication du module vérifié] as sortie
+lean --> sortie
 @enduml

@@ -8,6 +8,11 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
+[Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/b3b9a318fc65b7e265d2d0d394f21a180bb23ddd/demo/ArithmetiqueDuSoir.html)
+
+1. uklean - арифметична частина.
+2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
+
 ## Architecture
 
 The Ukrainian statement determines the rule to be proved. The C17 compiler uses VESUM to analyse the words and a controlled grammar to interpret the sentence. It then looks for a witness, a set of values that satisfies all the hypotheses.

@@ -1,0 +1,41 @@
+' Author : Dmytro Shytyi , date 20:12:2026
+@startuml
+skinparam monochrome true
+skinparam componentBackgroundColor white
+skinparam classBackgroundColor white
+skinparam fileBackgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty methods
+hide circle
+title uklean   /   Structure d'une règle
+class Regle {
+  si : Fait[0..3]
+  alors : Fait
+}
+class Fait {
+  relation : Relation
+}
+class Terme {
+  a : entier ou variable
+  b : entier ou variable
+  somme : booléen
+}
+enum Relation {
+  LT
+  GT
+  EQ
+  LE
+  GE
+  NE
+}
+Regle *-down- "1..4" Fait : contient
+Fait *-down- "2" Terme : gauche et droite
+Fait .right.> Relation
+note bottom of Terme
+  Si somme vaut faux, seul a compte.
+  Les variables x, y et z sont naturelles.
+end note
+@enduml

@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо число x плюс число 1 дорівнює числу y і число x плюс число x дорівнює числу z, то число x плюс число y дорівнює числу z плюс числу 1.
+Si le nombre x plus le nombre 1 est égal au nombre y et le nombre x plus le nombre x est égal au nombre z, alors le nombre x plus le nombre y est égal au nombre z plus le nombre 1.
+If the number y is equal to the number x plus the number 1 and the number z is equal to the number x plus the number x, then the number z plus the number 1 is equal to the number y plus the number x.

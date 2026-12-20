@@ -33,12 +33,24 @@ l'intégrité du fichier après un transfert avec la commande suivante.
 printf '%s  %s\n' bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae11 build/dict_corp_vis.txt | sha256sum --check
 ```
 
+## Tables de sens obligatoires
+
+Le sous-module `tiers/dict_uk` fournit les tables dans `data/sem`. Lancer la commande suivante depuis la racine du dépôt si les fichiers manquent.
+
+~~~sh
+git submodule update --init --recursive --single-branch --depth=1 tiers/dict_uk
+~~~
+
+Le compilateur lit `noun.csv` pour le nom « число » et `adj.csv` pour les comparatifs. Il contrôle l'empreinte de chaque table utilisée. Une table tronquée est refusée même si elle contient le mot attendu. L'option `--vesum` change uniquement le chemin de l'export morphologique.
+
+Le lemme « менший » a plusieurs sens. La catégorie `size` permet ici de sélectionner le comparatif de grandeur. La catégorie `quantity` permet de retenir l'emploi quantitatif de « число ». Une catégorie ne suffit pas pour produire une preuve. Les règles du domaine donnent à ces mots leur interprétation sur les entiers naturels.
+
 ## Fonctionnement
 
 1. Appeler `vesum_load` avec le chemin du fichier et les formes utiles.
    La fonction trie ces formes et regroupe les doublons. Elle lit le fichier
    une fois et conserve chaque analyse des formes demandées.
-2. Appeler `morpho_count` pour filtrer les analyses par lemme et par traits.
+2. Utiliser `morpho_candidat` pour parcourir les analyses. Appeler `morpho_count` pour filtrer les analyses par lemme et par traits.
    Zéro indique une absence. Une seule analyse satisfait les contraintes
    quand le résultat vaut un. Plusieurs résultats signalent une ambiguïté.
    Exemple utile, « замок » garde deux lectures au nominatif masculin. Une

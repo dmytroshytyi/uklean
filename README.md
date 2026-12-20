@@ -70,10 +70,13 @@ make sanitizers
 
 La première commande teste les modules C. La deuxième ajoute Lean et les essais de bout en bout. La troisième recompile avec AddressSanitizer et UndefinedBehaviorSanitizer.
 
+Deux tests complémentaires sont disponibles. La commande `make test-tagtext` confronte les analyses ukrainiennes à celles de TagText. La commande `make test-comparaisons` vérifie les six relations sur les valeurs 0, 1 et 2. Ces tests utilisent Python 3 et le premier exige aussi Java 21.
+
 ## Architecture
 
 ![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
 
+- [Parcours d'une phrase et limites de la preuve](docs/conformite.md)
 - [Architecture UML et guide de modification](docs/architecture.md)
 - [Grammaire, limites et diagnostics](docs/grammaire.md)
 - [Condensation du graphe lexical](docs/miroir.md)

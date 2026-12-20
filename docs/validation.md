@@ -5,7 +5,7 @@
 
 Le programme traite un seul triplet ou un seul graphe par processus. Il vise le traitement local de textes contrôlés sur Linux. L'interface attend une entrée standard fermée à la fin de l'enregistrement. Les diagnostics et la trace empruntent la sortie d'erreur.
 
-Les trois grammaires partagent un même modèle de données. Une erreur commune de traduction reste possible. Lean vérifie le module formel qu'il reçoit. La fidélité de la phrase source doit faire l'objet d'une revue humaine pour tout usage à fort enjeu. Aucune hypothèse de contexte ne provient du graphe lexical.
+La grammaire ukrainienne sert de référence. Les trois grammaires partagent un même modèle de données. Une erreur commune de traduction reste possible. Lean vérifie le module formel qu'il reçoit. La fidélité de la phrase source doit faire l'objet d'une revue humaine pour tout usage à fort enjeu. Aucune hypothèse de contexte ne provient du graphe lexical.
 
 ## Recette reproductible
 
@@ -16,19 +16,24 @@ git submodule status --recursive
 make vesum
 make verification
 make sanitizers
+make test-tagtext
+make test-comparaisons
 ~~~
 
-Ces essais nécessitent les droits d'utilisation des données. Le script vérifie l'archive téléchargée. Chaque compilation de phrases vérifie aussi l'empreinte de l'export décompressé au cours de la lecture.
+Les deux dernières commandes utilisent Python 3. Le [contrôle TagText](dependances.md) exige aussi Java 21. Les essais nécessitent les droits d'utilisation des données. Le script vérifie l'archive téléchargée. Chaque compilation de phrases vérifie aussi l'empreinte de l'export décompressé au cours de la lecture.
 
 | Contrôle | Résultat attendu |
 | --- | --- |
 | Ordonnancement | Aucun traitement avant validation des dépendances |
 | Grammaire et logique | Cas imposés, refus des variables mal formées et recherche de témoins |
 | Morphologie | Rejet des fichiers mal formés, distinction des homonymes |
-| Graphe | 512 configurations sur trois sommets et 18 essais de lecture |
+| Graphe | 512 configurations sur trois sommets avec 18 essais de lecture et 9 cas de graphe intégré |
 | Dossier exemples | 5 triplets, 30 définitions comparées aux résultats relus dans tests/attendu.txt |
-| Contrôles négatifs | 25 refus de bout en bout avec sortie vide, dont la proposition fausse x + 0 > x |
-| Mutations Lean | Rejet d'une conclusion modifiée et d'un arc qui viole l'ordre |
+| Contrôles négatifs | 33 refus de bout en bout avec sortie vide, dont la proposition fausse x + 0 > x |
+| Triangulation | Deux traductions qui changent la même constante entraînent un refus |
+| Mutations Lean | Rejet d'une conclusion modifiée, d'un témoin incorrect, d'une hypothèse affaiblie ou supprimée, d'un arc inversé et d'un lemme absent |
+| TagText | Sur les cinq exemples, 78 jetons et 49 lectures lexicales confirmées, dont 30 occurrences à plusieurs lectures |
+| Comparaisons | Les six relations entre les valeurs 0, 1 et 2 donnent les 54 résultats attendus |
 | Données VESUM | Refus en cas de fichier absent ou de contenu différent de la version fixée |
 
 ## Installation et exploitation

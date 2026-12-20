@@ -1,0 +1,101 @@
+<!-- Author : Dmytro Shytyi , date 20:12:2026 -->
+
+[Українська мова](README.uk.md) | [La langue française](README.md) | [English language](README.en.md)
+
+# uklean
+
+The same mathematical idea can be expressed in several ways. The uklean project explores how the meaning of a Ukrainian statement carries over into its French and English translations.
+
+The first examples use natural numbers. They combine addition, six comparison relations and implications.
+
+## Architecture
+
+The Ukrainian statement determines the rule to be proved. The C17 compiler uses VESUM to analyse the words and a controlled grammar to interpret the sentence. It then looks for a witness, a set of values that satisfies all the hypotheses.
+
+The compiler uses the French and English translations for triangulation. For each translation, Lean 4 checks the hypotheses and the conclusion separately against the Ukrainian original. After checking all four equivalences, Lean proves the Ukrainian rule.
+
+The compiler writes the verified module to standard output. An unsupported word, an unresolved ambiguity, a disagreement or a missing witness stops compilation.
+
+![Ukrainian as the reference language with French and English for triangulation](docs/architecture.en.svg)
+
+## Getting started
+
+On x86_64 Linux, install Git, GNU Make, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
+
+Compiling sentences requires [VESUM 6.8.6](docs/vesum.md). Its data is licensed under CC BY-NC-SA 4.0. Check that you have the necessary rights before any commercial use.
+
+~~~sh
+git clone https://github.com/dmytroshytyi/uklean.git
+cd uklean
+git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+sh scripts/lean.sh
+export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
+make vesum
+make
+build/uklean --trace < exemples/transitivite.txt > build/Transitivite.lean
+lean build/Transitivite.lean
+~~~
+
+If the required version of Lean is already on your PATH, you can skip the installation and PATH configuration steps. If you have already cloned the repository, start with the `git submodule update` command from the project directory. This command limits the amount of history downloaded and checks out the versions recorded in the project. If the connection drops, run the same command again.
+
+## Understanding an example
+
+The input contains three lines in the following order. The first is Ukrainian, the second French and the third English. Each sentence ends with a period. The file may begin with the header shown in the example files.
+
+~~~text
+Число x плюс число 1 більше від числа x.
+Le nombre x plus le nombre 1 est supérieur au nombre x.
+The number x is less than the number 1 plus the number x.
+~~~
+
+The first two sentences yield `x + 1 > x`. The third yields `x < 1 + x`. The comparator allows the operands of a comparison to switch places if the relation is reversed. It also allows the terms of a sum to switch places. Lean then verifies the equivalence and proves the theorem for every natural number x.
+
+Replacing 1 with 2 in the French sentence alone gives another true statement. This change alters the calculation that the statement asks the compiler to verify. uklean rejects the change before invoking Lean. It also rejects the input if both translations replace 1 with 2. Neither translation can override the reference statement.
+
+## Using the dictionary
+
+Run uklean from the repository root. It reads the dictionary export at `build/dict_corp_vis.txt` and the semantic tables in the `tiers/dict_uk` submodule. The `--vesum` option changes only the location of the export. The compiler verifies the entire export and then requires exactly one compatible analysis for each Ukrainian lexical item. If the export is missing or has changed, the compiler exits with code 5 and writes nothing to standard output.
+
+The grammar specifies which constructions are allowed. VESUM supplies the morphological analyses. The mathematical rules give the expressions their meaning.
+
+~~~sh
+build/uklean --vesum build/dict_corp_vis.txt < exemples/egalite.txt > build/Egalite.lean
+make test-vesum
+~~~
+
+## Examining a lexical cycle
+
+~~~sh
+build/uklean miroir < exemples/cycle.tsv > build/Miroir.lean
+~~~
+
+For every accepted set of three sentences, the module already contains a graph of the Ukrainian lemmas. The `miroir` command reads previously identified relations and works without a dictionary. It preserves the names and relations, groups words that can reach each other in both directions and proves that there are no cycles between groups. This analysis is independent of the arithmetic proofs.
+
+## Running the tests
+
+~~~sh
+make test
+make verification
+make sanitizers
+~~~
+
+The first command tests the C modules. The second adds Lean verification and end-to-end tests. The third rebuilds the project with AddressSanitizer and UndefinedBehaviorSanitizer.
+
+Two additional tests are available. The `make test-tagtext` command compares the Ukrainian analyses with those produced by TagText. The `make test-comparaisons` command checks all six relations using the values 0, 1 and 2. Both tests require Python 3. The first also requires Java 21.
+
+## Technical guides in French
+
+- [How the compiler processes a sentence and what the proof covers](docs/conformite.md)
+- [UML architecture and guide to making changes](docs/architecture.md)
+- [Grammar, limits and diagnostics](docs/grammaire.md)
+- [Lexical graph condensation](docs/miroir.md)
+- [VESUM data and licence](docs/vesum.md)
+- [Verification and deployment requirements](docs/validation.md)
+- [Dependencies and third-party licences](docs/dependances.md)
+
+## Licence
+
+The original code and documentation are available under the [Apache-2.0 licence](LICENSE).
+See the [attribution notices](NOTICE) and [third-party terms](docs/dependances.md).
+The code licence grants no additional rights to the VESUM data.
+For commercial use of the compiler with this data, obtain the necessary rights from the rights holders.

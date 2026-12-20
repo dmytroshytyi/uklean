@@ -1,11 +1,22 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
+
+[Українська мова](README.uk.md) | [La langue française](README.md) | [English language](README.en.md)
+
 # uklean
 
-**L'ukrainien est la langue de référence.** uklean traduit une proposition ukrainienne en une règle sur les entiers naturels. Le français et l'anglais servent à la triangulation. Le compilateur compare séparément chaque traduction à la règle ukrainienne. Une divergence dans une seule langue bloque la publication.
+Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet uklean s’intéresse à la manière dont le sens d’un énoncé ukrainien se retrouve dans ses traductions française et anglaise.
 
-Lean 4 vérifie les équivalences et démontre la règle ukrainienne. Le compilateur C17 publie ensuite le module vérifié sur la sortie standard.
+Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
-Le domaine comprend les entiers naturels, l'addition, six comparaisons et les implications. Chaque construction autorisée a une traduction explicite. Le compilateur refuse le texte libre, les mots sans définition et les hypothèses pour lesquelles il ne trouve aucun témoin.
+## Architecture
+
+L’énoncé ukrainien définit la règle à démontrer. Le compilateur C17 s’appuie sur VESUM pour analyser les mots et sur une grammaire contrôlée pour interpréter la phrase. Il recherche ensuite un témoin, c’est-à-dire un exemple de valeurs qui satisfont toutes les hypothèses.
+
+Le français et l’anglais servent à la triangulation. Lean 4 vérifie séparément les hypothèses et la conclusion de chaque traduction par rapport à l’original, soit quatre équivalences. Il démontre ensuite la règle ukrainienne.
+
+Le compilateur écrit le module vérifié sur la sortie standard. Un mot hors du domaine, une ambiguïté persistante, un désaccord ou l’absence de témoin interrompt la compilation.
+
+![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
 
 ## Premier essai
 
@@ -25,7 +36,7 @@ build/uklean --trace < exemples/transitivite.txt > build/Transitivite.lean
 lean build/Transitivite.lean
 ~~~
 
-Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes d'installation et de configuration du chemin sont facultatives. Pour un dépôt déjà cloné, reprendre à la commande git submodule update. Elle limite l’historique téléchargé et conserve les versions enregistrées dans le projet. Si la connexion est interrompue, relancer cette même commande.
+Si la bonne version de Lean est déjà dans le chemin de recherche, les étapes d'installation et de configuration du chemin sont facultatives. Pour un dépôt déjà cloné, reprendre à la commande `git submodule update`. Elle limite l’historique téléchargé et conserve les versions enregistrées dans le projet. Si la connexion est interrompue, relancer cette même commande.
 
 ## Lire un exemple
 
@@ -43,7 +54,7 @@ Remplacer 1 par 2 dans la seule phrase française conserve une proposition vraie
 
 ## Utiliser le dictionnaire
 
-Depuis la racine du dépôt, uklean lit l'export build/dict_corp_vis.txt et les tables sémantiques du sous-module tiers/dict_uk. L'option --vesum change uniquement son emplacement. Le compilateur vérifie le contenu intégral de l'export, puis exige une seule analyse compatible par mot lexical ukrainien. Un fichier absent ou modifié produit le code 5 et une sortie vide.
+Depuis la racine du dépôt, uklean lit l'export `build/dict_corp_vis.txt` et les tables sémantiques du sous-module `tiers/dict_uk`. L'option `--vesum` change uniquement le chemin de l'export. Le compilateur vérifie le contenu intégral de l'export, puis exige une seule analyse compatible par mot lexical ukrainien. Un fichier absent ou modifié produit le code 5 et une sortie vide.
 
 La grammaire fixe les constructions admises. VESUM fournit les analyses morphologiques. Les règles mathématiques donnent leur sens aux expressions.
 
@@ -58,7 +69,7 @@ make test-vesum
 build/uklean miroir < exemples/cycle.tsv > build/Miroir.lean
 ~~~
 
-Pour chaque triplet accepté, le module contient déjà le graphe des lemmes ukrainiens. La commande miroir lit des relations déjà identifiées et fonctionne sans dictionnaire. Elle conserve les noms et les relations, regroupe les mots reliés dans les deux sens et démontre l'absence de cycle entre les groupes. Cette analyse est indépendante des preuves arithmétiques.
+Pour chaque triplet accepté, le module contient déjà le graphe des lemmes ukrainiens. La commande `miroir` lit des relations déjà identifiées et fonctionne sans dictionnaire. Elle conserve les noms et les relations, regroupe les mots reliés dans les deux sens et démontre l'absence de cycle entre les groupes. Cette analyse est indépendante des preuves arithmétiques.
 
 ## Tester
 
@@ -72,9 +83,7 @@ La première commande teste les modules C. La deuxième ajoute Lean et les essai
 
 Deux tests complémentaires sont disponibles. La commande `make test-tagtext` confronte les analyses ukrainiennes à celles de TagText. La commande `make test-comparaisons` vérifie les six relations sur les valeurs 0, 1 et 2. Ces tests utilisent Python 3 et le premier exige aussi Java 21.
 
-## Architecture
-
-![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
+## Guides techniques
 
 - [Parcours d'une phrase et limites de la preuve](docs/conformite.md)
 - [Architecture UML et guide de modification](docs/architecture.md)

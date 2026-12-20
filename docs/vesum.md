@@ -1,0 +1,74 @@
+<!-- Author : Dmytro Shytyi , date 20:12:2026 -->
+# Vérifier les formes ukrainiennes avec VESUM
+
+Un lemme est la forme de référence du mot. Par exemple, « числу » a pour
+lemme « число ». Dans une phrase où le verbe exige un datif, le compilateur
+demande les traits « noun », « n » et « v_dav ». Ils désignent un nom
+neutre au datif. Le dictionnaire indique les analyses possibles. La grammaire
+fixe le rôle du mot dans la phrase.
+
+## Obtenir le dictionnaire
+
+Le projet [dict_uk](https://github.com/brown-uk/dict_uk#license) de
+A. Rysin, V. Starko et l'équipe BrUK publie les données sous
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Cette licence réserve l'usage des données aux finalités non commerciales.
+Vérifier les droits nécessaires avant tout déploiement commercial.
+Les outils de génération ont leur propre licence, GPL 3 ou ultérieure.
+
+Depuis la racine du dépôt, sous Linux avec curl, sha256sum et bzip2, lancer
+la commande suivante.
+
+```sh
+sh scripts/vesum.sh
+```
+
+Le script télécharge [VESUM 6.8.6](https://github.com/brown-uk/dict_uk/releases/tag/v6.8.6),
+vérifie l'empreinte SHA-256 de l'archive et écrit le résultat dans
+`build/dict_corp_vis.txt`. Prévoir 340 Mo libres pour une première installation.
+Le fichier obtenu contient 6 970 759 lignes, soit 318 760 984 octets. Vérifier
+l'intégrité du fichier après un transfert avec la commande suivante.
+
+```sh
+printf '%s  %s\n' bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae11 build/dict_corp_vis.txt | sha256sum --check
+```
+
+## Fonctionnement
+
+1. Appeler `morpho_load` avec le chemin du fichier et les formes utiles.
+   La fonction trie ces formes et regroupe les doublons. Elle lit le fichier
+   une fois et conserve chaque analyse des formes demandées.
+2. Appeler `morpho_count` pour filtrer les analyses par lemme et par traits.
+   Zéro indique une absence. Une seule analyse satisfait les contraintes
+   quand le résultat vaut un. Plusieurs résultats signalent une ambiguïté.
+   Exemple utile, « замок » garde deux lectures au nominatif masculin. Une
+   règle qui exige un sens unique doit refuser ce cas.
+3. Appeler `morpho_free` pour libérer l'index.
+
+Le lecteur prend en charge le format indenté `dict_corp_vis.txt`. La première
+ligne de chaque groupe contient le lemme suivi de ses traits. Deux espaces
+annoncent une flexion de ce lemme. Le lecteur ignore les commentaires après
+le marqueur `#`. Chaque ligne se termine par LF ou CRLF. Les chaînes sont
+comparées octet par octet. Fournir les mots déjà normalisés, dans la casse
+attendue. Les traits sont des éléments séparés par des deux-points. Leur
+ordre est libre. Les comparaisons portent sur des traits entiers.
+
+L'index accepte entre 1 et 4 096 formes demandées, répétitions comprises,
+65 536 analyses retenues au total et 511 octets par ligne, fin de ligne
+comprise. Une erreur de structure ou de lecture invalide tout le chargement.
+Utiliser un fichier de confiance. La vérification de l'empreinte s'effectue
+lors de l'installation. Le lecteur ne peut pas détecter une coupure propre
+entre deux lignes. Réutiliser l'index pour traiter plusieurs phrases.
+
+## Tests
+
+```sh
+mkdir -p build
+cc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc tests/morpho.c src/morpho.c -o build/test-morpho
+build/test-morpho
+build/test-morpho build/dict_corp_vis.txt
+```
+
+Le premier lancement utilise des exemples artificiels, dont des entrées
+mal formées. Le second contrôle aussi la lecture de l'export complet et les
+cas grammaticaux réels.

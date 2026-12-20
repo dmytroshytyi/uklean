@@ -7,11 +7,22 @@ OUT ?= build
 COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
 
 .PHONY: test
-test: $(OUT)/test-dag
+test: $(OUT)/test-dag $(OUT)/test-morpho
 	$(OUT)/test-dag
+	$(OUT)/test-morpho
 
 $(OUT):
 	mkdir -p $@
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
 	$(COMPILE)
+
+$(OUT)/test-morpho: tests/morpho.c src/morpho.c src/morpho.h | $(OUT)
+	$(COMPILE)
+
+.PHONY: vesum test-vesum
+vesum:
+	sh scripts/vesum.sh
+
+test-vesum: $(OUT)/test-morpho
+	$(OUT)/test-morpho build/dict_corp_vis.txt

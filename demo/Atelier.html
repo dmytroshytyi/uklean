@@ -1,6 +1,6 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 <!doctype html>
-<html lang="uk">
+<html lang="uk" class="chargement">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>uklean / Від тексту до Lean 4</title>
@@ -64,6 +64,7 @@ select{max-width:100%}
  @supports(field-sizing:content){textarea#uk{field-sizing:content;height:auto;max-height:300px}}
  #code{height:305px}h2{font-size:24px}#intro{font-size:15px}
 }
+.chargement nav,.chargement select,.chargement #uk ~ *,.chargement section:not(:first-child),.chargement footer{display:none}
 </style>
 <header>
 <b>uklean</b>
@@ -73,12 +74,13 @@ select{max-width:100%}
 <button lang="en" data-lang="en">English language</button>
 </nav>
 </header>
-<h1 data-t="titre"></h1>
-<p id="intro" data-t="intro"></p>
+<h1 data-t="titre">Від тексту до Lean 4</h1>
+<p id="intro" data-t="intro">Вже можна вводити текст. Аналіз почнеться після завантаження словника.</p>
+<noscript>Для аналізу тексту потрібно ввімкнути JavaScript.</noscript>
 <main>
 <section>
 <div class="ligne">
-<h2><i>01</i><span data-t="saisie"></span></h2>
+<h2><i>01</i><span data-t="saisie">Вхідний текст</span></h2>
 <select id="exemple" aria-label="Exemples">
 <option value="poeme" data-t="poeme"></option>
 <option value="calcul" data-t="question"></option>
@@ -87,10 +89,10 @@ select{max-width:100%}
 <option value="pommes" data-t="pommes"></option>
 <option value="livres" data-t="livres"></option>
 <option value="lots" data-t="lots"></option>
-<option value="libre" data-t="libre"></option>
+<option value="libre" data-t="libre" selected>Власний текст</option>
 </select>
 </div>
-<label for="uk" data-t="original"></label>
+<label for="uk" data-t="original">Український текст або задача.</label>
 <textarea spellcheck="false" id="uk" lang="uk" placeholder="Кіт спить. Я читаю книжку."></textarea>
 <div aria-live="polite"><button type="button" id="voir" hidden></button></div>
 <label><input type="checkbox" id="auto" checked> <span data-t="auto"></span></label>
@@ -1531,7 +1533,10 @@ el("copier").onclick=async()=>{
 };
 traduire("uk");
 const preset=location.hash.slice(1);
-el("exemple").value=Object.hasOwn(exemples,preset)?preset:"libre";
+// Sur un réseau lent, la saisie peut précéder le chargement du dictionnaire.
+brouillon=el("uk").value;
+el("exemple").value=!brouillon&&Object.hasOwn(exemples,preset)?preset:"libre";
 initialiser();
+document.documentElement.classList.remove("chargement");
 </script>
 </html>

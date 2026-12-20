@@ -62,6 +62,20 @@ with sync_playwright() as moteur:
     page.tap("#texteSeul")
     page.locator("#lancer:enabled").wait_for()
     assert "\n#eval 999" not in page.text_content("#code")
+    # Interrompre la lecture avant le dictionnaire, puis saisir un texte
+    # avant de livrer au navigateur la deuxième partie de la page.
+    page.goto("about:blank")
+    page.set_viewport_size({"width": 360, "height": 810})
+    html = Path("demo/Atelier.html").read_text(encoding="utf-8")
+    debut = html.index('<script id="moteur">')
+    page.evaluate("s => { document.open(); document.write(s) }", html[:debut])
+    page.fill("#uk", original)
+    assert not page.is_visible("#compiler")
+    page.evaluate("s => { document.write(s); document.close() }", html[debut:])
+    page.locator("#lancer:enabled").wait_for()
+    assert page.input_value("#uk") == original
+    assert page.is_visible("#compiler")
+    assert "nombreMots : Nat := 5" in page.text_content("#code")
     assert not requetes and not erreurs, (requetes, erreurs)
     navigateur.close()
     print("Saisie mobile et exécution des modules vérifiées sans envoi externe.")

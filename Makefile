@@ -84,3 +84,23 @@ test-tagtext: dictionnaire build/uklean
 .PHONY: test-comparaisons
 test-comparaisons: dictionnaire build/uklean
 	python3 tests/comparaisons.py
+
+# Le serveur écoute uniquement sur l'interface locale.
+build/atelier: demo/atelier.c
+	mkdir -p build
+	$(COMPILE)
+
+.PHONY: atelier atelier-web
+atelier: dictionnaire build/uklean build/atelier
+	./build/atelier
+
+atelier-web: dictionnaire build/uklean
+	sh demo/wasm/construire.sh
+	node demo/wasm/test.js
+	python3 scripts/atelier.py --ecrire
+
+.PHONY: test-atelier
+test-atelier: dictionnaire build/uklean build/atelier
+	python3 scripts/atelier.py
+	node demo/wasm/test.js --page
+	python3 tests/atelier.py

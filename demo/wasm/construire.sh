@@ -1,0 +1,70 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 20:12:2026
+# Exécuter avec sh demo/wasm/construire.sh après make vesum.
+set -eu
+ici=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+cd "$ici/../.."
+dossier=$PWD/build/wasm
+mkdir -p "$dossier"
+tmp=$(mktemp -d "$dossier/preparation.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Utiliser un instantané des règles pour la validation et la génération.
+cp regles/recits.tsv "$tmp/recits.tsv"
+options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
+cc $options -O2 -Isrc "$ici/navigateur.c" src/mots.c src/morpho.c -lcrypto -o "$tmp/valider"
+"$tmp/valider" "$tmp/recits.tsv" build/dict_corp_vis.txt
+python3 - "$tmp" <<'PY'
+from pathlib import Path
+import sys
+dossier = Path(sys.argv[1])
+octets = (dossier / "recits.tsv").read_bytes()
+(dossier / "regles.inc").write_text("static char regles[] = {" + ",".join(map(str, octets)) + "};\n")
+PY
+
+# La première construction télécharge le compilateur officiel pour Linux x86_64.
+sdk=${WASI_SDK_PATH:-"$dossier/sdk"}
+if test ! -x "$sdk/bin/clang"; then
+    test -z "${WASI_SDK_PATH:-}" && test "$(uname -sm)" = "Linux x86_64" || {
+        echo "Indiquer un dossier WASI_SDK_PATH contenant WASI SDK 35.0." >&2
+        exit 1
+    }
+    url=https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz
+    somme=92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72
+    curl --proto '=https' --retry 2 -fsSL "$url" -o "$tmp/sdk.tar.gz"
+    printf '%s  %s\n' "$somme" "$tmp/sdk.tar.gz" | sha256sum --check
+    mkdir "$tmp/sdk"
+    tar -xzf "$tmp/sdk.tar.gz" --strip-components=1 -C "$tmp/sdk"
+    mv -T "$tmp/sdk" "$sdk"
+fi
+test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
+    echo "WASI SDK 35.0 requis." >&2
+    exit 1
+}
+
+"$sdk/bin/clang" $options -I"$tmp" -Isrc -Oz -flto -mexec-model=reactor \
+    -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source \
+    "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c -o "$tmp/uklean.wasm"
+
+# Joindre le module, ses notices et l'empreinte des règles au même script autonome.
+python3 - "$tmp" "$ici" <<'PY'
+from pathlib import Path
+import base64
+import hashlib
+import sys
+dossier, sources = map(Path, sys.argv[1:])
+octets = (dossier / "uklean.wasm").read_bytes()
+binaire = base64.b64encode(octets).decode()
+empreinte = hashlib.sha256((dossier / "recits.tsv").read_bytes()).hexdigest()
+texte = (sources / "interface.js").read_text().replace("__MODULE_WASM__", binaire)
+texte += "// SHA-256 de regles/recits.tsv " + empreinte + "\n"
+for chemin in (Path("NOTICE"), sources / "LICENCES.txt"):
+    texte += "".join(("// " + ligne).rstrip() + "\n" for ligne in chemin.read_text().splitlines())
+if "</script" in texte.lower():
+    raise SystemExit("Fin de script inattendue.")
+(dossier / "uklean.js").write_text(texte)
+PY
+mv -T "$tmp/uklean.wasm" "$dossier/uklean.wasm"
+mv -T "$tmp/uklean.js" "$dossier/uklean.js"
+echo "Compilateur généré dans build/wasm/uklean.js"

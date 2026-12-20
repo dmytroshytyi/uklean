@@ -92,6 +92,7 @@ Two additional tests are available. The `make test-tagtext` command compares the
 
 - [How the compiler processes a sentence and what the proof covers](docs/conformite.md)
 - [UML architecture and guide to making changes](docs/architecture.md)
+- [Semantic rules and proofs for counting problems](docs/semantique.md)
 - [Grammar, limits and diagnostics](docs/grammaire.md)
 - [Lexical graph condensation](docs/miroir.md)
 - [VESUM data and licence](docs/vesum.md)

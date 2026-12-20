@@ -1,0 +1,142 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 20:12:2026
+set -eu
+programme=$1
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+poeme=exemples/recits/poeme.txt
+livres=exemples/recits/livres.txt
+lots=exemples/recits/lots.txt
+regles=regles/recits.tsv
+acceptes=0
+refuses=0
+
+accepter() {
+    "$programme" semantique --trace "$@" > "$tmp/module" 2> "$tmp/log" || {
+        cat "$tmp/log" >&2
+        exit 1
+    }
+    grep -q '^theorem resultat ' "$tmp/module"
+    grep -q '^theorem interpretation ' "$tmp/module"
+    test "$(grep -c '^theorem accord_' "$tmp/module")" = 2
+    if grep -Eq 'sorry|admit|axiom|unsafe|partial' "$tmp/module"; then exit 1; fi
+    acceptes=$((acceptes + 1))
+}
+
+refuser() {
+    attendu=$1
+    shift
+    code=0
+    "$programme" semantique "$@" > "$tmp/module" 2> "$tmp/log" || code=$?
+    if [ "$code" -ne "$attendu" ] || [ -s "$tmp/module" ] || [ ! -s "$tmp/log" ]; then
+        cat "$tmp/log" >&2
+        echo "Refus $refuses. Code attendu $attendu, code reçu $code." >&2
+        exit 1
+    fi
+    refuses=$((refuses + 1))
+}
+
+# La dernière ligne discrimine les deux portées. Lean prouve l'unicité.
+accepter < "$poeme"
+grep -q '^theorem portee_unique ' "$tmp/module"
+grep -q '^theorem carre ' "$tmp/module"
+grep -q '^theorem dimensions : 10 \* 10 = 100' "$tmp/module"
+grep -q '^  induction n ' "$tmp/module"
+grep -q 'selection k .un).length$' "$tmp/module"
+
+# Les nombres fournis à l'exécution diffèrent des deux exemples annotés.
+accepter < "$livres"
+grep -Fq 'Règle compte, кількість @ #.' "$tmp/log"
+grep -q '^def quantite := cumul 5 3 6$' "$tmp/module"
+grep -q '^theorem total : quantite = 75' "$tmp/module"
+# Une modification limitée à la traduction française invalide sa preuve.
+sed '/^def francais /,/^def anglais /s/"livre"/"fenetre"/' "$tmp/module" > "$tmp/Modifie.lean"
+if lean "$tmp/Modifie.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'error:' "$tmp/log"
+# Même une modification commune aux trois listes doit rompre le lien au calcul.
+sed 's/("ajout", "-", 8)/("ajout", "-", 9)/g;s/("total", "-", 75)/("total", "-", 76)/g' "$tmp/module" > "$tmp/Modifie.lean"
+if lean "$tmp/Modifie.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'List.map expliciter ukrainien' "$tmp/log"
+accepter < "$lots"
+grep -Fxq 'def lots : List Nat := [5, 9, 7]' "$tmp/module"
+grep -q '^theorem total : quantite = 21' "$tmp/module"
+
+# Ajouter un troisième objet par le seul dictionnaire. Le même patron s'applique.
+sed '/^# Une ligne/i\
+objet	etoile	зірок	étoiles	star\
+trait	зірок	зірка	noun:inanim:p:v_rod' "$regles" > "$tmp/etoiles.tsv"
+sed 's/книг/зірок/g;s/livres/étoiles/g;s/Book/Star/g;s/ 5\./ 6./g;s/ 21\./ 22./g' "$lots" > "$tmp/etoiles"
+accepter --regles "$tmp/etoiles.tsv" < "$tmp/etoiles"
+grep -q 'Objet etoile' "$tmp/log"
+grep -q '^theorem total : quantite = 22' "$tmp/module"
+sed '/^trait	зірок/d' "$tmp/etoiles.tsv" > "$tmp/sans-trait"
+refuser 2 --regles "$tmp/sans-trait" < "$tmp/etoiles"
+grep -q 'Analyse ambiguë' "$tmp/log"
+
+# En l'absence de réponse, une convention doit être choisie explicitement.
+sed '/^Одне\.$/d;/^Une seule\.$/d;/^One\.$/d' "$poeme" > "$tmp/ouvert"
+refuser 3 < "$tmp/ouvert"
+grep -q 'Reprise ambiguë' "$tmp/log"
+accepter --dernier < "$tmp/ouvert"
+grep -q 'Convention explicite' "$tmp/log"
+if grep -q '^theorem portee_unique ' "$tmp/module"; then exit 1; fi
+
+# Le même contexte admet aussi une réponse portant sur l'ensemble.
+sed 's/^Одне\.$/Я полічив 100./;s/^Une seule\.$/J’ai compté 100./;s/^One\.$/I counted 100./' "$poeme" > "$tmp/tout"
+accepter --dernier < "$tmp/tout"
+grep -q '^theorem portee_unique ' "$tmp/module"
+grep -q 'selection k .tout).length$' "$tmp/module"
+sed 's/^Я полічив знову\.$/Я полічив усі вікна./;s/^J’ai recompté\.$/J’ai compté toutes les fenêtres./;s/^I counted again\.$/I counted all the windows./' "$tmp/ouvert" > "$tmp/ensemble"
+accepter < "$tmp/ensemble"
+grep -q 'decompte k = 100' "$tmp/module"
+
+sed 's/^Я полічив знову\.$/Я полічив лише це вікно./;s/^J’ai recompté\.$/J’ai compté seulement cette fenêtre./;s/^I counted again\.$/I counted only this window./' "$tmp/ouvert" > "$tmp/unique"
+accepter < "$tmp/unique"
+grep -q 'decompte k = 1 ' "$tmp/module"
+sed '/^Ти підійшла/d;/^Tu t’es/d;/^You came/d' "$tmp/unique" > "$tmp/sans-cible"
+refuser 3 < "$tmp/sans-cible"
+grep -q 'Cible absente' "$tmp/log"
+
+# Un total de un empêche de distinguer les deux lectures, même avec la réponse.
+sed -n '2p;8,11p;17,20p;26,28p' "$poeme" > "$tmp/egalite"
+refuser 3 --dernier < "$tmp/egalite"
+grep -q 'Deux portées' "$tmp/log"
+sed 's/100/2/g' "$tmp/tout" > "$tmp/aucune"
+refuser 3 --dernier < "$tmp/aucune"
+grep -q 'Aucune portée' "$tmp/log"
+
+# Même une erreur commune aux trois langues doit échouer dans Lean.
+sed 's/75/76/g' "$livres" > "$tmp/faux"
+refuser 4 < "$tmp/faux"
+grep -q 'Vérification Lean refusée' "$tmp/log"
+sed 's/11/12/g' "$livres" > "$tmp/pas"
+refuser 3 < "$tmp/pas"
+grep -q 'Progression invalide' "$tmp/log"
+sed 's/Book count/Window count/' "$lots" > "$tmp/objet"
+refuser 3 < "$tmp/objet"
+grep -q 'Désaccord' "$tmp/log"
+sed 's/^Puis 9/Puis 8/' "$lots" > "$tmp/traduction"
+refuser 3 < "$tmp/traduction"
+grep -q 'Désaccord' "$tmp/log"
+sed 's/Десять на десять/Десять на 9/' "$poeme" > "$tmp/rectangle"
+refuser 2 < "$tmp/rectangle"
+sed 's/Кількість книг 5/Кількість книг 05/' "$lots" > "$tmp/zero"
+refuser 2 < "$tmp/zero"
+sed 's/книг 5/книг одне/;s/livres 5/livres une/;s/count 5/count one/;s/21/17/g' "$lots" > "$tmp/accord"
+refuser 2 < "$tmp/accord"
+grep -q 'Lecture impossible en ukrainien' "$tmp/log"
+printf 'abc.\0\n' > "$tmp/nul"
+refuser 2 < "$tmp/nul"
+grep -q "octet nul" "$tmp/log"
+refuser 5 --vesum "$tmp/absent" < "$poeme"
+
+# Les exemples mal alignés et les règles concurrentes sont refusés.
+sed 's/Puis sept\./Encore sept./' "$regles" > "$tmp/decale"
+refuser 5 --regles "$tmp/decale" < "$lots"
+cp "$regles" "$tmp/concurrence"
+sed -n 's/^ajout	/doublon	/p' "$regles" >> "$tmp/concurrence"
+refuser 3 --regles "$tmp/concurrence" < "$lots"
+grep -q 'Règles concurrentes' "$tmp/log"
+printf 'Récits vérifiés, %s acceptations et %s refus attendus.\n' "$acceptes" "$refuses"

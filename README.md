@@ -92,6 +92,7 @@ Deux tests complémentaires sont disponibles. La commande `make test-tagtext` co
 
 - [Parcours d'une phrase et limites de la preuve](docs/conformite.md)
 - [Architecture UML et guide de modification](docs/architecture.md)
+- [Règles sémantiques et preuves de comptage](docs/semantique.md)
 - [Grammaire, limites et diagnostics](docs/grammaire.md)
 - [Condensation du graphe lexical](docs/miroir.md)
 - [Données et licence de VESUM](docs/vesum.md)

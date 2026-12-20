@@ -9,7 +9,21 @@ import xml.etree.ElementTree as ET
 
 EXEMPLES = ("borne", "egalite", "negation", "somme", "transitivite")
 CLASSES = {"число": "quantity", "більший": "size", "менший": "size"}
-MAVEN = "https://repo.maven.apache.org/maven2/"
+MAVEN = (
+    "https://maven-central.storage-download.googleapis.com/maven2/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo1.maven.org/maven2/",
+)
+
+
+def telecharger(chemin, fichier):
+    # GitHub Actions peut partager une limite de débit avec d'autres projets.
+    for depot in MAVEN:
+        resultat = sp.run(["curl", "--proto", "=https", "-fsSL", "--connect-timeout",
+                           "10", "--max-time", "60", "-o", fichier, depot + chemin])
+        if resultat.returncode == 0:
+            return
+    raise SystemExit(f"Téléchargement impossible pour {chemin}.")
 
 
 def dependances(tmp):
@@ -24,8 +38,7 @@ def dependances(tmp):
         jar = cache / Path(chemin).name
         fichier = jar if jar.exists() else tmp / jar.name
         if fichier != jar:
-            sp.run(["curl", "--proto", "=https", "-fsSL", "--retry", "2",
-                    "--max-time", "120", "-o", fichier, MAVEN + chemin], check=True)
+            telecharger(chemin, fichier)
         if hashlib.sha256(fichier.read_bytes()).hexdigest() != somme:
             raise SystemExit(f"Empreinte invalide pour {jar}.")
         if fichier != jar:

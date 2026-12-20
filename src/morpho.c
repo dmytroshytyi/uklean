@@ -1,8 +1,8 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "morpho.h"
+#include "empreinte.h"
 
 #include <errno.h>
-#include <openssl/evp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,11 +116,8 @@ static int read_line(Morpho *m, char *line, char *lemma)
     return 0;
 }
 
-/* Empreinte de l'export décompressé de VESUM 6.8.6. */
-static int verifier_empreinte(EVP_MD_CTX *ctx)
+int verifier_empreinte(EVP_MD_CTX *ctx, const char *attendu)
 {
-    static const char attendu[] =
-        "bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae11";
     unsigned char octets[EVP_MAX_MD_SIZE];
     unsigned n = 0;
     if (!EVP_DigestFinal_ex(ctx, octets, &n) || n != 32)
@@ -154,8 +151,10 @@ static int read_dict(Morpho *m, const char *path, int verifier)
         if (error)
             break;
     }
+    /* Empreinte de l'export décompressé de VESUM 6.8.6. */
     if (ctx && !error)
-        error = verifier_empreinte(ctx);
+        error = verifier_empreinte(ctx,
+            "bff17035d8f088efc9f059acda38be639bc8462235e80a4d8edbc465e7a5ae11");
     EVP_MD_CTX_free(ctx);
     if (ferror(f))
         error = EIO;

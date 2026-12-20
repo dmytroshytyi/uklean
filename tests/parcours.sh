@@ -130,19 +130,24 @@ grep -q 'VESUM' "$tmp/log"
 nombre=$((nombre + 1))
 # La table sémantique est obligatoire et une catégorie doit lever le doute.
 dico=$(realpath build/dict_corp_vis.txt)
-for erreur in 5 3; do
+tables=tiers/dict_uk/data/sem
+mkdir -p "$tmp/$tables"
+verifier_table() {
     code=0
     (cd "$tmp" && ./uklean --vesum "$dico" < phrase > sortie 2> log) || code=$?
-    test "$code" -eq "$erreur" && test ! -s "$tmp/sortie" || exit 1
-    if [ "$erreur" -eq 5 ]; then
-        grep -q 'Tables VESUM' "$tmp/log"
-        mkdir -p "$tmp/tiers/dict_uk/data/sem"
-        echo 'число,1:quantity:2:quantity,' > "$tmp/tiers/dict_uk/data/sem/noun.csv"
-    else
-        grep -q '2 candidats' "$tmp/log"
-    fi
+    test "$code" -eq "$1" && test ! -s "$tmp/sortie" || exit 1
+    grep -q "$2" "$tmp/log"
     nombre=$((nombre + 1))
-done
+}
+verifier_table 5 'Tables VESUM absentes'
+echo 'число,1:quantity:2:quantity,' > "$tmp/$tables/noun.csv"
+verifier_table 3 '2 candidats'
+# Ces tables partielles contiennent la bonne catégorie. Leur empreinte diffère.
+echo 'число,1:quantity,' > "$tmp/$tables/noun.csv"
+verifier_table 5 'non conformes.*noun.csv'
+cp "$tables/noun.csv" "$tmp/$tables/noun.csv"
+echo 'більший,1:size,' > "$tmp/$tables/adj.csv"
+verifier_table 5 'non conformes.*adj.csv'
 printf 'a\tr\tb"\n' > "$tmp/f"
 refus 2 miroir < "$tmp/f"
 PATH="$tmp" refus 4 < exemples/borne.txt

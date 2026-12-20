@@ -66,11 +66,18 @@ int produire(FILE *f, const Regle r[LANGUES], Temoin t)
         equivalence(f, "hypotheses", nom[i]);
         equivalence(f, "conclusion", nom[i]);
     }
-    fprintf(f, "-- Ce témoin établit que les hypothèses sont compatibles.\n"
-               "theorem temoin : ∃ x y z, hypothesesUK x y z := by\n"
-               "  exact ⟨%u, %u, %u, by unfold hypothesesUK; decide⟩\n\n",
-            t.xyz[0], t.xyz[1], t.xyz[2]);
-    fputs("theorem valide (x y z : Nat) : hypothesesUK x y z → conclusionUK x y z := by\n"
+    fprintf(f, "-- Vérifier directement les hypothèses et la conclusion pour ce triplet.\n"
+               "theorem cas_concret : hypothesesUK %u %u %u ∧ conclusionUK %u %u %u := by\n"
+               "  unfold hypothesesUK conclusionUK\n  decide\n\n",
+            t.xyz[0], t.xyz[1], t.xyz[2], t.xyz[0], t.xyz[1], t.xyz[2]);
+    fputs("theorem temoin : ∃ x y z, hypothesesUK x y z :=\n"
+          "  ⟨_, _, _, cas_concret.left⟩\n\n"
+          "-- Le même triplet réfute la règle dont on a nié la conclusion.\n"
+          "theorem contre_exemple : ¬ (∀ x y z, hypothesesUK x y z → ¬ conclusionUK x y z) := by\n"
+          "  intro inverse\n"
+          "  exact inverse _ _ _ cas_concret.left cas_concret.right\n\n"
+          "-- Le cas concret ne suffit pas pour prouver la règle générale.\n"
+          "theorem valide (x y z : Nat) : hypothesesUK x y z → conclusionUK x y z := by\n"
           "  unfold hypothesesUK conclusionUK\n  omega\n\nend Uklean\n", f);
     return ferror(f) ? 5 : 0;
 }

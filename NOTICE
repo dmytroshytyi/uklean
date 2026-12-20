@@ -1,0 +1,15 @@
+Author : Dmytro Shytyi , date 20:12:2026
+
+uklean
+Copyright 2026 Dmytro Shytyi
+
+Le code original et la documentation originale de uklean sont distribués
+sous la licence Apache, version 2.0. Le texte de référence figure dans LICENSE.
+
+Les dépôts tiers et leurs données conservent leurs licences respectives.
+Les données VESUM sont attribuées à Andriy Rysin, Vasyl Starko et l'équipe
+BrUK. Elles sont soumises à la licence CC BY-NC-SA 4.0.
+https://github.com/brown-uk/dict_uk
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Les conditions propres aux dépendances figurent dans docs/dependances.md.

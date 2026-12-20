@@ -78,3 +78,10 @@ La première commande teste les modules C. La deuxième ajoute Lean et les essai
 - [Données et licence de VESUM](docs/vesum.md)
 - [Vérifications et conditions de déploiement](docs/validation.md)
 - [Dépendances et licences tierces](docs/dependances.md)
+
+## Licence
+
+Le code et la documentation d'origine sont sous [licence Apache-2.0](LICENSE).
+Consulter les [mentions d'attribution](NOTICE) et les [conditions des tiers](docs/dependances.md).
+La licence du code ne confère aucun droit supplémentaire sur les données VESUM.
+Pour un usage commercial du compilateur avec ces données, obtenir les droits correspondants auprès des titulaires.

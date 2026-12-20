@@ -1,24 +1,43 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Architecture
 
+## Langue de référence et triangulation
+
+**La phrase ukrainienne définit la proposition à prouver.** Le compilateur part de ses mots pour construire une règle sur le type `Nat` de Lean, celui des entiers naturels. Il utilise cette règle pour rechercher un témoin et produire le théorème. Il construit le graphe lexical à partir des lemmes ukrainiens.
+
+![Diagramme UML de la traduction et de ses deux contrôles](architecture.svg)
+
+Chaque flèche représente une dépendance. Le dessin commence après la lecture des trois lignes. Un arbre représente les termes d'une phrase et leurs relations. Les grammaires française et anglaise construisent chacune leur arbre indépendamment. Deux comparaisons sont obligatoires.
+
+| Contrôle | Fonction du contrôle | Effet d'un désaccord |
+| --- | --- | --- |
+| Français avec ukrainien | Comparer les hypothèses puis la conclusion | Arrêt avant publication |
+| Anglais avec ukrainien | Comparer les hypothèses puis la conclusion | Arrêt avant publication |
+
+Les traductions ne choisissent jamais entre deux sens ukrainiens. Si deux lectures restent possibles, le traitement s'arrête. Si les deux traductions s'accordent entre elles mais divergent de l'ukrainien, le traitement s'arrête aussi.
+
+La trace montre ces deux contrôles. Dans les noms du code et des preuves, `UK` désigne la langue ukrainienne, `FR` le français et `EN` l'anglais. Lean établit quatre équivalences, deux pour les hypothèses et deux pour les conclusions. Le théorème `Uklean.valide` porte sur `hypothesesUK` et `conclusionUK`.
+
+## Exécution
+
 Un graphe orienté sans cycle, ou DAG, décrit les dépendances entre traitements. Chaque nœud contient un nom, les numéros de ses prédécesseurs, une fonction C et un indice de langue. Le moteur calcule un ordre valide avant de lancer les fonctions. Il refuse un cycle et s'arrête au premier échec.
 
-![Diagramme UML de composants](architecture.svg)
-
-Chaque flèche représente une dépendance de données. Le dessin montre deux entrées possibles. La commande ordinaire utilise trois phrases. La commande miroir utilise un graphe lexical. Toutes deux terminent par la même validation Lean.
+La commande [miroir](miroir.md) est un outil séparé. Elle accepte directement des relations lexicales et vérifie leur graphe sans compiler de phrases.
 
 ## Parcours d'une phrase
 
 | Fichier | Responsabilité | Exemple |
 | --- | --- | --- |
 | src/main.c | Assembler les nœuds et gérer les ressources | Un contexte par invocation |
-| src/dag.c | Ordonner les traitements | La comparaison attend les trois analyses |
+| src/dag.c | Ordonner les traitements | Chaque comparaison attend la référence et sa traduction |
 | src/lecture.c | Délimiter les mots et contrôler l'encodage | Conserver la distinction entre x et X |
 | src/morpho.c | Vérifier l'export VESUM obligatoire et charger les analyses utiles | Le mot числу peut porter le datif |
-| src/grammaire.c | Vérifier les arguments et construire les faits | дорівнює exige le datif dans ce fragment |
+| src/lexique.c | Sélectionner les lemmes et vérifier leurs catégories | число doit désigner une quantité |
+| src/ukrainien.c | Déterminer le rôle des arguments et construire la règle de référence | дорівнює exige le datif |
+| src/grammaire.c | Lire les valeurs et analyser les deux traductions | « is less than » donne une comparaison stricte |
 | src/logique.c | Comparer les règles et chercher des valeurs admissibles | Pour x < y < z, essayer 0, 1, 2 |
 | src/preuve.c | Traduire chaque arbre en définitions et théorèmes | x < y devient une proposition sur Nat |
-| src/miroir.c | Condenser le graphe fourni en TSV | Un groupe par composante fortement connexe |
+| src/miroir.c | Condenser les liens entre lemmes ou un graphe fourni en TSV | Un groupe par composante fortement connexe |
 | src/verification.c | Lancer Lean et contrôler son résultat | Publier uniquement après lecture complète et succès |
 
 ## Modèle de données

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 20:12:2026
+# Exécuter depuis la racine du dépôt avec PlantUML dans build/uml.jar.
+set -eu
+dossier=$(mktemp -d)
+trap 'rm -rf "$dossier"' EXIT
+trap 'exit 1' HUP INT TERM
+
+dessiner() {
+    source=$1
+    cible=$2
+    shift 2
+    java -Djava.awt.headless=true -jar build/uml.jar -charset UTF-8 \
+        -tsvg -nometadata -pipe "$@" < "docs/$source.puml" > "$dossier/$cible.svg"
+    sed -i '1i<!-- Author : Dmytro Shytyi , date 20:12:2026 -->' "$dossier/$cible.svg"
+}
+
+dessiner architecture architecture
+dessiner architecture architecture.uk -DUKRAINIEN
+dessiner architecture architecture.en -DANGLAIS
+dessiner modele modele
+cp "$dossier"/*.svg docs/

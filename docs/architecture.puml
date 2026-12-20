@@ -15,26 +15,40 @@ skinparam packageStyle rectangle
 skinparam ArrowColor black
 skinparam ArrowThickness 1
 skinparam ranksep 24
-title uklean   /   De la phrase ukrainienne à la preuve
 
-package "Langue de référence" {
-  [**Phrase ukrainienne**] as source
-  [VESUM 6.8.6 obligatoire\nFormes, lemmes et catégories] as dico
-  [Sens, valence et accord] as sens
-  [**Règle ukrainienne sur Nat**] as regle
+' Les trois dessins ont les mêmes composants et les mêmes dépendances.
+!function $texte($fr, $uk, $en)
+  !if %variable_exists("UKRAINIEN")
+    !return $uk
+  !elseif %variable_exists("ANGLAIS")
+    !return $en
+  !else
+    !return $fr
+  !endif
+!endfunction
+
+title uklean   /   $texte("De la phrase ukrainienne à la preuve", "Від українського речення до доведення", "From a Ukrainian sentence to a proof")
+
+package "$texte("Langue de référence", "Основна мова", "Source language")" {
+  [**$texte("Phrase ukrainienne", "Українське речення", "Ukrainian sentence")**] as source
+  [$texte("VESUM 6.8.6 obligatoire\nFormes, lemmes et catégories", "VESUM 6.8.6 обов’язковий\nСловоформи, леми й категорії", "VESUM 6.8.6 required\nWord forms, lemmas and categories")] as dico
+  [$texte("Sens, valence et accord", "Значення, валентність і узгодження", "Sense, valency and agreement")] as sens
+  [**$texte("Règle ukrainienne sur Nat", "Правило з оригіналу для Nat", "Ukrainian rule over Nat")**] as regle
   source -down-> dico
   dico -down-> sens
   sens -down-> regle
 }
-package "Triangulation en anglais" {
-  [Arbre anglais] as en
-  [Comparaison avec la\nrègle ukrainienne] as ce
+
+!$accord = $texte("Comparaison avec la\nrègle ukrainienne", "Зіставлення з\nправилом оригіналу", "Compare with the\nUkrainian rule")
+package "$texte("Triangulation en anglais", "Тріангуляція англійською", "English cross-check")" {
+  [$texte("Arbre syntaxique\nanglais", "Синтаксичне дерево\nанглійського перекладу", "English syntax tree")] as en
+  [$accord] as ce
   en -down-> ce
 }
 
-package "Triangulation en français" {
-  [Arbre français] as fr
-  [Comparaison avec la\nrègle ukrainienne] as cf
+package "$texte("Triangulation en français", "Тріангуляція французькою", "French cross-check")" {
+  [$texte("Arbre syntaxique\nfrançais", "Синтаксичне дерево\nфранцузького перекладу", "French syntax tree")] as fr
+  [$accord] as cf
   fr -down-> cf
 }
 
@@ -42,17 +56,17 @@ en -[hidden]right- regle
 regle -[hidden]right- fr
 regle --> ce
 regle --> cf
-[Témoin des hypothèses\nukrainiennes] as temoin
+[$texte("Témoin des hypothèses\nukrainiennes", "Свідок для гіпотез\nоригіналу", "Witness for the\nUkrainian premises")] as temoin
 regle -down-> temoin
-[Génération du module Lean] as code
+[$texte("Génération du module Lean", "Створення модуля Lean", "Generate the Lean module")] as code
 temoin -down-> code
 ce --> code
 cf --> code
-[Condensation du lexique ukrainien] as graphe
+[$texte("Condensation du lexique ukrainien", "Конденсація графа українських лем", "Condense the Ukrainian lemma graph")] as graphe
 code --> graphe
-sens --> graphe : lemmes
-[**Lean 4**\nÉquivalences, certificat et preuve\nde la règle ukrainienne] as lean
+sens --> graphe : $texte("lemmes", "леми", "lemmas")
+[**Lean 4**\n$texte("Quatre équivalences, certificat du graphe\net preuve de la règle ukrainienne", "Чотири еквівалентності, сертифікат графа\nй доведення правила з оригіналу", "Four equivalences, graph certificate\nand proof of the Ukrainian rule")] as lean
 graphe --> lean
-[Publication du module vérifié] as sortie
+[$texte("Publication du module vérifié", "Виведення перевіреного модуля", "Output the verified module")] as sortie
 lean --> sortie
 @enduml

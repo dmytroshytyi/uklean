@@ -1,0 +1,17 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+CC ?= cc
+CFLAGS ?= -O2 -g -D_FORTIFY_SOURCE=2 -fstack-protector-strong
+CPPFLAGS += -Isrc -D_POSIX_C_SOURCE=200809L
+WARN = -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Werror
+OUT ?= build
+COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) -o $@
+
+.PHONY: test
+test: $(OUT)/test-dag
+	$(OUT)/test-dag
+
+$(OUT):
+	mkdir -p $@
+
+$(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
+	$(COMPILE)

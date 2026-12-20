@@ -71,3 +71,7 @@ dictionnaire:
 .PHONY: sanitizers
 sanitizers:
 	$(MAKE) OUT=build/san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -no-pie" verification
+
+.PHONY: test-tagtext
+test-tagtext: dictionnaire build/uklean
+	python3 scripts/tagtext.py

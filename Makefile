@@ -75,3 +75,7 @@ sanitizers:
 .PHONY: test-tagtext
 test-tagtext: dictionnaire build/uklean
 	python3 scripts/tagtext.py
+
+.PHONY: test-comparaisons
+test-comparaisons: dictionnaire build/uklean
+	python3 tests/comparaisons.py

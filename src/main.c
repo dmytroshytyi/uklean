@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "dag.h"
+#include "lexique.h"
 #include "miroir.h"
 #include "preuve.h"
 #include <locale.h>
@@ -10,6 +11,8 @@ typedef struct {
     Regle regles[LANGUES];
     const char *chemin;
     Morpho *dico;
+    Lexique lexique;
+    bool trace;
     Temoin temoin;
     FILE *sortie;
 } Travail;
@@ -36,10 +39,18 @@ static int dictionnaire(void *ptr, size_t voie)
     return 0;
 }
 
+static int lexique(void *ptr, size_t voie)
+{
+    Travail *t = ptr;
+    return classer(&t->phrases[voie], t->dico, &t->lexique, t->trace);
+}
+
 static int syntaxe(void *ptr, size_t voie)
 {
     Travail *t = ptr;
-    return analyser(&t->phrases[voie], voie, t->dico, &t->regles[voie]);
+    if (voie == UK)
+        return analyser_uk(&t->phrases[UK], &t->lexique, &t->regles[UK], t->trace);
+    return traduire(&t->phrases[voie], voie, &t->regles[voie]);
 }
 
 static int comparer(void *ptr, size_t voie)
@@ -91,11 +102,12 @@ static int publication(void *ptr, size_t voie)
     return publier(t->sortie);
 }
 
-enum { LIRE, DICO, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, LEAN, SORTIR };
+enum { LIRE, DICO, SENS, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, LEAN, SORTIR };
 static const Noeud phrases[] = {
     [LIRE]   = {"Lecture des trois lignes", 0, lecture, 0},
     [DICO]   = {"Vérification et lecture de VESUM", BIT(LIRE), dictionnaire, UK},
-    [UKR]    = {"Analyse ukrainienne", BIT(DICO), syntaxe, UK},
+    [SENS]   = {"Lemmes et catégories sémantiques", BIT(DICO), lexique, UK},
+    [UKR]    = {"Valence et accord en ukrainien", BIT(SENS), syntaxe, UK},
     [FRA]    = {"Analyse française", BIT(LIRE), syntaxe, FR},
     [ANG]    = {"Analyse anglaise", BIT(LIRE), syntaxe, EN},
     [ACCORD] = {"Accord des trois arbres", BIT(UKR)|BIT(FRA)|BIT(ANG), comparer, 0},
@@ -143,6 +155,7 @@ int main(int argc, char **argv)
         fputs("Locale C.UTF-8 indisponible.\n", stderr);
         return 5;
     }
+    t.trace = trace;
     if (!mode_graphe && !t.chemin)
         t.chemin = "build/dict_corp_vis.txt";
     t.sortie = tmpfile();

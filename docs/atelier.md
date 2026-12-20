@@ -64,17 +64,35 @@ objet. Si une personne a des pommes et des poires, préciser lesquelles compter.
 Pour un contrôle indépendant, remplacer les traductions proposées par ses propres
 phrases. Une suggestion peut reproduire une erreur de lecture de l’original.
 
-## Conserver une formulation libre
+## Lire un récit libre sans modèle de langue
+
+Choisir « Le vent des étoiles ». La page conserve le texte ukrainien.
 
 > Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
 
-1. Saisir le texte. Ouvrir « Formulation libre et choix de l’opération ».
-2. Vérifier les valeurs repérées, ici 25 et 6. Choisir `+` ou saisir une expression avec des parenthèses. Écarter les nombres sans rapport avec la question.
-3. Confirmer l’expression. La page conserve les phrases et signale l’interprétation choisie. Lean vérifie `25 + 6` et renvoie 31.
+1. « Третя » désigne la position de l’étoile. La quantité de rêves est 25.
+2. « приніс ще шість » ajoute 6 rêves. Le nom sous-entendu vient de la première proposition.
+3. L’atelier produit `#eval (25 + 6 : Nat)`. Lean renvoie `31`.
 
-La personne qui confirme l’expression établit le lien avec le texte. Lean vérifie
-le calcul. Le texte libre peut contenir des métaphores ou des informations
-superflues que le compilateur ne sait pas interpréter automatiquement.
+Remplacer « приніс ще » par « забрав » et relancer la génération. Le résultat
+devient 19. Le programme C17 utilise les formes du dictionnaire VESUM et les
+rôles des mots. Le navigateur travaille localement jusqu’au clic sur le bouton
+d’exécution dans Lean Playground.
+
+| Texte à essayer | Calcul retenu | Résultat |
+| --- | --- | --- |
+| Зранку продавчиня виклала 25 булочок. До обіду продала 12, потім додала ще 8 і продала 5. Скільки булочок залишилося на прилавку? | `25 - 12 + 8 - 5` | 16 |
+| На склад доставили шість ящиків, по вісім пляшок у кожному. Скільки всього пляшок доставили? | `6 * 8` | 48 |
+| Двадцять чотири листівки поділили порівну між шістьма учнями. Скільки листівок отримав кожен учень? | `24 / 6` | 4 |
+| У Марка було 6 олівців, а в Інни 2. Марко віддав Інні 3 олівці. Скільки олівців тепер у них обох разом? | `6 + 2 - 3 + 3` | 8 |
+
+L’étiquette de lecture automatique indique que les versions française et anglaise
+expriment le calcul déduit. Comparer la formule avec l’énoncé. Lean vérifie son
+résultat. La fidélité de la lecture du récit reste à apprécier séparément.
+
+Si une donnée manque, préciser le récit. Si le texte reste difficile à analyser,
+la rubrique « Formulation libre et choix de l’opération » permet aussi de définir
+une expression à la main. Cette option est distincte de la lecture automatique.
 
 ## Utiliser le terminal
 
@@ -88,10 +106,12 @@ build/uklean semantique < exemples/recits/pommes.txt > build/Pommes.lean
 lean build/Pommes.lean
 printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?' | build/uklean semantique --auto > build/Partage.lean
 lean build/Partage.lean
+build/uklean semantique --auto < exemples/recits/prose.txt > build/Prose.lean
+lean build/Prose.lean
 ~~~
 
 La première commande de compilation prépare les deux traductions à partir
-de l’ukrainien. La seconde lit les trois blocs fournis. La dernière compile le paragraphe sur les deux personnes. Le compilateur local
+de l’ukrainien. La seconde lit les trois blocs fournis. Les deux dernières traitent un problème à deux personnes et un récit libre. Le compilateur local
 lance Lean avant de publier le module sur la sortie standard. La valeur de
 `#eval` apparaît déjà sur la sortie d’erreur lors de cette vérification.
 
@@ -118,7 +138,7 @@ générer un nouveau module avant de lire les résultats.
 Dans « L’arithmétique du soir », la première valeur est 100 et la seconde vaut 1.
 Le programme évalue la quantité puis le décompte. L’indice zéro sert d’exemple
 pour cette exécution. Le théorème `resultat` vaut pour tout indice de fenêtre
-admissible. Les six exemples contiennent une sortie antérieure clairement
+admissible. Les sept exemples contiennent une sortie antérieure clairement
 signalée. Elle est affichée uniquement si l’empreinte du code complet correspond
 à celle d’un module réellement exécuté par Lean 4.37.1 lors de la construction.
 
@@ -167,7 +187,7 @@ Pour publier une nouvelle version après modification des règles ou du code C,
 lancer `make atelier-web`. Cette cible télécharge WASI SDK 35.0 pour Linux
 x86_64 dans le dossier de construction si nécessaire, vérifie l’archive,
 contrôle les analyses dans VESUM, puis compile le module WebAssembly. Elle
-compare les sources produites pour les six exemples au résultat natif,
+compare les sources produites pour les sept exemples au résultat natif,
 réexécute les évaluations et met à jour [Atelier.html](../demo/Atelier.html).
 
 Le module embarque les contraintes du projet et l’index des noms extrait de VESUM. Le navigateur décompresse cet index une seule fois avec `DecompressionStream`. Les conditions

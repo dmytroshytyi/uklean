@@ -53,6 +53,7 @@ int main(int argc, char **argv)
 #else
 #include "scenario.c"
 #include "numeraux.h"
+#include "prose.h"
 
 /* Le navigateur dispose uniquement des lectures du domaine validées ci-dessus. */
 static struct Morpho { const Scenario *scenario; } index_local;
@@ -128,7 +129,12 @@ int generer_source(size_t n, int dernier, int suggestions)
     if (s.entree && s.sortie) {
         /* S'arrêter après la génération et avant toute vérification Lean. */
         index_local.scenario = &s;
-        if (suggestions == 2)
+        if (suggestions == 3) {
+            Ligne formule;
+            code = extraire_prose(entree, n, &formule);
+            if (!code)
+                fputs(formule.texte, s.sortie);
+        } else if (suggestions == 2)
             code = reperer(n, s.sortie);
         else
             code = suggestions ? suggerer(s.entree, s.sortie, false) : executer(graphe, LEAN, &s, 0);

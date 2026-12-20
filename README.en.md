@@ -8,26 +8,24 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
-**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html)**
+## Demonstrations
 
-[У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#partage)
-
-uklean generates `#eval (3 + 5 : Nat)`. Lean 4 returns `8`. Change the question to “Скільки яблук у Василя?” to get `5`. You can also ask the question first and spell out the numbers.
-
-For free-form text, open “Free wording and operation choice”. Check the numbers, then select an operation or enter an expression. The original text stays in place. In this mode you choose the mathematical interpretation and Lean checks the expression you confirm.
-
-Try [“Скільки буде 1 + 1?”](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#calcul) or [the apple problem](https://rawcdn.githack.com/dmytroshytyi/uklean/767ac44765c651bfe2a47447cb12833d42d0627f/demo/Atelier.html#pommes). You can also enter a whole paragraph in Ukrainian.
-
-> У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
-
-uklean generates `#eval (2 + 3 - 1 : Int)`. Lean 4 checks that each removal is possible and returns `4`. The page suggests French and English translations. Enter your own translations for an independent check.
-
-Select “Run in Lean Playground” and open “All Messages” in the browser. Run `make atelier` to execute Lean locally.
-
-[Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
+### 1. [The Arithmetic of Dusk](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/ArithmetiqueDuSoir.html)
 
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
+
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/Atelier.html#prose)
+
+Enter a problem in Ukrainian or edit an example from the menu. uklean identifies operations from the words and the relationships between quantities. The analysis runs in the browser without a language model.
+
+> Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
+
+The compiler generates `#eval (25 + 6 : Nat)`. Lean 4 returns `31`. Replace “приніс ще” with “забрав” and generate the code again. The calculation changes to `25 - 6` and the result becomes `19`.
+
+Choose “Masha and Vasyl” in the menu to try “У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?” The total is `8`. Ask about Vasyl alone to get `5`.
+
+Select “Run in Lean Playground” and open “All Messages”. Run `make atelier` to execute Lean locally. Lean checks the calculation. Compare the formula with the original wording, especially when using automatic translations. If information is missing, clarify the wording or enter the expression manually.
 
 ## Architecture
 
@@ -41,7 +39,7 @@ The compiler writes the verified module to standard output. An unsupported word,
 
 ## Getting started
 
-On x86_64 Linux, install Git, GNU Make, Python 3, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
+On x86_64 Linux, install Git, GNU Make 4.3+, Python 3, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
 
 Compiling sentences requires [VESUM 6.8.6](docs/vesum.md). Its data is licensed under CC BY-NC-SA 4.0. Check that you have the necessary rights before any commercial use.
 

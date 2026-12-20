@@ -169,3 +169,15 @@ printf '%s\n' 'У Маші 3 яблука, у Василя 5 груш. Скіл�
 printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Маша віддала 4 яблука. Скільки залишилося?' |
     refuser 3 --auto
 printf 'Stocks et propriétaires vérifiés.\n'
+
+# L’original peut comporter un complément de temps, un adjectif ou une incise.
+"$programme" semantique --auto < exemples/recits/prose.txt > "$tmp/module" 2> "$tmp/log"
+grep -Fxq '#eval (25 + 6 : Nat)' "$tmp/module"
+printf '%s\n' 'На склад доставили шість ящиків, по вісім пляшок у кожному. Скільки всього пляшок доставили?' |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -Fxq '#eval (6 * 8 : Nat)' "$tmp/module"
+printf '%s\n' 'У класі 17 учнів. Їх поділили порівну на 3 групи. Скільки учнів у кожній групі?' | refuser 3 --auto
+printf '%s\n' 'У Марка було 6 олівців, а в Інни 2. Марко віддав Інні 3 олівці. Скільки олівців тепер у них обох разом?' |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -Fxq '#eval (6 + 2 - 3 + 3 : Int)' "$tmp/module"
+printf 'Lecture automatique de la prose vérifiée.\n'

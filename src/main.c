@@ -1,5 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "dag.h"
+#include "prose.h"
+#include "calcul.h"
 #include "lexique.h"
 #include "miroir.h"
 #include "preuve.h"
@@ -137,6 +139,45 @@ static const Noeud graphe[] = {
     {"Publication", BIT(1), publication, 0}
 };
 
+/* Le mode automatique conserve le refus d'une incohérence. Seul un échec
+   de reconnaissance autorise une lecture par rôles de la prose originale. */
+static int automatique(FILE *sortie)
+{
+    char texte[65536];
+    size_t n = fread(texte, 1, sizeof texte, stdin);
+    if (ferror(stdin)) return 5;
+    if (!n || n == sizeof texte || memchr(texte, 0, n)) {
+        fputs("Texte vide, trop long ou contenant un octet nul.\n", stderr);
+        return 2;
+    }
+    FILE *source = fmemopen(texte, n, "r");
+    if (!source) return 5;
+    int code = suggerer(source, sortie, true);
+    if (fclose(source)) return 5;
+    if (code != 2) return code;
+
+    Ligne formule;
+    char *debut = texte;
+    if (*debut == '#') {
+        char *fin = memchr(texte, '\n', n);
+        if (!fin) return 2;
+        *fin = 0;
+        if (fin > texte && fin[-1] == '\r') fin[-1] = 0;
+        if (!entete_datee(texte)) return 2;
+        debut = fin + 1;
+    }
+    size_t longueur = n - (size_t)(debut - texte);
+    /* Le seul commentaire accepté est l’en-tête du projet. */
+    if (memchr(debut, '#', longueur)) return 2;
+    code = extraire_prose(debut, longueur, &formule);
+    if (code) return code;
+    fprintf(stderr, "Lecture automatique de la prose. Expression retenue %s.\n", formule.texte);
+    Expression e;
+    if (analyser_calcul(formule.texte, UK, &e)) return 3;
+    fprintf(sortie, "Обчисли %s.\n", formule.texte);
+    return proposer_calcul(sortie, &e);
+}
+
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
@@ -193,7 +234,7 @@ int main(int argc, char **argv)
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {
-            code = suggerer(stdin, texte, true);
+            code = automatique(texte);
             if (!code && fseek(texte, 0, SEEK_SET))
                 code = 5;
         }

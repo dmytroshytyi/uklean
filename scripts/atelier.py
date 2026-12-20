@@ -13,9 +13,12 @@ exemples = {}
 journaux = {}
 if sp.check_output(["lean", "-g"], text=True).strip() != "6be762c4573d467cf3159beda61a8e74cc269a36":
     raise SystemExit("Lean 4.37.1 requis.")
-for nom in ("poeme", "calcul", "partage", "pommes", "livres", "lots"):
+for nom in ("poeme", "calcul", "prose", "partage", "pommes", "livres", "lots"):
     lignes = Path(f"exemples/recits/{nom}.txt").read_text(encoding="utf-8").splitlines()[1:]
-    source = sp.check_output(["build/uklean", "semantique"], text=True,
+    commande = ["build/uklean", "semantique"]
+    if nom == "prose":
+        commande.append("--auto")
+    source = sp.check_output(commande, text=True,
                              input="\n".join(lignes) + "\n", timeout=60)
     if "\n#eval " not in source:
         cible = " ⟨0, by decide⟩" if "theorem cible_possible " in source else ""
@@ -23,6 +26,9 @@ for nom in ("poeme", "calcul", "partage", "pommes", "livres", "lots"):
     sortie = sp.check_output(["lean", "--stdin", "-DwarningAsError=true"],
                              text=True, input=source, timeout=40)
     journaux[hashlib.sha256(source.encode()).hexdigest()] = sortie.strip()
+    if nom == "prose":
+        exemples[nom] = ["\n".join(lignes), "", ""]
+        continue
     n = len(lignes) // 3
     if n == 0 or n * 3 != len(lignes):
         raise SystemExit(f"Trois blocs attendus pour {nom}.")

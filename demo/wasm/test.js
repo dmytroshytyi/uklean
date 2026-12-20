@@ -15,6 +15,7 @@ const compiler = runInNewContext(moteur + "\ncompilerRecit", {
 
 async function tester() {
   await require("./inventaire.js")(compiler);
+  await require("./prose.js")(compiler);
   for (const nom of ["poeme", "livres", "lots", "calcul", "pommes", "partage"]) {
     const input = lire("exemples/recits/" + nom + ".txt");
     const reference = execFileSync("build/uklean", ["semantique"], {input, encoding: "utf8"});

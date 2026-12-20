@@ -1,0 +1,161 @@
+/* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "dag.h"
+#include "miroir.h"
+#include "preuve.h"
+#include <locale.h>
+#include <string.h>
+
+typedef struct {
+    Phrase phrases[LANGUES];
+    Regle regles[LANGUES];
+    const char *chemin;
+    Morpho *dico;
+    Temoin temoin;
+    FILE *sortie;
+} Travail;
+
+static int lecture(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return lire(stdin, t->phrases);
+}
+
+static int dictionnaire(void *ptr, size_t voie)
+{
+    Travail *t = ptr;
+    if (!t->chemin)
+        return 0;
+    const Phrase *p = &t->phrases[voie];
+    const char *formes[MOTS];
+    for (size_t i = 0; i < p->n; ++i)
+        formes[i] = p->texte[i];
+    t->dico = morpho_load(t->chemin, formes, p->n);
+    if (!t->dico) {
+        perror("Impossible de charger VESUM");
+        return 5;
+    }
+    return 0;
+}
+
+static int syntaxe(void *ptr, size_t voie)
+{
+    Travail *t = ptr;
+    return analyser(&t->phrases[voie], voie, t->dico, &t->regles[voie]);
+}
+
+static int comparer(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    for (size_t i = FR; i <= EN; ++i)
+        if (!accord(&t->regles[UK], &t->regles[i])) {
+            fprintf(stderr, "Désaccord structurel entre UK et %s.\n", i == FR ? "FR" : "EN");
+            return 3;
+        }
+    return 0;
+}
+
+static int chercher_temoin(void *ptr, size_t voie)
+{
+    Travail *t = ptr;
+    if (chercher(&t->regles[voie], &t->temoin))
+        return 0;
+    fputs("Aucun témoin trouvé dans la limite de recherche.\n", stderr);
+    return 3;
+}
+
+static int emission(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return produire(t->sortie, t->regles, t->temoin);
+}
+
+static int condensation(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return miroir(stdin, t->sortie) ? 2 : 0;
+}
+
+static int verification(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return verifier(t->sortie);
+}
+
+static int publication(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return publier(t->sortie);
+}
+
+enum { LIRE, DICO, UKR, FRA, ANG, ACCORD, TEMOIN, ECRIRE, LEAN, SORTIR };
+static const Noeud phrases[] = {
+    [LIRE]   = {"Lecture des trois lignes", 0, lecture, 0},
+    [DICO]   = {"Sélection du lexique ukrainien", BIT(LIRE), dictionnaire, UK},
+    [UKR]    = {"Analyse ukrainienne", BIT(DICO), syntaxe, UK},
+    [FRA]    = {"Analyse française", BIT(LIRE), syntaxe, FR},
+    [ANG]    = {"Analyse anglaise", BIT(LIRE), syntaxe, EN},
+    [ACCORD] = {"Accord des trois arbres", BIT(UKR)|BIT(FRA)|BIT(ANG), comparer, 0},
+    [TEMOIN] = {"Recherche du témoin", BIT(UKR), chercher_temoin, UK},
+    [ECRIRE] = {"Génération Lean", BIT(ACCORD)|BIT(TEMOIN), emission, 0},
+    [LEAN]   = {"Vérification Lean", BIT(ECRIRE), verification, 0},
+    [SORTIR] = {"Publication", BIT(LEAN), publication, 0}
+};
+
+static const Noeud graphe[] = {
+    {"Condensation du graphe lexical", 0, condensation, 0},
+    {"Vérification Lean", BIT(0), verification, 0},
+    {"Publication", BIT(1), publication, 0}
+};
+
+static void usage(FILE *flux)
+{
+    fputs("Usage\n"
+          "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
+          "  uklean miroir [--trace] < graphe.tsv\n"
+          "La sortie standard reçoit le module Lean après vérification.\n", flux);
+}
+
+int main(int argc, char **argv)
+{
+    Travail t = {0};
+    bool trace = false;
+    bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
+    if (argc == 2 && !strcmp(argv[1], "--help")) {
+        usage(stdout);
+        return 0;
+    }
+    for (int i = mode_graphe ? 2 : 1; i < argc; ++i) {
+        if (!strcmp(argv[i], "--trace") && !trace)
+            trace = true;
+        else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
+            t.chemin = argv[++i];
+        else {
+            usage(stderr);
+            return 2;
+        }
+    }
+    if (!setlocale(LC_CTYPE, "C.UTF-8")) {
+        fputs("Locale C.UTF-8 indisponible.\n", stderr);
+        return 5;
+    }
+    t.sortie = tmpfile();
+    if (!t.sortie) {
+        perror("Fichier temporaire");
+        return 5;
+    }
+    int code = mode_graphe ?
+        executer(graphe, sizeof graphe / sizeof *graphe, &t, trace) :
+        executer(phrases, sizeof phrases / sizeof *phrases, &t, trace);
+    morpho_free(t.dico);
+    if (fclose(t.sortie) || code < 0)
+        code = 5;
+    if (code == 5)
+        fputs("Erreur de ressource ou de configuration.\n", stderr);
+    return code;
+}

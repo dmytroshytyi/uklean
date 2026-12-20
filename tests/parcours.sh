@@ -1,0 +1,101 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 20:12:2026
+# Le premier argument est le binaire. Le deuxième, facultatif, est VESUM.
+set -eu
+programme=$1
+shift
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+if [ "$#" -gt 0 ]; then
+    set -- --vesum "$1"
+fi
+head -n 1 tests/attendu.txt > "$tmp/obtenu"
+for exemple in exemples/*.txt; do
+    nom=$(basename "$exemple" .txt)
+    "$programme" "$@" < "$exemple" > "$tmp/$nom.lean"
+    grep -q '^theorem valide ' "$tmp/$nom.lean"
+    test "$(grep -c '^theorem accord_' "$tmp/$nom.lean")" = 4
+    if grep -Eq 'sorry|admit|axiom|unsafe|partial' "$tmp/$nom.lean"; then exit 1; fi
+    grep '^def ' "$tmp/$nom.lean" >> "$tmp/obtenu"
+done
+head -n 1 "$tmp/borne.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
+diff -u tests/attendu.txt "$tmp/obtenu"
+echo "Cinq triplets et trente définitions vérifiés."
+if [ "$#" -gt 0 ]; then exit 0; fi
+
+"$programme" miroir < exemples/cycle.tsv > "$tmp/Cycle.lean"
+head -n 1 "$tmp/Cycle.lean" | grep -Fxq -- '-- Author : Dmytro Shytyi , date 20:12:2026'
+tail -n +2 exemples/borne.txt | "$programme" > "$tmp/sans"
+cmp "$tmp/sans" "$tmp/borne.lean"
+grep -q '^theorem acyclique ' "$tmp/Cycle.lean"
+sed 's/(0, 1)/(1, 0)/' "$tmp/Cycle.lean" > "$tmp/Inverse.lean"
+if lean "$tmp/Inverse.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'error:' "$tmp/log"
+
+# Chaque échec doit conserver une sortie vide et produire un diagnostic.
+nombre=0
+refus() {
+    attendu=$1
+    shift
+    code=0
+    "$programme" "$@" > "$tmp/sortie" 2> "$tmp/log" || code=$?
+    if [ "$code" -ne "$attendu" ] || [ -s "$tmp/sortie" ] || [ ! -s "$tmp/log" ]; then
+        cat "$tmp/log" >&2
+        echo "Cas $nombre. Code attendu $attendu, code reçu $code." >&2
+        exit 1
+    fi
+    nombre=$((nombre + 1))
+}
+
+sed '2s/від числа/від число/' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '2s/числу/число/' exemples/somme.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '2s/Число/Замок/' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '3s/nombre 1/nombre 2/' exemples/borne.txt > "$tmp/f"
+refus 3 < "$tmp/f"
+sed '4s/greater/less/' exemples/transitivite.txt > "$tmp/f"
+refus 3 < "$tmp/f"
+sed '4s/not less/less/' exemples/negation.txt > "$tmp/f"
+refus 3 < "$tmp/f"
+sed 's/число 1/число 0/;s/number 1/number 0/;s/nombre 1/nombre 0/' exemples/borne.txt > "$tmp/f"
+refus 4 < "$tmp/f"
+sed 's/число y/число x/g;s/числа y/числа x/g;s/nombre y/nombre x/g;s/number y/number x/g' exemples/transitivite.txt > "$tmp/f"
+refus 3 < "$tmp/f"
+grep -q 'témoin' "$tmp/log"
+sed '2s/ x / х /' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '2s/ x / 10000 /' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '2s/ x / 01 /' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed '2s/$/ #eval 1/' exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+sed "s/ x / X /g" exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+printf '\377\n' > "$tmp/f"
+refus 2 < "$tmp/f"
+printf '\0\n' > "$tmp/f"
+refus 2 < "$tmp/f"
+printf '%05000d\n' 1 > "$tmp/f"
+refus 2 < "$tmp/f"
+cat exemples/borne.txt exemples/borne.txt > "$tmp/f"
+refus 2 < "$tmp/f"
+refus 2 < /dev/null
+refus 2 --vesum < exemples/borne.txt
+refus 5 --vesum "$tmp/absent" < exemples/borne.txt
+printf 'число noun:n:v_naz\nчисло noun:n:v_naz\n' > "$tmp/dico"
+refus 2 --vesum "$tmp/dico" < exemples/borne.txt
+grep -q '2 analyses' "$tmp/log"
+printf 'a\tr\tb"\n' > "$tmp/f"
+refus 2 miroir < "$tmp/f"
+PATH="$tmp" refus 4 < exemples/borne.txt
+ln -s /bin/true "$tmp/lean"
+PATH="$tmp" refus 4 < exemples/borne.txt
+sed 's/$/\r/' exemples/borne.txt > "$tmp/f"
+"$programme" --trace < "$tmp/f" > "$tmp/deux" 2> "$tmp/log"
+cmp "$tmp/deux" "$tmp/borne.lean"
+grep -q '10. Publication' "$tmp/log"
+echo "$nombre refus vérifiés. Sortie stable avec CRLF."

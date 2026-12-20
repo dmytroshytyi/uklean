@@ -13,12 +13,13 @@ exemples = {}
 journaux = {}
 if sp.check_output(["lean", "-g"], text=True).strip() != "6be762c4573d467cf3159beda61a8e74cc269a36":
     raise SystemExit("Lean 4.37.1 requis.")
-for nom in ("poeme", "livres", "lots"):
+for nom in ("poeme", "calcul", "pommes", "livres", "lots"):
     lignes = Path(f"exemples/recits/{nom}.txt").read_text(encoding="utf-8").splitlines()[1:]
     source = sp.check_output(["build/uklean", "semantique"], text=True,
                              input="\n".join(lignes) + "\n", timeout=60)
-    cible = " ⟨0, by decide⟩" if "theorem cible_possible " in source else ""
-    source += f"\n#eval Deduction.quantite\n#eval Deduction.decompte{cible}\n"
+    if "\n#eval " not in source:
+        cible = " ⟨0, by decide⟩" if "theorem cible_possible " in source else ""
+        source += f"\n#eval Deduction.quantite\n#eval Deduction.decompte{cible}\n"
     sortie = sp.check_output(["lean", "--stdin", "-DwarningAsError=true"],
                              text=True, input=source, timeout=40)
     journaux[hashlib.sha256(source.encode()).hexdigest()] = sortie.strip()

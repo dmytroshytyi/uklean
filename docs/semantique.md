@@ -3,7 +3,7 @@
 
 Dans « Ще п’ять. » et « Ще сім. », le nombre change. Un rédacteur indique que les deux phrases ajoutent un lot. Le compilateur en déduit le patron `ще #.` et peut alors interpréter « Ще 11. » sans nouvelle règle. Le signe `#` représente la quantité.
 
-Le mode `semantique` traite des récits de comptage. Le fichier [recits.tsv](../regles/recits.tsv) donne le sens des actions et les exemples. Le programme C17 construit les patrons, vérifie les trois lectures et prépare les preuves. Lean 4 vérifie le module avant sa publication.
+Le mode `semantique` traite les questions arithmétiques, les problèmes en plusieurs phrases et les récits de comptage. Le fichier [recits.tsv](../regles/recits.tsv) donne le sens des actions et les exemples. Le programme C17 construit les patrons, vérifie les trois lectures et prépare les preuves. Lean 4 vérifie le module avant sa publication.
 
 ## Essayer
 
@@ -17,6 +17,8 @@ build/uklean semantique < exemples/recits/lots.txt > build/Lots.lean
 
 | Texte | Interprétation retenue | Résultat |
 | --- | --- | --- |
+| [Question](../exemples/recits/calcul.txt) | Addition de deux nombres | 1 + 1 = 2 |
+| [Pommes](../exemples/recits/pommes.txt) | Stock initial et réception | 2 + 3 = 5 |
 | [Neuf phrases du poème](../exemples/recits/poeme.txt) | Dix étapes à partir de 1, avec un pas de 2 | 100 fenêtres, dont une seule est retenue au second décompte |
 | [Livres](../exemples/recits/livres.txt) | Six étapes à partir de 5, avec un pas de 3 | 5 + 8 + 11 + 14 + 17 + 20 = 75 |
 | [Lots](../exemples/recits/lots.txt) | Trois lots cités, sans prolongement | 5 + 9 + 7 = 21 |
@@ -27,14 +29,39 @@ La [démonstration publiée](../demo/ArithmetiqueDuSoir.html) conserve sa preuve
 
 ![Diagramme UML du traitement des récits](semantique.svg)
 
-Écrire une phrase par ligne, terminée par un point. Placer d’abord le bloc ukrainien, puis le français, puis l’anglais. Les trois blocs ont la même longueur, sans ligne vide. L’en-tête du projet est admis en première ligne.
+En mode trilingue, écrire une phrase par ligne. Les récits par lots demandent un point final. Placer d’abord le bloc ukrainien, puis le français, puis l’anglais. Les trois blocs ont la même longueur, sans ligne vide. L’en-tête du projet est admis en première ligne.
 
 1. [mots.c](../src/mots.c) normalise les majuscules, les espaces et les apostrophes. Chaque mot ukrainien doit avoir une analyse unique après application des traits dans VESUM 6.8.6. Les nombres en chiffres sont lus directement.
 2. [patrons.c](../src/patrons.c) cherche une seule règle par phrase et par langue. Elle produit un événement avec une action, un objet et une valeur.
 3. [scenario.c](../src/scenario.c) construit le modèle à partir des événements ukrainiens. Le français et l’anglais doivent restituer ces mêmes événements dans le même ordre.
 4. [deduction.c](../src/deduction.c) produit les trois listes, les preuves d’accord et le calcul. Le théorème `interpretation` relie les événements ukrainiens aux quantités calculées. Modifier les trois listes à l’identique peut préserver leur accord tout en invalidant ce théorème.
 
-## Ajouter une règle
+## Questions et problèmes
+
+Dans [calcul.c](../src/calcul.c), chaque nombre est une feuille de l’arbre. Une opération
+relie deux branches. La multiplication et la division ont priorité sur l’addition et la
+soustraction. Les parenthèses modifient cet ordre. Les rôles grammaticaux fixent
+les opérandes dans les consignes. Ainsi, « Відніми два від семи » se lit `7 - 2`.
+
+Les nombres écrits en lettres vont de zéro à dix. Les chiffres permettent de saisir
+0 à 9999 sans zéro initial. Chaque expression accepte jusqu’à 40 nombres et
+16 niveaux de parenthèses. Les résultats intermédiaires doivent tenir sur 32 bits
+signés. Une division exige un diviseur non nul et un reste nul. La soustraction
+et la division utilisent `Int` dans Lean, les autres expressions utilisent `Nat`.
+
+Dans [probleme.c](../src/probleme.c), la première phrase fixe le lieu, l’objet
+et le stock initial. Une phrase intermédiaire ajoute ou retire une quantité.
+La dernière demande le solde. Les trois lectures doivent conserver le même arbre,
+les mêmes actions et le même objet. Par exemple, acheter et recevoir sont deux
+actions distinctes, même quand les deux augmentent le stock du même nombre.
+
+L’option `--auto` accepte un calcul ou un problème en ukrainien seul. Elle
+prépare les deux autres blocs et les fait relire par le compilateur. Cette
+vérification contrôle la cohérence interne. Seules des traductions fournies
+séparément apportent une lecture indépendante. Les deux modes exigent VESUM.
+Les [exemples de l’atelier](atelier.md) montrent les phrases et leurs résultats.
+
+## Ajouter une règle de comptage par lots
 
 Le fichier UTF-8 utilise des tabulations entre les champs. Placer le vocabulaire avant les phrases. Les lignes vides et les commentaires qui commencent par `#` sont admis dans ce fichier. Terminer chaque ligne par un saut de ligne.
 
@@ -90,6 +117,6 @@ Le premier lot est obligatoire. Une cible appelle un décompte. L’action `uniq
 
 Le rédacteur choisit les actions et les correspondances entre les mots. La preuve vérifie leurs conséquences dans ce modèle de comptage. Le choix du sens poétique reste une convention explicite. Pour ajouter une nouvelle opération mathématique, il faut définir son comportement en C et ses obligations de preuve dans Lean.
 
-Les quantités nouvelles se saisissent en chiffres de 0 à 9999, sans zéro initial. Les nombres en lettres sont limités aux valeurs des exemples du patron et aux formes du dictionnaire. Une forme qui exige un autre accord demande un exemple adapté. Un récit accepte 40 phrases par langue, 32 lots, un seul objet et une seule cible. Le total doit être compris entre 1 et 9999.
+Pour les récits par lots, les quantités nouvelles se saisissent en chiffres de 0 à 9999, sans zéro initial. Les nombres en lettres sont limités aux valeurs des exemples du patron et aux formes du dictionnaire. Une forme qui exige un autre accord demande un exemple adapté. Un récit accepte 40 phrases par langue, 32 lots, un seul objet et une seule cible. Le total doit être compris entre 1 et 9999.
 
 Le code de sortie vaut 0 en cas de succès, 2 pour une entrée inconnue ou mal formée, 3 pour une incohérence ou une ambiguïté sémantique, 4 pour un échec de Lean et 5 pour un problème de configuration ou de ressource. Les diagnostics vont sur la sortie d’erreur.

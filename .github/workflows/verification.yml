@@ -28,6 +28,8 @@ jobs:
         run: make vesum
       - name: Contrôler le compilateur et les preuves
         run: sh tests/entetes.sh && make verification
+      - name: Vérifier le module WebAssembly, les exemples et le serveur local
+        run: make test-atelier
       - name: Vérifier les accès mémoire et les comportements indéfinis
         run: make sanitizers
       - name: Comparer les lectures ukrainiennes avec TagText

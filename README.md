@@ -8,9 +8,15 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
-**[Démonstration interactive. Saisie, code et exécution Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/6fdbf14c9ee63ad3456e8351c63778b4069c3243/demo/Atelier.html)**
+**[Démonstration interactive. Saisie, code et exécution Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html)**
 
-Saisir un récit en ukrainien à partir d’un exemple, générer le module Lean 4 et l’exécuter. La page publique utilise Lean Playground. La commande `make atelier` permet une exécution locale.
+Essayer [« Скільки буде 1 + 1? »](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#calcul) ou [le problème des pommes](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#pommes). L’atelier accepte aussi un paragraphe en ukrainien.
+
+> У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
+
+uklean produit `#eval (2 + 3 - 1 : Int)`. Lean 4 vérifie chaque retrait et renvoie `4`. La page propose des traductions française et anglaise. Pour un contrôle indépendant, saisir ses propres traductions.
+
+Dans le navigateur, choisir « Exécuter dans Lean Playground » puis ouvrir « All Messages ». La commande `make atelier` permet une exécution locale.
 
 [Démonstration « L’arithmétique du soir »](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 

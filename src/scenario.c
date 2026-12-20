@@ -1,5 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "calcul.h"
 #include "dag.h"
+#include "probleme.h"
 #include "preuve.h"
 #include "semantique.h"
 #include <string.h>
@@ -12,6 +14,9 @@ typedef struct {
     Recit recit;
     Traductions lectures;
     Modele modele;
+    Probleme problemes[LANGUES];
+    Expression expressions[LANGUES];
+    int resultat;
 } Scenario;
 
 static int charger(void *ptr, size_t voie)
@@ -43,6 +48,21 @@ static const char *const langues[] = {"ukrainien", "français", "anglais"};
 static int traduire_bloc(void *ptr, size_t voie)
 {
     Scenario *s = ptr;
+    if (s->recit.calcul || s->recit.probleme) {
+        const Ligne *lignes = s->recit.phrases[voie];
+        const char *texte = lignes[0].texte;
+        if (s->recit.probleme) {
+            Probleme *p = &s->problemes[voie];
+            int code = lire_probleme(lignes, s->recit.n, voie, p);
+            if (code)
+                return code;
+            texte = p->expression;
+        }
+        int code = analyser_calcul(texte, voie, &s->expressions[voie]);
+        if (code)
+            fprintf(stderr, "Calcul incomplet ou non reconnu en %s.\n", langues[voie]);
+        return code;
+    }
     for (unsigned i = 0; i < s->recit.n; ++i) {
         int code = interpreter(s->banque, &s->recit.phrases[voie][i],
                                voie, &s->lectures.faits[voie][i], s->trace);
@@ -54,9 +74,42 @@ static int traduire_bloc(void *ptr, size_t voie)
     return 0;
 }
 
+/* La suggestion n'est jamais une validation. La compilation relit les trois textes. */
+int suggerer(FILE *entree, FILE *sortie, bool original)
+{
+    Scenario scenario = {.entree = entree, .sortie = sortie};
+    Scenario *s = &scenario;
+    int code = lire_original(s->entree, &s->recit);
+    if (code)
+        return code;
+    if (!s->recit.calcul && !s->recit.probleme) {
+        fputs("Phrase non reconnue dans le vocabulaire de l'atelier.\n", stderr);
+        return 2;
+    }
+    code = traduire_bloc(s, UK);
+    if (code)
+        return code;
+    if (original)
+        for (unsigned i = 0; i < s->recit.n; ++i)
+            fprintf(sortie, "%s\n", s->recit.phrases[UK][i].texte);
+    if (s->recit.probleme)
+        return proposer_probleme(s->sortie, &s->problemes[UK]);
+    return proposer_calcul(s->sortie, &s->expressions[UK]);
+}
+
 static int comparer(void *ptr, size_t voie)
 {
     Scenario *s = ptr;
+    if (s->recit.calcul || s->recit.probleme) {
+        const Probleme *a = &s->problemes[UK], *b = &s->problemes[voie];
+        if (meme_calcul(&s->expressions[UK], &s->expressions[voie]) &&
+            (!s->recit.probleme || (a->present == b->present && !strcmp(a->objet, b->objet) &&
+                                    !memcmp(a->actions, b->actions, sizeof a->actions))))
+            return 0;
+        fprintf(stderr, "Désaccord avec l'ukrainien en %s. Vérifier les objets et les opérations.\n",
+                langues[voie]);
+        return 3;
+    }
     for (unsigned i = 0; i < s->recit.n; ++i) {
         const Evenement *a = &s->lectures.faits[UK][i], *b = &s->lectures.faits[voie][i];
         if (a->action != b->action || a->valeur != b->valeur || strcmp(a->objet, b->objet)) {
@@ -121,6 +174,8 @@ static int resoudre(Modele *m, bool dernier)
 static int construire(void *ptr, size_t voie)
 {
     Scenario *s = ptr;
+    if (s->recit.calcul || s->recit.probleme)
+        return evaluer_calcul(&s->expressions[UK], &s->resultat);
     Modele *m = &s->modele;
     const Evenement *e = s->lectures.faits[voie];
     unsigned n = s->recit.n;
@@ -188,6 +243,9 @@ static int generer(void *ptr, size_t voie)
 {
     (void)voie;
     Scenario *s = ptr;
+    if (s->recit.calcul || s->recit.probleme)
+        return produire_calcul(s->sortie, s->expressions, s->resultat,
+                               s->recit.probleme ? &s->problemes[UK] : NULL);
     return deduire(s->sortie, &s->modele, &s->lectures);
 }
 

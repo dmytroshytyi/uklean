@@ -46,6 +46,127 @@ trait	обираю	обирати	verb:imperf:pres:s:1
 trait	цю	цей	adj:f:v_zna:pron:dem
 trait	книгу	книга	noun:inanim:f:v_zna
 
+# Les questions de calcul réutilisent les nombres et la préposition déjà définis.
+trait	скільки	скільки	numr:p:v_naz:pron:int
+trait	буде	бути	verb:imperf:futr:s:3
+trait	плюс	плюс	noninfl
+trait	мінус	мінус	noninfl
+trait	помножити	помножити	verb:perf:inf
+trait	нуль	нуль	noun:inanim:m:v_zna
+trait	один	один	numr:m:v_zna:rinanim
+trait	два	два	numr:p:v_zna
+trait	чотири	чотири	numr:p:v_zna
+trait	шість	шість	numr:p:v_zna
+trait	вісім	вісім	numr:p:v_zna
+
+# Les consignes de calcul distinguent les verbes, les noms et les cas.
+trait	обчисли	обчислити	verb:perf:impr:s:2
+trait	обчисліть	обчислити	verb:perf:impr:p:2
+trait	чому	що	noun:inanim:n:v_dav:pron:int:rel
+trait	дорівнює	дорівнювати	verb:imperf:pres:s:3
+trait	від	від	prep
+trait	додай	додати	verb:perf:impr:s:2
+trait	відніми	відняти	verb:perf:impr:s:2
+trait	помнож	помножити	verb:perf:impr:s:2
+trait	поділи	поділити	verb:perf:impr:s:2
+trait	знайди	знайти	verb:perf:impr:s:2
+trait	яка	який	adj:f:v_naz:pron:int:rel:def
+trait	який	який	adj:m:v_naz:pron:int:rel:def
+trait	сума	сума	noun:inanim:f:v_naz
+trait	суму	сума	noun:inanim:f:v_zna
+trait	різниця	різниця	noun:inanim:f:v_naz
+trait	різницю	різниця	noun:inanim:f:v_zna
+trait	добуток	добуток	noun:inanim:m:v_naz
+trait	частка	частка	noun:inanim:f:v_naz
+trait	частку	частка	noun:inanim:f:v_zna
+trait	чисел	число	noun:inanim:p:v_rod
+trait	і	і	conj:coord
+trait	та	та	conj:coord
+trait	якщо	якщо	conj:subord
+trait	додати	додати	verb:perf:inf
+trait	відняти	відняти	verb:perf:inf
+trait	поділити	поділити	verb:perf:inf
+trait	розділити	розділити	verb:perf:inf
+
+# Après les prépositions до et від, les nombres sont au génitif.
+trait	нуля	нуль	noun:inanim:m:v_rod
+trait	одного	один	numr:m:v_rod
+trait	двох	два	numr:p:v_rod
+trait	трьох	три	numr:p:v_rod
+trait	чотирьох	чотири	numr:p:v_rod
+trait	п’яти	п’ять	numr:p:v_rod
+trait	шести	шість	numr:p:v_rod
+trait	семи	сім	numr:p:v_rod
+trait	восьми	вісім	numr:p:v_rod
+trait	дев’яти	дев’ять	numr:p:v_rod
+trait	десяти	десять	numr:p:v_rod
+
+# Après дорівнює, le datif est attendu. De cinq à dix, les formes écrites
+# coïncident ici avec le génitif. La grammaire distingue les deux emplois.
+trait	нулю	нуль	noun:inanim:m:v_dav
+trait	одному	один	numr:m:v_dav
+trait	двом	два	numr:p:v_dav
+trait	трьом	три	numr:p:v_dav
+trait	чотирьом	чотири	numr:p:v_dav
+
+# Les problèmes décrivent les objets, leur emplacement et les changements de quantité.
+trait	у	у	prep
+trait	в	в	prep
+trait	мене	я	noun:anim:s:v_rod:pron:pers:1
+trait	мені	я	noun:anim:s:v_dav:pron:pers:1
+trait	було	бути	verb:imperf:past:n
+trait	була	бути	verb:imperf:past:f
+trait	були	бути	verb:imperf:past:p
+trait	є	бути	verb:imperf:pres:s:3
+trait	маю	мати	verb:imperf:pres:s:1
+trait	мав	мати	verb:imperf:past:m
+trait	мала	мати	verb:imperf:past:f
+trait	столі	стіл	noun:inanim:m:v_mis
+trait	лежало	лежати	verb:imperf:past:n
+trait	лежали	лежати	verb:imperf:past:p
+trait	лежить	лежати	verb:imperf:pres:s:3
+trait	лежать	лежати	verb:imperf:pres:p:3
+trait	лежав	лежати	verb:imperf:past:m
+trait	лежала	лежати	verb:imperf:past:f
+trait	дали	дати	verb:perf:past:p
+trait	подарували	подарувати	verb:perf:past:p
+trait	отримав	отримати	verb:perf:past:m
+trait	отримала	отримати	verb:perf:past:f
+trait	віддав	віддати	verb:perf:past:m
+trait	віддала	віддати	verb:perf:past:f
+trait	забрали	забрати	verb:perf:past:p
+trait	забрав	забрати	verb:perf:past:m
+trait	забрала	забрати	verb:perf:past:f
+trait	купив	купити	verb:perf:past:m
+trait	купила	купити	verb:perf:past:f
+trait	з’їв	з’їсти	verb:perf:past:m
+trait	з’їла	з’їсти	verb:perf:past:f
+trait	стіл	стіл	noun:inanim:m:v_zna
+trait	поклали	покласти	verb:perf:past:p
+trait	додали	додати	verb:perf:past:p
+trait	зі	зі	prep
+trait	столу	стіл	noun:inanim:m:v_rod
+trait	взяли	взяти	verb:perf:past:p
+trait	тепер	тепер	adv:pron:dem
+trait	зараз	зараз	adv:pron:dem
+trait	всього	всього	adv
+trait	стало	стати	verb:perf:past:n
+trait	залишилося	залишитися	verb:rev:perf:past:n
+trait	залишилось	залишитися	verb:rev:perf:past:n
+trait	залишилися	залишитися	verb:rev:perf:past:p
+trait	одна	один	numr:f:v_naz
+trait	одну	один	numr:f:v_zna
+trait	дві	два	numr:p:v_zna
+trait	яблуко	яблуко	noun:inanim:n:v_zna
+trait	яблука	яблуко	noun:inanim:p:v_zna
+trait	яблук	яблуко	noun:inanim:p:v_rod
+trait	книга	книга	noun:inanim:f:v_naz
+trait	книги	книга	noun:inanim:p:v_zna
+trait	книжка	книжка	noun:inanim:f:v_naz
+trait	книжку	книжка	noun:inanim:f:v_zna
+trait	книжки	книжка	noun:inanim:p:v_zna
+trait	книжок	книжка	noun:inanim:p:v_rod
+
 # Une ligne fixe une expression. Deux lignes de même identifiant font varier un nombre ou un objet.
 # Les champs donnent l’identifiant, l’action, l’objet, la valeur et les trois phrases.
 fenetre_initiale	debut	fenetre	1	Засвітив одне вікно.	Il alluma une fenêtre.	It lit one window.

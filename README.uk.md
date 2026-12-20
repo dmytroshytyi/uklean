@@ -8,9 +8,15 @@
 
 Перші приклади стосуються натуральних чисел. У них поєднано додавання, шість відношень порівняння та імплікації.
 
-**[Інтерактивна демонстрація. Введення тексту, код і запуск Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/6fdbf14c9ee63ad3456e8351c63778b4069c3243/demo/Atelier.html)**
+**[Інтерактивна демонстрація. Введення тексту, код і запуск Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html)**
 
-Введіть український текст за прикладом, створіть модуль Lean 4 й запустіть його. У браузері виконання відбувається через Lean Playground. Для локального запуску скористайтеся командою `make atelier`.
+Спробуйте [«Скільки буде 1 + 1?»](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#calcul) або [задачу про яблука](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#pommes). Можна написати цілий абзац українською.
+
+> У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
+
+uklean створює `#eval (2 + 3 - 1 : Int)`. Lean 4 перевіряє кожне вилучення й повертає `4`. Сторінка пропонує французький та англійський переклади. Щоб перевірити зміст незалежно, введіть власні переклади.
+
+У браузері натисніть «Виконати в Lean Playground» і відкрийте «All Messages». Для локального запуску скористайтеся командою `make atelier`.
 
 [Демонстрація «Арифметика вечора»](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 

@@ -8,9 +8,15 @@ The same mathematical idea can be expressed in several ways. The uklean project 
 
 The first examples use natural numbers. They combine addition, six comparison relations and implications.
 
-**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/6fdbf14c9ee63ad3456e8351c63778b4069c3243/demo/Atelier.html)**
+**[Interactive demo. Enter text, generate code and run Lean 4](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html)**
 
-Enter Ukrainian text following an example, generate a Lean 4 module and run it. The public page uses Lean Playground. Run `make atelier` for local execution.
+Try [“Скільки буде 1 + 1?”](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#calcul) or [the apple problem](https://rawcdn.githack.com/dmytroshytyi/uklean/c201ab3a31c4d613afe62be48487678ac18dadc7/demo/Atelier.html#pommes). You can also enter a whole paragraph in Ukrainian.
+
+> У мене було 2 яблука. Мені дали ще 3 яблука. Я з’їв одне яблуко. Скільки залишилося?
+
+uklean generates `#eval (2 + 3 - 1 : Int)`. Lean 4 checks that each removal is possible and returns `4`. The page suggests French and English translations. Enter your own translations for an independent check.
+
+Select “Run in Lean Playground” and open “All Messages” in the browser. Run `make atelier` to execute Lean locally.
 
 [Demo “The Arithmetic of Dusk”](https://rawcdn.githack.com/dmytroshytyi/uklean/35db2f0e94e78194c1c5cc95551739c1839be10f/demo/ArithmetiqueDuSoir.html)
 

@@ -45,7 +45,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
 
 "$sdk/bin/clang" $options -I"$tmp" -Isrc -Oz -flto -mexec-model=reactor \
     -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source \
-    "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c -o "$tmp/uklean.wasm"
+    "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c -o "$tmp/uklean.wasm"
 
 # Joindre le module, ses notices et l'empreinte des règles au même script autonome.
 python3 - "$tmp" "$ici" <<'PY'

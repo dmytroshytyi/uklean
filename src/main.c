@@ -142,7 +142,8 @@ static void usage(FILE *flux)
     fputs("Usage\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
-          "  uklean semantique [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
+          "  uklean semantique [--auto] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
+          "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
           "  uklean miroir [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -151,7 +152,7 @@ int main(int argc, char **argv)
 {
     Travail t = {0};
     bool trace = false;
-    bool dernier = false;
+    bool dernier = false, auto_traduire = false;
     const char *regles = NULL;
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
@@ -166,6 +167,8 @@ int main(int argc, char **argv)
             t.chemin = argv[++i];
         else if (recit && !strcmp(argv[i], "--regles") && !regles && i + 1 < argc)
             regles = argv[++i];
+        else if (recit && !strcmp(argv[i], "--auto") && !auto_traduire)
+            auto_traduire = true;
         else if (recit && !strcmp(argv[i], "--dernier") && !dernier)
             dernier = true;
         else {
@@ -186,10 +189,20 @@ int main(int argc, char **argv)
         return 5;
     }
     int code;
-    if (recit)
-        code = semantique(stdin, t.sortie, regles ? regles : "regles/recits.tsv",
-                          t.chemin, dernier, trace);
-    else if (mode_graphe)
+    if (recit) {
+        FILE *texte = auto_traduire ? tmpfile() : stdin;
+        code = texte ? 0 : 5;
+        if (!code && auto_traduire) {
+            code = suggerer(stdin, texte, true);
+            if (!code && fseek(texte, 0, SEEK_SET))
+                code = 5;
+        }
+        if (!code)
+            code = semantique(texte, t.sortie, regles ? regles : "regles/recits.tsv",
+                              t.chemin, dernier, trace);
+        if (auto_traduire && texte && fclose(texte))
+            code = 5;
+    } else if (mode_graphe)
         code = executer(graphe, sizeof graphe / sizeof *graphe, &t, trace);
     else
         code = executer(phrases, sizeof phrases / sizeof *phrases, &t, trace);

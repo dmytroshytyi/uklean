@@ -1,0 +1,5 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+прилад	hyperonyme	пристрій
+пристрій	hyperonyme	обладнання
+обладнання	méronyme	прилад
+прилад	classe	об’єкт

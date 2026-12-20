@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо число x менше за число y і число y менше від числа z, то число x менше за число z.
+Si le nombre x est inférieur au nombre y et le nombre y est inférieur au nombre z, alors le nombre x est inférieur au nombre z.
+If the number y is greater than the number x and the number y is less than the number z, then the number z is greater than the number x.

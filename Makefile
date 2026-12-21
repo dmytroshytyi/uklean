@@ -8,13 +8,20 @@ COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLI
 LDLIBS += -lcrypto
 
 .PHONY: test
-test: dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+test: test-ir dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
 	$(OUT)/test-formule
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
 	$(OUT)/test-miroir 2>$(OUT)/miroir.log || { cat $(OUT)/miroir.log; exit 1; }
 	$(OUT)/test-langue $(EXEMPLES)
 	$(OUT)/test-logique
+
+.PHONY: test-ir
+test-ir: $(OUT)/test-ir
+	$(OUT)/test-ir
+
+$(OUT)/test-ir: tests/ir.c $(wildcard src/ir_*.c src/ir_*.h) | $(OUT)
+	$(COMPILE)
 
 $(OUT):
 	mkdir -p $@

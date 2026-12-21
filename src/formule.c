@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "formule.h"
 #include "libre.h"
+#include "ir_rat.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -8,22 +9,13 @@
 
 /* Après réduction, les deux composantes tiennent sur 31 bits.
    La somme de deux produits tient alors sur 63 bits, signe exclu. */
-typedef struct { int64_t n, d; } Fraction;
+typedef Rat Fraction;
 
 static Fraction reduire(int64_t n, int64_t d)
 {
-    if (!d) return (Fraction){0};
-    if (d < 0) { n = -n; d = -d; }
-    int64_t a = llabs(n), b = d;
-    while (b) {
-        int64_t reste = a % b;
-        a = b;
-        b = reste;
-    }
-    n /= a;
-    d /= a;
-    if (llabs(n) > INT32_MAX || d > INT32_MAX) return (Fraction){0};
-    return (Fraction){n, d};
+    Rat r=rat(n,d);
+    if (r.n < -INT32_MAX || r.n > INT32_MAX || r.d > INT32_MAX) return (Rat){0};
+    return r;
 }
 
 static int64_t racine(int64_t n)

@@ -68,7 +68,7 @@ static bool borne(const RecitIR *t, unsigned i)
     const char *s=t->mots[i].texte;
     if (ir_est(s,". ; ? !")) return true;
     return !strcmp(s,",") && i+1<t->n &&
-           ir_est(t->mots[i+1].texte,"а але потім далі згодом після");
+           ir_est(t->mots[i+1].texte,"а але потім далі згодом після скільки");
 }
 
 bool ir_lecture(RecitIR *t, const char *texte, size_t n)
@@ -89,6 +89,8 @@ bool ir_lecture(RecitIR *t, const char *texte, size_t n)
         if (t->nb_etapes) {
             ir_prendre(t,"а але");
             ir_prendre(t,"потім далі згодом");
+            if (!dernier && t->fin<t->n && !strcmp(t->mots[t->fin].texte,",") &&
+                t->fin+1<t->n && !strcmp(t->mots[t->fin+1].texte,"скільки")) ir_prendre(t,"якщо");
         }
         bool ok;
         if (!t->nb_etapes && !dernier)

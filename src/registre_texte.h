@@ -48,6 +48,8 @@ unsigned ir_agent(RecitIR *t, char cas);
 unsigned ir_objet(RecitIR *t);
 RefIR ir_mesure(RecitIR *t, bool nombre);
 RefIR ir_convertir(RegistreIR *r, RefIR source, RefIR unite);
+bool ir_repartir(RecitIR *t, EtapeIR *e);
+bool ir_ecart(RecitIR *t, EtapeIR *e);
 bool ir_age(RecitIR *t, EtapeIR *e, bool dernier);
 bool ir_etape(RecitIR *t, EtapeIR *e);
 bool ir_question(RecitIR *t, EtapeIR *e);

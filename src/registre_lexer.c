@@ -130,6 +130,8 @@ unsigned ir_agent(RecitIR *t, char cas)
         id=ir_pronom(t->mentions,t->nb_mentions,pronom);
     } else if (t->mots[t->i].majuscule) {
         if (nom_vesum(mot,cas,lemme)) id=ir_nom(t,lemme);
+        else if (cas=='n' && nom_vesum(mot,'a',NULL) && nom_vesum(mot,'q',lemme))
+            id=ir_nom(t,lemme);
         else if (cas=='n' && !nom_vesum(mot,'v',NULL) && !nom_vesum(mot,'q',NULL))
             id=ir_nom(t,mot);
     }

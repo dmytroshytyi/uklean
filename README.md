@@ -6,7 +6,11 @@
 
 Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les mots et construit un modèle à partir des relations reconnues. Lean 4 vérifie les propriétés formulées dans ce modèle.
 
-[Ouvrir l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
+## [L’arithmétique du soir](https://rawcdn.githack.com/dmytroshytyi/uklean/9cae40ec984c6e799ca55265ad634e29af1c3d5c/tests/poeme/ArithmetiqueDuSoir.html)
+
+Ce poème interactif se lit en ukrainien, en français et en anglais. uklean vérifie les calculs avec Lean. La preuve par récurrence et l’interprétation du dernier vers ont été écrites à la main.
+
+## [Ouvrir l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 
 Saisir son propre texte. L’atelier démarre avec un champ vide. Aucune réponse enregistrée ne complète l’analyse. Quand le sens reste incertain, examiner les mots, les relations et les hypothèses avant de valider la lecture.
 

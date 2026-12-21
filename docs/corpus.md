@@ -9,6 +9,10 @@ L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
 
+Un [bilan séparé](cahier.md#retrouver-la-provenance-de-chaque-résultat)
+reproduit les 1 319 références avec les annotations et les 22 relectures
+du corrigé. Chaque ligne conserve l'origine du résultat.
+
 Nous avons [examiné chaque échec](diagnostic.md) pour écrire les règles, puis rejoué le même lot.
 Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
 de 6 301 exercices](kmit.md) mesure séparément les variantes générées

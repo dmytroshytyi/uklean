@@ -9,12 +9,11 @@ from pathlib import Path
 import re
 import subprocess
 
-from playwright.sync_api import sync_playwright
-
 from cahier import charger, lectures
 
 
 def produire(questions, notes):
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as outil:
         navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = navigateur.new_page()
@@ -75,6 +74,39 @@ def verifier(lot):
         raise ValueError("Sortie supplémentaire dans le lot.")
 
 
+def couverture(references, notes, resultats):
+    """Vérifier une lecture principale par énoncé et les relectures annoncées."""
+    flux = iter(resultats)
+    for i, reference in enumerate(references, 1):
+        note = notes.get(str(i))
+        lecture = next(flux, None)
+        if reference["id"] != i or not lecture or lecture["id"] != i:
+            raise ValueError(f"Vérifier la présence et l’ordre de la question {i}.")
+        origines = {"cahier"} if note else {"règles", "cahier"}
+        if lecture["origine"] not in origines:
+            raise ValueError(f"Origine de la lecture incorrecte pour {i}.")
+        statut = "nombre"
+        if note and note[5].startswith("?"):
+            statut = "variable" if note[5].startswith("?libre ") else "incompatible"
+        if lecture["statut"] != statut:
+            raise ValueError(f"Diagnostic à réexaminer pour {i}.")
+
+        # La liste des relectures est fixée avant tout accès à la réponse.
+        # Conserver le diagnostic initial même si le corrigé fournit un nombre.
+        rapprochement = lecture
+        if note:
+            rapprochement = next(flux, None)
+            if (not rapprochement or rapprochement["id"] != i
+                    or rapprochement["origine"] != "corrigé" or rapprochement["statut"] != "nombre"):
+                raise ValueError(f"Lecture du corrigé manquante ou déplacée pour {i}.")
+        if Fraction(rapprochement["valeur"]) != reference["answer"]:
+            raise ValueError(f"Réponse à réexaminer pour {i}.")
+        yield dict(id=i, lecture=lecture, rapprochement=rapprochement["origine"],
+                   valeur_rapprochee=rapprochement["valeur"])
+    if next(flux, None) is not None:
+        raise ValueError("Lecture supplémentaire en fin de journal.")
+
+
 def main():
     notes = lectures()
     questions = [l[1] for l in charger()]
@@ -88,27 +120,18 @@ def main():
     references = [json.loads(l) for l in source.read_text(encoding="utf-8").splitlines()]
     if [r["question"] for r in references] != questions:
         raise ValueError("Ordre des énoncés différent de celui du jeu de données.")
-    bilan = Counter()
-    for r in resultats:
-        i = r["id"]
-        attendu = references[i-1]["answer"]
-        note = notes.get(str(i))
-        if r["origine"] == "corrigé":
-            if r["statut"] != "nombre" or Fraction(r["valeur"]) != attendu:
-                raise ValueError(f"Reconstitution du corrigé incorrecte pour {i}.")
-        elif r["statut"] == "nombre":
-            if not note and Fraction(r["valeur"]) != attendu:
-                raise ValueError(f"Réponse à réexaminer pour {i}.")
-            if note and note[5].startswith("?"):
-                raise ValueError(f"Nombre présenté sans réserve pour {i}.")
-        elif not note or not note[5].startswith("?"):
-            raise ValueError(f"Résultat non numérique inattendu pour {i}.")
-        bilan[r["origine"], r["statut"]] += 1
+    lignes = list(couverture(references, notes, resultats))
+    bilan = Counter((r["origine"], r["statut"]) for r in resultats)
+    origines = Counter(l["rapprochement"] for l in lignes)
+    rapport = source.with_name("couverture.jsonl")
+    rapport.write_text("".join(json.dumps(l, ensure_ascii=False)+"\n" for l in lignes), encoding="utf-8")
     journal = source.with_name("resolution.jsonl")
     journal.write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in resultats), encoding="utf-8")
     print(len(questions), "questions contrôlées et", len(notes), "lectures séparées du corrigé.")
     for (origine, statut), n in sorted(bilan.items()):
         print(origine, statut, n)
+    print(len(lignes), "références rapprochées, dont", origines["règles"], "par les règles,",
+          origines["cahier"], "avec le cahier et", origines["corrigé"], "par relecture du corrigé.")
 
 
 if __name__ == "__main__":

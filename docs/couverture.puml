@@ -1,0 +1,27 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Vérifier une référence du cahier
+start
+:Lire la question et la liste des cas commentés;
+if (Cas commenté ?) then (oui)
+  :Préparer la lecture principale du cahier;
+  :Préparer séparément la lecture du corrigé;
+else (non)
+  :Essayer les règles sur le texte;
+  if (Calcul disponible ?) then (non)
+    :Charger la formule du cahier;
+  endif
+endif
+:Vérifier et exécuter les modules dans Lean;
+:Lire la référence;
+:Contrôler le numéro, la provenance et la valeur;
+if (Contrôle réussi ?) then (oui)
+  :Conserver une ligne avec le diagnostic initial;
+else (non)
+  :Interrompre le bilan;
+endif
+stop
+@enduml

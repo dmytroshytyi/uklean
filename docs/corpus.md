@@ -36,9 +36,18 @@ Un proposeur peut soumettre le fichier suivant.
 {"regle":"doublePasse","nom":"Джеррі","x":5,"y":3,"calcul":"Обчисли 2 * 5 + 3."}
 ```
 
-Le vérificateur rejette les clés inconnues ou répétées et limite le nom
-aux lettres ukrainiennes. Il fait compiler la phrase par `semantique --auto`
-sans accès aux formules du cahier. [Lean](../lean/Proposition.lean) vérifie que
+La même vérification est disponible directement dans le binaire C17.
+
+```sh
+build/uklean proposition doublePasse Джеррі 5 3 'Обчисли 2 * 5 + 3.' < build/question.txt > build/Age.lean
+```
+
+L'adaptateur JSON contrôle les clés, les doublons et les types. Le binaire
+contrôle lui-même la règle, le nom ukrainien de 2 à 40 lettres, les deux
+entiers de 1 à 9 999 et la forme du calcul. La question contient au plus
+512 octets, hors éventuelle fin de ligne LF ou CRLF. Le parseur C analyse
+le calcul sans consulter le cahier. Le modèle de preuve est incorporé au
+binaire à la compilation. [Lean](../lean/Proposition.lean) vérifie que
 le modèle reconstruit les octets de la question et de la proposition, puis
 prouve l’existence et l’unicité de la réponse. La phrase « Обчисли 10 + 3. »
 donne bien 13, mais sa structure ne correspond pas à la règle. Le contrôle

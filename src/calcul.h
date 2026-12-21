@@ -22,6 +22,7 @@ int analyser_calcul(const char *texte, unsigned langue, Expression *e);
 bool meme_calcul(const Expression *a, const Expression *b);
 int evaluer_calcul(const Expression *e, int *resultat);
 int proposer_calcul(FILE *f, const Expression *e);
+void produire_calcul_uk(FILE *f, const Expression *e, int resultat);
 int produire_calcul(FILE *f, const Expression expressions[LANGUES], int resultat,
                     const Probleme *probleme);
 

@@ -48,4 +48,17 @@ controler(a, dict(p, nom='Джеррі"\n#eval 0'))
 controler(a, dict(p, calcul="Обчисли 2 * 5 + 3.\n#eval 13"))
 controler(b, dict(q, hypothese=True))
 controler(b.replace("18 років", "8 років"), dict(q, y=8, calcul="Обчисли (8 - 10) * 2."))
-print("Deux questions du cahier, deux variantes et sept propositions refusées.")
+# Appeler le vérificateur sans passer par l'adaptateur JSON.
+def natif(source, regle=p["regle"], nom=p["nom"], x="5", y="3", calcul=p["calcul"]):
+    return sp.run([app, "proposition", regle, nom, x, y, calcul], input=source,
+                  capture_output=True, timeout=60)
+
+
+valide = natif(a.encode() + b"\r\n")
+assert valide.returncode == 0 and b"theorem reponseUnique" in valide.stdout, valide.stderr
+for r in (natif(b"abc\x00"), natif(b"x" * 513), natif(a.encode(), x="0005"),
+          natif(a.encode(), x="0"), natif(a.encode(), y="10000"),
+          natif(a.encode(), nom="Aaaaa"), natif(a.encode(), regle="autre"),
+          natif(a.encode(), calcul="Обчисли 13."), natif(a.encode() + b"\n\n")):
+    assert r.returncode in (2, 3, 4) and not r.stdout, r
+print("Propositions vérifiées en C17 et par l'adaptateur JSON.")

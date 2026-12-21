@@ -19,13 +19,19 @@ test: dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)
 $(OUT):
 	mkdir -p $@
 
+build/proposition.inc: lean/Proposition.lean | build
+	od -An -v -tu1 $< > $@.octets
+	awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' $@.octets > $@.tmp
+	mv $@.tmp $@
+	rm -f $@.octets
+
 build/inference.inc: lean/Inference.lean scripts/inference.py | build
 	python3 -B scripts/inference.py
 
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
-$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc | $(OUT)
+$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -90,7 +96,7 @@ build/politique.inc: politique/Certificat.lean politique/Extraction.lean politiq
 
 POLITIQUE = $(wildcard politique/*.c politique/*.h)
 
-$(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
+$(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) build/proposition.inc build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

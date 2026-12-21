@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "ir_rat.h"
+#include "ir_unites.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,9 +22,29 @@ static void rationnels(void)
     assert(!rat_mul((Rat){0},rat(1,1)).d);
 }
 
+static void unites(void)
+{
+    Grandeur h=ir_unite("год"), m=ir_unite("хвилин"), kg=ir_unite("кг");
+    Grandeur deux={rat(2,1),{{0},0,0}}, minutes={rat(120,1),{{0},0,0}};
+    Grandeur duree=ir_operation(deux,'*',h);
+    assert(rat_egal(duree.valeur,ir_operation(minutes,'*',m).valeur));
+    Grandeur prix=ir_unite("грн"), taux=ir_operation(prix,'/',h);
+    assert(ir_lier(taux,duree,prix.dim)=='*');
+    assert(ir_lier(prix,taux,h.dim)=='/');
+    assert(!ir_lier(prix,kg,h.dim));
+    assert(!ir_operation(prix,'+',ir_unite("€")).valeur.d);
+    assert(!ir_operation(prix,'+',duree).valeur.d);
+    assert(!ir_operation(prix,'/',ir_unite("$")).valeur.d);
+    assert(!ir_unite("місяць").valeur.d);
+    Grandeur x={rat(1,1),ir_dimension(COMPTE_IR,1,0)};
+    Grandeur y={rat(1,1),ir_dimension(COMPTE_IR,2,0)};
+    assert(!ir_operation(x,'+',y).valeur.d);
+}
+
 int main(void)
 {
     rationnels();
+    unites();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

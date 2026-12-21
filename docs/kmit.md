@@ -10,7 +10,7 @@ Le champ « Texte libre » retrouve les **6 301 valeurs de référence** des
 Les exercices ukrainiens de cinquième année proviennent de générateurs.
 Des variantes partagent donc leur construction grammaticale. Le résultat
 indique la couverture de ce jeu. Sur le [jeu GSM8K ukrainien](corpus.md),
-plus varié, le lecteur retrouve 532 valeurs de référence sur 1 319.
+plus varié, le lecteur est mesuré séparément sur 1 319 énoncés.
 Aucun énoncé complet n’est identique entre les deux fichiers.
 
 | Étape | Développement | Contrôle | Total |

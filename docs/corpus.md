@@ -3,8 +3,8 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **533 réponses de référence sur 1 319** (40,41 %). Le proposeur facultatif porte ce nombre à **537** (40,71 %).
-Il donne aussi une valeur différente et deux formules à une inconnue.
+Il retrouve **546 réponses de référence sur 1 319** (41,39 %). Le proposeur facultatif porte ce nombre à **550** (41,70 %).
+Il donne aussi deux valeurs différentes et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -65,8 +65,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 533 | 1 | 2 | 725 | 58 |
-| Lecteur puis proposition après refus | 537 | 1 | 2 | 721 | 58 |
+| Lecteur autonome | 546 | 2 | 2 | 713 | 56 |
+| Lecteur puis proposition après refus | 550 | 2 | 2 | 709 | 56 |
 
 Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
 sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
@@ -78,16 +78,16 @@ servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 533 |
-| Autre nombre | 43 | 0 | 0 | 1 | 1 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 546 |
+| Autre nombre | 43 | 0 | 0 | 1 | 2 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 725 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 58 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 713 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 56 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
-les conditions reconnues. Les 58 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 725 refus, il reste 783 problèmes sans
+les conditions reconnues. Les 56 modules de ce type ne comptent pas comme
+solutions numériques. Avec les 713 refus, il reste 769 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
@@ -95,6 +95,11 @@ mesurent séparément la stabilité du raisonnement.
 personnes mangent **chacune** quatre pommes par jour pendant trente jours.
 Le lecteur calcule `2 * 4 * 30 = 240`. Le corrigé attribue une pomme par
 jour à la seconde personne et annonce 150. Cet écart reste visible.
+
+À la ligne 1310, les dons sont de 750, 430, 700 et 300 dollars.
+Leur somme vaut 2 180. Le corrigé remplace le dernier don par l'écart de
+400 dollars et attend 2 280. Les deux écarts avec le corrigé figurent
+dans les résultats bruts.
 
 Les lignes 513 et 975 demandent respectivement la longueur du tour et
 le salaire horaire. Lean vérifie deux valeurs possibles, même si les
@@ -137,6 +142,13 @@ La question sur les coins d’un appartement relève de la
 [géométrie](atelier.md#compter-les-coins-dun-appartement).
 Le [jeu de tests géométriques](../tests/geometrie.tsv) la vérifie séparément.
 
+### Composer les comparaisons
+
+Le [lecteur de relations](composition.md) retrouve treize résultats
+supplémentaires sur les lignes 122, 127, 209, 223, 383, 493, 509, 538, 633,
+866, 1143, 1269 et 1272. Toutes les réponses exactes de la version précédente
+sont conservées. La ligne 1310 donne le second écart détaillé ci-dessus.
+
 ### Relier plusieurs faits
 
 Les [exemples de l’atelier](atelier.md#relier-les-faits) illustrent
@@ -154,10 +166,10 @@ vient de la modifier ?
 
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés | 493 | 130 | 363 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 202 | 305 | Relier la cadence à la durée |
-| Comparaison | 454 | 127 | 327 | Identifier le terme de référence |
-| Prix ou monnaie | 423 | 178 | 245 | Suivre les achats et les ventes |
+| Au moins quatre calculs annotés | 493 | 133 | 360 | Conserver les résultats intermédiaires |
+| Temps ou durée | 507 | 203 | 304 | Relier la cadence à la durée |
+| Comparaison | 454 | 140 | 314 | Identifier le terme de référence |
+| Prix ou monnaie | 423 | 179 | 244 | Suivre les achats et les ventes |
 | Fraction | 233 | 91 | 142 | Distinguer le tout du reste |
 | Pourcentage | 184 | 78 | 106 | Appliquer les taux dans l’ordre |
 | Écriture décimale | 131 | 59 | 72 | Garder la valeur exacte et son unité |

@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 671 réponses, puis le proposeur en ajoute 2.
-   Les 113 cas restants comprennent 87 refus, 16 textes sans calcul,
+   autonome gagne 684 réponses, puis le proposeur en ajoute 2.
+   Les 100 cas restants comprennent 75 refus, 15 textes sans calcul,
    deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les cadences (19), les conversions (15) et les comparaisons (12) représentent
-46 des 113 cas restants. Les familles se fondent sur le calcul
+Les cadences (17), les arrondis (11) et les comparaisons (12) représentent
+40 des 100 cas restants. Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -58,19 +58,19 @@ corrigé » correspond à la dernière colonne.
 | Code | Relation principale | Au départ | Gains autonomes | Gains du proposeur | Restent |
 | --- | --- | ---: | ---: | ---: | ---: |
 | C | Comparaison | 142 | 129 | 1 | 12 |
-| D | Cadence | 88 | 69 | 0 | 19 |
-| P | Pourcentage | 83 | 73 | 0 | 10 |
+| D | Cadence | 88 | 71 | 0 | 17 |
+| P | Pourcentage | 83 | 74 | 0 | 9 |
 | F | Partage | 92 | 83 | 0 | 9 |
 | R | Arrondi | 71 | 60 | 0 | 11 |
 | G | Groupes | 66 | 63 | 0 | 3 |
-| E | Inversion | 40 | 29 | 1 | 10 |
-| U | Conversion | 49 | 34 | 0 | 15 |
+| E | Inversion | 40 | 30 | 1 | 9 |
+| U | Conversion | 49 | 42 | 0 | 7 |
 | B | Bilan | 41 | 32 | 0 | 9 |
 | V | Prix | 57 | 54 | 0 | 3 |
 | X | Progression | 18 | 14 | 0 | 4 |
 | M | Moyenne | 12 | 9 | 0 | 3 |
-| A | Chronologie | 27 | 22 | 0 | 5 |
-| | Total | 786 | 671 | 2 | 113 |
+| A | Chronologie | 27 | 23 | 0 | 4 |
+| | Total | 786 | 684 | 2 | 100 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

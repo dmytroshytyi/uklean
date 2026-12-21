@@ -11,6 +11,7 @@
 #include "miroir.h"
 #include "preuve.h"
 #include "proposition_age.h"
+#include "registre_texte.h"
 #include "semantique.h"
 #include <locale.h>
 #include <string.h>
@@ -274,6 +275,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politiq
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
+          "  uklean registre < question.txt\n"
           "  uklean proposition doublePasse|tripleFutur nom x y calcul < question.txt\n"
           "  uklean automate lean|traduire|c < automate.txt\n"
           "  uklean politique lean|traduire|c|preuve-c < regle.txt\n"
@@ -308,8 +310,9 @@ int main(int argc, char **argv)
     bool dernier = false, auto_traduire = false, cahier = false;
     const char *regles = NULL;
     bool formule = argc == 2 && !strcmp(argv[1], "formule");
+    bool registre = argc == 2 && !strcmp(argv[1], "registre");
     bool analyser = argc == 2 && !strcmp(argv[1], "analyser");
-    bool libre = analyser || (argc == 2 && !strcmp(argv[1], "texte"));
+    bool libre = registre || analyser || (argc == 2 && !strcmp(argv[1], "texte"));
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool classes = argc > 1 && !strcmp(argv[1], "ancrage");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
@@ -367,9 +370,12 @@ int main(int argc, char **argv)
         char original[65537];
         size_t n = fread(original, 1, sizeof original, stdin);
         if (ferror(stdin)) code = 5;
+        else if (registre) code = registre_texte(original,n,NULL,t.sortie);
         else if (analyser) code = compiler_discours(t.sortie, original, n);
         else code = compiler_texte(t.sortie, original, n);
-        if (code == 2)
+        if (code == 2 && registre)
+            fputs("Registre incomplet, ambigu ou incompatible.\n",stderr);
+        else if (code == 2)
             fputs("Texte UTF-8 non vide attendu, au plus 16 000 unités UTF-16.\n", stderr);
         if (!code) code = verifier(t.sortie);
         if (!code) code = publier(t.sortie);

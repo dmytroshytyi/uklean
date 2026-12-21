@@ -2,6 +2,7 @@
 #include "formule.h"
 #include "libre.h"
 #include "ir_rat.h"
+#include "registre_texte.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -82,12 +83,12 @@ typedef struct {
     unsigned g, d;
     Fraction valeur;
     char nom[20];
-} Terme;
+} TermeCalcul;
 typedef struct {
     const char *suite;
     Fraction param[PARAMETRES];
     unsigned nb, n, solution, occurrences;
-    Terme t[NOEUDS];
+    TermeCalcul t[NOEUDS];
 } Graphe;
 
 /* Le numéro zéro indique une erreur. Deux sous-expressions identiques
@@ -95,11 +96,11 @@ typedef struct {
 static unsigned ajouter(Graphe *g, char op, unsigned a, unsigned b)
 {
     for (unsigned i = 1; i <= g->n; ++i) {
-        Terme *t = &g->t[i];
+        TermeCalcul *t = &g->t[i];
         if (t->op == op && t->g == a && t->d == b) return i;
     }
     if (g->n + 1 >= NOEUDS) return 0;
-    Terme *t = &g->t[++g->n];
+    TermeCalcul *t = &g->t[++g->n];
     t->op = op;
     t->g = a;
     t->d = b;
@@ -241,7 +242,7 @@ static void ecrire_nombre(FILE *f, Fraction x)
    Chaque diviseur et chaque racine exigent une preuve indépendante. */
 static void ecrire(FILE *f, const Graphe *g, unsigned i)
 {
-    const Terme *t = &g->t[i];
+    const TermeCalcul *t = &g->t[i];
     if (t->op == '#') return;
     if (t->op == '$') {
         fprintf(f, "def %s : Rat := ", t->nom);
@@ -299,7 +300,7 @@ static int variable(FILE *f, Graphe *g, unsigned cible)
 {
     Fraction premier = g->t[cible].valeur;
     for (unsigned i = 1; i <= g->n; ++i) {
-        Terme *t = &g->t[i];
+        TermeCalcul *t = &g->t[i];
         if (t->op == '$' && t->g + 1 == g->nb)
             t->valeur = (Fraction){2, 1};
         if (t->op == '$' || t->op == '#') continue;
@@ -314,7 +315,7 @@ static int variable(FILE *f, Graphe *g, unsigned cible)
           "-- Chaque essai doit aussi avoir tous ses diviseurs non nuls.\n"
           "def modele (inconnue : Rat) : Rat × Bool :=\n", f);
     for (unsigned i = 1; i <= g->n; ++i) {
-        Terme *t = &g->t[i];
+        TermeCalcul *t = &g->t[i];
         if (t->op == '#') continue;
         fprintf(f, "  let %s : Rat := ", t->nom);
         if (t->op != '$')
@@ -347,6 +348,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (!ligne || ligne - texte >= LIMITE) return 2;
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
+    if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?discours")) return compiler_discours(sortie, ligne, strlen(ligne));
     if (!strncmp(texte, "?scene ", 7) || !strncmp(texte, "?trajet ", 8) || !strncmp(texte, "?synthese ", 10) || !strncmp(texte, "?effectif ", 10))
         return emettre_synthese(texte, ligne, sortie);

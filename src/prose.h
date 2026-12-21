@@ -21,6 +21,8 @@ int mesures(const char *texte, size_t taille, Ligne *formule);
 int intention_ipv4(const char *texte, size_t taille, Ligne *formule);
 int intention_protocole(const char *texte, size_t taille, Ligne *formule);
 int protocole_paquet(const char *texte, size_t taille, Ligne *formule, FILE *sortie);
+size_t debut_protocole(const char *texte, size_t taille);
+int decrire_automate(const char *texte, size_t taille, FILE *sortie);
 int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie);
 int definitions(const char *texte, size_t taille, Ligne *formule);
 int conversions(const char *texte, size_t taille, Ligne *formule);

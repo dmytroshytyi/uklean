@@ -21,3 +21,184 @@ langues ou une définition littérale de la forme
 produisent le même arbre. Un terme Lean quelconque, du code ajouté ou un
 intervalle vide provoque un refus. Le texte fourni ne s’exécute jamais.
 L’entrée ukrainienne est la référence pour la vérification.
+
+## Vérifier la lecture
+
+Le certificat conserve la ligne ukrainienne octet par octet. Une fin de
+ligne LF ou CRLF sert de séparateur. Lean relit les nombres et la grammaire,
+puis vérifie l’unicité de l’arbre et les deux traductions. Le moteur consulte
+les index VESUM pour le verbe, le complément, le sujet et l’unité. Lean
+contrôle les formes, les lemmes et les rôles écrits dans le certificat
+contre les quatre entrées de référence de cette grammaire.
+
+Le lecteur doit encore contrôler que la ligne certifiée correspond à son
+fichier et que le vérificateur est intact. La construction des index et
+la source linguistique de ces quatre entrées restent de confiance.
+
+## Comparer deux versions
+
+Le premier fichier est la référence. Dans le second, on relève le TTL minimal
+de 2 à 3.
+
+```sh
+sed 's/від 2 до/від 3 до/' build/v1.txt > build/v2.txt
+build/uklean politique comparer build/v1.txt build/v2.txt > build/Delta.lean
+lean build/Delta.lean
+```
+
+Lean établit que tout couple accepté par v2 l’est aussi par v1. Le couple
+(2, 20) montre que la réciproque est fausse. Le calcul du témoin examine les
+bornes des deux rectangles. Lean vérifie son appartenance à la différence
+et sa minimalité pour tous les TTL, puis toutes les longueurs à TTL égal.
+
+| Résultat | Ce que contient le module |
+| --- | --- |
+| Équivalence | Les deux implications |
+| Raffinement strict de v1 par v2 | L’inclusion de v2 dans v1 et le premier couple perdu |
+| Élargissement | L’inclusion inverse et le premier couple ajouté |
+| Incomparabilité | Un minimum dans chaque sens et le premier écart global |
+
+Sans chemin, `comparer` lit deux lignes ukrainiennes sur l’entrée standard.
+Le domaine est celui des champs bruts. Une longueur inférieure à 20 ne
+décrit aucun datagramme complet. Le filtre ci-dessous vérifie en plus
+la structure de l’en-tête.
+
+## Préciser une borne ambiguë
+
+Dans la phrase contrôlée du début, les deux intervalles sont fermés par
+définition. Dans la prose suivante, « до 1500 » permet deux lectures.
+
+```sh
+printf '%s\n' 'Прийняти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів.' > build/demande.txt
+build/uklean politique question < build/demande.txt > build/Question.lean
+python3 scripts/clarifier.py build/demande.txt > build/question.html
+```
+
+> Чи прийняти пакет IPv4 з TTL = 2 і довжиною 1500 байт? (так/ні)
+
+Ouvrir la page locale. Chaque réponse télécharge une décision que l’on
+peut fournir à `rejouer`. La page contient la consigne et les deux
+lectures. Elle fonctionne sans réseau. En ligne de commande, choisir
+`oui` pour inclure 1 500, ou `non` pour limiter la longueur à 1 499.
+
+```sh
+build/uklean politique choisir non < build/demande.txt > build/decision.txt
+build/uklean politique rejouer build/decision.txt < build/demande.txt > build/Choix.lean
+lean build/Choix.lean
+```
+
+La décision est locale et modifiable. La relecture recalcule les deux
+phrases, le témoin et son orientation. Un changement de consigne, de borne
+ou de témoin invalide le fichier. Le dernier mot enregistre le choix humain.
+Changer ce mot revient à changer de réponse. Le fichier ne prouve pas
+l’identité du signataire.
+
+Le lecteur traite une seule borne « до » non qualifiée par consigne.
+Avec plusieurs bornes incertaines, préciser « включно » ou utiliser une
+inégalité explicite. Pour le préfixe « Прийняти пакет IPv4, », le mode
+`semantique --auto` signale aussi les deux lectures sur la sortie d’erreur
+et renvoie 3, sans publier un choix.
+
+## Soumettre une reformulation
+
+```sh
+sed 's/байтів\./байтів включно./' build/demande.txt > build/explicite.txt
+build/uklean politique proposer < build/explicite.txt > build/proposition.txt
+build/uklean politique verifier build/explicite.txt build/proposition.txt > build/Accord.lean
+```
+
+Le proposeur accepte certaines comparaisons, des intervalles et des
+conjonctions. Les deux champs sont obligatoires. Les limites absentes
+prennent les extrémités du domaine du champ. L’outil refuse un reste
+inexpliqué, une disjonction ou une intersection vide. On peut remplacer
+la proposition par celle d’un autre outil. Le vérificateur la compare
+exactement à la lecture unique du lecteur de consignes.
+
+La formalisation de la prose libre reste à relire. Le certificat démontre
+le sens de la ligne contrôlée. Il ne garantit pas que le lecteur
+heuristique a compris l’intention du rédacteur.
+
+Le [proposeur du cahier](corpus.md#essayer-un-proposeur-externe) soumet deux
+familles de problèmes d’âge à un contrôle indépendant dans Lean.
+
+## Extraire et contrôler un filtre C17
+
+```sh
+build/uklean politique c < build/v1.txt > build/filtre.c
+cc -std=c17 -Wall -Wextra -Werror -c build/filtre.c -o build/filtre.o
+build/uklean politique preuve-c < build/v1.txt > build/Filtre.lean
+lean --run build/Filtre.lean build/filtre.c
+python3 scripts/controler_filtre.py build/v1.txt build/filtre.c
+```
+
+La dernière commande reprend directement la ligne ukrainienne et les
+deux sources Lean du dépôt. Elle régénère une preuve à partir des octets,
+sans appeler uklean ni exécuter un module livré avec le filtre. Elle compare
+le fichier C complet au texte produit par Lean. Les fichiers de contrôle du
+dépôt et la lecture des fichiers doivent être de confiance.
+
+`bool uklean_accepte(const unsigned char *paquet, size_t taille)` prend
+un datagramme sans en-tête de liaison. L’appelant garantit la taille de la
+zone lisible. Le filtre rejette le pointeur nul et les tampons de moins de
+20 octets, puis lit quatre octets sans allocation ni copie. Il contrôle la
+version, l’IHL, la longueur totale en ordre réseau et la politique. Il
+tolère le bourrage final. Il ne vérifie ni la somme de contrôle, ni le
+contenu des options, ni la validité des fragments du [modèle IPv4](../lean/IPv4.lean).
+
+Lean prouve les bornes des indices, la taille des calculs intermédiaires
+et l’équivalence du modèle de lecture avec le prédicat de conformité.
+Le contrat ACSL décrit les obligations du C. La preuve Lean porte sur le
+modèle. La traduction de ce modèle en syntaxe C, la sémantique du C et
+la compilation en code machine restent hors de la preuve. Les tests
+compilent et exécutent le C. Ils vérifient également le rejet d’un fichier
+altéré.
+
+## Extraire un automate
+
+```sh
+build/uklean automate traduire < exemples/recits/automate.txt
+build/uklean automate lean < exemples/recits/automate.txt > build/Automate.lean
+build/uklean automate c < exemples/recits/automate.txt > build/automate.c
+lean --run build/Automate.lean build/automate.c
+cc -std=c17 -Wall -Wextra -Werror -c build/automate.c -o build/automate.o
+```
+
+Le lecteur ukrainien d’automates fournit les états et les événements.
+La documentation indique les numéros et exprime chaque transition en
+ukrainien, en français et en anglais. Conserver les noms des événements
+évite de changer l’alphabet du protocole.
+
+Appeler `unsigned uklean_transition(unsigned etat, unsigned evenement)`
+à partir de l’état 1. Une paire inconnue renvoie 0. Le rejet est définitif.
+Lean montre que chaque ligne de la table correspond à une transition et
+réciproquement. Il prouve aussi l’accord du modèle numérique avec
+l’automate typé pour toute séquence d’événements. La lecture des noms par
+le frontal C et l’impression du C restent à contrôler séparément.
+
+## Documenter un théorème Lean
+
+```sh
+lean -o build/Documenter.olean lean/Documenter.lean
+LEAN_PATH=build lean tests/Documenter.lean
+```
+
+Dans un module qui importe `Documenter`, appliquer `documenter%` à un
+théorème déjà élaboré. La preuve `fidele` exige que l’interprétation de
+l’arbre soit égale au type du théorème.
+
+```lean
+import Documenter
+
+theorem croissance (x y : Nat) (h : x < y) : x + 1 ≤ y := h
+def notice := documenter% croissance
+example : notice.arbre.sens [] = (∀ x y : Nat, x < y → x + 1 ≤ y) := notice.fidele
+#eval IO.println notice.textes
+```
+
+Le fragment couvre les naturels, les sommes, les produits, la soustraction
+tronquée à zéro (∸), les comparaisons, les connecteurs logiques et les
+quantificateurs sur les naturels. Les variables sont renommées selon
+l’ordre de liaison. La profondeur de lecture est limitée à 128. Les
+constructions non prises en charge sont refusées. La preuve concerne l’arbre.
+Les trois rédactions arithmétiques ne sont pas relues comme le sont les
+phrases de la politique IPv4.

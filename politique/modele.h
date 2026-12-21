@@ -11,11 +11,8 @@ typedef struct {
 } Politique;
 
 bool accepte(const Politique *p, unsigned ttl, unsigned longueur);
-void ecrire_politique(FILE *sortie, const char *nom, const Politique *p);
-bool lire_politique(const char *texte, unsigned langue, Politique *p);
-void exprimer(char texte[256], unsigned langue, const Politique *p);
-bool lexique_politique(void);
-void preambule_politique(FILE *sortie);
-int compiler_politique(const char *source, size_t taille, const char *option, FILE *sortie);
+int compiler_politique(const char *source, size_t taille, FILE *sortie);
+int automate_cli(const char *option);
+int politique_cli(int argc, char **argv);
 
 #endif

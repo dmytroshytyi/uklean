@@ -204,7 +204,7 @@ int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
 
 /* Le titre est facultatif. Seules les déclarations du texte déterminent
    les objets et les règles. Aucun nom de protocole n'est un identifiant Lean. */
-static size_t corps(const char *texte, size_t taille)
+size_t debut_protocole(const char *texte, size_t taille)
 {
     size_t i=0;
     while (i<taille && !strchr(".:\n",texte[i])) ++i;
@@ -225,7 +225,7 @@ static size_t corps(const char *texte, size_t taille)
 
 static int decrire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
 {
-    size_t d=corps(texte,taille);
+    size_t d=debut_protocole(texte,taille);
     int code=protocole_etats(texte+d,taille-d,f,sortie);
     if (code==2) code=protocole_paquet(texte+d,taille-d,f,sortie);
     return d && code==2 ? 3 : code;

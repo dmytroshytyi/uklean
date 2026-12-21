@@ -1,16 +1,23 @@
 # Author : Dmytro Shytyi , date 21:12:2026
 """Rejouer les frontières de la grammaire et la vérification Lean."""
+from base64 import b64decode
+import os
 from pathlib import Path
+import re
+import shlex
 from subprocess import run
+import sys
 from tempfile import TemporaryDirectory
+
+app = sys.argv[1] if len(sys.argv) > 1 else "build/uklean"
 
 texte = "Прийняти пакет IPv4, якщо TTL від 2 до 255 і довжина від 20 до 1500 байтів."
 autre = texte.replace("від 2 до", "від 3 до")
 
 
-def produire(option, source=texte, valide=True):
-    args = ["semantique", "--auto"] if option == "auto" else ["politique", option]
-    r = run(["build/uklean", *args], input=source, text=True, capture_output=True, timeout=60)
+def produire(option, source=texte, valide=True, *suite):
+    args = ["semantique", "--auto"] if option == "auto" else ["politique", option, *suite]
+    r = run([app, *args], input=source, text=True, capture_output=True, timeout=60)
     if valide:
         assert r.returncode == 0 and r.stdout, (option, r.stderr)
     else:
@@ -39,3 +46,129 @@ assert produire("auto") == module
 assert formes[3] in module
 assert lean(module).replace('"', "").splitlines() == formes[:3]
 print("Lectures ukrainienne, française, anglaise et Lean vérifiées.")
+
+for avant, apres in [
+    ("⟨2, 255, 20, 1500⟩", "⟨3, 255, 20, 1500⟩"),
+    ("source_politique : List UInt8 := [208,", "source_politique : List UInt8 := [209,"),
+    ('def extrait : List (String × String × String) := [("прийняти", "прийняти", "v")',
+     'def extrait : List (String × String × String) := [("прийняти", "прийняти", "z")'),
+]:
+    assert module.count(avant) == 1
+    lean(module.replace(avant, apres), False)
+print("Octet, arbre et rôle lexical altérés refusés par Lean.")
+
+for v1, v2, attendu in [
+    (texte, texte, "Politiques équivalentes."),
+    (texte, autre, "v2 est un raffinement strict de v1."),
+    (autre, texte, "v1 est un raffinement strict de v2."),
+    (autre, texte.replace("1500", "100"), "Politiques incomparables."),
+]:
+    delta = produire("comparer", v1 + "\r\n" + v2)
+    resultat = lean(delta)
+    assert attendu in resultat
+    if v1 != v2:
+        assert "Premier écart. TTL 2, longueur 20." in resultat
+assert "TTL 3, longueur 101." in resultat
+lean(delta.replace("temoin : Nat × Nat := (2, 20)", "temoin : Nat × Nat := (2, 21)"), False)
+for faute in ("", texte, texte + "\n" + autre + "\n" + texte):
+    produire("comparer", faute, False)
+print("Équivalence, deux raffinements, incompatibilité et minimalité vérifiés.")
+
+consigne = "Пропусти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів"
+assert produire("proposer", consigne + " включно.") == texte + "\n"
+assert produire("proposer", "Якщо 1 < TTL ≤ 255 та довжина 20–1500 байтів, то прийми пакет IPv4.") == texte + "\n"
+assert "theorem lecture_politique" in produire("verifier", consigne + " включно.\n" + texte)
+produire("verifier", consigne + " включно.\n" + autre, False)
+for faute in ("", consigne, consigne + " і порт 443.", consigne + " або TCP.",
+              consigne.replace("TTL > 1", "TTL до 10"), consigne.replace("TTL > 1", "TTL > 255"),
+              consigne.replace("TTL > 1", "TTL < 0"), consigne.replace("TTL > 1", "TTL 1 байт"),
+              consigne.replace("1500", "19"), consigne.replace("IPv4", "IPv6"),
+              consigne + "\n#eval 0", "Не " + consigne, "ї"*1025):
+    produire("proposer", faute, False)
+ambigu = consigne.replace("Пропусти", "Прийняти")
+r = run([app, "semantique", "--auto"], input=ambigu, text=True, capture_output=True, timeout=60)
+assert r.returncode == 3 and not r.stdout and "Чи прийняти пакет IPv4" in r.stderr
+question = produire("question", consigne)
+assert "Чи прийняти пакет IPv4 з TTL = 2 і довжиною 1500" in lean(question)
+assert "TTL = 8 і довжиною 20" in lean(produire("question", "Прийми пакет IPv4 з TTL до 8 та довжиною 20–30 байтів."))
+with TemporaryDirectory() as dossier:
+    d = Path(dossier)
+    src, fichier = d/"source.txt", d/"choix.txt"
+    src.write_text(consigne)
+    page = run([sys.executable, "scripts/clarifier.py", src, "--uklean", app],
+               capture_output=True, text=True, timeout=130, check=True).stdout
+    liens = re.findall('base64,([^"]+)" download="decision-(oui|non).txt"', page)
+    assert [r for _, r in liens] == ["oui", "non"] and "TTL = 2" in page
+    for lien, choix in liens:
+        decision = b64decode(lien, validate=True).decode()
+        fichier.write_text(decision)
+        preuve = produire("rejouer", consigne, True, fichier)
+        assert ("def politique := v1" if choix == "oui" else "def politique := v2") in preuve
+        produire("rejouer", consigne + ".", False, fichier)
+        fichier.write_text(decision.replace("2 1500", "2 1499"))
+        produire("rejouer", consigne, False, fichier)
+    src.write_text(texte)
+    fichier.write_text(autre)
+    assert produire("comparer", "", True, src, fichier) == produire("comparer", texte + "\n" + autre)
+print("Désambiguïsation, refus et relecture des deux décisions vérifiés.")
+
+
+def compiler(d, code, preuve, fichier_test, arguments):
+    source, module, binaire = d/"valider.c", d/"Controle.lean", d/"valider"
+    source.write_text(code)
+    module.write_text(preuve)
+    cmd = ["lean", "-DwarningAsError=true", "--run", module, source]
+    run(cmd, check=True, timeout=60)
+    cc = shlex.split(os.environ.get("CC", "cc"))
+    flags = shlex.split(os.environ.get("CFLAGS", "-O2"))
+    run([*cc, *flags, "-std=c17", "-Wall", "-Wextra", "-Werror", "-Wpedantic",
+         source, fichier_test, "-o", binaire], check=True)
+    run([binaire, *arguments], check=True, timeout=90)
+    source.write_text(code.replace("return ", "return 0; /* modification */ ", 1))
+    assert run(cmd, capture_output=True, timeout=60).returncode != 0
+
+
+with TemporaryDirectory() as dossier:
+    d = Path(dossier)
+    # Le vérificateur indépendant ne lit que les deux fichiers de données.
+    original, filtre = d/"regle.txt", d/"filtre.c"
+    original.write_text(texte + "\r\n")
+    code = produire("c")
+    filtre.write_text(code)
+    commande = [sys.executable, "-B", "scripts/controler_filtre.py", original, filtre]
+    run(commande, check=True, timeout=70)
+    for ligne, c in ((autre, code), (texte, code.replace("paquet[8]", "paquet[7]")),
+                     (texte + "\n#eval 0", code)):
+        original.write_text(ligne)
+        filtre.write_text(c)
+        assert run(commande, capture_output=True, timeout=70).returncode != 0
+    for bornes in ((2, 255, 20, 1500), (0, 255, 0, 65535), (255, 255, 65535, 65535)):
+        args = list(map(str, bornes))
+        spec = "def politique : Politique := ⟨" + ", ".join(args) + "⟩"
+        compiler(d, produire("c", spec), produire("preuve-c", spec), "tests/filtre.c", args)
+    automate = Path("exemples/recits/automate.txt").read_text()
+    def etats(option):
+        return run([app, "automate", option], input=automate, text=True, capture_output=True,
+                   check=True, timeout=60).stdout
+    doc = etats("traduire")
+    assert all(t in doc for t in ("Початковий стан", "État initial", "Initial state", "«Порив»"))
+    test = d/"test.c"
+    test.write_text("""#include <assert.h>
+#include <limits.h>
+unsigned uklean_transition(unsigned, unsigned);
+int main(void) {
+    for (unsigned i=0;i<=4;++i)
+        for (unsigned j=0;j<=4;++j)
+            assert(uklean_transition(i,j)==(i==j && i && i<=3 ? i%3+1 : 0));
+    assert(!uklean_transition(UINT_MAX,UINT_MAX));
+}
+""")
+    compiler(d, etats("c"), etats("lean"), test, [])
+    # Le type d’un automate à un seul état a un constructeur unique.
+    simple = "Початковий стан А. А + рух → А."
+    r = run([app, "automate", "c"], input=simple, text=True, capture_output=True, timeout=60)
+    assert r.returncode == 0 and "return 1u;" in r.stdout, r.stderr
+    for faute in (simple + " А + рух → Б.", simple + "\n#eval 0", simple + "\0"):
+        r = run([app, "automate", "c"], input=faute, text=True, capture_output=True, timeout=60)
+        assert r.returncode in (2, 3) and not r.stdout
+print("Code C17, contrôles de source et transitions vérifiés.")

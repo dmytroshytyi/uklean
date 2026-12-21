@@ -6,9 +6,8 @@
 /* Une proportion ne suffit pas à définir une opération. Il faut
    connaître sa base et savoir si elle s'ajoute, se retire ou décrit
    seulement la part demandée. */
-typedef enum { PART, HAUSSE, BAISSE } ActionTaux;
 
-static RefIR centieme(const Releve *r, RefIR base, RefIR taux, ActionTaux action)
+RefIR centieme(const Releve *r, RefIR base, RefIR taux, ActionTaux action)
 {
     RegistreIR *g=&r->c->t.graphe;
     RefIR cent=ir_constante(g,rat(100,1));

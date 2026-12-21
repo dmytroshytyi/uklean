@@ -32,6 +32,11 @@ static RefIR lots(const Releve *r, RefIR besoin, RefIR taille, Choix choix)
     return k;
 }
 
+RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille)
+{
+    return lots(r,besoin,taille,COMPLETS);
+}
+
 static RefIR positif(const Releve *r, RefIR x)
 {
     RegistreIR *g=&r->c->t.graphe;

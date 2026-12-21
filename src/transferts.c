@@ -548,7 +548,9 @@ static bool don_incomplet(const Journal *j, int debut)
     for (int i=debut;i<j->n && !est(j->mots[i],". скільки");++i) {
         const char *s=j->mots[i];
         if (verbe(s)=='>') transfert=true;
-        if (datif_contextuel(j,s)) datif=true;
+        /* Un prénom invariable, à lui seul, ne prouve pas la présence
+           d'un bénéficiaire. Un autre lecteur peut résoudre la phrase. */
+        if (datif_contextuel(j,s) && !nom_vesum(s,'n',NULL)) datif=true;
     }
     return transfert && datif;
 }

@@ -95,6 +95,14 @@ module.exports = async function(compiler) {
   const resultat = spawnSync("lean", ["--stdin"], {input:invalide, encoding:"utf8", timeout:90000});
   assert.equal(resultat.status, 1);
   assert.match(resultat.stdout, /error:/);
+  // Le prénom invariable ne doit pas bloquer le lecteur des dons en chaîne.
+  const suite = "Ерін має 8 льодяників. Її мати дає Ерін ще 11 льодяників. Якщо Ерін віддає 4 своїх льодяників Елі, скільки льодяників у неї залишилося?";
+  await assert.rejects(compiler(suite, false, 7), {code:2});
+  const relation = await compiler(suite, false, 6);
+  assert.equal(relation, "a+b-c");
+  const chaine = await compiler(relation+"\n"+suite, false, 5);
+  assert.equal(execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
+    {input:chaine, encoding:"utf8", timeout:90000}).trim(), "15");
   // Le marqueur seul ne permet ni de choisir un signe ni de fournir du Lean.
   const recit = "В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?";
   for (const texte of [recit.replace("має Олена", "має Оксана"),

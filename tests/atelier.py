@@ -49,6 +49,12 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         if b"127.0.0.1:8765/" not in serveur.stderr.readline():
             raise RuntimeError("Atelier indisponible. Vérifier le port local 8765.")
         verifier_refus()
+        # La page transmet le texte, sans montant ni signe dans le marqueur.
+        for phrase, attendu in (("Олена віддала Оксані", b"7\n"), ("Олені віддала Оксана", b"17\n")):
+            don = f"?don\nВ Олени було 12 яблук. {phrase} 5 яблук. Скільки яблук тепер має Олена?".encode()
+            assert b"theorem lecture" in requete("/formule", 200, don)
+            assert requete("/executer-formule", 200, don) == attendu
+        requete("/formule", 422, don.replace("має Олена".encode(), "має Оксана".encode()))
         lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
         vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()
         assert requete("/executer-formule", 200, b"?base\n" + vente) == b"90\n105\n"

@@ -64,7 +64,7 @@ module.exports = async function(compiler) {
     assert(!ids.has(id));
     ids.add(id);
     // Garder tous les nombres, mais demander un objet absent du récit.
-    const autre = texte.replace(/([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
+    const autre = texte.replace(/(?<!\p{L})([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
                                 "$1 тракторів");
     if (autre !== texte) {
       await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
@@ -109,9 +109,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 43);
+  assert.equal(cibles, 58);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 51);
+  assert.equal(ids.size, 70);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

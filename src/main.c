@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "ancrage.h"
 #include "cahier.h"
 #include "../politique/modele.h"
 #include "dag.h"
@@ -16,6 +17,7 @@
 
 typedef struct {
     Phrase phrases[LANGUES];
+    Inclusions inclusions[LANGUES];
     Regle regles[LANGUES];
     const char *chemin, *depart, *profondeur;
     Morpho *dico;
@@ -89,6 +91,21 @@ static int emission(void *ptr, size_t voie)
     return produire(t->sortie, t->regles, t->temoin);
 }
 
+static int analyser_classes(void *ptr, size_t voie)
+{
+    Travail *t = ptr;
+    int code = lire_inclusions(&t->phrases[voie], voie, t->dico, t->trace, &t->inclusions[voie]);
+    if (code == 2) fprintf(stderr, "Structure incorrecte à la ligne %zu.\n", voie + 1);
+    return code;
+}
+
+static int ancrer(void *ptr, size_t voie)
+{
+    (void)voie;
+    Travail *t = ptr;
+    return prouver_inclusions(t->sortie, t->inclusions);
+}
+
 static int projection(void *ptr, size_t voie)
 {
     (void)voie;
@@ -136,6 +153,17 @@ static const Noeud phrases[] = {
     [PROJECTION] = {"Condensation du lexique ukrainien", BIT(SENS)|BIT(ECRIRE), projection, 0},
     [LEAN]       = {"Vérification Lean", BIT(PROJECTION), verification, 0},
     [SORTIR]     = {"Publication", BIT(LEAN), publication, 0}
+};
+
+static const Noeud ancrage[] = {
+    {"Lecture des trois lignes", 0, lecture, 0},
+    {"Vérification et lecture de VESUM", BIT(0), dictionnaire, UK},
+    {"Cas, accords et sens en ukrainien", BIT(1), analyser_classes, UK},
+    {"Inclusions en français", BIT(0), analyser_classes, FR},
+    {"Inclusions en anglais", BIT(0), analyser_classes, EN},
+    {"Accord des classes et traduction logique", BIT(2)|BIT(3)|BIT(4), ancrer, 0},
+    {"Vérification Lean", BIT(5), verification, 0},
+    {"Publication", BIT(6), publication, 0}
 };
 
 static const Noeud graphe[] = {
@@ -252,6 +280,7 @@ static void usage(FILE *flux)
           "  uklean politique choisir oui|non < consigne.txt > decision.txt\n"
           "  uklean politique rejouer decision.txt < consigne.txt\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
+          "  uklean ancrage [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
@@ -275,12 +304,13 @@ int main(int argc, char **argv)
     bool formule = argc == 2 && !strcmp(argv[1], "formule");
     bool libre = argc == 2 && !strcmp(argv[1], "texte");
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
+    bool classes = argc > 1 && !strcmp(argv[1], "ancrage");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
     if (argc == 2 && !strcmp(argv[1], "--help")) {
         usage(stdout);
         return 0;
     }
-    for (int i = mode_graphe || recit || libre || formule ? 2 : 1; i < argc; ++i) {
+    for (int i = mode_graphe || classes || recit || libre || formule ? 2 : 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)
             trace = true;
         else if (mode_graphe && !strcmp(argv[i], "--developper") && !t.depart && i + 2 < argc) {
@@ -358,7 +388,9 @@ int main(int argc, char **argv)
                               t.chemin, dernier, trace);
         if (auto_traduire && texte && fclose(texte))
             code = 5;
-    } else if (mode_graphe)
+    } else if (classes)
+        code = executer(ancrage, sizeof ancrage / sizeof *ancrage, &t, trace);
+    else if (mode_graphe)
         code = executer(graphe, sizeof graphe / sizeof *graphe, &t, trace);
     else
         code = executer(phrases, sizeof phrases / sizeof *phrases, &t, trace);

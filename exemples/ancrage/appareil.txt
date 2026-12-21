@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо кожен прилад є пристроєм і кожен пристрій є предметом, то кожен прилад є предметом.
+Si chaque instrument est un appareil et chaque appareil est un objet, alors chaque instrument est un objet.
+If every instrument is a device and every device is an object, then every instrument is an object.

@@ -31,7 +31,7 @@ static bool decouper(const char *s, size_t taille, Phrase *p)
         bool ponctuation = c == ',' || c == '.';
         if (!ponctuation && !((c >= '0' && c <= '9') ||
               (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-              (c >= L'А' && c <= L'я') || wcschr(L"ІіЇїЄєҐґàÀéÉ", c)))
+              (c >= L'А' && c <= L'я') || wcschr(L"ІіЇїЄєҐґàÀéÉâÂêÊ", c)))
             return false;
         if (!longueur || ponctuation) {
             if (p->n == MOTS)

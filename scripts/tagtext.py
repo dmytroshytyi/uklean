@@ -60,9 +60,9 @@ def tagtext(phrases):
         return ET.parse(sortie).findall("sentence")
 
 
-def compiler(nom, texte):
+def compiler(nom, texte, *mode):
     # Les deux étapes de la trace donnent le lemme puis les traits en contexte.
-    proc = sp.run(["build/uklean", "--trace"], input=texte, encoding="utf-8",
+    proc = sp.run(["build/uklean", *mode, "--trace"], input=texte, encoding="utf-8",
                   stdout=sp.DEVNULL, stderr=sp.PIPE, timeout=60)
     if proc.returncode:
         raise SystemExit(f"{nom}, échec de la compilation.\n{proc.stderr}")
@@ -116,16 +116,18 @@ def comparer(nom, phrase, lectures, analyse, ecarts):
 
 def main():
     phrases, analyses = [], []
-    for nom in EXEMPLES:
-        texte = Path(f"exemples/{nom}.txt").read_text(encoding="utf-8")
-        analyses.append(compiler(nom, texte))
+    exemples = [(Path(f"exemples/{nom}.txt"), ()) for nom in EXEMPLES]
+    exemples.extend((p, ("ancrage",)) for p in sorted(Path("exemples/ancrage").glob("*.txt")))
+    for chemin, mode in exemples:
+        texte = chemin.read_text(encoding="utf-8")
+        analyses.append(compiler(chemin.stem, texte, *mode))
         phrases.append(texte.splitlines()[-3])
     resultats = tagtext(phrases + ["Замок."])
     if len(resultats) != len(phrases) + 1:
         raise SystemExit("Nombre de phrases incorrect dans la sortie de TagText.")
     ecarts = set()
-    for i, nom in enumerate(EXEMPLES):
-        comparer(nom, phrases[i], resultats[i], analyses[i], ecarts)
+    for i, (chemin, _) in enumerate(exemples):
+        comparer(chemin.stem, phrases[i], resultats[i], analyses[i], ecarts)
     print("Toutes les lectures retenues par uklean figurent parmi les candidats.")
     for forme, n, m in sorted(ecarts):
         print(f"Écart de couverture pour « {forme} », VESUM {n}, TagText {m}.")

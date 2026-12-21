@@ -8,6 +8,8 @@ Une même idée mathématique peut s’exprimer de plusieurs façons. Le projet 
 
 Les premiers exemples portent sur les entiers naturels. Ils combinent l’addition, six relations de comparaison et des implications.
 
+Le mode [ancrage](docs/ancrage.md) vérifie des inclusions de classes dans les trois langues. Il refuse un sens ambigu avant de soumettre le raisonnement à Lean.
+
 ## Démonstrations
 
 ### 1. [L’arithmétique du soir](https://rawcdn.githack.com/dmytroshytyi/uklean/f1f30864b50a48cfa4dc09fae657ac5805436532/demo/ArithmetiqueDuSoir.html)

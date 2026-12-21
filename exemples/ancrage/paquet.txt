@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо кожен пакет є повідомленням і кожне повідомлення є предметом, то кожен пакет є предметом.
+Si chaque paquet est un message et chaque message est un objet, alors chaque paquet est un objet.
+If every packet is a message and every message is an object, then every packet is an object.

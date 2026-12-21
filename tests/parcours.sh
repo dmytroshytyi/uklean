@@ -45,6 +45,19 @@ sed 's/(0, 1)/(1, 0)/' "$tmp/Cycle.lean" > "$tmp/Inverse.lean"
 if lean "$tmp/Inverse.lean" > "$tmp/log" 2>&1; then exit 1; fi
 grep -q 'error:' "$tmp/log"
 
+# Un cycle ne consomme jamais plus que le nombre de pas demandé.
+for n in 0 1 2 128; do
+    "$programme" miroir --developper прилад "$n" < exemples/cycle.tsv > "$tmp/m$n"
+done
+grep -Fxq 'def resultat : List (String × Nat) := [("прилад", 0)]' "$tmp/m0"
+grep -Fxq 'def resultat : List (String × Nat) := [("прилад", 0), ("пристрій", 0), ("об’єкт", 1)]' "$tmp/m1"
+grep '^def resultat ' "$tmp/m2" > "$tmp/stable"
+grep -q 'обладнання' "$tmp/stable"
+grep '^def resultat ' "$tmp/m128" | cmp - "$tmp/stable"
+sed '/^def resultat /s/"прилад"/"intrus"/' "$tmp/m1" > "$tmp/Mot.lean"
+if lean "$tmp/Mot.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'error:' "$tmp/log"
+
 # Un lemme sans sommet doit invalider le certificat de projection.
 sed 's/^def lemmes : List String := \[/&"intrus", /' "$tmp/borne.lean" > "$tmp/Orphelin.lean"
 if lean "$tmp/Orphelin.lean" > "$tmp/log" 2>&1; then exit 1; fi
@@ -150,6 +163,10 @@ echo 'більший,1:size,' > "$tmp/$tables/adj.csv"
 verifier_table 5 'non conformes.*adj.csv'
 printf 'a\tr\tb"\n' > "$tmp/f"
 refus 2 miroir < "$tmp/f"
+refus 2 miroir --developper absent 0 < exemples/cycle.tsv
+for n in -1 129 1a +1 ""; do
+    refus 2 miroir --developper прилад "$n" < exemples/cycle.tsv
+done
 PATH="$tmp" refus 4 < exemples/borne.txt
 ln -s /bin/true "$tmp/lean"
 PATH="$tmp" refus 4 < exemples/borne.txt

@@ -8,6 +8,9 @@
    Renvoie zéro en cas de succès. En cas d'erreur, écarter toute la sortie. */
 int miroir(FILE *entree, FILE *sortie);
 
+/* Avec un mot et une profondeur de 0 à 128, certifie les mots atteints. */
+int miroir_borne(FILE *entree, FILE *sortie, const char *mot, const char *limite);
+
 /* Ajoute le graphe des lemmes au fichier qui a déjà importé Std.
    Fournir de 1 à 128 occurrences, dont au plus 16 lemmes distincts.
    Les doublons sont réunis et les lemmes isolés sont conservés. */

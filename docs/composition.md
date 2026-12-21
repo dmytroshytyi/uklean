@@ -31,6 +31,20 @@ La preuve porte sur les relations retenues. Une association linguistique
 incorrecte reste possible, en particulier si le récit implique plusieurs
 propriétaires ou une catégorie non exprimée.
 
+## Distinguer une période et un total
+
+Si une quantité est donnée pour mercredi, puis pour jeudi, la phrase
+« у п'ятницю втричі більше, ніж у середу » multiplie celle de mercredi
+par trois. Le lecteur recherche le jour désigné parmi les faits précédents.
+Deux quantités associées au même mercredi laissent le lien indéterminé.
+La règle refuse aussi une date absente.
+
+Les noms de l'objet peuvent changer de forme. VESUM permet de rapprocher
+« банани » et « бананів » dans un récit de collecte. La question doit
+porter sur la collection de la même personne. Une fraction comme « 1/4 від
+кількості яблук першого ящика » exige un rang et une quantité entière
+après multiplication.
+
 ## Répartir selon un rapport
 
 Le [lecteur de rapports](../src/registre_rapport.c) traite deux groupes
@@ -71,14 +85,14 @@ node tests/wasm/test.js --page --parametres
 
 Le [test](../tests/wasm/parametres.js) exerce deux propriétés distinctes.
 
-1. Pour les 31 nouveaux calculs, il change une quantité trois fois. Le
+1. Pour les 38 nouveaux calculs, il change une quantité trois fois. Le
    [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
    la position de la quantité et le pas. La première lettre correspond au
    premier nombre. Pour un nombre écrit en lettres, le test remplace aussi
    la constante du témoin par le paramètre correspondant. Le lecteur reçoit
    uniquement la question. Un second appel compile la formule du cahier.
-   Lean prouve que les deux réponses sont égales pour les 31 originaux et
-   les 93 variantes. On exige quatre réponses distinctes par énoncé.
+   Lean prouve que les deux réponses sont égales pour les 38 originaux et
+   les 114 variantes. On exige quatre réponses distinctes par énoncé.
 2. Un générateur indépendant compose des récits de deux à quatre boîtes.
    Chaque nouvelle boîte peut peser sept kilogrammes de plus, sept de moins
    ou deux fois autant que n'importe quelle boîte précédente. Cela donne
@@ -87,6 +101,6 @@ Le [test](../tests/wasm/parametres.js) exerce deux propriétés distinctes.
    à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
 
 Ces tests mesurent la variation des paramètres et le choix d'un antécédent
-dans une grammaire bornée. Les 93 variantes conservent les formulations
+dans une grammaire bornée. Les 114 variantes conservent les formulations
 d'un jeu déjà étudié. Elles ne constituent pas une mesure sur un corpus
 indépendant.

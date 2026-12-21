@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "composition.h"
+#include "noms.h"
 #include <string.h>
 
 /* Une ligne est une quantité absolue ou une transformation d'une ligne
@@ -10,6 +11,7 @@ typedef struct {
     char op;
 } LienRecit;
 
+static const char jours[]="понеділок вівторок середу четвер п'ятницю суботу неділю";
 static const char total[]="всього усього загалом разом загальна загальну загальний загальною";
 static const char plus[]="більше більша більший довше довша товща важча старша старший";
 static const char moins[]="менше менша менший коротше коротша тонша легша молодша молодший";
@@ -28,6 +30,20 @@ static bool decrire(const Composition *c, unsigned i, LienRecit *r)
         if (ir_est(mot_recit(c,j),". , і та а але")) r->debut=j+1;
     r->valeur=t.valeur;
     r->fin=fin;
+    /* Une fraction explicite exige une base désignée par son rang. */
+    if (contient(c,t.debut,t.fin,"/")) {
+        Rat fraction=c->t.graphe.noeuds[t.valeur].q.valeur;
+        if (t.facteur || !i || fraction.d<=1 || fraction.n>=fraction.d ||
+            !ir_est(mot_recit(c,t.fin),"від з із") || contient(c,t.fin,fin,"більше менше")) return false;
+        for (unsigned j=t.fin;j<fin && strcmp(mot_recit(c,j),".");++j)
+            if (ir_est(mot_recit(c,j),"першого першої другого другої третього третьої")) {
+                r->op='*';
+                r->lien=j;
+                r->fin=j;
+                return true;
+            }
+        return false;
+    }
     for (unsigned j=t.fin; j<fin; ++j) {
         const char *s=mot_recit(c,j);
         if (ir_est(s,"ніж за") && r->op) {
@@ -90,13 +106,57 @@ static int chercher(const Composition *c, const LienRecit *r, unsigned i,
     return -1;
 }
 
+/* Une date peut précéder plusieurs verbes dans la même phrase. Elle
+   doit identifier une seule quantité, même si les noms ont changé de cas. */
+static int jour_precedent(const Composition *c, unsigned i, const char *jour)
+{
+    int choix=-1;
+    for (unsigned k=0;k<i;++k) {
+        unsigned debut=k?c->termes[k-1].fin:0;
+        unsigned fin=c->termes[k].debut;
+        while (fin>debut && strcmp(mot_recit(c,fin-1),".")) --fin;
+        bool avant=contient(c,fin,c->termes[k].debut,jour);
+        unsigned apres=c->termes[k].fin;
+        while (apres<borne(c,k) && !ir_est(mot_recit(c,apres),". , ніж")) ++apres;
+        if (!avant && !contient(c,c->termes[k].fin,apres,jour)) continue;
+        if (choix>=0) return -1;
+        choix=(int)k;
+    }
+    return choix;
+}
+
+static bool accusatif(const Composition *c, const LienRecit *premier, unsigned a, unsigned b)
+{
+    for (unsigned j=a;j<b && !ir_est(mot_recit(c,j),". ,");++j) {
+        char nom[64];
+        if (!nom_vesum(mot_recit(c,j),'q',nom)) continue;
+        for (unsigned k=premier->debut;k<premier->fin;++k) {
+            char lemme[64];
+            if (nom_vesum(mot_recit(c,k),'z',lemme) && !strcmp(lemme,nom)) return true;
+        }
+    }
+    return false;
+}
+
 static int antecedent(const Composition *c, const LienRecit *r, unsigned i)
 {
     if (!i) return -1;
     unsigned a=r[i].lien;
     int objet=chercher(c,r,i,c->termes[i].fin,r[i].fin,false);
     if (a) {
+        if (ir_est(mot_recit(c,a),"у в") && ir_est(mot_recit(c,a+1),"попередньому минулому") &&
+            ir_est(mot_recit(c,a+2),"році")) {
+            int annee=-1;
+            for (unsigned j=0;j<i;++j) {
+                if (!contient(c,r[j].debut,r[j].fin,"минулого")) continue;
+                if (annee>=0) return -1;
+                annee=(int)j;
+            }
+            return annee;
+        }
         int lien=chercher(c,r,i,a,borne(c,i),true);
+        if (ir_est(mot_recit(c,a),"у в") && ir_est(mot_recit(c,a+1),jours))
+            return jour_precedent(c,i,mot_recit(c,a+1));
         /* Un propriétaire commun peut avoir plusieurs sortes de biens. */
         if (c->t.mots[a].majuscule && lien<0) return -1;
         if (objet>=0 && r[objet].op==0 && !ir_est(mot_recit(c,a),"перший другий третій") &&
@@ -105,6 +165,9 @@ static int antecedent(const Composition *c, const LienRecit *r, unsigned i)
             return objet;
         }
         if (lien!=-1) return lien;
+        if (i==1 && accusatif(c,r,a,borne(c,i))) return 0;
+        if (!ir_est(mot_recit(c,a),"він вона його них нього неї") &&
+            !(ir_est(mot_recit(c,a),"у в") && ir_est(mot_recit(c,a+1),"нього неї них"))) return -1;
     }
     if (objet!=-1) return objet;
     return i==1 ? 0 : -1;
@@ -152,19 +215,89 @@ static bool proprietaires_distincts(const Composition *c, const LienRecit *r, un
     return true;
 }
 
+static bool meme_bien(const Composition *c, unsigned debut, unsigned fin, const char *forme)
+{
+    if (contient(c,debut,fin,forme)) return true;
+    char nom[64];
+    if (!nom_vesum(forme,'m',nom)) return false;
+    for (unsigned j=debut;j<fin;++j) {
+        char lemme[64];
+        if ((nom_vesum(mot_recit(c,j),'f',lemme) || nom_vesum(mot_recit(c,j),'s',lemme)) &&
+            !strcmp(lemme,nom)) return true;
+    }
+    return false;
+}
+
+/* Un même nom peut revenir à chaque date. Des propriétaires distincts
+   interdisent de cumuler les apports au profit d'une seule personne. */
+static bool meme_collecteur(const Composition *c, const char *nom)
+{
+    if (!contient(c,0,c->question,"збирає зібрав зібрала")) return false;
+    bool present=false;
+    for (unsigned j=0;j<c->question;++j) {
+        if (!c->t.mots[j].majuscule) continue;
+        const char *s=mot_recit(c,j);
+        if (!strcmp(s,nom)) present=true;
+        else if (!ir_est(s,"потім цього того наступного минулого у в на два три чотири")) return false;
+    }
+    return present;
+}
+
+/* Une question de possession ne demande pas toujours la somme.
+   Identifier un même stock, des apports distincts ou une période
+   couverte par le récit avant de cumuler les lignes. */
+static bool cumul_demande(const Composition *c)
+{
+    unsigned q=c->question, fin=c->t.n, a=c->termes[0].debut;
+    if (contient(c,q,fin,total) || contient(c,q,fin,"всі усі обидва обидві")) return true;
+    if (contient(c,q,fin,"залишилось залишилися залишилося стало раніше буде")) return false;
+    const char *bien=mot_recit(c,q+1);
+    if (!etiquette(bien)) return false;
+    if (c->n==2 && contient(c,q,fin,"дві два обох") &&
+        contient(c,c->termes[0].fin,q,"другий друга друге") &&
+        contient(c,c->termes[1].fin,q,"перший перша перше") &&
+        contient(c,a,q,bien)) return true;
+    if (contient(c,q,fin,"зараз тепер")) {
+        bool naissance=contient(c,0,q,"народила народили") && contient(c,0,q,bien);
+        bool capital=contient(c,q,fin,"капіталу грошей") && contient(c,0,q,"спочатку") &&
+                     contient(c,0,q,"дав дала дали отримав отримала") &&
+                     contient(c,0,q,"доларів гривень");
+        if (naissance || capital) return true;
+    }
+    if (!contient(c,q,fin,"має зібрав зібрала колекції") ||
+        !contient(c,0,q,"збирає зібрав зібрала зібрали")) return false;
+    for (unsigned i=0;i<c->n;++i)
+        if (!meme_bien(c,c->termes[i].fin,borne(c,i),bien)) return false;
+    for (unsigned j=q+1;j<fin;++j)
+        if (c->t.mots[j].majuscule && !meme_collecteur(c,mot_recit(c,j))) return false;
+    return contient(c,a,q,jours) || contient(c,a,q,"року");
+}
+
 bool relations_composees(Composition *c)
 {
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
-    if (contient(c,0,t->n,"% / щодня щотижня кожного кожної кожну по кожна кожне кожен"
+    if (contient(c,0,t->n,"кожен")) {
+        unsigned debut=c->termes[c->n-1].fin;
+        if (contient(c,0,debut,"кожен") || !contient(c,debut,c->question,"лише тільки") ||
+            !contient(c,debut,c->question,"одній одному") ||
+            !contient(c,debut,c->question,"групі класі загоні")) return false;
+    }
+    if (contient(c,0,t->n,"% щодня щотижня кожного кожної кожну по кожна кожне"
                  " половина половину чверть третину третина відсотків відсотки"
                  " залишилося залишилось залишилися залишився витратив продав продала віддав віддала"
                  " різниця різницю решту решта середньому подвоїв подвоїла подвоює відсоток половиною щоденно") || !compatible(c)) return false;
+    for (unsigned j=0;j<t->n;++j) {
+        if (strcmp(mot_recit(c,j),"/")) continue;
+        bool fraction=false;
+        for (unsigned i=0;i<c->n;++i)
+            if (j>c->termes[i].debut && j+1<c->termes[i].fin) fraction=true;
+        if (!fraction) return false;
+    }
     if (contient(c,c->question,t->n,"наскільки порівняно менше більше різних через вага вагу маса масу ціна ціною вартість") ||
         contient(c,c->termes[0].fin,c->question,"загальна загальний загальну") ||
         contient(c,c->termes[0].fin,c->question,"стільки однаково разом")) return false;
-    bool somme=contient(c,c->question,t->n,total) ||
-               contient(c,c->question,t->n,"всі усі обидва обидві");
+    bool somme=cumul_demande(c);
     unsigned n=c->n;
     RefIR tout=0;
     if (!somme) {
@@ -200,7 +333,8 @@ bool relations_composees(Composition *c)
            total du groupe. Le nom doit être commun à toutes les lignes. */
         for (unsigned j=c->question+1;j<t->n;++j)
             if (t->mots[j].majuscule && contient(c,c->termes[0].fin,c->question,mot_recit(c,j))
-                && !contient(c,r[i].debut,r[i].fin,mot_recit(c,j))) return false;
+                && !contient(c,r[i].debut,r[i].fin,mot_recit(c,j))
+                && !meme_collecteur(c,mot_recit(c,j))) return false;
         g->ancre=(AncreIR){t->mots[x.debut].ancre.debut,t->mots[r[i].fin-1].ancre.fin};
         if (r[i].op) {
             if (x.facteur && g->noeuds[x.valeur].q.valeur.n<=g->noeuds[x.valeur].q.valeur.d) return false;

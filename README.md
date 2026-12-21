@@ -15,11 +15,15 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#libre)
 
-[Ouvrir le cahier de problèmes](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#cahier/1). Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
+[Essayer une équation](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#algebre), [une remise](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#remise) ou [des fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#fractions). Pour `3(x + 4) = 42`, le lecteur obtient `x = 10`. Lean remplace x par 10 et vérifie l’égalité. Essayer ensuite 54 à la place de 42.
 
-Coller un énoncé du cahier dans « Texte libre ». Pour chacun des 1 319 problèmes, la page présente le calcul ou explique pourquoi la réponse n’est pas unique. Quand elle utilise une formule préparée, elle affiche le numéro du problème. [Essayer les règles seules](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#regles).
+Sans formules préparées, les [6 301 exercices de Kmit Math 5](docs/kmit.md) donnent les valeurs de référence après correction. Ces variantes générées couvrent 35 compétences de cinquième année.
+
+[Ouvrir le cahier de problèmes](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#cahier/1). Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
+
+Coller un énoncé du cahier dans « Texte libre ». Pour chacun des 1 319 problèmes, la page présente le calcul ou explique pourquoi la réponse n’est pas unique. Quand elle utilise une formule préparée, elle affiche le numéro du problème. [Essayer les règles seules](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#regles).
 
 Dans l’exercice 513, la longueur du tour manque. Saisir 0,4 km donne 192 ml. [Les 22 cas revus](docs/cahier.md#coller-une-question) distinguent les données absentes, les contradictions et les hypothèses du corrigé.
 

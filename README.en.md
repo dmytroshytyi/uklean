@@ -15,11 +15,15 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#libre)
 
-[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+[Try an equation](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#algebre), [a discount](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#remise) or [fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#fractions). For `3(x + 4) = 42`, the reader finds `x = 10`. Lean substitutes 10 for x and checks the equality. Try replacing 42 with 54.
 
-Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#regles).
+After the corrections, all [6,301 Kmit Math 5 exercises](docs/kmit.md) matched the reference answers without prepared formulas. These generated variants cover 35 fifth-grade maths skills.
+
+[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+
+Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#regles).
 
 Problem 513 leaves out the lap length. Entering 0.4 km gives 192 ml. [The 22 reviewed cases](docs/cahier.md#coller-une-question) distinguish missing information, contradictions and assumptions in the reference solutions.
 

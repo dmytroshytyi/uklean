@@ -230,13 +230,47 @@ static RefIR prix_relatifs(const Releve *r)
     return 0;
 }
 
+/* Avec une demande de clarification, construire les deux soldes sur
+   les mêmes observations. Une seule lecture explicite sinon. */
+RefIR vente_terrain(const Releve *r, RefIR *autre)
+{
+    RegistreIR *g=&r->c->t.graphe;
+    const Observation *x=r->faits;
+    if (r->n==5 && apres_fait(r,0,"квадратними") && !strcmp(x->forme,"метрами") &&
+        x[1].devise && x[1].devise==x[3].devise && x[1].devise==x[4].devise &&
+        fraction_ecrite(r,2) && avant_fait(r,1,"половину") && avant_fait(r,2,"ще") &&
+        apres_fait(r,2,"землі") && avant_fait(r,4,"залишок") && avant_fait(r,4,"по") &&
+        apres_fait(r,4,"квадратний") && apres_fait(r,4,"метр") &&
+        demande(r,"грошей") && demande(r,"продажу") && demande(r,"землі")) {
+        bool initiale=apres_fait(r,2,"початкової первісної");
+        bool solde=apres_fait(r,2,"залишку решти");
+        if (autre) {
+            if (initiale || solde || !apres_fait(r,2,"своєї") ||
+                contient(r->c,0,r->c->t.n,"приблизно майже можливо або не")) return 0;
+            initiale=true;
+        } else if (initiale==solde) return 0;
+        RefIR a=x->valeur,c=x[2].valeur,e=x[4].valeur;
+        RefIR moitie=par_unite(r,a,ir_constante(g,rat(2,1)));
+        RefIR fixe=ir_calcul(g,x[1].valeur,'+',x[3].valeur);
+        RefIR libre=retirer(r,moitie,prendre_part(r,initiale?a:moitie,c));
+        RefIR prix=ir_calcul(g,fixe,'+',ir_calcul(g,libre,'*',e));
+        if (autre) {
+            RefIR reste=retirer(r,moitie,prendre_part(r,moitie,c));
+            *autre=ir_calcul(g,fixe,'+',ir_calcul(g,reste,'*',e));
+            if (!positif(r,prix,false) || !ir_controle(g,prix,'<',*autre)) return 0;
+        }
+        return prix;
+    }
+    return 0;
+}
+
 /* Deux longueurs après un débit ou un retrait. Les valeurs en
    milliers sont déjà des quantités uniques dans le relevé. */
 static RefIR quantites_restantes(const Releve *r)
 {
     RegistreIR *g=&r->c->t.graphe;
     const Observation *x=r->faits;
-    RefIR a=x[0].valeur,b=x[1].valeur,c=x[2].valeur,d=x[3].valeur,e=x[4].valeur;
+    RefIR a=x[0].valeur,b=x[1].valeur,c=x[2].valeur;
     RefIR deux=ir_constante(g,rat(2,1));
     if (r->n==3 && !strcmp(x->nom,"крок") && meme_nom(x[1].forme,x->nom) &&
         meme_nom(x[2].forme,x->nom) && avant_fait(r,1,"половину") &&
@@ -270,21 +304,7 @@ static RefIR quantites_restantes(const Releve *r)
         RefIR libre=retirer(r,retirer(r,b,a),multiplier_par(r,col,k+1));
         return positif(r,par_unite(r,libre,deux),true);
     }
-    if (r->n==5 && apres_fait(r,0,"квадратними") && !strcmp(x->forme,"метрами") &&
-        x[1].devise && x[1].devise==x[3].devise && x[1].devise==x[4].devise &&
-        fraction_ecrite(r,2) && avant_fait(r,1,"половину") && avant_fait(r,2,"ще") &&
-        apres_fait(r,2,"землі") && avant_fait(r,4,"залишок") && avant_fait(r,4,"по") &&
-        apres_fait(r,4,"квадратний") && apres_fait(r,4,"метр") &&
-        demande(r,"грошей") && demande(r,"продажу") && demande(r,"землі")) {
-        bool initiale=apres_fait(r,2,"початкової первісної");
-        bool solde=apres_fait(r,2,"залишку решти");
-        if (initiale==solde) return 0;
-        RefIR moitie=par_unite(r,a,deux);
-        RefIR libre=retirer(r,moitie,prendre_part(r,initiale?a:moitie,c));
-        RefIR fixe=ir_calcul(g,b,'+',d);
-        return ir_calcul(g,fixe,'+',ir_calcul(g,libre,'*',e));
-    }
-    return 0;
+    return vente_terrain(r,NULL);
 }
 
 static RefIR conversion_parts(const Releve *r)

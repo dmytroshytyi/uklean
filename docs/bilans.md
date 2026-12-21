@@ -457,3 +457,44 @@ partagent cette lecture.
 Lean vérifie les égalités, les bornes et les divisions du graphe.
 Les conventions de mesure, dont les huit pintes par gallon et les seize
 onces par livre dans ces exercices, sont des règles du lecteur.
+
+### Préciser la surface vendue
+
+Dans l’[atelier](../demo/Atelier.html), reprendre le texte de la vente
+ambiguë des [essais](../tests/fractions_liees.tsv). Les deux lectures
+donnent 90 et 105 pour le produit total des ventes. Le lecteur demande
+« Чи потрібно обчислити частку другого продажу від початкової площі землі? ».
+Choisir « Так » pour la surface initiale ou « Ні » pour le solde. Le bouton
+« Скасувати вибір » permet d’annuler la décision.
+
+![Choix de la surface](choix-base.svg)
+
+Le [diagramme UML](choix-base.puml) décrit une décision. La clé de session
+dépend du texte saisi et du module des deux calculs. Une autre surface ou
+une autre preuve demande donc un nouveau choix. Le stockage de session
+conserve uniquement la clé et la réponse. Quand il est indisponible, la page
+garde le dernier choix en mémoire. La mesure autonome ouvre une session
+vide et ne clique sur aucun bouton. La question 1162 reste classée en refus.
+
+Pour vérifier les trois modules depuis le terminal, préparer une seule
+fois le texte puis appeler le compilateur avec chaque mode.
+
+~~~sh
+awk -F '\t' '/своєї землі/ {print $2}' tests/fractions_liees.tsv > build/vente.txt
+for mode in '?base' '?base oui' '?base non'
+do
+    { printf '%s\n' "$mode"; cat build/vente.txt; } | build/uklean formule > build/Vente.lean
+    lean -DwarningAsError=true build/Vente.lean
+done
+~~~
+
+Le premier module prouve que les deux prix sont distincts et donne les
+deux valeurs. Les autres vérifient aussi le lien entre le choix et la
+solution. Le terminal et le serveur local invoquent Lean. La page autonome
+produit les preuves et permet leur vérification séparée. Le choix du sens
+reste humain. Cette règle couvre la vente d’une moitié, puis d’une fraction
+de la terre et enfin du reste au mètre carré.
+
+Avec les dépendances du [diagnostic](corpus.md#reproduire-le-diagnostic),
+lancer `python3 -B tests/base.py` pour contrôler les clics, le rechargement,
+la modification du texte et l’annulation dans Chromium.

@@ -93,11 +93,25 @@ ou de témoin invalide le fichier. Le dernier mot enregistre le choix humain.
 Changer ce mot revient à changer de réponse. Le fichier ne prouve pas
 l’identité du signataire.
 
-Le lecteur traite une seule borne « до » non qualifiée par consigne.
-Avec plusieurs bornes incertaines, préciser « включно » ou utiliser une
-inégalité explicite. Pour le préfixe « Прийняти пакет IPv4, », le mode
-`semantique --auto` signale aussi les deux lectures sur la sortie d’erreur
-et renvoie 3, sans publier un choix.
+Deux plafonds indépendants donnent quatre lectures possibles. Le lecteur
+compare d’abord les longueurs au TTL minimal, puis les TTL à la longueur
+minimale. Lean vérifie que chaque question sépare les quatre lectures en
+deux paires, quelle que soit la réponse à l’autre question.
+
+```sh
+printf '%s\n' 'Прийми пакет IPv4 з TTL від 2 до 10 та довжиною від 20 до 1500 байтів.' > build/deux.txt
+build/uklean politique question < build/deux.txt > build/Questions.lean
+build/uklean politique choisir oui,non < build/deux.txt > build/deux.choix
+build/uklean politique rejouer build/deux.choix < build/deux.txt > build/Reponse.lean
+```
+
+La première réponse inclut 1 500 octets. La seconde exclut le TTL 10.
+La page locale propose les quatre combinaisons dans cet ordre. Une réponse
+incomplète, une lecture vide ou un témoin modifié interrompt le traitement.
+La syntaxe canonique du début conserve ses intervalles fermés.
+En mode `semantique --auto`, une consigne commençant par
+« Прийняти пакет IPv4, » à préciser donne les questions sur la sortie
+d’erreur et le code 3. Aucun choix n’est publié.
 
 ## Soumettre une reformulation
 

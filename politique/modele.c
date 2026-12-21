@@ -143,6 +143,63 @@ static int copier(char ligne[CAPACITE], const char *source, size_t n)
 
 static int question(FILE *s, const char *x, const char *y);
 
+/* Les deux bornes indépendantes donnent quatre rectangles. Pour chaque
+   question, Lean contrôle aussi la réponse sur les deux autres rectangles. */
+static int deux_questions(FILE *s, FILE *resultat, const char *op, const char *texte,
+                          const char *arg, Politique large, Politique stricte)
+{
+    Politique p[4]={large,large,large,stricte};
+    p[1].longueur_max=stricte.longueur_max;
+    p[2].ttl_max=stricte.ttl_max;
+    const char *noms[]={"ouiOui","nonOui","ouiNon","nonNon"};
+    const char *choix[]={"oui,oui","non,oui","oui,non","non,non"};
+    char lignes[4][256];
+    if (!preambule_politique(s)) return 5;
+    octets(s,"consigneInitiale",texte);
+    for (unsigned i=0;i<4;++i) {
+        exprimer(lignes[i],&p[i]);
+        certifier(s,noms[i],lignes[i],&p[i]);
+    }
+    unsigned ttl[2], longueur[2];
+    for (unsigned i=0;i<2;++i) {
+        unsigned bit=1u<<i;
+        if (!separer_politiques(p,p+bit,&ttl[i],&longueur[i])) return 3;
+        fprintf(s,"namespace Borne%u\n",i);
+        ecrire_politique(s,"v1",p);
+        ecrire_politique(s,"v2",p+bit);
+        fprintf(s,"example : v1 = ouiOui ∧ v2 = %s := by decide +kernel\n",noms[bit]);
+        /* Réduire les définitions littérales dans la preuve de minimalité. */
+        ecrire_delta(s,p,p+bit);
+        fprintf(s,"theorem point : Delta.temoin = (%u, %u) := by decide +kernel\n",ttl[i],longueur[i]);
+        for (unsigned j=0;j<4;++j)
+            fprintf(s,"theorem cas%u : decide (accepte %s %u %u) = %s := by decide +kernel\n",
+                    j,noms[j],ttl[i],longueur[i],j&bit?"false":"true");
+        fprintf(s,"#eval IO.println \"Чи прийняти пакет IPv4 з TTL = %u і довжиною %u байт? (так/ні)\"\n"
+                  "end Borne%u\n",ttl[i],longueur[i],i);
+    }
+    bool reprise=!strcmp(op,"rejouer");
+    if (!reprise && strcmp(op,"choisir")) {
+        int code=verifier(s);
+        return code || !strcmp(op,"question") ? code : 3;
+    }
+    char recu[CAPACITE];
+    int k=snprintf(recu,sizeof recu,"uklean/2\n%s\n%s\n%s\n%s\n%s\n%u %u\n%u %u\n",texte,
+                   lignes[0],lignes[1],lignes[2],lignes[3],ttl[0],longueur[0],ttl[1],longueur[1]);
+    if (k<0 || (size_t)k+9>=sizeof recu) return 5;
+    if (reprise) {
+        if (strncmp(arg,recu,(size_t)k)) return 3;
+        arg+=k;
+    }
+    unsigned j=0;
+    while (j<4 && strcmp(arg,choix[j])) ++j;
+    if (j==4) return 2;
+    fprintf(s,"def politique := %s\n",noms[j]);
+    if (reprise) afficher(s);
+    int code=verifier(s);
+    if (!code && !reprise && fprintf(resultat,"%s%s\n",recu,arg)<0) return 5;
+    return code;
+}
+
 /* Le mode automatique peut poser une question, mais une proposition
    du lecteur heuristique ne se substitue jamais à la règle contrôlée. */
 int compiler_politique(const char *source, size_t taille, FILE *sortie)
@@ -155,6 +212,7 @@ int compiler_politique(const char *source, size_t taille, FILE *sortie)
     if (code!=2) return code;
     Politique a,b;
     unsigned n=proposer(texte,&a,&b);
+    if (n==4) return deux_questions(sortie,NULL,"auto",texte,NULL,a,b);
     if (n==2) {
         char x[256], y[256];
         exprimer(x,&a);
@@ -208,6 +266,7 @@ static int consigne(FILE *s, FILE *resultat, const char *option, const char *tex
     /* Les bornes de la syntaxe canonique sont toujours inclusives. */
     unsigned n=lire_politique(texte,0,&a)?1:proposer(texte,&a,&b);
     if (!n) return 2;
+    if (n==4) return deux_questions(s,resultat,option,texte,arg,a,b);
     char x[256], y[256];
     exprimer(x,&a);
     if (n==2) exprimer(y,&b);

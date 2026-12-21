@@ -214,3 +214,29 @@ int main(void) {
         r = run([app, "automate", "c"], input=faute, text=True, capture_output=True, timeout=60)
         assert r.returncode in (2, 3) and not r.stdout
 print("Code C17, contrôles de source et transitions vérifiés.")
+
+# Deux plafonds indépendants. Les réponses concernent la longueur puis le TTL.
+double = "Прийми пакет IPv4 з TTL від 2 до 10 та довжиною від 20 до 1500 байтів."
+with TemporaryDirectory() as dossier:
+    d = Path(dossier)
+    src, fichier = d/"source.txt", d/"choix.txt"
+    src.write_text(double)
+    page = run([sys.executable, "scripts/clarifier.py", src, "--uklean", app],
+               capture_output=True, text=True, timeout=240, check=True).stdout
+    liens = re.findall('base64,([^"]+)" download="decision-([a-z-]+).txt"', page)
+    assert len(liens) == 4 and page.count("Чи прийняти") == 2
+    for lien, choix in liens:
+        decision = b64decode(lien, validate=True).decode()
+        assert decision.splitlines()[-1] == choix.replace("-", ",")
+        fichier.write_text(decision)
+        module = produire("rejouer", double, True, fichier)
+        l, t = choix.split("-")
+        attendu = f"TTL від 2 до {10 if t == 'oui' else 9} і довжина від 20 до {1500 if l == 'oui' else 1499}"
+        assert attendu in lean(module).splitlines()[-3]
+    assert "2 1500\n10 20" in decision
+    fichier.write_text(decision.replace("10 20", "10 21"))
+    produire("rejouer", double, False, fichier)
+    produire("choisir", double, False, "oui")
+    produire("proposer", double, False)
+    lean(module.replace("point : Delta.temoin = (2, 1500)", "point : Delta.temoin = (2, 1499)"), False)
+print("Deux questions, quatre réponses et contrôle des témoins vérifiés.")

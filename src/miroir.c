@@ -211,8 +211,62 @@ static bool exporter(const Graphe *g, int demandes, FILE *sortie)
     return !ferror(sortie) && fflush(sortie) == 0;
 }
 
-int miroir(FILE *entree, FILE *sortie)
+/* Une passe ne suit qu'un arc. Les voisins découverts attendent la passe
+   suivante. Chaque mot garde son identité, même au sein d'un cycle. */
+static bool developper(const Graphe *g, FILE *f, int depart, unsigned profondeur)
 {
+    bool vus[SOMMETS] = {0};
+    vus[depart] = true;
+    for (unsigned i = 0; i < profondeur; ++i) {
+        bool avant[SOMMETS];
+        memcpy(avant, vus, sizeof vus);
+        for (int k = 0; k < g->m; ++k)
+            if (avant[g->lien[k].source]) vus[g->lien[k].cible] = true;
+        if (!memcmp(avant, vus, sizeof vus)) break;
+    }
+    fputs("\nnamespace Miroir\n\n"
+          "def projeter (r : String × String × String) : Option (Nat × Nat) := do\n"
+          "  let a ← sommets.lookup r.1\n"
+          "  let b ← sommets.lookup r.2.2\n"
+          "  return (a, b)\n\n"
+          "set_option maxRecDepth 8192 in\n"
+          "theorem projection : (sommets.map Prod.fst).Nodup ∧\n"
+          "    relations.all (fun r => (projeter r).isSome) = true ∧\n"
+          "    ((relations.filterMap projeter).filter fun e => e.1 != e.2).eraseDups = arcs := by decide\n\n"
+          "def repli (vus : List String) := sommets.filter fun s => vus.contains s.1\n\n"
+          "def developper : Nat → List String → List (String × Nat)\n"
+          "  | 0, vus => repli vus\n"
+          "  | n + 1, vus =>\n"
+          "    let suivants := relations.filterMap fun r =>\n"
+          "      if vus.contains r.1 then some r.2.2 else none\n"
+          "    let suite := (vus ++ suivants).eraseDups\n"
+          "    if suite == vus then repli vus else developper n suite\n\n"
+          "theorem arret (vus : List String) : developper 0 vus = repli vus := rfl\n\n", f);
+    fprintf(f, "def depart := \"%s\"\ndef profondeur : Nat := %u\n"
+               "def resultat : List (String × Nat) := [", g->nom[depart], profondeur);
+    bool premier = true;
+    for (int i = 0; i < g->n; ++i) {
+        if (!vus[i]) continue;
+        fprintf(f, "%s(\"%s\", %d)", premier ? "" : ", ", g->nom[i], g->rang[i]);
+        premier = false;
+    }
+    fputs("]\n\nset_option maxRecDepth 8192 in\n"
+          "theorem parcours : (sommets.lookup depart).isSome = true ∧\n"
+          "    developper profondeur [depart] = resultat := by decide\n\nend Miroir\n", f);
+    return !ferror(f) && fflush(f) == 0;
+}
+
+int miroir_borne(FILE *entree, FILE *sortie, const char *mot, const char *limite)
+{
+    unsigned profondeur = 0;
+    if (mot || limite) {
+        if (!mot || !limite || !*limite || strlen(limite) > 3 ||
+            strspn(limite, "0123456789") != strlen(limite) ||
+            (profondeur = (unsigned)strtoul(limite, NULL, 10)) > SOMMETS) {
+            fputs("Mot et profondeur de 0 à 128 attendus.\n", stderr);
+            return 1;
+        }
+    }
     if (!entree || !sortie || entree == sortie) return 1;
     Graphe *g = calloc(1, sizeof *g);
     if (!g) {
@@ -224,13 +278,28 @@ int miroir(FILE *entree, FILE *sortie)
         fprintf(stderr, "Graphe absent, illisible ou hors limites à la ligne %d.\n",
                 g->m + 1);
     } else {
+        int depart = 0;
+        if (mot) {
+            while (depart < g->n && strcmp(mot, g->nom[depart])) ++depart;
+            if (depart == g->n) {
+                fputs("Mot de départ absent du graphe.\n", stderr);
+                free(g);
+                return 1;
+            }
+        }
         condenser(g);
         fputs(ENTETE_LEAN "import Std\n\n", sortie);
-        if (exporter(g, 0, sortie)) statut = 0;
+        if (exporter(g, 0, sortie) &&
+            (!mot || developper(g, sortie, depart, profondeur))) statut = 0;
         else fputs("Échec de la production du graphe Lean.\n", stderr);
     }
     free(g);
     return statut;
+}
+
+int miroir(FILE *entree, FILE *sortie)
+{
+    return miroir_borne(entree, sortie, NULL, NULL);
 }
 
 /* Ces liens décrivent les emplois de la grammaire contrôlée.

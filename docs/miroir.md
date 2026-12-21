@@ -28,6 +28,28 @@ Les trois premiers mots partagent le groupe 0. Le dernier mot reçoit le
 numéro 1. Le graphe condensé a un seul arc, du groupe 0 au groupe 1.
 Le numéro d'un groupe peut changer si les lignes changent d'ordre.
 
+## Développer une définition par étapes
+
+```sh
+build/uklean miroir --developper прилад 1 < exemples/cycle.tsv > build/Parcours.lean
+```
+
+Le dernier argument fixe le nombre maximal de liens à suivre, de 0 à 128.
+À zéro, le résultat contient uniquement le mot de départ et son groupe.
+À un, chaque voisin direct est ajouté. À deux, les voisins de ces voisins
+sont également présents. Le parcours conserve l'ordre des sommets et
+s'arrête dès qu'il ne découvre plus de mot.
+
+Lean recalcule la liste `resultat` à partir des relations. La fonction
+`developper` diminue son compteur à chaque appel et se termine sur une
+liste de couples (mot, groupe). Lean contrôle aussi la projection des liens
+entre groupes. Le regroupement est calculé par le code C. Le test exhaustif
+des 512 graphes sur trois sommets compare ce calcul à une seconde méthode.
+Les membres d'un même groupe peuvent avoir des sens distincts.
+
+Un mot absent, une profondeur invalide ou un dépassement du budget de Lean
+interrompt la commande avant publication.
+
 ## Format
 
 Chaque ligne UTF-8 contient trois champs séparés par des tabulations.

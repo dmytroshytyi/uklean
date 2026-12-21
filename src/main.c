@@ -16,7 +16,7 @@
 typedef struct {
     Phrase phrases[LANGUES];
     Regle regles[LANGUES];
-    const char *chemin;
+    const char *chemin, *depart, *profondeur;
     Morpho *dico;
     Lexique lexique;
     bool trace;
@@ -99,7 +99,7 @@ static int condensation(void *ptr, size_t voie)
 {
     (void)voie;
     Travail *t = ptr;
-    return miroir(stdin, t->sortie) ? 2 : 0;
+    return miroir_borne(stdin, t->sortie, t->depart, t->profondeur) ? 2 : 0;
 }
 
 static int verification(void *ptr, size_t voie)
@@ -250,7 +250,7 @@ static void usage(FILE *flux)
           "  --cahier autorise les lectures annotées pour les énoncés identiques.\n"
           "  uklean formule < formule-et-enonce.txt\n"
           "  uklean texte < original.txt\n"
-          "  uklean miroir [--trace] < graphe.tsv\n"
+          "  uklean miroir [--developper mot profondeur] [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
 
@@ -288,7 +288,10 @@ int main(int argc, char **argv)
     for (int i = mode_graphe || recit || libre || formule ? 2 : 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)
             trace = true;
-        else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
+        else if (mode_graphe && !strcmp(argv[i], "--developper") && !t.depart && i + 2 < argc) {
+            t.depart = argv[++i];
+            t.profondeur = argv[++i];
+        } else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
             t.chemin = argv[++i];
         else if (recit && !strcmp(argv[i], "--regles") && !regles && i + 1 < argc)
             regles = argv[++i];

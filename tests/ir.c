@@ -2,6 +2,7 @@
 #include "ir_rat.h"
 #include "ir_unites.h"
 #include "ir_registre.h"
+#include "ir_commerce.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -58,11 +59,36 @@ static void mouvements(void)
     }
 }
 
+static void commerce(void)
+{
+    RegistreIR r={0};
+    Grandeur piece={rat(1,1),ir_dimension(COMPTE_IR,1,0)};
+    RefIR unite=ir_nombre(&r,piece);
+    piece.valeur=rat(5,1);
+    RefIR cinq=ir_nombre(&r,piece);
+    RefIR euro=ir_nombre(&r,ir_unite("€"));
+    RefIR cout=ir_calcul(&r,euro,'/',unite);
+    RefIR trois=ir_constante(&r,rat(3,1));
+    RefIR prix=ir_calcul(&r,cout,'*',trois);
+    CommerceIR a={.agent=1,.objet=1}, b={.agent=2,.objet=1};
+    assert(ir_transaction(&r,&a,false,cinq,cout));
+    assert(ir_transaction(&r,&b,false,cinq,prix));
+    assert(ir_transaction(&r,&a,true,unite,prix));
+    assert(ir_transaction(&r,&b,true,unite,prix));
+    RefIR gain=ir_benefice(&r,&a);
+    assert(gain && r.noeuds[gain].q.valeur.n==2);
+    RefIR neutre=ir_benefice(&r,&b);
+    assert(neutre && r.noeuds[neutre].q.valeur.n==0);
+    assert(ir_transaction(&r,&a,false,cinq,prix));
+    assert(!ir_transaction(&r,&a,true,unite,prix) && r.erreur);
+}
+
 int main(void)
 {
     rationnels();
     unites();
     mouvements();
+    commerce();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

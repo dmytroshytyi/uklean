@@ -14,6 +14,8 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 
 [Analyse trilingue](docs/ancrage.md) | [Protocoles et politiques](docs/politiques.md) | [Mesure de couverture](docs/corpus.md)
 
+[Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md)
+
 ## Architecture
 
 [Choisir un contrôle et essayer la calculatrice](docs/verification.md) | [Graphe UML des contrôles](docs/verification.svg)

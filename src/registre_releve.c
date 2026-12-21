@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS } Lecture;
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES } Lecture;
 
 static bool relever(Releve *r, Lecture lecture)
 {
@@ -94,8 +94,9 @@ static bool relever(Releve *r, Lecture lecture)
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
     bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте визначте");
-    if (contient(c,0,t->n,"! + − = ні десь майже можливо")) return false;
-    if (lecture!=AVEC_PRECISIONS && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
+    if (contient(c,0,t->n,"! + − = ні десь майже") ||
+        (lecture!=AVEC_ECHELLES && contient(c,0,t->n,"можливо"))) return false;
+    if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? приблизно"))) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
@@ -134,7 +135,7 @@ static bool relever(Releve *r, Lecture lecture)
         t->i=i;
         g->ancre=t->mots[i].ancre;
         x->debut=i;
-        x->valeur=quantite(t);
+        x->valeur=lecture==AVEC_ECHELLES && strchr(s,',')?groupes_de_mille(t):quantite(t);
         if (!x->valeur || g->erreur) return false;
         x->fin=t->i;
         i=t->i-1;
@@ -214,7 +215,7 @@ static bool lecture_simple(Composition *c)
 
 /* Une seconde lecture garde les repères horaires et les sous-unités
    de monnaie. Les autres lecteurs ne reçoivent jamais ces nouvelles formes. */
-bool relire_grandeurs(Composition *c)
+static bool relire_usuel(Composition *c)
 {
     if (contient(c,0,c->t.n,"#")) {
         Releve choix={.c=c};
@@ -245,6 +246,18 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (ventiler(&r)) return true;
     return !c->t.graphe.erreur && !c->t.cible && lire_precisions(&r);
+}
+
+/* Isoler les conventions de groupement des nombres du lecteur décimal. */
+bool relire_grandeurs(Composition *c)
+{
+    if (relire_usuel(c)) return true;
+    if (c->t.graphe.erreur || c->t.cible ||
+        !contient(c,0,c->t.n,"обертаються ємності складаючи студентів позик щоразу наповнити")) return false;
+    Releve r={.c=c};
+    c->t.graphe=(RegistreIR){0};
+    c->t.fin=c->t.n;
+    return relever(&r,AVEC_ECHELLES) && lire_echelles(&r);
 }
 
 /* Seules les commandes fermées sont admises. Les deux valeurs sont

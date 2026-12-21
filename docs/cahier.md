@@ -162,13 +162,13 @@ jeu connu. La [mesure autonome](corpus.md) les exclut toutes les deux.
 
 | Origine du nombre comparé à la référence | Énoncés |
 | --- | ---: |
-| Règles appliquées au texte seul | 1 255 |
-| Formule fournie par le cahier après une absence de calcul | 42 |
+| Règles appliquées au texte seul | 1 262 |
+| Formule fournie par le cahier après une absence de calcul | 35 |
 | Reconstitution explicite du corrigé | 22 |
 | Total des références reproduites | 1 319 |
 
 Le proposeur facultatif est désactivé pour ce contrôle. Le nombre de
-réponses retrouvées sans annotation reste **1 255**.
+réponses retrouvées sans annotation reste **1 262**.
 
 ![Contrôle de la provenance](couverture.svg)
 

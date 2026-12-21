@@ -40,6 +40,7 @@ v --> r
 [Budget disponible] as b2
 [Portée de la question] as q2
 [Périodes à préciser] as s2
+[Échelles et capacités] as m3
 r --> t
 r --> b
 r --> p
@@ -67,6 +68,7 @@ r --> m2
 r --> v2
 r --> q2
 r --> s2
+r --> m3
 v2 --> b2
 v --> i : Accord du nom
 [Graphe des opérations] as g
@@ -98,6 +100,7 @@ v2 --> g
 b2 --> g
 q2 --> g
 s2 --> g
+m3 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

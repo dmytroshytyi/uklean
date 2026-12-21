@@ -30,6 +30,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Capacité et lots entiers](https://github.com/dmytroshytyi/uklean/pull/116) | 28 | 630 |
 | [Mesures composées](https://github.com/dmytroshytyi/uklean/pull/117) | 30 | 660 |
 | [Base des pourcentages](https://github.com/dmytroshytyi/uklean/pull/118) | 23 | 683 |
+| [Lots et arrondis](#lots-et-arrondis) | 27 | 960 |
 | [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
 | [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
@@ -39,6 +40,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Suites et seuils](#suites-et-seuils) | 18 | 878 |
 | [Cadences composées](#cadences-composées) | 27 | 905 |
 | [Base des pourcentages](#base-des-pourcentages) | 28 | 933 |
+| [Lots et arrondis](#lots-et-arrondis) | 27 | 960 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -380,3 +382,26 @@ de référence et la couleur recherchée. Le [générateur](../tests/wasm/parame
 énumère 84 récits de une à trois étapes. Il choisit le sens et la base à
 chaque étape, puis calcule le prix attendu avant l'appel au lecteur.
 Lean contrôle la valeur extraite du texte.
+
+## Lots et arrondis
+
+Le [lecteur](../src/registre_arrondi.c) sépare deux opérations. Combien de
+caisses entières peut-on charger sur un camion de 10 kg si chaque caisse
+pèse 6 kg ? Une seule. Combien de camions faut-il pour 4 caisses ? Quatre.
+À 5 kg la caisse, deux camions suffisent. Une caisse trop lourde interdit
+le chargement. Les [tests](../tests/arrondis.tsv) vérifient ces trois cas.
+
+Pour les prix, le lecteur associe chaque article vendu au tarif du même
+nom. Si le texte impose un arrondi du prix unitaire, il arrondit chaque
+tarif avant de multiplier par la quantité. Une valeur à égale distance
+de deux entiers est arrondie vers le haut. Un doublon interrompt le calcul.
+
+Le registre conserve les inégalités des deux côtés de la borne.
+Par exemple, une recette donne deux douzaines par fournée. Pour 50 pièces,
+deux fournées n'en donnent que 48. Trois fournées en donnent 72. La réponse
+vaut trois en fournées et six en douzaines.
+
+Les conventions de calendrier retenues sont 365 jours pour la première
+année de consommation et 52 semaines pour une année de lessive. Dans
+l'offre « купи, отримай », le calcul inclut les unités gratuites dans le
+total emporté. Une question sur les seules unités payées est distincte.

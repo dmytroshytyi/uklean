@@ -1,0 +1,82 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "composition.h"
+#include <stdlib.h>
+#include <string.h>
+
+const char *mot_recit(const Composition *c, int i)
+{
+    return i>=0 && (unsigned)i<c->t.n ? c->t.mots[i].texte : "";
+}
+
+bool contient(const Composition *c, unsigned debut, unsigned fin, const char *choix)
+{
+    for (unsigned i=debut; i<fin && i<c->t.n; ++i)
+        if (ir_est(mot_recit(c,i),choix)) return true;
+    return false;
+}
+
+static int multiplicateur(const char *s)
+{
+    if (ir_est(s,"вдвічі удвічі вдвоє удвоє")) return 2;
+    if (ir_est(s,"втричі утричі втроє утроє")) return 3;
+    if (ir_est(s,"вчетверо учетверо")) return 4;
+    return 0;
+}
+
+/* Lire chaque nombre une seule fois, y compris les dénominateurs.
+   Distinguer « у три рази » d'une quantité de trois objets. */
+static bool relever(Composition *c)
+{
+    RecitIR *t=&c->t;
+    if (strcmp(mot_recit(c,t->n-1),"?") ||
+        contient(c,0,t->n-1,"? ! ; не або ні приблизно майже можливо принаймні щонайменше щонайбільше")) return false;
+    c->question=t->n;
+    for (unsigned i=0; i<t->n; ) {
+        const char *s=mot_recit(c,i);
+        if (ir_est(s,"скільки обчисліть знайдіть розрахуйте")) {
+            if (c->question<t->n) return false;
+            c->question=i;
+        }
+        int k=multiplicateur(s);
+        bool chiffre=*s>='0' && *s<='9';
+        const char *avant=mot_recit(c,(int)i-1);
+        t->i=i;
+        RefIR x=0;
+        if (chiffre && i && ir_est(avant,"- + −") &&
+            t->mots[i-1].ancre.fin==t->mots[i].ancre.debut) return false;
+        if (k) {
+            t->graphe.ancre=t->mots[i].ancre;
+            x=ir_constante(&t->graphe,rat(k,1));
+            ++t->i;
+        } else if (chiffre || ir_est(avant,"на у в") ||
+                   ir_est(s,"половину половина третину третина чверть")) {
+            x=ir_lire_nombre(t);
+            if (!x && (chiffre || t->graphe.erreur)) return false;
+        }
+        if (!x) { ++i; continue; }
+        bool fois=ir_est(ir_mot(t),"рази разів раз");
+        if (fois && !k && !ir_est(avant,"у в")) return false;
+        if (fois) ++t->i;
+        if (c->n==TERMES_MAX || t->graphe.noeuds[x].q.valeur.n<0) return false;
+        c->termes[c->n++]=(TermeRecit){i,t->i,x,k || fois};
+        i=t->i;
+    }
+    if (c->question==t->n && c->n)
+        for (unsigned j=c->termes[c->n-1].fin;j<t->n;++j)
+            if (ir_est(mot_recit(c,j),"яка який якою") &&
+                ir_est(mot_recit(c,j+1),"загальна загальний загальною")) c->question=j;
+    return c->question<t->n && c->n>=2 && c->termes[c->n-1].fin<=c->question;
+}
+
+int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
+{
+    Composition *c=calloc(1,sizeof *c);
+    if (!c) return 5;
+    bool ok=ir_tokeniser(&c->t,texte,n) && relever(c) && relations_composees(c)
+            && !c->t.graphe.erreur && c->t.cible;
+    int code=ok?0:2;
+    if (ok && formule) strcpy(formule->texte,"?composition");
+    if (ok && sortie && !ir_preuve(sortie,&c->t.graphe,c->t.cible)) code=5;
+    free(c);
+    return code;
+}

@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "composition.h"
 #include "prose.h"
 #include "calcul.h"
 #include "noms.h"
@@ -862,7 +863,8 @@ int grandeurs(const char *texte, size_t taille, Ligne *formule)
         /* Une comparaison entre personnes conserve toutes ses contraintes. */
         code = reseau(texte, taille, formule);
         if (code != 2) return code;
-        return confronter(relations, sizeof relations / sizeof *relations, texte, taille, formule);
+        code = confronter(relations, sizeof relations / sizeof *relations, texte, taille, formule);
+        return code == 2 ? composer_recit(texte, taille, formule, NULL) : code;
     }
     if (a && b && strcmp(prix.texte, fraction.texte)) return 3;
     *formule = a ? prix : fraction;

@@ -1,0 +1,24 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#ifndef UKLEAN_COMPOSITION_H
+#define UKLEAN_COMPOSITION_H
+#include "registre_texte.h"
+
+/* Chaque quantité porte la position des mots qui l'introduisent.
+   Les bornes de fin sont exclusives. */
+enum { TERMES_MAX = 16 };
+typedef struct {
+    unsigned debut, fin;
+    RefIR valeur;
+    bool facteur;
+} TermeRecit;
+typedef struct {
+    RecitIR t;
+    TermeRecit termes[TERMES_MAX];
+    unsigned n, question;
+} Composition;
+
+const char *mot_recit(const Composition *c, int i);
+bool contient(const Composition *c, unsigned debut, unsigned fin, const char *choix);
+bool relations_composees(Composition *c);
+int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie);
+#endif

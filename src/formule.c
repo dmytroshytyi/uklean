@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "composition.h"
 #include "formule.h"
 #include "libre.h"
 #include "ir_rat.h"
@@ -349,6 +350,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
+    if (!strcmp(texte, "?composition")) return composer_recit(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?discours")) return compiler_discours(sortie, ligne, strlen(ligne));
     if (!strncmp(texte, "?scene ", 7) || !strncmp(texte, "?trajet ", 8) || !strncmp(texte, "?synthese ", 10) || !strncmp(texte, "?effectif ", 10))
         return emettre_synthese(texte, ligne, sortie);

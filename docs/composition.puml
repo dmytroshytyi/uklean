@@ -1,0 +1,26 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+title Construire une réponse à partir du récit
+start
+:Lire les mots et leurs positions en octets;
+:Repérer les quantités et la question;
+if (Une grandeur reste ambiguë ?) then (oui)
+  :Rendre le refus;
+  stop
+endif
+:Relier chaque comparaison à sa base;
+if (Total donné ?) then (oui)
+  :Calculer le complément;
+  :Vérifier la somme des parties;
+else (non)
+  :Additionner les valeurs demandées;
+endif
+if (Toutes les contraintes sont satisfaites ?) then (oui)
+  :Émettre le graphe arithmétique;
+  :Vérifier les calculs dans Lean;
+else (non)
+  :Rendre le refus;
+endif
+stop
+@enduml

@@ -1,5 +1,7 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "formule.h"
+#include "composition.h"
+#include <locale.h>
 #include <assert.h>
 #include <string.h>
 
@@ -37,8 +39,58 @@ static void verifier(const char *texte, size_t taille, int code,
 #define accepte(s, r, e) verifier(s, sizeof(s)-1, 0, r, e)
 #define refuse(s, c) verifier(s, sizeof(s)-1, c, NULL, NULL)
 
+/* Faire varier simultanément la base, le sens et la profondeur du graphe.
+   L'oracle de test emploie les coefficients réduits de chaque somme. */
+static void composition(const char *texte, int attendu)
+{
+    FILE *f=tmpfile();
+    assert(f);
+    int code=composer_recit(texte,strlen(texte),NULL,f);
+    if (attendu<0) {
+        if (code!=2) fprintf(stderr,"Refus attendu pour %s\n",texte);
+        assert(code==2 && !ftell(f));
+    } else {
+        rewind(f);
+        char lean[8192], solution[100];
+        size_t n=fread(lean,1,sizeof lean,f);
+        assert(n<sizeof lean);
+        lean[n]=0;
+        snprintf(solution,sizeof solution,"def solution : Rat := ((%d : Rat) / 1)",attendu);
+        if (code || !strstr(lean,solution)) fprintf(stderr,"Vérifier %s\n",texte);
+        assert(!code && strstr(lean,solution) && strstr(lean,"theorem controle1"));
+    }
+    assert(!fclose(f));
+}
+
+static void variantes(void)
+{
+    assert(setlocale(LC_CTYPE,"C.UTF-8"));
+    for (int a=15;a<20;++a) for (int b=5;b<10;++b) {
+        char s[1024];
+        snprintf(s,sizeof s,"У саду %d яблунь, на %d груш більше, ніж яблунь. Скільки дерев усього?",a,b);
+        composition(s,2*a+b);
+        snprintf(s,sizeof s,"У саду %d яблунь, на %d груш менше, ніж яблунь, і втричі більше слив, ніж груш. Скільки дерев загалом?",a,b);
+        composition(s,5*a-4*b);
+        snprintf(s,sizeof s,"У саду %d яблунь, на %d груш більше, ніж яблунь, а решту дерев складають сливи. Якщо всього %d дерев, скільки слив?",a,b,4*a);
+        composition(s,-1);
+        snprintf(s,sizeof s,"У саду %d яблунь і на %d груш більше, ніж яблунь. Інші дерева є сливами. Якщо всього %d дерев, скільки слив?",a,b,4*a);
+        composition(s,2*a-b);
+    }
+    composition("Є 19 книг і вдвічі менше зошитів. Скільки предметів разом?",-1);
+    composition("Є 15 груш і на 19 менше яблук. Скільки фруктів усього?",-1);
+    composition("Є 15 груш і вдвічі більше яблук. Якщо всього 30 фруктів, скільки слив?",-1);
+    composition("Є 15 груш і 9 яблук. Бананів вдвічі більше. Скільки фруктів усього?",-1);
+    composition("У Юлі 15 груш. Анна має на 5 більше, ніж Олена. Скільки груш разом?",-1);
+    composition("Перший важить 17 кг, а другий на 7 метрів більше. Скільки разом?",-1);
+    composition("Є 17 груш і на 8 менше яблук. Скільки груш? Скільки фруктів усього?",-1);
+    composition("Є 17 груш і на 8 менше яблук. Скільки фруктів усього, якщо з'їсти 5?",-1);
+    composition("Є 17 груш і не більше ніж 8 яблук. Скільки фруктів усього?",-1);
+    composition("Є 9000000000000000000 груш і втричі більше яблук. Скільки фруктів усього?",-1);
+}
+
 int main(void)
 {
+    variantes();
     accepte("a + b*c\nЄ 4, 5 та 6.", "34", NULL);
     accepte("(a+b)*c\r\n4 5 6", "54", NULL);
     accepte("36 / 3 / 2 - 5 - 2\n", "-1", NULL);

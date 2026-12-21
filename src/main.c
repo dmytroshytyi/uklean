@@ -102,7 +102,7 @@ static int ancrer(void *ptr, size_t voie)
 {
     (void)voie;
     Travail *t = ptr;
-    return prouver_inclusions(t->sortie, t->inclusions);
+    return prouver_inclusions(t->sortie, t->inclusions, t->phrases);
 }
 
 static int projection(void *ptr, size_t voie)

@@ -13,6 +13,10 @@ def compiler(source, code=0, motif="", options=()):
     return r.stdout
 
 
+def arbres(module):
+    return [l for l in module.splitlines() if b" : Regle := " in l]
+
+
 textes = {p.stem: p.read_text(encoding="utf-8") for p in Path("exemples/ancrage").glob("*.txt")}
 attendus = {
     "chateau": ("chateau", "batiment", "construction"),
@@ -45,11 +49,24 @@ compiler(s, 5, options=("--vesum", "/dev/null"))
 p = textes["poisson"]
 compiler(p.replace("кожна", "кожен", 1), 3, "accord")
 autre = p.replace("кожна риба є твариною", "твариною є кожна риба")
-if compiler(autre) != modules["poisson"]:
+if arbres(compiler(autre)) != arbres(modules["poisson"]):
     raise RuntimeError("Le déplacement de l'attribut a changé le sens.")
+
+# La preuve doit lier le texte original aux classes, y compris le qualificatif.
+for avant, apres, preuve in (("дверний", "феодальний", "lectureUK"),
+                             ("serrure de porte", "instrument", "lectureFR"),
+                             ("door lock", "device", "lectureEN")):
+    source = modules["serrure"].decode().splitlines()
+    for i, ligne in enumerate(source):
+        if ligne.startswith("def source") and avant in ligne:
+            source[i] = ligne.replace(avant, apres, 1)
+    r = sp.run(["lean", "--stdin", "-DwarningAsError=true"], input="\n".join(source),
+               capture_output=True, text=True, timeout=60)
+    if r.returncode != 1 or "error:" not in r.stdout or "decide" not in r.stdout:
+        raise RuntimeError(f"Altération non détectée par {preuve}.")
 
 # Les trois lectures concordent, mais aucune hypothèse ne relie le poisson à un objet.
 faux = p.replace("риба є істотою", "риба є предметом")
 faux = faux.replace("poisson est un être vivant", "poisson est un objet")
 compiler(faux.replace("fish is a living being", "fish is an object"), 4, "Vérification Lean")
-print("Cinq triplets, une inversion et onze refus vérifiés.")
+print("Cinq triplets, une inversion, trois altérations et onze refus vérifiés.")

@@ -1,6 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "ancrage.h"
-#include "entete.h"
 #include <string.h>
 
 /* Chaque ligne nomme une classe sans lui attribuer de propriété.
@@ -117,6 +116,7 @@ static bool inclusion(Lecture *l, Inclusion *a)
     /* L'instrumental en tête conserve son rôle d'attribut. */
     bool inverse = l->langue == UK && l->i < l->p->n &&
         !morpho_count(l->dico, l->p->texte[l->i], "кожний", "adj");
+    a->inverse = inverse;
     if (!classe(l, !inverse, inverse ? &a->attribut : &a->sujet)) return false;
     if (l->langue == UK) {
         if (!flechi(l, "бути", "verb:pres:s:3")) return false;
@@ -143,7 +143,23 @@ int lire_inclusions(const Phrase *p, size_t langue, const Morpho *dico,
     return prendre(&l, ".") && l.i == p->n ? 0 : 2;
 }
 
-int prouver_inclusions(FILE *f, const Inclusions r[LANGUES])
+/* Le lecteur exclut les caractères de contrôle et les guillemets.
+   Protéger aussi les délimiteurs si l'alphabet est étendu. */
+static void citer(FILE *f, const char *texte)
+{
+    fputc('"', f);
+    for (const unsigned char *p = (const unsigned char *)texte; *p; ++p) {
+        if (*p == '\t') fputs("\\t", f);
+        else {
+            if (*p == '"' || *p == '\\') fputc('\\', f);
+            fputc(*p, f);
+        }
+    }
+    fputc('"', f);
+    fputc('\n', f);
+}
+
+int prouver_inclusions(FILE *f, const Inclusions r[LANGUES], const Phrase phrases[LANGUES])
 {
     static const char *const noms[] = {"uk", "fr", "en"};
     for (size_t i = 0; i < LANGUES; ++i)
@@ -155,11 +171,11 @@ int prouver_inclusions(FILE *f, const Inclusions r[LANGUES])
                 return 3;
             }
         }
-    fputs(ENTETE_LEAN "import Std\n\nnamespace Ancrage\n\ninductive Concept where\n", f);
-    for (size_t i = 0; i < CLASSES; ++i)
-        fprintf(f, "  | %s\n", registre[i].nom);
-    fputs("\nabbrev Inclusion := Concept × Concept\n"
-          "abbrev Regle := Inclusion × Inclusion × Inclusion\n\n", f);
+    static const unsigned char modele[] = {
+#include "ancrage.inc"
+    };
+    if (fwrite(modele, 1, sizeof modele, f) != sizeof modele) return 5;
+    fputs("\nnamespace Ancrage\n\n", f);
     for (size_t i = 0; i < LANGUES; ++i) {
         fprintf(f, "def %s : Regle := (", noms[i]);
         for (size_t j = 0; j < 3; ++j) {
@@ -169,13 +185,21 @@ int prouver_inclusions(FILE *f, const Inclusions r[LANGUES])
         }
         fputs(")\n", f);
     }
-    fputs("\ntheorem accord_fr : uk = fr := rfl\n"
+    static const char *const langues[] = {"UK", "FR", "EN"};
+    for (size_t i = 0; i < LANGUES; ++i) {
+        fprintf(f, "def source%s := ", langues[i]);
+        citer(f, phrases[i].original);
+    }
+    fprintf(f, "def ordre := (%s, %s, %s)\n\n",
+            r[UK].lien[0].inverse ? "true" : "false",
+            r[UK].lien[1].inverse ? "true" : "false",
+            r[UK].lien[2].inverse ? "true" : "false");
+    fputs("set_option maxRecDepth 8192\n"
+          "theorem lectureUK : normaliser sourceUK = rendreUK uk ordre := by decide +kernel\n"
+          "theorem lectureFR : normaliser sourceFR = rendreFR fr := by decide +kernel\n"
+          "theorem lectureEN : normaliser sourceEN = rendreEN en := by decide +kernel\n\n"
+          "theorem accord_fr : uk = fr := rfl\n"
           "theorem accord_en : uk = en := rfl\n\n"
-          "-- Chaque classe est interprétée par un prédicat libre.\n"
-          "def inclut {α : Type} (m : Concept → α → Prop) (i : Inclusion) : Prop :=\n"
-          "  ∀ x, m i.1 x → m i.2 x\n\n"
-          "def sens {α : Type} (m : Concept → α → Prop) (r : Regle) : Prop :=\n"
-          "  inclut m r.1 → inclut m r.2.1 → inclut m r.2.2\n\n"
           "theorem valide {α : Type} (m : Concept → α → Prop) : sens m uk := by\n"
           "  simp only [sens, uk, inclut]\n"
           "  grind\n\nend Ancrage\n", f);

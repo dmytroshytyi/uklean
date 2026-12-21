@@ -281,6 +281,15 @@ static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
         return 2;
     }
     r->n = total / blocs;
+    /* Une mesure avec unités relève du calcul sur les grandeurs.
+       Les températures négatives ne sont pas des quantités en stock. */
+    if (original && r->calcul) {
+        for (unsigned i = 0; i < r->n; ++i) {
+            const char *s = lignes[i].texte;
+            if (strstr(s,"площ") || strstr(s,"периметр") ||
+                (negatif && strstr(s,"температур"))) return 2;
+        }
+    }
     if (r->calcul && r->n <= 2) {
         for (unsigned i = 0; i < r->n; ++i)
             if (question_geometrique(lignes[i].texte))

@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
+from resoudre import verifier
 
 from playwright.sync_api import sync_playwright
 
@@ -28,15 +28,6 @@ def indices(texte):
     return [k for k, motif in INDICES.items() if re.search(motif, texte.lower())]
 
 
-def executer_lean(code):
-    p = subprocess.run(["lean", "--stdin", "-j1", "-M1024", "-T2000000", "-DwarningAsError=true"],
-                       input=code, text=True, capture_output=True, timeout=60)
-    if p.returncode or not re.fullmatch(r"-?\d+(?:/[1-9]\d*)?\n?", p.stdout):
-        raise RuntimeError("Module sans résultat unique. " + (p.stdout + p.stderr)[:200])
-    valeur = Fraction(p.stdout.strip())
-    return int(valeur) if valeur.denominator == 1 else str(valeur)
-
-
 def evaluer(page, cas):
     # Le navigateur ne reçoit ni les solutions ni les identifiants.
     # Une restitution de texte et un refus ne sont pas des réponses numériques.
@@ -53,12 +44,19 @@ def evaluer(page, cas):
       }
       return lot;
     }""", [x["question"] for x in cas])
+    calculs = [(x["id"], "règles", r["code"]) for x, r in zip(cas, reponses, strict=True)
+               if r["nature"] == "calcul"]
+    controles = {r["id"]: r for r in verifier(calculs)} if calculs else {}
     for entree, sortie in zip(cas, reponses, strict=True):
         valeur = None
         nature = sortie["nature"]
         if nature == "calcul":
-            valeur = executer_lean(sortie["code"])
-            nature = "exact" if valeur == entree["answer"] else "erreur"
+            controle = controles[entree["id"]]
+            nature, valeur = controle["statut"], controle["valeur"]
+            if nature == "nombre":
+                v = Fraction(valeur)
+                valeur = int(v) if v.denominator == 1 else str(v)
+                nature = "exact" if valeur == entree["answer"] else "erreur"
         commande = next((l for l in sortie["code"].splitlines() if l.startswith("#eval ")), None)
         yield dict(id=entree["id"], statut=nature, obtenu=valeur, attendu=entree["answer"],
                    commande=commande, indices=indices(entree["question"]),

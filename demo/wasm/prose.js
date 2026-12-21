@@ -41,8 +41,21 @@ module.exports = async function(compiler) {
     assert.notEqual(autre, controles);
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
-  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes"]) {
+  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures"]) {
     let succes = 0, refus = 0;
+    const lot = [];
+    // Charger Std une seule fois par lot et isoler les espaces de noms.
+    function verifier() {
+      if (!lot.length) return;
+      const input = "import Std\n" + lot.map(({code}, i) =>
+        "namespace Exemple" + i + "\n" + code.replace("import Std\n", "") +
+        "\nend Exemple" + i + "\n").join("");
+      const lignes = execFileSync("lean", ["--stdin", "-j1", "-DwarningAsError=true"],
+        {input, encoding: "utf8", timeout: 90000}).trimEnd().split("\n");
+      assert.equal(lignes.length, lot.length);
+      lot.forEach(({valeur, texte}, i) => assert.equal(lignes[i], valeur, texte));
+      lot.length = 0;
+    }
     for (const ligne of fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n")) {
       if (ligne.startsWith("#")) continue;
       const [valeur, texte] = ligne.split("\t");
@@ -51,12 +64,11 @@ module.exports = async function(compiler) {
         ++refus;
         continue;
       }
-      const input = await produire(texte);
-      const resultat = execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
-        {input, encoding: "utf8", timeout: 60000});
-      assert.equal(resultat, valeur + "\n", texte);
+      lot.push({code: await produire(texte), valeur, texte});
+      if (lot.length === 24) verifier();
       ++succes;
     }
+    verifier();
     console.log(corpus, succes, "résultats Lean et", refus, "refus vérifiés.");
   }
   const exemple = fs.readFileSync("exemples/recits/prose.txt", "utf8").trimEnd().split("\n")[1];

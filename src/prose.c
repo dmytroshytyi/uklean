@@ -633,6 +633,10 @@ static bool compatible(const Texte *t, const Lecture *r)
         /* Une durée et un débit ne s'additionnent pas comme deux stocks. */
         if (r->n >= 2 && est(s, "на за") &&
             est(mot(t,i+1), "годину день тиждень хвилину місяць рік")) return false;
+        /* Les paires et les durées simultanées demandent leur propre unité. */
+        if (est(s, "пара пари пар одночасно паралельно")) return false;
+        if (appartient_question(r, i) && est(s, "спочатку") && r->n >= 2 &&
+            est(mot(t, 0), "зараз тепер")) return false;
         if (est(s, "удвічі вдвічі утричі втричі двічі тричі удвоє вдвоє втроє утроє "
                    "відсоток відсотка відсотків відсотки відсотку процент процентів "
                    "дюжина дюжини дюжин півтора півтори половини третина третини чверть "
@@ -776,15 +780,32 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
     return code;
 }
 
-/* Deux familles de règles indépendantes. Ne jamais trancher une égalité
-   de candidatures en choisissant la première formule venue. */
+/* Les règles spécialisées précèdent les lectures plus générales.
+   Des lectures concurrentes à un même niveau imposent un refus. */
 int grandeurs(const char *texte, size_t taille, Ligne *formule)
 {
     if (!texte || !taille || memchr(texte, 0, taille) || memchr(texte, '#', taille)) return 2;
     Ligne prix = {0}, fraction = {0};
     bool a = ventes(texte, taille, &prix) == 0;
     bool b = parts(texte, taille, &fraction) == 0;
-    if (!a && !b) return 2;
+    if (!a && !b) {
+        /* Les expressions de prix et les parts ont déjà été analysées.
+           Chercher ensuite une relation entre les autres grandeurs. */
+        static int (*const lecteurs[])(const char *, size_t, Ligne *) = {
+            comparaisons, achats, durees, groupes, moyennes, mesures
+        };
+        bool trouve = false;
+        for (size_t i = 0; i < sizeof lecteurs / sizeof lecteurs[0]; ++i) {
+            Ligne autre = {0};
+            int code = lecteurs[i](texte, taille, &autre);
+            if (code == 2) continue;
+            if (code) return code;
+            if (trouve && strcmp(formule->texte, autre.texte)) return 3;
+            *formule = autre;
+            trouve = true;
+        }
+        return trouve ? 0 : 2;
+    }
     if (a && b && strcmp(prix.texte, fraction.texte)) return 3;
     *formule = a ? prix : fraction;
     return 0;

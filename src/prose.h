@@ -12,6 +12,12 @@ int tarifs(const char *texte, size_t taille, Ligne *formule);
 /* Ces lecteurs produisent une formule paramétrée sur les nombres du texte. */
 int ventes(const char *texte, size_t taille, Ligne *formule);
 int parts(const char *texte, size_t taille, Ligne *formule);
+int comparaisons(const char *texte, size_t taille, Ligne *formule);
+int achats(const char *texte, size_t taille, Ligne *formule);
+int durees(const char *texte, size_t taille, Ligne *formule);
+int groupes(const char *texte, size_t taille, Ligne *formule);
+int moyennes(const char *texte, size_t taille, Ligne *formule);
+int mesures(const char *texte, size_t taille, Ligne *formule);
 int grandeurs(const char *texte, size_t taille, Ligne *formule);
 
 /* Extraire une lecture arithmétique. Aucun fragment de prose n'entre dans Lean.

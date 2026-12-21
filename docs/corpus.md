@@ -3,8 +3,10 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Sur ce lot, 82 calculs rendent le nombre de référence. Les 1 237 autres
-énoncés restent sans solution numérique. La couverture atteint donc **6,22 %**.
+Il retrouve **421 réponses de référence sur 1 319** (31,92 %), contre 82 auparavant.
+Il donne aussi une valeur différente et deux formules à une inconnue.
+Le mode combiné s’appuie sur le [cahier](cahier.md#coller-une-question)
+pour les énoncés identiques. Ce recours est désactivé dans toute cette mesure.
 
 Nous avons consulté les échecs pour écrire les règles, puis rejoué le même lot.
 Ce diagnostic sert à choisir les prochains travaux. Une évaluation de la
@@ -12,17 +14,24 @@ généralisation demandera un autre lot tenu à l’écart du développement.
 
 ## Ce qui a changé
 
-| Issue dans le champ « Texte libre » | [Avant](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape précédente](https://github.com/dmytroshytyi/uklean/pull/38) | Après |
-| --- | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 |
-| Autre nombre | 43 | 0 | 0 |
-| Refus de calcul | 829 | 1 296 | 1 236 |
-| Analyse des mots seule | 445 | 1 | 1 |
-| Total | 1 319 | 1 319 | 1 319 |
+| Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | Maintenant |
+| --- | ---: | ---: | ---: | ---: |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 |
+| Autre nombre | 43 | 0 | 0 | 1 |
+| Formule avec inconnue | 0 | 0 | 0 | 2 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 |
+| Analyse des mots seule | 445 | 1 | 1 | 1 |
+| Total | 1 319 | 1 319 | 1 319 | 1 319 |
 
-Sur les 43 anciens calculs erronés, 5 donnent maintenant la bonne valeur et
-38 sont refusés. Le seul texte encore analysé comme un passage descriptif
-(ligne 61) présente des quantités sans poser de question explicite.
+Le lecteur retrouve les 82 résultats précédents. À la ligne 455, deux
+personnes mangent **chacune** quatre pommes par jour pendant trente jours.
+Le lecteur calcule `2 * 4 * 30 = 240`. Le corrigé attribue une pomme par
+jour à la seconde personne et annonce 150. Cet écart reste visible.
+
+Les lignes 513 et 975 demandent respectivement la longueur du tour et
+le salaire horaire. Lean vérifie deux valeurs possibles, même si les
+nombres de l’énoncé changent. Le seul passage descriptif (ligne 61)
+présente des quantités sans poser de question explicite.
 Le comptage des mots reste exclu des réponses mathématiques.
 
 L’égalité numérique peut être fortuite. À la ligne 934, la version initiale
@@ -34,7 +43,7 @@ encore de la vérification des règles et des exemples.
 ### Où les règles fonctionnent
 
 Les numéros commencent à 1 dans le fichier Parquet. Les 22 calculs de
-l’étape précédente se répartissent comme suit.
+l’étape 38 se répartissent comme suit.
 
 | Famille | Lignes avec résultat exact |
 | --- | --- |
@@ -45,7 +54,7 @@ l’étape précédente se répartissent comme suit.
 | Variation de stock | 1151 |
 
 Les [lecteurs de parts et de cadences](atelier.md#relier-des-quantités-et-des-unités)
-ajoutent 60 réponses. À la ligne 1, le lecteur retrouve la recette des œufs
+ajoutent 60 réponses à l’étape 40. À la ligne 1, le lecteur retrouve la recette des œufs
 vendus. À la ligne 25, il retrouve le prix avant une remise. Les numéros
 suivants permettent de contrôler chaque réponse dans le journal.
 
@@ -65,18 +74,18 @@ Le [jeu de tests géométriques](../tests/geometrie.tsv) la vérifie séparémen
 Les règles savent maintenant relier une production, des retraits et une
 vente à l’unité. Elles ont encore du mal à suivre plusieurs personnes qui
 changent de rôle ou à réutiliser une quantité calculée plus tôt. Sur les
-493 énoncés dont le corrigé comporte au moins quatre calculs annotés, 16
+493 énoncés dont le corrigé comporte au moins quatre calculs annotés, 91
 reçoivent une réponse exacte.
 
-| Indice recherché | Énoncés | Nombres exacts | Sans réponse | Travail restant |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés dans le corrigé | 493 | 16 | 477 | Relier plusieurs états et réutiliser un résultat |
-| Temps ou durée | 507 | 30 | 477 | Convertir les unités et répéter une action sur une période |
-| Comparaison | 454 | 12 | 442 | Identifier la base de chaque comparaison et les pronoms |
-| Prix ou monnaie | 423 | 29 | 394 | Relier achats, revente, coût et bénéfice |
-| Fraction | 233 | 30 | 203 | Identifier le tout et calculer une fraction du reste |
-| Pourcentage | 184 | 22 | 162 | Distinguer une remise, une hausse et une succession de taux |
-| Écriture décimale | 131 | 5 | 126 | Conserver les quantités rationnelles et leurs unités |
+| Indice recherché | Énoncés | Nombres exacts | Autres cas | Travail restant |
+| --- | ---: | ---: | ---: | --- |
+| Au moins quatre calculs annotés dans le corrigé | 493 | 91 | 402 | Relier plusieurs états et réutiliser un résultat |
+| Temps ou durée | 507 | 147 | 360 | Convertir les unités et répéter une action sur une période |
+| Comparaison | 454 | 89 | 365 | Identifier la base de chaque comparaison et les pronoms |
+| Prix ou monnaie | 423 | 154 | 269 | Relier achats, revente, coût et bénéfice |
+| Fraction | 233 | 71 | 162 | Identifier le tout et calculer une fraction du reste |
+| Pourcentage | 184 | 65 | 119 | Distinguer une remise, une hausse et une succession de taux |
+| Écriture décimale | 131 | 46 | 85 | Conserver les quantités rationnelles et leurs unités |
 
 Les lignes se recoupent. Le premier indice compte les annotations
 `<<...>>` présentes dans le corrigé. Les autres utilisent les motifs
@@ -109,7 +118,7 @@ python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/avant.jso
 
 1. [gsm8k.py](../scripts/gsm8k.py) récupère la [révision figée](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr/tree/bb184cdb7b0d7abc91f544bd37a16cc193327a04). Il vérifie l’empreinte SHA-256, le nombre de questions distinctes et l’entier final de chaque corrigé. INSAIT indique la licence Apache 2.0. Les corrigés restent dans `build/`. La colonne des questions figure aussi dans le cahier.
 2. Le script retire les données du cahier du HTML avant de charger la page dans Chromium en mode libre. Il bloque les requêtes HTTP et HTTPS, saisit uniquement les questions et lance la compilation. Les identifiants et les corrigés restent hors du navigateur.
-3. Chaque module de calcul passe dans Lean. Une erreur ou une sortie autre qu’un entier ou une fraction unique interrompt le test. Le script compare ensuite ce nombre exact à la référence.
+3. Chaque module de calcul passe dans Lean. Les modules partagent l’import de Std et ont chacun leur espace de noms. Le script compare les valeurs rationnelles exactes. Il sépare les preuves de non-unicité et les incompatibilités. Une erreur de compilation interrompt le test.
 4. Le journal `build/corpus-uk/resultats.jsonl` contient une ligne par question avec son numéro, le statut, le résultat, la cible, la commande Lean et les indices. Pour tester d’autres données, fournir à `scripts/evaluer.py` un fichier JSONL avec les champs `id`, `question` en ukrainien et `answer` entier, puis le chemin du journal.
 
 Pour ajouter une règle, écrire un exemple inédit et un cas voisin qui doit

@@ -150,6 +150,11 @@ static int proposition(const char *const *mots, unsigned n, unsigned l, unsigned
         if (demande && dans(mot, l == UK ? "скільки визнач визначте порахуй порахуйте обчисли обчисліть знайди знайдіть яка сума різниця" :
                                  l == EN ? "how what total difference" : "combien quel quelle total différence"))
             interrogation = true;
+        /* Les questions sur le stock d’origine ou sur un attribut des
+           objets demandent une autre relation qu’un simple inventaire. */
+        if (l == UK && ((demande && dans(mot, "спочатку ніг лап крил коліс")) ||
+                        (!demande && !inv->n && dans(mot, "зібрав зібрала зібрали"))))
+            return incomplet(ligne, "Relation entre quantités à préciser.");
         char signe = action(mot, l);
         if (signe && !demande) {
             if (m.action != '=')

@@ -134,6 +134,27 @@ qui restent à traiter. Les instructions telles que « Розрахуйте » p
 se terminer par un point. Une instruction reconnue sans calcul déterminé
 laisse le bouton d’exécution désactivé.
 
+## Choisir une relation
+
+Chaque lecteur en C recherche les rôles des nombres. Les lecteurs
+de même priorité doivent proposer la même formule. Si deux lectures
+diffèrent, la compilation s’arrête. Le calcul se fait sur des fractions
+exactes et les divisions exigent une preuve de diviseur non nul.
+
+| Quantité demandée | Exemple de raisonnement | Essais |
+| --- | --- | --- |
+| Prix du panier | Additionner les produits des quantités et des prix | [Achats](../tests/achats.tsv) |
+| Durée payée | Retirer les pauses puis appliquer le taux horaire | [Temps](../tests/durees.tsv) |
+| Écart entre deux quantités | Retrouver la quantité de départ et le sens de la comparaison | [Comparaisons](../tests/comparaisons.tsv) |
+| Total du groupe | Vérifier le nombre de groupes et les unités par groupe | [Groupes](../tests/groupes.tsv) |
+| Moyenne | Diviser la somme pondérée par l’effectif total | [Moyennes](../tests/moyennes.tsv) |
+| Mesure | Convertir dans la même unité avant de compter | [Mesures](../tests/mesures.tsv) |
+
+Si le prix dépasse l’épargne et que le salaire horaire manque, le lecteur
+garde le taux comme inconnue. Le même mécanisme sert pour le nombre de
+tours sans distance par tour. [Deux exemples](cahier.md#lorsquune-donnée-manque)
+montrent comment compléter le calcul.
+
 ## Suivre plusieurs personnes ou plusieurs objets
 
 Choisir « Macha et Vassyl » et modifier la dernière question.

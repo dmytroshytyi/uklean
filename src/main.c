@@ -3,6 +3,7 @@
 #include "cahier.h"
 #include "../politique/modele.h"
 #include "dag.h"
+#include "../politique/seuils.h"
 #include "formule.h"
 #include "ferme.h"
 #include "libre.h"
@@ -276,6 +277,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politiq
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
+          "  uklean seuils comparer v1.txt v2.txt\n"
           "  uklean registre < question.txt\n"
           "  uklean proposition doublePasse|tripleFutur nom x y calcul < question.txt\n"
           "  uklean automate comparer v1.txt v2.txt\n"
@@ -306,6 +308,8 @@ static void usage(FILE *flux)
 
 int main(int argc, char **argv)
 {
+    if (argc==5 && !strcmp(argv[1],"seuils") && !strcmp(argv[2],"comparer"))
+        return comparer_seuils(argv[3],argv[4]);
     if (argc == 7 && !strcmp(argv[1], "proposition"))
         return proposition_age(argv[2], argv[3], argv[4], argv[5], argv[6]);
     if (argc==5 && !strcmp(argv[1],"automate") && !strcmp(argv[2],"comparer"))

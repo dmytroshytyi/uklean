@@ -64,7 +64,7 @@ static unsigned evaluer(Terme terme, Temoin t)
     return valeur(terme.a, t) + (terme.somme ? valeur(terme.b, t) : 0);
 }
 
-static bool satisfait(Fait f, Temoin t)
+bool satisfait_fait(Fait f, Temoin t)
 {
     unsigned a = evaluer(f.gauche, t), b = evaluer(f.droite, t);
     switch (f.relation) {
@@ -105,7 +105,7 @@ bool chercher(const Regle *r, Temoin *t)
             for (size_t k = 0; k < n; ++k) {
                 Temoin essai = {{essais[i], essais[j], essais[k]}};
                 size_t h = 0;
-                while (h < r->n && satisfait(r->si[h], essai))
+                while (h < r->n && satisfait_fait(r->si[h], essai))
                     ++h;
                 if (h == r->n) {
                     *t = essai;

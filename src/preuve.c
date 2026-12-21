@@ -20,7 +20,7 @@ static void terme(FILE *f, Terme t)
     }
 }
 
-static void fait(FILE *f, Fait a)
+void ecrire_fait(FILE *f, Fait a)
 {
     static const char *const symbole[] = {
         [LT]=" < ", [GT]=" > ", [EQ]=" = ", [NE]=" ≠ ", [LE]=" ≤ ", [GE]=" ≥ "
@@ -56,10 +56,10 @@ int produire(FILE *f, const Regle r[LANGUES], Temoin t)
         for (size_t j = 0; j < r[i].n; ++j) {
             if (j)
                 fputs(" ∧ ", f);
-            fait(f, r[i].si[j]);
+            ecrire_fait(f, r[i].si[j]);
         }
         fprintf(f, "\ndef conclusion%s (x y z : Nat) : Prop := ", nom[i]);
-        fait(f, r[i].alors);
+        ecrire_fait(f, r[i].alors);
         fputs("\n\n", f);
     }
     for (size_t i = FR; i <= EN; ++i) {
@@ -101,12 +101,12 @@ int sonder(FILE *f, const Regle *r)
         for (size_t j = 0; j < r->n; ++j) {
             if (j == i) continue;
             if (!premier) fputs(" ∧ ", f);
-            fait(f, r->si[j]);
+            ecrire_fait(f, r->si[j]);
             premier = false;
         }
         fprintf(f, "\n\ntheorem retrait_%zu (x y z : Nat) :\n"
                    "    hypothesesUK x y z ↔ sans_%zu x y z ∧ ", n, n);
-        fait(f, r->si[i]);
+        ecrire_fait(f, r->si[i]);
         fprintf(f, " := by\n  unfold hypothesesUK sans_%zu\n  grind\n\n", n);
 
         Regle recherche = *r;

@@ -122,6 +122,16 @@ FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc build/genre
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
+build/attestation.inc: politique/Attestation.lean | build
+	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
+	mv $@.tmp $@
+
+$(OUT)/uklean: build/attestation.inc
+.PHONY: test-attestation
+test-attestation: $(OUT)/uklean
+	sh tests/attestation.sh $(OUT)/uklean
+verification: test-attestation
+
 build/politique.inc: politique/Certificat.lean politique/Extraction.lean politique/Automate.lean scripts/politique.py | build
 	python3 -B scripts/politique.py
 

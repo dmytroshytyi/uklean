@@ -279,7 +279,7 @@ static void usage(FILE *flux)
           "  uklean proposition doublePasse|tripleFutur nom x y calcul < question.txt\n"
           "  uklean automate comparer v1.txt v2.txt\n"
           "  uklean automate lean|traduire|c < automate.txt\n"
-          "  uklean politique lean|traduire|c|preuve-c < regle.txt\n"
+          "  uklean politique lean|traduire|c|preuve-c|attester < regle.txt\n"
           "  uklean politique comparer [v1.txt v2.txt]\n"
           "  uklean politique proposer|question < consigne.txt\n"
           "  uklean politique verifier consigne.txt proposition.txt\n"

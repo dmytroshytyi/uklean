@@ -6,6 +6,15 @@ skinparam backgroundColor white
 title Vérifier une suite de dons
 start
 :Conserver le texte ukrainien;
+if (Énumération dans une seule phrase ?) then (oui)
+  :Le journal vérifie le stock unique,\nles destinataires et chaque débit;
+  if (Tous les groupes sont valides ?) then (oui)
+    :Lean vérifie le calcul arithmétique;
+  else (non)
+    :Refuser la lecture;
+  endif
+  stop
+endif
 fork
   :Le journal C17 relève chaque don,\nses rôles et sa quantité;
   :Proposer la liste ordonnée\net les calculs successifs;

@@ -479,6 +479,40 @@ static bool interroger(Journal *j, int i, Ligne *f)
     return k>0 && strpbrk(f->texte,"+-")!=NULL;
 }
 
+/* Une seule phrase peut énumérer plusieurs sorties du même stock.
+   Seul le premier groupe nomme l'objet. Le journal a déjà vérifié chaque
+   débit et chaque datif. Cette forme fournit une preuve arithmétique. */
+static bool enumeration(const Journal *j)
+{
+    const char *const *m=j->mots;
+    const Compte *c=j->comptes;
+    if (j->nb_dons<2 || j->nb_dons!=j->transferts || j->demande!=c->qui ||
+        j->interrogation!=j->n+1 || j->param!=j->nb_dons+1 ||
+        j->dons[0].debut!=6 || !est(m[0],"у в") || !j->majuscule[1] ||
+        !est(m[2],"є було") || strcmp(m[5],".") || !est(m[6],"він вона") ||
+        !est(m[7],"віддає дає дарує передає")) return false;
+    char nom[64];
+    if (!nom_vesum(m[4],accord_nombre((unsigned)j->initial),nom) || strcmp(nom,c->objet))
+        return false;
+    int pos=8;
+    for (int k=0;k<j->nb_dons;++k) {
+        const EtapeDon *e=&j->dons[k];
+        if (k) {
+            if (pos>=j->n || !est(m[pos],"і й та ,") || e->debut!=pos+1) return false;
+            ++pos;
+        }
+        if (e->fin!=pos+(k ? 2 : 3) || e->signe!='-' || !e->quantite ||
+            strcmp(e->donneur,j->noms[c->qui]) || !j->majuscule[e->fin-1] ||
+            strcmp(e->datif,m[e->fin-1]) || e->alternatives) return false;
+        if (!k && (!nom_vesum(m[pos+1],accord_nombre((unsigned)e->quantite),nom) ||
+                   strcmp(nom,c->objet))) return false;
+        pos=e->fin;
+    }
+    return pos+6==j->n && !strcmp(m[pos],".") && !strcmp(m[pos+1],"скільки") &&
+        nom_vesum(m[pos+2],'m',nom) && !strcmp(nom,c->objet) && est(m[pos+3],"залишилось залишилося") &&
+        est(m[pos+4],"у в") && !strcmp(m[pos+5],m[1]);
+}
+
 /* Transmettre la proposition du journal sans modifier le texte source. */
 static int preuve_don(const Journal *j, const char *texte, size_t taille, FILE *sortie)
 {
@@ -531,6 +565,7 @@ static int journal(const char *texte, size_t taille, Ligne *formule, bool priori
                peut fournir une preuve pour le récit complet. */
             if (j.nb_dons && j.actions==j.transferts+1 && j.comptes_n==1 &&
                 j.initial>=0 && j.demande>=0) {
+                if (enumeration(&j)) return sortie ? 3 : 0;
                 int code=preuve_don(&j,texte,taille,sortie);
                 if (code || sortie) return code;
                 strcpy(formule->texte,"?don");

@@ -1,0 +1,28 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+title Analyse libre du texte ukrainien
+start
+:Valider le texte UTF-8 et sa longueur;
+fork
+  :Conserver les caractères;
+  :Prouver la restitution dans Lean;
+fork again
+  :Relever les formes ukrainiennes;
+  :Lister les lemmes possibles\net signaler les inconnues;
+fork again
+  :Repérer les propositions et les sujets;
+  :Relier les propositions par lemme;
+  if (Question reconnue ?) then (oui)
+    :Rechercher les raisons de répondre\noui et celles de répondre non;
+  else (non)
+    :Signaler une description\nou une question ouverte;
+  endif
+  :Recalculer le statut dans Lean;
+end fork
+:Présenter les résultats et leurs limites;
+stop
+@enduml

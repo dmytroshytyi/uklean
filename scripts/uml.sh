@@ -22,4 +22,5 @@ dessiner modele modele
 dessiner calculatrice calculatrice
 dessiner semantique semantique
 dessiner ancrage ancrage
+dessiner lecture lecture
 cp "$dossier"/*.svg docs/

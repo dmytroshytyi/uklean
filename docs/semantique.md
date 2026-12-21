@@ -229,9 +229,20 @@ que la séparation est réversible. Le théorème `restitution` applique ce rés
 du lecteur C. Elle affiche ici 5. Les chiffres restent dans le texte sans entrer
 dans ce décompte. Un trait d’union ou une apostrophe peut relier deux lettres.
 
-Le lexique VESUM fournit jusqu’à 128 formes distinctes avec une analyse possible
-par forme. Les verbes ont priorité dans cette liste en cas d’homonymie avec un
-nom. Les propositions simples suivent le patron sujet, négation facultative,
+La commande `build/uklean analyser < entree.txt` conserve également
+l’original. Elle construit le graphe du discours et examine les questions.
+Elle peut donc lire une demande qui sort des domaines de calcul. Le statut
+`ouvert` signale une réponse indéterminée. La limite du graphe est de 128
+propositions. Le module signale une analyse incomplète par `partiel`.
+
+Les deux commandes relèvent les 128 premières formes ukrainiennes distinctes
+de 63 octets au plus. Les index compacts de VESUM peuvent donner plusieurs
+couples de lemme et de catégorie pour une forme. Le lecteur en conserve
+jusqu’à 32. Un lemme vide indique une lecture indéterminée. Le code `?`
+signale une forme sans lecture disponible. Le lexique laisse le choix
+du sens au lecteur.
+
+Les propositions simples suivent le patron sujet, négation facultative,
 verbe et complément facultatif. Une question reste sans assertion. Chaque lecture
 de phrase est une proposition paramétrée par une relation `r`. Aucun axiome ne
 l’affirme. Une phrase complexe conserve son texte et ses entrées lexicales.

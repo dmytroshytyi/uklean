@@ -30,7 +30,7 @@
 
 Для компіляції речень обов'язково потрібен [ВЕСУМ 6.8.6](docs/vesum.md). Дані словника поширюються за ліцензією CC BY-NC-SA 4.0. Перед комерційним використанням переконайтеся, що маєте необхідні права.
 
-Збережіть український текст у файлі `entree.txt` у кодуванні UTF-8.
+Після клонування збережіть український текст у кодуванні UTF-8 у файлі `entree.txt` у корені репозиторію.
 
 ~~~sh
 git clone https://github.com/dmytroshytyi/uklean.git
@@ -40,10 +40,11 @@ sh scripts/lean.sh
 export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 make vesum
 make
+build/uklean analyser < entree.txt > build/Analyse.lean && lean build/Analyse.lean
 build/uklean semantique --auto < entree.txt > build/Resultat.lean && lean build/Resultat.lean
 ~~~
 
-Після успішної перевірки команда створить модуль.
+Команда `analyser` зберігає текст, показує можливі словникові розбори й аналізує наведені факти. У майстерні виберіть «Аналізувати український текст». Для обчислення або побудови моделі використовуйте `semantique --auto`.
 
 ## Тестування
 

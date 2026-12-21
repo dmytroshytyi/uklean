@@ -13,6 +13,14 @@ Les formulations de ce guide servent à tester les règles. Les jeux de mesure
 restent séparés de l’atelier. La commande facultative `--cahier` concerne
 uniquement le terminal.
 
+Le bouton « Analyser le texte ukrainien » lit uniquement le champ ukrainien.
+Il conserve les mots inconnus et examine les faits, même si une demande de
+calcul ou de modélisation a échoué. Les traductions manuelles restent hors de
+cette analyse. Une formule citée dans le texte reste une donnée.
+Le bouton « Produire le code Lean 4 » permet de revenir à la compilation.
+
+![Activités de l’analyse libre](lecture.svg)
+
 ## Interroger les faits du texte
 
 Les déclarations alimentent un graphe. Le statut `description` indique
@@ -58,7 +66,10 @@ mots, même si un calcul a été refusé. Voici les lectures pour ce bouton.
 | Les deux phrases ensemble | `#eval` affiche 5 |
 
 Le tableau des relations suggère un sujet, un verbe et parfois un complément.
-La rubrique « Mots trouvés dans VESUM » reste utile pour les phrases plus longues.
+La rubrique « Lectures lexicales » donne les couples distincts de lemme et
+de catégorie disponibles dans les index compacts. Une forme peut apparaître
+sur plusieurs lignes. Un tiret indique un lemme indéterminé ou une forme
+absente des index. La colonne de droite précise le cas rencontré.
 Lean vérifie que la recomposition des segments restitue le texte du champ.
 La vérité des deux phrases reste une question distincte.
 

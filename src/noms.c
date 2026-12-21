@@ -73,12 +73,10 @@ bool lexique_texte(void)
     return disponible(&noms) && disponible(&verbes);
 }
 
-static bool chercher(const char *forme, char role, char lemme[64], const char *attendu)
+static const char *premiere_ligne(Index *d, const char *forme, size_t n)
 {
-    Index *d = role && strchr("vheyk",role) ? &verbes : &noms;
-    size_t n = strlen(forme);
     if (!n || n >= 64 || !disponible(d))
-        return false;
+        return NULL;
     /* Chercher la première ligne dont la forme est au moins égale au mot. */
     const char *debut = d->donnees, *fin = debut + d->taille;
     while (debut < fin) {
@@ -91,6 +89,47 @@ static bool chercher(const char *forme, char role, char lemme[64], const char *a
             fin = milieu;
         }
     }
+    return debut;
+}
+
+unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
+{
+    const size_t n = strlen(forme);
+    Index *index[] = {&noms, &verbes};
+    unsigned total = 0;
+    for (unsigned j = 0; j < 2; ++j) {
+        const char *s = premiere_ligne(index[j], forme, n);
+        if (!s) continue;
+        for (; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
+            const char *mot = s + n + 1, *sep = strchr(mot, '\t');
+            char role = sep[1];
+            /* Les propriétés du lemme et les marques de conjugaison
+               répètent une entrée déjà présente dans le même index. */
+            if (strchr("aoeyk", role)) continue;
+            char categorie = strchr("vhjb", role) ? role : role == 't' ? 'v' : 'n';
+            size_t k = strchr("huc", role) ? 0 : (size_t)(sep - mot);
+            if (k >= sizeof liste[0].lemme) continue;
+            unsigned i = 0;
+            while (i < total && (liste[i].categorie != categorie ||
+                    strlen(liste[i].lemme) != k || memcmp(liste[i].lemme, mot, k))) ++i;
+            if (i < total) continue;
+            if (total == MAX_LECTURES) return total;
+            liste[i].categorie = categorie;
+            memcpy(liste[i].lemme, mot, k);
+            liste[i].lemme[k] = 0;
+            ++total;
+        }
+    }
+    return total;
+}
+
+static bool chercher(const char *forme, char role, char lemme[64], const char *attendu)
+{
+    Index *d = role && strchr("vheyk",role) ? &verbes : &noms;
+    size_t n = strlen(forme);
+    const char *debut = premiere_ligne(d, forme, n);
+    if (!debut)
+        return false;
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
         if (role ? sep[1]!=role : strchr("iraogujtbdzqcw",sep[1])!=NULL)

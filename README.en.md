@@ -30,7 +30,7 @@ On x86_64 Linux, install Git, GNU Make 4.3+, Python 3, a C17 compiler, the C.UTF
 
 Compiling sentences requires [VESUM 6.8.6](docs/vesum.md). Its data is licensed under CC BY-NC-SA 4.0. Check that you have the necessary rights before any commercial use.
 
-Save Ukrainian text in `entree.txt` as UTF-8.
+After cloning, save the Ukrainian text as UTF-8 in `entree.txt` at the repository root.
 
 ~~~sh
 git clone https://github.com/dmytroshytyi/uklean.git
@@ -40,10 +40,11 @@ sh scripts/lean.sh
 export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 make vesum
 make
+build/uklean analyser < entree.txt > build/Analyse.lean && lean build/Analyse.lean
 build/uklean semantique --auto < entree.txt > build/Resultat.lean && lean build/Resultat.lean
 ~~~
 
-The command produces a module when the checks pass.
+The `analyser` command preserves the text, lists possible lexical readings and examines the stated facts. In the workshop, select “Analyse Ukrainian text”. Use `semantique --auto` for calculations or models.
 
 ## Running the tests
 

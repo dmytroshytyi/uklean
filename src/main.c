@@ -291,6 +291,8 @@ static void usage(FILE *flux)
           "  --cahier autorise les lectures annotées pour les énoncés identiques.\n"
           "  uklean formule < formule-et-enonce.txt\n"
           "  uklean texte < original.txt\n"
+          "  uklean analyser < original.txt\n"
+          "  analyser conserve le texte, relève les lectures possibles et interroge les faits.\n"
           "  uklean miroir [--developper mot profondeur] [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -306,7 +308,8 @@ int main(int argc, char **argv)
     bool dernier = false, auto_traduire = false, cahier = false;
     const char *regles = NULL;
     bool formule = argc == 2 && !strcmp(argv[1], "formule");
-    bool libre = argc == 2 && !strcmp(argv[1], "texte");
+    bool analyser = argc == 2 && !strcmp(argv[1], "analyser");
+    bool libre = analyser || (argc == 2 && !strcmp(argv[1], "texte"));
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool classes = argc > 1 && !strcmp(argv[1], "ancrage");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
@@ -363,7 +366,9 @@ int main(int argc, char **argv)
     } else if (libre) {
         char original[65537];
         size_t n = fread(original, 1, sizeof original, stdin);
-        code = ferror(stdin) ? 5 : compiler_texte(t.sortie, original, n);
+        if (ferror(stdin)) code = 5;
+        else if (analyser) code = compiler_discours(t.sortie, original, n);
+        else code = compiler_texte(t.sortie, original, n);
         if (code == 2)
             fputs("Texte UTF-8 non vide attendu, au plus 16 000 unités UTF-16.\n", stderr);
         if (!code) code = verifier(t.sortie);

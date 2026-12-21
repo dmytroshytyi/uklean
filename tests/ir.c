@@ -3,6 +3,7 @@
 #include "ir_unites.h"
 #include "ir_registre.h"
 #include "ir_commerce.h"
+#include "ir_parts.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -83,12 +84,28 @@ static void commerce(void)
     assert(!ir_transaction(&r,&a,true,unite,prix) && r.erreur);
 }
 
+static void partage(void)
+{
+    for (unsigned i=0;i<2;++i) {
+        RegistreIR r={0};
+        RefIR tout=ir_constante(&r,rat(24,1));
+        RefIR tiers=ir_constante(&r,rat(1,3));
+        RefIR moitie=ir_constante(&r,rat(1,2));
+        PartageIR p={.initial=tout};
+        assert(ir_partager(&r,&p,tiers,false));
+        assert(ir_partager(&r,&p,moitie,i));
+        assert(r.noeuds[p.reste].q.valeur.n==(i?8:4));
+        assert(!ir_partager(&r,&p,moitie,false));
+    }
+}
+
 int main(void)
 {
     rationnels();
     unites();
     mouvements();
     commerce();
+    partage();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

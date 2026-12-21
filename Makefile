@@ -4,7 +4,7 @@ CFLAGS ?= -O2 -g -D_FORTIFY_SOURCE=2 -fstack-protector-strong
 CPPFLAGS += -Isrc -Ibuild -D_POSIX_C_SOURCE=200809L
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Werror
 OUT ?= build
-COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
+COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c %.o,$^) $(LDFLAGS) $(LDLIBS) -o $@
 LDLIBS += -lcrypto
 
 .PHONY: test
@@ -54,7 +54,6 @@ build/ferme.inc: lean/Ferme.lean | build
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
-$(OUT)/test-formule $(OUT)/diagnostic-lecteurs $(OUT)/uklean: build/ferme.inc
 .PHONY: test-ferme
 test-ferme: $(OUT)/uklean
 	sh tests/ferme.sh $(OUT)/uklean
@@ -66,14 +65,26 @@ build/ancrage.inc: lean/Ancrage.lean | build
 	mv $@.tmp $@
 	rm -f $@.octets
 
-$(OUT)/test-formule $(OUT)/diagnostic-lecteurs $(OUT)/uklean: build/ancrage.inc
-
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
+# Les trois programmes partagent les mêmes objets. Chaque profil conserve
+# son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
+SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
+OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
+INCLUSIONS = build/ancrage.inc build/ferme.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+
+$(OUT)/obj:
+	mkdir -p $@
+
+$(OUT)/obj/%.o: src/%.c Makefile | $(OUT)/obj
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -MMD -MP -c $< -o $@
+
+-include $(OBJETS:.o=.d)
+
 $(OUT)/test-formule: tests/formule.c
 $(OUT)/diagnostic-lecteurs: tests/diagnostic.c
-$(OUT)/test-formule $(OUT)/diagnostic-lecteurs: $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc | $(OUT)
+$(OUT)/test-formule $(OUT)/diagnostic-lecteurs: $(OBJETS) $(wildcard src/*.h) | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -153,7 +164,10 @@ build/politique.inc: politique/Certificat.lean politique/Extraction.lean politiq
 
 POLITIQUE = $(wildcard politique/*.c politique/*.h)
 
-$(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) build/proposition.inc build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
+# Le premier passage fournit les fichiers générés. Les fichiers .d gardent
+# ensuite la liste précise des dépendances de chaque source.
+$(OBJETS): | $(INCLUSIONS)
+$(OUT)/uklean: $(POLITIQUE) build/politique.inc src/main.c $(wildcard src/*.h) $(OBJETS) | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification
@@ -211,9 +225,16 @@ atelier-web: dictionnaire build/uklean
 .PHONY: test-atelier
 test-atelier: dictionnaire build/uklean build/atelier
 	python3 scripts/atelier.py
-	node tests/wasm/test.js --page
-	node tests/wasm/test.js --page --parametres
+	$(MAKE) -j2 verifier-page verifier-parametres
 	python3 tests/atelier.py
+
+# Les deux parcours lisent la même page et lancent des processus Lean distincts.
+.PHONY: verifier-page verifier-parametres
+verifier-page:
+	node tests/wasm/test.js --page
+
+verifier-parametres:
+	node tests/wasm/test.js --page --parametres
 
 # Diagnostic facultatif sur la page publiée. Voir docs/corpus.md.
 .PHONY: test-corpus

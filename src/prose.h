@@ -23,6 +23,15 @@ int egalites(const char *texte, size_t taille, Ligne *formule);
 int dimensions(const char *texte, size_t taille, Ligne *formule);
 int divisibilite(const char *texte, size_t taille, Ligne *formule);
 int situations(const char *texte, size_t taille, Ligne *formule);
+bool terme_mesure(const char *nom, const char *origine, const char *but, char terme[32]);
+int reformuler(const char *texte, size_t taille, Ligne *formule);
+int mouvements_explicites(const char *texte, size_t taille, Ligne *formule);
+int transferts(const char *texte, size_t taille, Ligne *formule);
+int reseau(const char *texte, size_t taille, Ligne *formule);
+int repartition(const char *texte, size_t taille, Ligne *formule);
+int cadences(const char *texte, size_t taille, Ligne *formule);
+int commerce(const char *texte, size_t taille, Ligne *formule);
+int implicite(const char *texte, size_t taille, Ligne *formule);
 int grandeurs(const char *texte, size_t taille, Ligne *formule);
 
 /* Extraire une lecture arithmétique. Aucun fragment de prose n'entre dans Lean.

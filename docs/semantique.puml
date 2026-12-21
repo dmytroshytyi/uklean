@@ -66,6 +66,15 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture des exercices en C17] as ecole
+[Comptes par personne et par objet] as transferts
+[Comparaisons entre personnes] as reseau
+[Système de relations] as systeme
+ecole --> transferts : mouvement explicite
+transferts --> rat
+prose --> reseau
+reseau --> systeme
+systeme --> rat
+systeme ..> refus : contraintes incompatibles
 [Grandeurs, conversions et angles] as dimensions
 [Fractions, exposants et divisibilité] as entiers
 [Équation à une inconnue] as egalite

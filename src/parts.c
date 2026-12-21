@@ -501,7 +501,7 @@ static int mouvements(const Enonce *e, Ligne *f)
 /* Le numérateur de « sur le montant total » s'applique à la somme,
    celui d'une remise unitaire au prix. Une restitution utilise la
    quantité défectueuse, et une recette la quantité effectivement vendue. */
-static int commerce(const Enonce *e, Ligne *f)
+static int part_commerciale(const Enonce *e, Ligne *f)
 {
     const Part *p=e->parts;
     int x=e->position[0], y=e->position[1], q=e->question, n=e->n, k=e->nt;
@@ -820,7 +820,7 @@ int parts(const char *texte, size_t taille, Ligne *formule)
     if (e.nb > 2) return effectifs(&e,formule);
     if (e.nb == 2 && e.nt > 0) {
         if (!comparaison_partielle(&e,formule)) return 0;
-        if (!commerce(&e,formule)) return 0;
+        if (!part_commerciale(&e,formule)) return 0;
         if (!lots_partiels(&e,formule)) return 0;
         return mouvements(&e,formule);
     }

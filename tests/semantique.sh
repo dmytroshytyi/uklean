@@ -182,7 +182,7 @@ printf '%s\n' 'У Марка було 6 олівців, а в Інни 2. Мар
 grep -Fxq '#eval (6 + 2 - 3 + 3 : Int)' "$tmp/module"
 # Reprendre un cas par famille dans le binaire natif, y compris sous les assainisseurs.
 printf '%s\n' 'Знайди 3/4 від 60.' | refuser 5 --auto --vesum "$tmp/absent"
-for serie in ages tarifs proportions parts ventes comparaisons achats durees groupes moyennes mesures ecole egalites dimensions divisibilite situations; do
+for serie in ages tarifs proportions parts ventes comparaisons achats durees groupes moyennes mesures ecole egalites dimensions divisibilite situations paraphrases reformuler reseau transferts repartition cadences commerce; do
     ligne=$(sed -n '2p' "tests/$serie.tsv")
     attendu=$(printf '%s' "$ligne" | cut -f1)
     printf '%s\n' "$ligne" | cut -f2 | "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"

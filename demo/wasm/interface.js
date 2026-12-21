@@ -83,8 +83,8 @@ async function initialiserAtelier() {
 
   // Un appel synchrone possède les tampons jusqu’à la copie de son résultat.
   return async (texte, dernier, suggestions) => {
-    // Seule la lecture du texte intégral exige le lexique verbal complet.
-    if (suggestions === 4) await (verbes ??= chargerLexique(api, true));
+    // Les mouvements et les groupes consultent aussi les lemmes verbaux.
+    if ([4, 6, 7].includes(suggestions)) await (verbes ??= chargerLexique(api, true));
     diagnostic = "";
     decodeur = new TextDecoder("utf-8", {fatal: true});
     const donnees = new TextEncoder().encode(texte);

@@ -48,7 +48,8 @@ module.exports = async function(compiler) {
     assert.notEqual(autre, controles);
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
-  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures", "ecole", "egalites", "dimensions", "divisibilite", "situations"]) {
+  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures", "ecole", "egalites", "dimensions", "divisibilite", "situations",
+                        "paraphrases", "reformuler", "reseau", "transferts", "repartition", "cadences", "commerce"]) {
     let succes = 0, refus = 0;
     const lot = [];
     // Charger Std une seule fois par lot et isoler les espaces de noms.

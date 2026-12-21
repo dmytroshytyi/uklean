@@ -180,6 +180,13 @@ printf '%s\n' 'У класі 17 учнів. Їх поділили порівну
 printf '%s\n' 'У Марка було 6 олівців, а в Інни 2. Марко віддав Інні 3 олівці. Скільки олівців тепер у них обох разом?' |
     "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
 grep -Fxq '#eval (6 + 2 - 3 + 3 : Int)' "$tmp/module"
+# Reprendre un cas par famille dans le binaire natif, y compris sous les assainisseurs.
+for serie in ages tarifs proportions; do
+    ligne=$(sed -n '2p' "tests/$serie.tsv")
+    attendu=$(printf '%s' "$ligne" | cut -f1)
+    printf '%s\n' "$ligne" | cut -f2 | "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+    test "$(lean --stdin < "$tmp/module")" = "$attendu"
+done
 printf 'Lecture automatique de la prose vérifiée.\n'
 
 # Le texte original reste une chaîne même s'il ressemble à une commande.

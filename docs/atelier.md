@@ -104,6 +104,27 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Changer la question en gardant les mêmes nombres
+
+Dans « Texte libre », saisir « Було 4 книги. Додали ще 3 книги. Скільки книг
+додали? ». Le verbe de la question désigne l’ajout. Lean affiche `3`. Remplacer
+la dernière phrase par « Скільки книг стало? ». La question porte maintenant
+sur le stock final. Lean évalue `4 + 3` et affiche `7`.
+
+Voici quatre autres exemples à essayer séparément.
+
+| Texte à saisir | Formule | Résultat |
+| --- | --- | ---: |
+| Мені 13 років. Скільки мені буде через 5 років? | `13 + 5` | 18 |
+| Я купив 2 яблука по 7 грн і 5 груш по 6 грн. Скільки заплатив? | `2 * 7 + 5 * 6` | 44 |
+| Телефон коштує 300 гривень. Знижка 30%. Скільки заплачу? | `300 - 300 * 30 / 100` | 210 |
+| З 4 яблук виходить 6 порцій. Скільки порцій вийде з 12 яблук? | `6 * 12 / 4` | 18 |
+
+Les [résultats sur 1 319 problèmes](corpus.md) indiquent les constructions
+qui restent à traiter. Les instructions telles que « Розрахуйте » peuvent
+se terminer par un point. Une instruction reconnue sans calcul déterminé
+laisse le bouton d’exécution désactivé.
+
 ## Suivre plusieurs personnes ou plusieurs objets
 
 Choisir « Macha et Vassyl » et modifier la dernière question.
@@ -198,7 +219,7 @@ générer un nouveau module avant de lire les résultats.
 Dans « L’arithmétique du soir », la première valeur est 100 et la seconde vaut 1.
 Le programme évalue la quantité puis le décompte. L’indice zéro sert d’exemple
 pour cette exécution. Le théorème `resultat` vaut pour tout indice de fenêtre
-admissible. Les sept exemples contiennent une sortie antérieure clairement
+admissible. Les huit exemples contiennent une sortie antérieure clairement
 signalée. Elle est affichée uniquement si l’empreinte du code complet correspond
 à celle d’un module réellement exécuté par Lean 4.37.1 lors de la construction.
 
@@ -248,7 +269,7 @@ Pour publier une nouvelle version après modification des règles ou du code C,
 lancer `make atelier-web`. Cette cible télécharge WASI SDK 35.0 pour Linux
 x86_64 dans le dossier de construction si nécessaire, vérifie l’archive,
 contrôle les analyses dans VESUM, puis compile le module WebAssembly. Elle
-compare les sources produites pour les sept exemples au résultat natif,
+compare les sources produites pour les huit exemples au résultat natif,
 réexécute les évaluations et met à jour [Atelier.html](../demo/Atelier.html).
 
 Le module embarque les contraintes du projet et deux index extraits de VESUM.

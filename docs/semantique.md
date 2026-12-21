@@ -154,6 +154,35 @@ et des cas à refuser. Il couvre ces constructions précises. Une formulation
 inédite peut encore conduire à un refus ou à une interprétation incorrecte.
 Le résultat de Lean porte sur la formule extraite.
 
+## Identifier la grandeur demandée
+
+Les [exemples de l’atelier](atelier.md#changer-la-question-en-gardant-les-mêmes-nombres)
+illustrent le choix du calcul. Les règles spécialisées interviennent avant
+la lecture générale des stocks. Chaque règle peut indiquer trois issues.
+
+1. La famille est inconnue. Essayer la règle suivante.
+2. La famille est reconnue et les données suffisent. Produire une expression.
+3. Il manque une donnée ou deux lectures se contredisent. Arrêter cette analyse.
+
+| Source | Données reliées | Contrôle |
+| --- | --- | --- |
+| [Âges](../src/ages.c) | Personne, âge, date et relations familiales | Ramener les dates à aujourd’hui, suivre les relations puis appliquer la date demandée. |
+| [Achats](../src/tarifs.c) | Produit, quantité, prix et monnaie | Distinguer le prix unitaire, la dépense, la remise et la monnaie rendue. |
+| [Proportions](../src/prose.c) | Deux unités et une cadence explicite | Pour `a` objets en `b` minutes, calculer `b * c / a` pour `c` objets. Exiger une division exacte. |
+| [Lots et actions](../src/prose.c) | Contenant, contenu, état et mouvement | Lier les lots par le nom du contenant. Comparer les lemmes des verbes pour retrouver le mouvement demandé. |
+
+Les âges utilisent des années entières et au plus six personnes. Le contrôle
+du genre des pronoms reste partiel pour les prénoms inconnus. Le panier admet
+huit types d’articles au plus et une seule monnaie. Une remise globale peut
+porter sur un seul type d’article. Les traductions automatiques sont dérivées
+de la formule retenue. Elles en contrôlent la cohérence, sans établir que le
+sens de la phrase initiale est unique.
+
+Le [diagnostic sur corpus](corpus.md) mesure les réponses, les erreurs et
+les refus. Les [tests d’âge](../tests/ages.tsv), de [prix](../tests/tarifs.tsv)
+et de [proportions](../tests/proportions.tsv) utilisent des exemples créés
+pour le projet.
+
 ## Ajouter une règle de comptage par lots
 
 Le fichier UTF-8 utilise des tabulations entre les champs. Placer le vocabulaire avant les phrases. Les lignes vides et les commentaires qui commencent par `#` sont admis dans ce fichier. Terminer chaque ligne par un saut de ligne.

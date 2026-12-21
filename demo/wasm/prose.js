@@ -34,7 +34,7 @@ module.exports = async function(compiler) {
     assert.notEqual(autre, controles);
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
-  for (const corpus of ["prose", "geometrie"]) {
+  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions"]) {
     let succes = 0, refus = 0;
     for (const ligne of fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n")) {
       if (ligne.startsWith("#")) continue;

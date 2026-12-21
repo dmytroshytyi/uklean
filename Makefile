@@ -117,3 +117,9 @@ test-atelier: dictionnaire build/uklean build/atelier
 	python3 scripts/atelier.py
 	node demo/wasm/test.js --page
 	python3 tests/atelier.py
+
+# Diagnostic facultatif sur la page publiée. Voir docs/corpus.md.
+.PHONY: test-corpus
+test-corpus:
+	python3 scripts/gsm8k.py
+	python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/resultats.jsonl

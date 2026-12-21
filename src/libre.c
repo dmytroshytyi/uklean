@@ -183,7 +183,7 @@ static int compiler(FILE *sortie, const char *texte, size_t taille, bool compter
     if (!compter) {
         code = discours(sortie, texte, taille);
         if (code) return code;
-        fputs("\n#eval do\n  if Discours.statut != Discours.statutPropose then\n    throw (IO.userError \"Désaccord sur la déduction.\")\n  IO.println Discours.statut\n", sortie);
+        fputs("\n#eval do\n  if !Discours.sature || Discours.statut != Discours.statutPropose then\n    throw (IO.userError \"Désaccord sur la déduction.\")\n  IO.println Discours.statut\n", sortie);
     }
     return ferror(sortie) ? 5 : 0;
 }

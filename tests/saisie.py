@@ -106,6 +106,10 @@ with sync_playwright() as moteur:
     regles = Path("exemples/recits/discours.txt").read_text().splitlines()[1]
     saisir(regles, "affirmé")
     saisir(regles.split(". ", 1)[1], "ouvert")
+    inference = Path("exemples/recits/inference.txt").read_text().splitlines()[1]
+    saisir(inference, "affirmé / ouvert")
+    assert "Підстави · 1, 2, 3, 4, 5, 6" in page.inner_text("#modele")
+    saisir(inference.replace("Олег читає.", "Марія читає."), "ouvert / ouvert")
     saisir("Розрахуйте загальну суму витрат за рік.", "description")
     for precision in ("", " багатоповерхівки"):
         saut = f"Кіт стрибнув з даху{precision} на підлогу. "

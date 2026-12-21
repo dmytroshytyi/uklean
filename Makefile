@@ -19,10 +19,13 @@ test: dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)
 $(OUT):
 	mkdir -p $@
 
+build/inference.inc: lean/Inference.lean scripts/inference.py | build
+	python3 -B scripts/inference.py
+
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
-$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/ipv4.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc | $(OUT)
+$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -59,6 +62,7 @@ test-lean: $(OUT)/test-preuve
 	test "$$(cat $(OUT)/ipv4.log)" = 63
 	lean -DwarningAsError=true tests/Coherence.lean
 	lean -DwarningAsError=true tests/Lectures.lean
+	lean -DwarningAsError=true lean/Inference.lean
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
 	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }
 
@@ -79,7 +83,7 @@ FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) build/ipv4.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

@@ -8,8 +8,8 @@ Le mode `semantique` traite les questions arithmétiques, les problèmes en plus
 ## Interroger le texte avec ses propres règles
 
 Le lecteur de discours reconnaît les déclarations, les questions et les règles
-ukrainiennes de la forme « Якщо A, то B ». Chaque règle relie une condition
-à une conséquence. Les deux peuvent contenir une négation.
+ukrainiennes de la forme « Якщо A, то B ». Une règle peut relier plusieurs conditions
+à une conséquence. Chaque proposition peut contenir une négation.
 
 ```text
 Якщо Олена читає, то Петро спить.
@@ -36,18 +36,45 @@ successives d’un même lemme, la forme de dictionnaire du mot. Lean vérifie a
 `grapheOrdonne` que chaque lien avance vers un sommet existant. Ce graphe est
 donc sans cycle. Un lien lexical seul ne justifie aucune déduction.
 
+### Un même sujet dans plusieurs conditions
+
+```text
+Олег — учень. Усі учні навчаються.
+Якщо хтось навчається і він читає, то він працює.
+Олег читає. Чи працює Олег? Чи працює Марія?
+```
+
+La première phrase classe Oleh parmi les élèves. La seconde associe
+à chaque élève l’activité d’étudier. Le sujet de « хтось » et celui de
+« він » désignent la même variable dans cette règle. Oleh remplit les
+deux conditions. Rien ne permet de conclure pour Maria. Remplacer
+« Олег читає. » par « Марія читає. » ne suffit pour aucun des deux.
+
+Le lecteur spécialise les règles pour les sujets cités. Il conserve les
+conditions dans un tableau, la conclusion et les numéros des propositions.
+La page présente un premier ensemble de justifications pour chaque réponse.
+Un conflit montre les deux justifications. La présence d’un sujet dans
+une question ne le classe dans aucune catégorie.
+
+Une expression inconnue peut servir de symbole littéral. Par exemple,
+« Флакса мерумить. » satisfait la condition « Якщо флакса мерумить ».
+Cette lecture demande les mêmes mots dans le même ordre après normalisation.
+Elle ne confère pas de sens externe à ces mots. La page la signale.
+
 ### Ce que Lean vérifie
 
-`initiaux` contient les faits explicitement déclarés. `regles` contient les
-conditions et leurs conséquences. À chaque passage, une règle ajoute au plus
-un fait distinct, uniquement si sa condition est établie avec la bonne
-négation. Le nombre de passages est borné par le nombre de règles. Un cycle de
-règles sans fait initial ne produit rien.
+Le [moteur](../lean/Inference.lean) reçoit les faits signés et les
+règles instanciées. Les identifiants figurent dans le dictionnaire du code
+généré. Le C calcule un aperçu. Lean indexe les règles par prémisse et
+propage les faits nouveaux. Il vérifie que tous les faits initiaux sont
+présents et que toute règle applicable a produit sa conclusion.
 
-Le théorème `deductionsValides` prouve que les conclusions suivent des
-hypothèses retenues. La vérité de ces hypothèses dans le monde reste à
-établir. Le programme C propose un statut pour l’aperçu. Lean recalcule
-`Discours.statut` et signale tout désaccord lors de l’exécution.
+Le théorème `deductionsValides` établit la validité des conclusions sous
+les hypothèses fournies. `clotureExacte` montre, sous le contrôle de
+saturation, que les faits calculés sont exactement ceux de la plus petite
+clôture par ces règles. Cette propriété concerne le modèle construit.
+La fidélité de la lecture du texte doit faire l’objet de tests distincts.
+Le module échoue si le calcul de Lean diffère de l’aperçu en C.
 
 | Statut | Lecture |
 | --- | --- |
@@ -57,10 +84,16 @@ hypothèses retenues. La vérité de ces hypothèses dans le monde reste à
 | `ouvert` | Les informations manquent ou la question est ambiguë. |
 | `description` | Le texte ne pose aucune question. |
 
-Une règle occupe deux propositions. Chaque proposition doit avoir au plus
-16 mots et une lecture unique pour participer au calcul. Les questions reçoivent
-chacune une réponse, dans l’ordre du texte. Au-delà de 64 propositions,
-le statut global reste `ouvert`. Le texte original reste intact.
+Les questions reçoivent chacune une réponse, dans l’ordre du texte.
+La lecture est bornée à 128 propositions et 48 mots par groupe lu.
+Une règle accepte au plus 16 prémisses et une variable de sujet.
+Le calcul se limite à 2 048 atomes et 2 048 règles instanciées.
+Une saturation des capacités suspend la conclusion. Le texte reste intact.
+
+```sh
+build/uklean semantique --auto < exemples/recits/inference.txt > build/Inference.lean
+lean build/Inference.lean
+```
 
 ### Reproduire les deux lectures
 

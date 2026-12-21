@@ -21,6 +21,7 @@ typedef struct {
     Lexique lexique;
     bool trace;
     Temoin temoin;
+    bool sonder;
     FILE *sortie;
 } Travail;
 
@@ -85,7 +86,9 @@ static int emission(void *ptr, size_t voie)
 {
     (void)voie;
     Travail *t = ptr;
-    return produire(t->sortie, t->regles, t->temoin);
+    int code = produire(t->sortie, t->regles, t->temoin);
+    if (!code && t->sonder) code = sonder(t->sortie, &t->regles[UK]);
+    return code;
 }
 
 static int projection(void *ptr, size_t voie)
@@ -245,6 +248,7 @@ static void usage(FILE *flux)
           "  uklean politique lean|traduire < regle.txt\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
+          "  uklean --sonder [--trace] [--vesum fichier] < triplet.txt\n"
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
           "  --cahier autorise les lectures annotées pour les énoncés identiques.\n"
@@ -290,6 +294,8 @@ int main(int argc, char **argv)
             trace = true;
         else if (!mode_graphe && !strcmp(argv[i], "--vesum") && !t.chemin && i + 1 < argc)
             t.chemin = argv[++i];
+        else if (argv[1][0] == '-' && !t.sonder && !strcmp(argv[i], "--sonder"))
+            t.sonder = true;
         else if (recit && !strcmp(argv[i], "--regles") && !regles && i + 1 < argc)
             regles = argv[++i];
         else if (recit && !strcmp(argv[i], "--auto") && !auto_traduire)

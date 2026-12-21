@@ -146,6 +146,23 @@ build/uklean --vesum build/dict_corp_vis.txt < exemples/egalite.txt > build/Egal
 make test-vesum
 ~~~
 
+## Mesurer le rôle de chaque hypothèse
+
+~~~sh
+build/uklean --sonder < exemples/transitivite.txt > build/Sondes.lean
+~~~
+
+Le compilateur retire une hypothèse à la fois. Dans la règle de transitivité,
+retirer `x < y` laisse `y < z`. Avec `x = 1`, `y = 0` et `z = 1`, cette
+hypothèse reste vraie et la conclusion `x < z` est fausse. Lean vérifie
+ce témoin dans `indispensable_1`.
+
+Si la recherche bornée ne trouve aucun témoin, Lean doit démontrer la
+conclusion à partir des hypothèses restantes pour tous les entiers naturels.
+La preuve porte alors le nom `redondante_1` pour la première hypothèse.
+Si la preuve échoue, la commande ne publie rien. Sans hypothèse, le
+module conserve le contrôle de la négation de la conclusion.
+
 ## Examiner un cycle lexical
 
 ~~~sh

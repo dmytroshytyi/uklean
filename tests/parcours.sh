@@ -25,6 +25,14 @@ echo "Cinq triplets et trente définitions vérifiés."
 "$programme" --vesum build/dict_corp_vis.txt < exemples/borne.txt > "$tmp/explicite"
 cmp "$tmp/explicite" "$tmp/borne.lean"
 
+# La suppression de chaque prémisse de la transitivité admet un contre-exemple.
+"$programme" --sonder < exemples/transitivite.txt > "$tmp/sondes.lean"
+grep -q 'sans_1 1 0 1 ∧ ¬ hypothesesUK 1 0 1 ∧ ¬ conclusionUK 1 0 1' "$tmp/sondes.lean"
+grep -q 'sans_2 0 1 0 ∧ ¬ hypothesesUK 0 1 0 ∧ ¬ conclusionUK 0 1 0' "$tmp/sondes.lean"
+sed 's/sans_2 0 1 0/sans_2 0 0 0/' "$tmp/sondes.lean" > "$tmp/Fausse.lean"
+if lean "$tmp/Fausse.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -q 'error:' "$tmp/log"
+
 # Un datif en tête ne doit pas échanger le sujet et le complément.
 sed '2c\
 Якщо натуральному числу y дорівнює натуральне число x, то натуральне число x не більше від натурального числа y.' exemples/egalite.txt > "$tmp/datif"

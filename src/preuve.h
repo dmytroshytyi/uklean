@@ -5,6 +5,7 @@
 #include "logique.h"
 
 int produire(FILE *f, const Regle r[LANGUES], Temoin t);
+int sonder(FILE *f, const Regle *r);
 int verifier(FILE *f);
 int publier(FILE *f);
 

@@ -62,3 +62,31 @@ exige une valeur identifiable. Pour un achat à prix fixe, deux inégalités
 prouvent que la somme suffit pour la quantité annoncée et qu'une unité
 supplémentaire dépasserait le budget. Les [tests de lots](../tests/groupes.tsv)
 incluent des montants insuffisants et des coupures de valeur inconnue.
+
+## Vérifier que la réponse suit les données
+
+```sh
+node tests/wasm/test.js --page --parametres
+```
+
+Le [test](../tests/wasm/parametres.js) exerce deux propriétés distinctes.
+
+1. Pour les 31 nouveaux calculs, il change une quantité trois fois. Le
+   [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
+   la position de la quantité et le pas. La première lettre correspond au
+   premier nombre. Pour un nombre écrit en lettres, le test remplace aussi
+   la constante du témoin par le paramètre correspondant. Le lecteur reçoit
+   uniquement la question. Un second appel compile la formule du cahier.
+   Lean prouve que les deux réponses sont égales pour les 31 originaux et
+   les 93 variantes. On exige quatre réponses distinctes par énoncé.
+2. Un générateur indépendant compose des récits de deux à quatre boîtes.
+   Chaque nouvelle boîte peut peser sept kilogrammes de plus, sept de moins
+   ou deux fois autant que n'importe quelle boîte précédente. Cela donne
+   3 récits pour deux boîtes, 18 pour trois et 162 pour quatre. Lean
+   contrôle les 183 totaux. En remplaçant le dernier lien par une référence
+   à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
+
+Ces tests mesurent la variation des paramètres et le choix d'un antécédent
+dans une grammaire bornée. Les 93 variantes conservent les formulations
+d'un jeu déjà étudié. Elles ne constituent pas une mesure sur un corpus
+indépendant.

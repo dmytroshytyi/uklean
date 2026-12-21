@@ -14,6 +14,7 @@ const compiler = runInNewContext(moteur + "\ncompilerRecit", {
 });
 
 async function tester() {
+  if (process.argv.includes("--parametres")) return require("./parametres.js")(compiler);
   await require("./texte.js")(compiler);
   await require("../analyse.js")(compiler);
   await require("./registre.js")(compiler);

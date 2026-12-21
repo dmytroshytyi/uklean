@@ -82,7 +82,7 @@ servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 | Autre nombre | 43 | 0 | 0 | 1 | 2 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
 | Refus de calcul | 829 | 1 296 | 1 236 | 894 | 697 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 56 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 55 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et

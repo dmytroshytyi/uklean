@@ -209,6 +209,7 @@ atelier-web: dictionnaire build/uklean
 test-atelier: dictionnaire build/uklean build/atelier
 	python3 scripts/atelier.py
 	node tests/wasm/test.js --page
+	node tests/wasm/test.js --page --parametres
 	python3 tests/atelier.py
 
 # Diagnostic facultatif sur la page publiée. Voir docs/corpus.md.

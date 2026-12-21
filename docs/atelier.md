@@ -22,11 +22,19 @@ après une courte pause. Le bouton « Produire le code Lean 4 » lance aussi
 la lecture. Revenir au texte libre après un exemple restaure le brouillon
 tant que la page reste ouverte.
 
-L’atelier essaie d’abord de résoudre la question. Pour un passage descriptif,
-la lecture du texte intégral conserve les mots, les espaces et la ponctuation.
-Le bouton « Mots et lemmes seuls » sélectionne directement cette lecture, même si
-un calcul a été refusé. Il fonctionne sans traduction. Le résultat est alors
-le nombre de mots. Il ne répond à aucune question arithmétique.
+Dans le champ libre, les phrases déclaratives alimentent un graphe. Le statut
+`description` indique l’absence de question. Ajoutez « Чи спить кіт? » pour
+tester la première déclaration. L’aperçu indique « Oui, selon le texte ».
+L’exécution dans Lean doit afficher `affirmé`. Chaque question supplémentaire
+reçoit son propre statut.
+
+Les liens `#discours` et `#trajet` préremplissent ce même champ. Le premier
+enchaîne deux conditions saisies en ukrainien. Le second suit un groupe
+d’un lieu à un autre. Le [guide sémantique](semantique.md) décrit les
+hypothèses et les limites de ces lectures.
+
+Le bouton « Mots et lemmes seuls » demande explicitement le décompte des
+mots, même si un calcul a été refusé. Voici les lectures pour ce bouton.
 
 | Entrée | Lecture possible dans Lean |
 | --- | --- |

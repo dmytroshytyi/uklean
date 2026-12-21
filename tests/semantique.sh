@@ -223,3 +223,14 @@ test "$(lean --stdin < "$tmp/module")" = "$(printf '13\n14')"
 "$programme" semantique --auto < exemples/recits/contraintes.txt > "$tmp/module" 2> "$tmp/log"
 grep -q 'theorem nonUnicite' "$tmp/module"
 test "$(lean --stdin < "$tmp/module")" = "$(printf '0\n1')"
+
+# La lecture automatique conserve la portée et vérifie les règles du texte.
+"$programme" semantique --auto < exemples/recits/trajet.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem conservation' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = "$(printf '0\n1\n1')"
+"$programme" semantique --auto < exemples/recits/discours.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem deductionsValides' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = "affirmé"
+sed 's/Марія читає книжку. //' exemples/recits/discours.txt |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+test "$(lean --stdin < "$tmp/module")" = "ouvert"

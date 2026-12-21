@@ -98,7 +98,7 @@ static void litteral(FILE *f, const unsigned char *texte, size_t taille,
     fputc('"', f);
 }
 
-int produire_texte(FILE *sortie, const char *texte, size_t taille)
+int produire_texte(FILE *sortie, const char *texte, size_t taille, bool compter)
 {
     if (!sortie || !texte || !taille || taille > OCTETS_MAX)
         return 2;
@@ -172,6 +172,10 @@ int produire_texte(FILE *sortie, const char *texte, size_t taille)
           "theorem restitution : String.ofList (reunir segments) = original := by\n"
           "  unfold segments\n"
           "  rw [intact, String.ofList_toList]\n\n", sortie);
+    if (!compter) {
+        fputs("end Texte\n", sortie);
+        return ferror(sortie) ? 5 : 0;
+    }
     fprintf(sortie, "def nombreMots : Nat := %u\n\n", mots);
     fputs("-- Compter à nouveau les mots et contrôler la valeur annoncée.\n"
           "#eval do\n"

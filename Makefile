@@ -162,3 +162,7 @@ test-kmit:
 test-variantes: | $(OUT)
 	python3 -B tests/variantes.py
 	python3 -B scripts/evaluer.py --strict build/variantes.jsonl build/variantes-lean.jsonl
+
+.PHONY: test-discours
+test-discours:
+	python3 -B tests/couverture.py

@@ -97,13 +97,43 @@ static int notation(const char *texte, size_t taille, Ligne *f)
     return 0;
 }
 
+/* Une question en « чи » porte sur la validité d'une proposition.
+   Lire le premier mot de chaque phrase avant d'essayer un inventaire.
+   Les expressions et les grandeurs sont déjà traitées en amont. */
+static int polarite(const char *texte, size_t taille, Ligne *f)
+{
+    /* Une notation numérique ou un identifiant mixte doit rester
+       accessible aux lecteurs des mesures et des protocoles. */
+    for (size_t i=0;i<taille;++i)
+        if (texte[i]>='0' && texte[i]<='9') return 2;
+    unsigned prefixe=0;
+    mbstate_t etat={0};
+    for (size_t i=0;i<taille;) {
+        wchar_t c;
+        size_t lu=mbrtowc(&c,texte+i,taille-i,&etat);
+        if (!lu || lu>taille-i) return 2;
+        i+=lu;
+        if (wcschr(L".!?？;\n",c)) { prefixe=0; continue; }
+        if (iswspace((wint_t)c)) {
+            if (!prefixe) continue;
+            if (prefixe==2) {
+                strcpy(f->texte,"?discours");
+                return 0;
+            }
+        }
+        if (prefixe<2 && towlower((wint_t)c)==(wint_t)L"чи"[prefixe]) ++prefixe;
+        else prefixe=3;
+    }
+    return 2;
+}
+
 int ecole(const char *texte, size_t taille, Ligne *f)
 {
     if (!texte || !f || !taille || taille>=LIGNE || memchr(texte,0,taille) ||
         memchr(texte,'#',taille)) return 2;
     static int (*const lire[])(const char *,size_t,Ligne *) = {
         proposer_loi, intention_protocole, definitions, conversions, poids,
-        notation, egalites, implicite, mouvements_explicites, divisibilite, dimensions, situations, synthetiser
+        notation, egalites, implicite, mouvements_explicites, divisibilite, dimensions, situations, synthetiser, polarite
     };
     for (size_t i = 0; i < sizeof lire / sizeof *lire; ++i) {
         Ligne candidat = {0};

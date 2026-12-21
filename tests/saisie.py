@@ -70,7 +70,8 @@ with sync_playwright() as moteur:
     page.wait_for_function("document.querySelector('#compiler').disabled === false")
     assert not page.text_content("#code") and page.is_disabled("#lancer")
     original = "Кіт спить. Я читаю книжку."
-    saisir(original, 5)
+    saisir(original, "description")
+    assert "namespace Discours" in page.text_content("#code")
     assert page.locator("#relations tr").count() == 2
     assert "читати" in page.text_content("#lemmes")
     page.tap("#voir")
@@ -94,9 +95,24 @@ with sync_playwright() as moteur:
     page.select_option("#exemple", "libre")
     assert page.input_value("#uk") == original
     saisir(panier, 15, False)
-    saisir("Будь який текст", 3)
-    saisir("День 2026-12-21.", 1)
-    saisir("Привіт, світе!", 2)
+    saisir("Будь який текст", "description")
+    saisir("День 2026-12-21.", "description")
+    saisir("Привіт, світе!", "description")
+    saisir("Олена читає книжку. Чи читає Олена книжку?", "affirmé")
+    saisir("Марія не спить. Чи спить Марія?", "nié")
+    saisir("Скільки зірок на небі?", "ouvert")
+    saisir("Птах летить. Чи летить птах? Чи не летить птах? Чи спить кіт?", "affirmé / nié / ouvert")
+    assert "Відповідь не визначено" in page.inner_text("#modele")
+    regles = Path("exemples/recits/discours.txt").read_text().splitlines()[1]
+    saisir(regles, "affirmé")
+    saisir(regles.split(". ", 1)[1], "ouvert")
+    saisir("Розрахуйте загальну суму витрат за рік.", "description")
+    for precision in ("", " багатоповерхівки"):
+        saut = f"Кіт стрибнув з даху{precision} на підлогу. "
+        saisir(saut + "Скільки котів залишилось?", "0\n1\n1", False)
+        assert "з даху" + precision in page.text_content("#modele")
+        saisir(saut + "Скільки котів залишилося на даху?", 0, False)
+        saisir(saut + "Скільки котів вижило?", "ouvert")
     saisir("Скільки буде 1 + 1 .", 2, False)
     saisir("У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?", 8, False)
     saisir("У мене є 4 яблука і ще 6. Скільки яблук?", 10, False)
@@ -125,8 +141,7 @@ with sync_playwright() as moteur:
     saisir("Вирази у хвилинах 4 години й 6 хвилин.", 246, False)
     page.check("#auto")
     # Une erreur doit invalider le module précédent, même pendant la frappe.
-    for texte in ("Розв'яжи рівняння: 0x = 0", "Виразіть 12 грамів у хвилинах.", "1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?",
-                  "Розрахуйте загальну суму витрат за рік.", "Товар коштує 10 грн і 3 долари. Скільки заплатити?"):
+    for texte in ("Розв'яжи рівняння: 0x = 0", "Виразіть 12 грамів у хвилинах.", "1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Товар коштує 10 грн і 3 долари. Скільки заплатити?"):
         page.fill("#uk", texte)
         page.tap("#compiler")
         page.locator("#compiler:enabled").wait_for()
@@ -204,7 +219,8 @@ with sync_playwright() as moteur:
     page.locator("#lancer:enabled").wait_for()
     assert page.input_value("#uk") == original
     assert page.is_visible("#compiler")
-    assert "nombreMots : Nat := 5" in page.text_content("#code")
+    assert "namespace Discours" in page.text_content("#code")
+    assert "nombreMots" not in page.text_content("#code")
     assert not requetes and not erreurs, (requetes, erreurs)
     navigateur.close()
     print("Saisie mobile et exécution des modules vérifiées sans envoi externe.")

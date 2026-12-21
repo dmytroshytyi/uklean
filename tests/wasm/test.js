@@ -15,11 +15,11 @@ const compiler = runInNewContext(moteur + "\ncompilerRecit", {
 
 async function tester() {
   await require("./texte.js")(compiler);
-  await require("../../tests/analyse.js")(compiler);
+  await require("../analyse.js")(compiler);
   await require("./inventaire.js")(compiler);
   await require("./prose.js")(compiler);
   await require("./modeles.js")(compiler);
-  await require("../../tests/variantes_automates.js")(compiler);
+  await require("../variantes_automates.js")(compiler);
   await require("./synthese.js")(compiler);
   for (const nom of ["poeme", "livres", "lots", "calcul", "pommes", "partage"]) {
     const input = lire("exemples/recits/" + nom + ".txt");

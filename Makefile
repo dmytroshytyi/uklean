@@ -114,11 +114,17 @@ integration: dictionnaire $(OUT)/uklean
 	LC_ALL=C sh tests/semantique.sh $(OUT)/uklean
 	LC_ALL=C sh tests/recours.sh $(OUT)/uklean
 
-verification: test test-lean integration test-vesum demonstration test-politique
+verification: test test-lean integration test-vesum demonstration test-poeme test-politique
 
-.PHONY: demonstration
-demonstration: dictionnaire $(OUT)/uklean
-	sh scripts/demonstration.sh $(OUT)/uklean
+.PHONY: demonstration test-poeme
+demonstration:
+	python3 -B scripts/atelier.py
+	mkdir -p build/demo
+	cp demo/Atelier.html build/demo/Atelier.html
+	cmp demo/Atelier.html build/demo/Atelier.html
+
+test-poeme: dictionnaire $(OUT)/uklean
+	sh tests/poeme/verifier.sh $(OUT)/uklean
 
 .PHONY: dictionnaire
 dictionnaire:
@@ -147,13 +153,13 @@ atelier: dictionnaire build/uklean build/atelier
 
 atelier-web: dictionnaire build/uklean
 	sh demo/wasm/construire.sh
-	node demo/wasm/test.js
+	node tests/wasm/test.js
 	python3 scripts/atelier.py --ecrire
 
 .PHONY: test-atelier
 test-atelier: dictionnaire build/uklean build/atelier
 	python3 scripts/atelier.py
-	node demo/wasm/test.js --page
+	node tests/wasm/test.js --page
 	python3 tests/atelier.py
 
 # Diagnostic facultatif sur la page publiée. Voir docs/corpus.md.

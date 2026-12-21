@@ -2,6 +2,7 @@
 """Intégrer uniquement le moteur et contrôler la page autonome."""
 from pathlib import Path
 import hashlib
+import re
 import sys
 
 page = Path("demo/Atelier.html")
@@ -24,6 +25,9 @@ for cle in ("exercicesGzip", "const journaux", "const exemples", "const formules
             "proposerCahier", "location.hash", 'id="exemple"', '<pre lang="uk">'):
     if cle in avant + apres:
         raise SystemExit(f"Donnée préremplie dans l’atelier, marqueur {cle}.")
+# Contrôler la saisie effective même si les noms des données changent.
+if not re.search(r'<textarea\b[^>]*\bid="uk"[^>]*>\s*</textarea>', avant):
+    raise SystemExit("Le champ ukrainien doit être présent et vide.")
 resultat = avant + balise + moteur + "</script>" + apres
 if resultat != html:
     page.write_text(resultat, encoding="utf-8")

@@ -47,3 +47,18 @@ Lean vérifie que les deux produits croisés sont égaux et que les parts
 restituent la donnée initiale. Les [tests](../tests/repartition.tsv)
 inversent les noms sans changer les coefficients. La réponse doit changer
 quand la question porte toujours sur le même objet.
+
+## Convertir les lots avant de compter
+
+Le [lecteur de lots](../src/registre_lots.c) sépare les pièces de monnaie
+des objets vendus par douzaines. Il convertit chaque lot avant de calculer
+le solde. Une douzaine et demie contient 18 objets. Deux douzaines de
+verres et trois douzaines d'assiettes ne permettent pas de perdre 25 verres.
+Le registre vérifie un solde par type d'objet à chaque retrait.
+
+Pour les pièces américaines, le cent sert d'unité commune. Un nickel vaut
+cinq cents, un dime dix cents et un quarter vingt-cinq cents. Le lecteur
+exige une valeur identifiable. Pour un achat à prix fixe, deux inégalités
+prouvent que la somme suffit pour la quantité annoncée et qu'une unité
+supplémentaire dépasserait le budget. Les [tests de lots](../tests/groupes.tsv)
+incluent des montants insuffisants et des coupures de valeur inconnue.

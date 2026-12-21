@@ -17,13 +17,18 @@ if (Rapport entre deux groupes ?) then (oui)
   :Contrôler les produits croisés;
   :Appliquer la variation demandée;
 else (non)
-:Relier chaque comparaison à sa base;
-if (Total donné ?) then (oui)
-  :Calculer le complément;
-  :Vérifier la somme des parties;
-else (non)
-  :Additionner les valeurs demandées;
-endif
+  if (Unité de lot ?) then (oui)
+    :Convertir les lots;
+    :Mettre à jour chaque solde;
+  else (non)
+    :Relier chaque comparaison à sa base;
+    if (Total donné ?) then (oui)
+      :Calculer le complément;
+      :Vérifier la somme des parties;
+    else (non)
+      :Additionner les valeurs demandées;
+    endif
+  endif
 endif
 if (Toutes les contraintes sont satisfaites ?) then (oui)
   :Émettre le graphe arithmétique;

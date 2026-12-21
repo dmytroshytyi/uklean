@@ -21,29 +21,17 @@ def modules():
         navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = navigateur.new_page()
         page.route(re.compile("^https?://"), lambda route: route.abort())
-        page.goto(Path("demo/Atelier.html").resolve().as_uri() + "#cahier/1")
-        page.locator("#lancer:enabled").wait_for()
+        page.goto(Path("demo/Atelier.html").resolve().as_uri())
+        # Ce banc fournit explicitement la formule. La page publique reste vide.
+        entrees = [[l[1], l[2], "" if l[5] == "-" else "\n" + l[5]] for l in charger()]
         codes = []
-        for debut in range(1, 1320, 40):
-            codes.extend(page.evaluate("""async debut => {
-              const lot = [];
-              for (let i=debut; i<debut+40 && i<=1319; ++i) {
-                await ouvrirExercice(i);
-                if (el("lancer").disabled || !source) throw Error(i+" "+el("etat").textContent);
-                lot.push([el("uk").value, el("equation").value, source]);
-              }
-              return lot;
-            }""", debut))
-        # Une question collée doit proposer son propre exercice sans le sélectionner.
-        page.select_option("#exemple", "libre")
-        page.evaluate("""async questions => {
-          for (const [i, texte] of questions.entries()) {
-            el("uk").value = texte;
-            await proposerCahier();
-            if (correspondance !== i+1 || el("feuilleter").hidden || exercice)
-              throw Error("Renvoi incorrect pour la question " + (i+1));
-          }
-        }""", [texte for texte, _, _ in codes])
+        for debut in range(0, len(entrees), 40):
+            codes.extend(page.evaluate(r"""async lot => {
+              const modules = [];
+              for (const [texte, formule, ajout] of lot)
+                modules.push([texte, formule, await compilerRecit(formule+"\n"+texte+ajout,false,5)]);
+              return modules;
+            }""", entrees[debut:debut+40]))
         navigateur.close()
     return codes
 
@@ -72,7 +60,7 @@ def executer():
     for ligne, (texte, formule, code) in zip(charger(), modules(), strict=True):
         i = int(ligne[0])
         if [texte, formule] != ligne[1:3]:
-            raise ValueError(f"Exercice affiché différent de la source à la ligne {i}.")
+            raise ValueError(f"Exercice compilé différent de la source à la ligne {i}.")
         (DOSSIER / f"Exercice{i}.lean").write_text(code, encoding="utf-8")
         liste.append((i, code))
     lots = [liste[i:i+32] for i in range(0, len(liste), 32)]

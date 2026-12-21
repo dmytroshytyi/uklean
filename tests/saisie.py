@@ -14,8 +14,8 @@ with sync_playwright() as moteur:
     erreurs, requetes = [], []
     page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
     page.on("request", lambda r: requetes.append(r.url) if r.url.startswith("http") else None)
-    page.goto(Path("demo/Atelier.html").resolve().as_uri() + "#libre")
-    assert page.input_value("#exemple") == "libre"
+    page.goto(Path("demo/Atelier.html").resolve().as_uri() + "#calculatrice")
+    assert not page.locator("#exemple, #avecCahier, #archive, #exercices").count()
     assert not page.input_value("#uk")
 
     def saisir(texte, attendu, analyse=True):
@@ -40,18 +40,15 @@ with sync_playwright() as moteur:
     saisir("Двадцять три каченяти крякнули загалом 2 рази. Скільки звуків було?", 2, False)
     modele = "побудувати математичну модель інтернет протоколу версії чотири"
     saisir(modele, 63, False)
-    assert page.input_value("#exemple") == "libre"
     assert "theorem un_saut" in page.text_content("#code")
     assert page.inner_text("#modele") == "TTL 64 → 63"
     saisir("Змоделюй IPv4 з MTU 68.", 2, False)
     assert "Фрагменти 2" in page.inner_text("#modele")
     saisir(Path("exemples/recits/automate.txt").read_text().splitlines()[1], 2, False)
-    assert page.input_value("#exemple") == "libre"
     assert "бриз" in page.inner_text("#formule").lower()
     paquet = Path("exemples/recits/paquet.txt").read_text().splitlines()[1]
     for demande, reponse in [("dependances", 24), ("conversions", 140), ("points", 34)]:
         saisir(Path(f"exemples/recits/{demande}.txt").read_text().splitlines()[1], reponse, False)
-        assert page.input_value("#exemple") == "libre"
     for nom, resultat in (("groupes", 3), ("support", 2), ("volume", 1)):
         saisir(Path(f"exemples/recits/{nom}.txt").read_text().splitlines()[1], resultat, False)
         assert "namespace Scene" in page.text_content("#code")
@@ -69,7 +66,6 @@ with sync_playwright() as moteur:
     saisir(Path("exemples/recits/ambiguite.txt").read_text().splitlines()[1], "13\n14", False)
     assert "прогнози" in page.inner_text("#formule")
     saisir(paquet, 8, False)
-    assert page.input_value("#exemple") == "libre"
     assert "some 8" in page.text_content("#code")
     saisir(paquet.replace("=9", "=1"), 0, False)
     assert "відкинуто" in page.inner_text("#formule")
@@ -92,19 +88,14 @@ with sync_playwright() as moteur:
         page.tap(f"[data-lang={langue}]")
         assert page.input_value("#uk") == original
     for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64"), ("reseau", "19"), ("repetitions", "46")):
-        page.select_option("#exemple", nom)
-        page.locator("#lancer:enabled").wait_for()
-        page.locator("#archive:visible").wait_for()
-        assert page.inner_text("#mesures").strip() == resultat
+        saisir("\n".join(Path(f"exemples/recits/{nom}.txt").read_text().splitlines()[1:]), resultat, False)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if nom == "algebre":
             assert "theorem substitution" in page.text_content("#code")
             assert "x = " in page.inner_text("#modele")
             assert "undefined" not in page.inner_text("#modele")
-    page.select_option("#exemple", "poeme")
-    page.locator("#lancer:enabled").wait_for()
-    page.select_option("#exemple", "libre")
-    assert page.input_value("#uk") == original
+    page.tap("#reset")
+    assert not page.input_value("#uk") and not page.text_content("#code")
     saisir(panier, 15, False)
     saisir("Будь який текст", "description")
     saisir("День 2026-12-21.", "description")
@@ -170,14 +161,13 @@ with sync_playwright() as moteur:
     sujets = {l.split("\t")[0]: l.split("\t")[1] for l in
               Path("exemples/cahier.tsv").read_text(encoding="utf-8").splitlines() if not l.startswith("#")}
     saisir(sujets["513"], "480\n960", False)
-    assert page.is_visible("#manque") and "513" in page.inner_text("#origine")
+    assert page.is_visible("#manque") and "513" not in page.inner_text("#origine")
     page.fill("#valeurLibre", "0,4")
     page.tap("#preciser")
     page.locator("#lancer:enabled").wait_for()
     assert "solution = 192 " in page.text_content("#code")
-    saisir(sujets["183"], "false", False)
-    assert page.is_hidden("#manque") and "183" in page.inner_text("#origine")
-    page.uncheck("#avecCahier")
+    page.fill("#uk", sujets["183"])
+    page.tap("#compiler")
     page.locator("#compiler:enabled").wait_for()
     assert page.is_hidden("#origine") and page.is_disabled("#lancer")
     saisir(sujets["513"].replace("60 мл", "70 мл"), "560\n1120", False)
@@ -188,38 +178,6 @@ with sync_playwright() as moteur:
     page.tap("#preciser")
     page.locator("#lancer:enabled").wait_for()
     assert "solution = 5 " in page.text_content("#code")
-    page.check("#avecCahier")
-    page.locator("#lancer:enabled").wait_for()
-    # Une modification des quantités demande un choix explicite de la formule.
-    page.select_option("#exemple", "cahier")
-    page.locator("#lancer:enabled").wait_for()
-    assert "solution = 18 " in page.text_content("#code")
-    variante = page.input_value("#uk").replace("16", "21")
-    page.fill("#uk", variante)
-    page.locator("#lancer:enabled").wait_for()
-    assert "solution = 28 " in page.text_content("#code")
-    page.fill("#equation", "a / (b - b)")
-    page.tap("#compiler")
-    page.locator("#compiler:enabled").wait_for()
-    assert page.is_disabled("#lancer") and not page.text_content("#code")
-    page.fill("#uk", question)
-    page.locator("#lancer:enabled").wait_for()
-    assert page.input_value("#exemple") == "libre"
-    assert "namespace Geometrie" in page.text_content("#code")
-    page.fill("#uk", variante)
-    page.locator("#feuilleter:visible").wait_for()
-    assert page.is_hidden("#cahier")
-    page.tap("#feuilleter")
-    page.locator("#lancer:enabled").wait_for()
-    assert page.input_value("#uk") == variante
-    assert "solution = 28 " in page.text_content("#code")
-    page.fill("#numero", "975")
-    page.locator("#numero").blur()
-    page.locator("#lancer:enabled").wait_for()
-    assert "solution = 5 " in page.text_content("#code")
-    page.fill("#supplement", "10")
-    page.locator("#lancer:enabled").wait_for()
-    assert "solution = 5 / 2 " in page.text_content("#code")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # Interrompre la lecture avant le dictionnaire, puis saisir un texte
     # avant de livrer au navigateur la deuxième partie de la page.

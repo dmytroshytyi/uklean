@@ -56,7 +56,7 @@ LOT = r"""async textes => {
     champ.dispatchEvent(new Event("input"));
     clearTimeout(minuterie);
     await compiler();
-    if (document.getElementById("avecCahier").checked) throw Error("Cahier actif");
+    if (document.getElementById("avecCahier")?.checked) throw Error("Cahier actif");
     const code = document.getElementById("code").textContent;
     const statut = code.match(/^-- Statut proposé (.+)$/m)?.[1];
     if (!code) reponses.push("refus");
@@ -76,7 +76,7 @@ LOT = r"""async textes => {
 def interroger(html, textes):
     # Retirer physiquement le cahier de la copie en mémoire avant le chargement.
     contenu, n = re.subn(r'const exercicesGzip="[^"]*";', 'const exercicesGzip="";', html.decode())
-    if n != 1:
+    if n > 1 or (not n and "const exercicesGzip" in contenu):
         raise ValueError("Impossible de désactiver le cahier")
     with sync_playwright() as moteur:
         navigateur = moteur.chromium.launch(executable_path=os.getenv("CHROMIUM"))
@@ -85,7 +85,7 @@ def interroger(html, textes):
         page.goto("about:blank#libre")
         page.set_content(contenu)
         page.evaluate("""() => {
-          document.getElementById("avecCahier").checked = false;
+          if (document.getElementById("avecCahier")) document.getElementById("avecCahier").checked = false;
           proposerCahier = async () => {};
         }""")
         sorties = []

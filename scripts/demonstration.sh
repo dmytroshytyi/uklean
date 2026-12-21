@@ -14,17 +14,17 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Le compilateur soumet chaque module généré à Lean avant de l'écrire.
-"$programme" < demo/Angle.txt > "$tmp/Angle.lean"
+"$programme" < tests/poeme/Angle.txt > "$tmp/Angle.lean"
 "$programme" semantique < exemples/recits/poeme.txt > "$tmp/Recit.lean"
 for nom in Angle Recit; do
-    cmp -s "demo/$nom.lean" "$tmp/$nom.lean" || {
-        echo "Le module produit diffère de demo/$nom.lean ou la référence manque." >&2
+    cmp -s "tests/poeme/$nom.lean" "$tmp/$nom.lean" || {
+        echo "Le module produit diffère de tests/poeme/$nom.lean ou la référence manque." >&2
         exit 1
     }
 done
 
 # Vérifier les copies exactes qui seront distribuées avec la page.
-cp demo/CentFenetres.lean demo/Contexte.lean demo/ArithmetiqueDuSoir.html "$tmp/"
+cp tests/poeme/CentFenetres.lean tests/poeme/Contexte.lean tests/poeme/ArithmetiqueDuSoir.html "$tmp/"
 for nom in CentFenetres Contexte; do
     lean -DwarningAsError=true "$tmp/$nom.lean"
 done

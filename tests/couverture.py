@@ -79,7 +79,7 @@ def produire():
         navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = navigateur.new_page(viewport={"width": 360, "height": 810})
         page.goto((RACINE / "demo/Atelier.html").as_uri() + "#libre")
-        page.evaluate("el('avecCahier').checked=false")
+        assert page.locator("#avecCahier").count() == 0
         for i in range(0, len(cas), 40):
             lot = cas[i:i + 40]
             sources = page.evaluate("""async saisies => {

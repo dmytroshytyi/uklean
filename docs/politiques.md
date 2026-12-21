@@ -208,8 +208,7 @@ La fonction C17 `uklean_calcul(etat, evenement)` renvoie une structure
 contenant l'état suivant et la valeur. Appeler `uklean_calcul(1, 1)`
 pour exécuter l'exemple. Le champ `etat` vaut 0 en cas de rejet. Une
 valeur affichée égale à zéro reste donc distincte d'un rejet.
-L'atelier autonome accepte la même phrase dans le champ libre et le
-fragment d'adresse `#calculatrice` préremplit cet exemple.
+L’atelier autonome ouvre toujours un champ vide. Saisir le texte à vérifier.
 
 ## Documenter un théorème Lean
 

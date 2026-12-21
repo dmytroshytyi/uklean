@@ -1,26 +1,17 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Atelier interactif
 
-L’atelier montre comment une saisie devient un programme Lean 4 puis un résultat.
-On peut modifier les exemples, écrire un nouveau récit de comptage ou comparer
-deux traductions. L’ukrainien reste la langue de référence.
-
-## Choisir un exercice résolu
-
-Ouvrir le [cahier de 1 319 problèmes](cahier.md) dans la liste des exemples.
-La formule reste visible et modifiable. Son interprétation est préparée à
-l’avance. Coller le texte d’origine dans « Texte libre » permet maintenant
-d’obtenir aussi le calcul ou le diagnostic, sans ouvrir l’exercice à la main.
-Le numéro signale tout recours à une annotation. Pour utiliser uniquement
-les règles linguistiques, décocher l’option du cahier ou ouvrir `#regles`.
-
 ## Saisir un texte quelconque
 
-Choisir « Texte libre » ou ouvrir `Atelier.html#libre`. Saisir par exemple
-« Кіт спить. Я читаю книжку. ». Dans la page autonome, le code apparaît
-après une courte pause. Le bouton « Produire le code Lean 4 » lance aussi
-la lecture. Revenir au texte libre après un exemple restaure le brouillon
-tant que la page reste ouverte.
+[Ouvrir l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html) et saisir un texte en ukrainien.
+Sur la page autonome, le code apparaît après une courte pause. Le bouton
+« Produire le code Lean 4 » lance aussi la lecture. Chaque modification
+invalide le résultat précédent.
+
+La page ne contient ni catalogue d’énoncés, ni corrigés, ni sorties de Lean.
+Les formulations de ce guide servent à tester les règles. Les jeux de mesure
+restent séparés de l’atelier. La commande facultative `--cahier` concerne
+uniquement le terminal.
 
 Dans le champ libre, les phrases déclaratives alimentent un graphe. Le statut
 `description` indique l’absence de question. Ajoutez « Чи спить кіт? » pour
@@ -49,7 +40,7 @@ La vérité des deux phrases reste une question distincte.
 
 ## Compter les coins d’un appartement
 
-Choisir « Géométrie » ou saisir la question dans « Texte libre ».
+Saisir la question dans le champ ukrainien.
 
 > Скільки кутів в прямокутній квартирі?
 
@@ -84,7 +75,6 @@ lean build/Plan.lean
 
 ## Poser une question
 
-Dans la liste des exemples, choisir « Calcul direct » ou « Texte libre ».
 Saisir une seule des questions du tableau. Cliquer sur « Produire le code Lean 4 ».
 Les nombres et les opérations peuvent changer.
 
@@ -106,9 +96,7 @@ de la dernière phrase par « трьом ». Le compilateur signale que l’éga
 
 ## Essayer les exercices scolaires
 
-Choisir « Équation », « Fractions » ou « Remise ». Chaque exemple peut
-être modifié. Une modification masque immédiatement le résultat enregistré
-pendant la construction de la page. Pour le retrouver, rétablir l’exemple.
+Saisir une question à la fois et vérifier la formule obtenue.
 
 | Saisie | Calcul | Sortie Lean |
 | --- | --- | ---: |
@@ -333,7 +321,7 @@ d’un cri exige une donnée supplémentaire.
 
 ## Relier les faits
 
-Sélectionner « Quantités liées » ou ouvrir `#reseau`. L’exemple décrit
+Le texte de contrôle décrit
 trois personnes. La dernière phrase fournit la quantité de départ.
 
 | Fait | Relation | Valeur |
@@ -403,7 +391,7 @@ montrent comment compléter le calcul.
 
 ## Suivre plusieurs personnes ou plusieurs objets
 
-Choisir « Macha et Vassyl » et modifier la dernière question.
+Modifier la dernière question du texte de contrôle.
 
 > У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?
 
@@ -423,7 +411,7 @@ phrases. Une suggestion peut reproduire une erreur de lecture de l’original.
 
 ## Lire un récit libre sans modèle de langue
 
-Choisir « Le vent des étoiles ». La page conserve le texte ukrainien.
+La page conserve le texte ukrainien.
 
 > Третя зірка зберегла двадцять п’ять мрій, а ранковий вітер приніс ще шість. Скільки мрій?
 
@@ -498,7 +486,7 @@ lance Lean avant de publier le module sur la sortie standard. La valeur de
 
 ## Décrire une progression
 
-1. Choisir « Texte libre ». Saisir les cinq phrases suivantes.
+1. Saisir les cinq phrases suivantes.
 2. Ouvrir « Vérifier le français et l’anglais ». Les traductions proposées sont modifiables. Une correction manuelle désactive les suggestions.
 3. Choisir « Produire le code Lean 4 ». Lire la source ou la télécharger. Le bouton `#eval` affiche les deux dernières commandes du module.
 4. Choisir « Exécuter dans Lean Playground ». Attendre la fin de la vérification, puis ouvrir « All Messages » dans le volet de droite. Si le navigateur limite les cadres intégrés, utiliser le lien qui ouvre l’éditeur dans un nouvel onglet.
@@ -515,13 +503,6 @@ Les trois premiers lots donnent un pas de deux. Les deux derniers lots valent
 12 et 14. Lean retrouve 50 livres au total et 50 au dernier décompte. Remplacer
 50 par 51 dans le récit fait échouer la preuve du total. Corriger la valeur puis
 générer un nouveau module avant de lire les résultats.
-
-Dans « L’arithmétique du soir », la première valeur est 100 et la seconde vaut 1.
-Le programme évalue la quantité puis le décompte. L’indice zéro sert d’exemple
-pour cette exécution. Le théorème `resultat` vaut pour tout indice de fenêtre
-admissible. Les huit exemples contiennent une sortie antérieure clairement
-signalée. Elle est affichée uniquement si l’empreinte du code complet correspond
-à celle d’un module réellement exécuté par Lean 4.37.1 lors de la construction.
 
 ## Où les étapes sont-elles exécutées ?
 
@@ -581,5 +562,5 @@ sont fournies avec les sources.
 Pour vérifier le champ de saisie avec un navigateur tactile simulé, lancer
 `python3 tests/saisie.py` avec Playwright pour Python et Chromium installés.
 La variable facultative `CHROMIUM` indique le chemin du navigateur. Le test
-saisit du texte libre, change de langue et d’exemple, vérifie les résultats
+saisit plusieurs textes, change de langue, vérifie les résultats
 dans Lean et contrôle l’absence de requête externe pendant l’analyse.

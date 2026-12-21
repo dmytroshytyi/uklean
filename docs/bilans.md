@@ -9,7 +9,7 @@ Il sépare les heures écrites avec deux points des quantités à additionner.
 
 ![Du texte au calcul vérifié](bilans.svg)
 
-Le [diagramme UML](bilans.puml) montre les dépendances des dix lecteurs.
+Le [diagramme UML](bilans.puml) montre les dépendances des lecteurs.
 Le code les essaie dans un ordre fixe, de gauche à droite, selon les mots
 rencontrés. Le premier calcul complet fournit le graphe. Un calcul en
 erreur interrompt cette recherche. Lean vérifie les égalités et les
@@ -20,8 +20,8 @@ la personne qui lit le texte.
 
 Avant cette série, le lecteur autonome résolvait 570 des 1 319 questions.
 Le [rejeu des deux modes](corpus.md) conserve chaque réponse exacte
-de la version précédente. Le proposeur facultatif apporte les mêmes
-quatre réponses supplémentaires à chaque étape.
+de la version précédente. Les deux problèmes d’âge du proposeur passent dans le registre à l’étape 962.
+Le proposeur apporte ensuite deux réponses supplémentaires.
 
 | Modification | Gain autonome | Total autonome |
 | --- | ---: | ---: |
@@ -30,7 +30,6 @@ quatre réponses supplémentaires à chaque étape.
 | [Capacité et lots entiers](https://github.com/dmytroshytyi/uklean/pull/116) | 28 | 630 |
 | [Mesures composées](https://github.com/dmytroshytyi/uklean/pull/117) | 30 | 660 |
 | [Base des pourcentages](https://github.com/dmytroshytyi/uklean/pull/118) | 23 | 683 |
-| [Lots et arrondis](#lots-et-arrondis) | 27 | 960 |
 | [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
 | [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
@@ -41,11 +40,13 @@ quatre réponses supplémentaires à chaque étape.
 | [Cadences composées](#cadences-composées) | 27 | 905 |
 | [Base des pourcentages](#base-des-pourcentages) | 28 | 933 |
 | [Lots et arrondis](#lots-et-arrondis) | 27 | 960 |
+| [Registre et propositions](https://github.com/dmytroshytyi/uklean/pull/83) | 2 | 962 |
+| [Relations entre groupes](#relations-entre-groupes) | 24 | 986 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
 Le [diagnostic](diagnostic.md) conserve les énoncés étudiés, y compris
-les sept désaccords avec le corrigé.
+les huit désaccords avec le corrigé.
 
 ## Identifier le solde demandé
 
@@ -405,3 +406,24 @@ Les conventions de calendrier retenues sont 365 jours pour la première
 année de consommation et 52 semaines pour une année de lessive. Dans
 l'offre « купи, отримай », le calcul inclut les unités gratuites dans le
 total emporté. Une question sur les seules unités payées est distincte.
+
+## Relations entre groupes
+
+« Синіх олівців на 3 більше, ніж жовтих. Жовтих олівців 10.
+Червоних олівців на 5 менше, ніж синіх. Скільки олівців разом? »
+
+Le [lecteur](../src/registre_liens.c) conserve une case par couleur.
+Il connaît 10 crayons jaunes. Il en déduit 13 bleus puis 8 rouges,
+soit 31 crayons. Si le texte donne les 8 rouges en premier, il remonte
+les mêmes relations dans l'autre sens.
+
+Chaque passage doit remplir au moins une case vide. Une fois les valeurs
+connues, le lecteur vérifie chaque égalité, même celle dont il ne s'est
+pas servi. Un lien contradictoire, un groupe sans point de départ ou un
+effectif négatif ou fractionnaire entraîne un refus. Le graphe du calcul
+conserve uniquement des dépendances vers des valeurs déjà calculées.
+
+Les [essais](../tests/liens.tsv) changent l'ordre des indices et des
+catégories. Le vocabulaire reste délimité. Par exemple, la question 162
+demande un nombre de poissons. Le corrigé inclut les étoiles de mer.
+Le lecteur laisse cette catégorie en attente d'une précision.

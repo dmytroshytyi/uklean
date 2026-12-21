@@ -78,6 +78,8 @@ int lire(FILE *entree, Phrase phrases[LANGUES])
             fprintf(stderr, "Ligne %zu vide, trop longue ou caractère interdit.\n", i + 1);
             return 2;
         }
+        memcpy(phrases[i].original, ligne, n);
+        phrases[i].original[n] = 0;
         ++i;
     }
     if (fgetc(entree) != EOF || ferror(entree)) {

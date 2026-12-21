@@ -18,6 +18,7 @@ title Du triplet à la preuve d'inclusion
 [Anglais] as en
 [Registre des classes] as registre
 [Comparaison des trois inclusions] as accord
+[Relecture des trois lignes dans Lean] as relire
 [Preuve universelle dans Lean] as lean
 [Publication du module] as sortie
 lecture --> vesum
@@ -30,7 +31,9 @@ registre ..> en
 uk --> accord
 fr --> accord
 en --> accord
-accord --> lean
+accord --> relire
+lecture ..> relire : lignes originales
+relire --> lean
 lean --> sortie
 note right of accord
   Tout refus arrête le traitement.

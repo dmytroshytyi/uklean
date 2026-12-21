@@ -43,6 +43,25 @@ Le premier échec arrête le traitement avant publication. Le fichier
 5. Lean compare les trois arbres et démontre l'implication pour toute
    interprétation des classes. La sortie standard reçoit le module complet.
 
+## Comment contrôler un certificat
+
+Dans le module généré, `sourceUK`, `sourceFR` et `sourceEN` conservent les
+trois lignes reçues, hors en-tête et fins de ligne. Comparer ces lignes à
+l'original. Les définitions `uk`, `fr` et `en` indiquent les classes choisies.
+Le triplet de booléens `ordre` signale chaque attribut ukrainien placé en tête.
+
+[Ancrage.lean](../lean/Ancrage.lean) contient un second vocabulaire et
+trois fonctions qui réécrivent un arbre dans chaque langue. Le noyau de
+Lean vérifie que le rendu retrouve chaque ligne après normalisation de la
+casse, des espaces, des tabulations, des séparateurs et de la variante
+« кожний » pour « кожен ». Changer un qualificatif dans la source conservée
+invalide la preuve, même si les trois arbres sont restés identiques.
+
+Le certificat porte sur les lignes incluses dans le module. Il ne prouve
+ni l'origine de ces lignes ni la justesse linguistique du vocabulaire.
+Toute modification du registre exige la mise à jour des deux vocabulaires
+et des tests de lecture.
+
 ## Limites du registre
 
 | Exemple | Première classe | Classe intermédiaire | Dernière classe |

@@ -6,11 +6,12 @@
 
 /* Deux hypothèses, puis une conclusion. Seuls les indices du registre
    peuvent désigner une classe. */
-typedef struct { size_t sujet, attribut; } Inclusion;
+typedef struct { size_t sujet, attribut; bool inverse; } Inclusion;
 typedef struct { Inclusion lien[3]; } Inclusions;
 
 int lire_inclusions(const Phrase *p, size_t langue, const Morpho *dico,
                     bool trace, Inclusions *regle);
-int prouver_inclusions(FILE *sortie, const Inclusions regles[LANGUES]);
+int prouver_inclusions(FILE *sortie, const Inclusions regles[LANGUES],
+                       const Phrase phrases[LANGUES]);
 
 #endif

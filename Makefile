@@ -28,6 +28,14 @@ build/proposition.inc: lean/Proposition.lean | build
 build/inference.inc: lean/Inference.lean scripts/inference.py | build
 	python3 -B scripts/inference.py
 
+build/ancrage.inc: lean/Ancrage.lean | build
+	od -An -v -tu1 $< > $@.octets
+	awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' $@.octets > $@.tmp
+	mv $@.tmp $@
+	rm -f $@.octets
+
+$(OUT)/test-formule $(OUT)/uklean: build/ancrage.inc
+
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 

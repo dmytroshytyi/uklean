@@ -13,6 +13,7 @@ typedef enum { LT, GT, EQ, LE, GE, NE } Relation;
 
 typedef struct {
     char texte[MOTS][OCTETS];
+    char original[LIGNE + 1];
     size_t n;
 } Phrase;
 

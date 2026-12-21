@@ -66,11 +66,16 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture de la demande en C17] as ecole
-[Protocole, version et TTL] as protocole
+[Protocole, version, TTL et MTU] as protocole
 [Modèle IPv4 en Lean 4\nDécoder, transmettre et encoder] as ipv4
 ecole --> protocole
 protocole --> ipv4 : IPv4 et TTL valide
 protocole ..> refus : demande incompatible
+[Options et fragmentation] as fragments
+[Réassemblage] as assemblage
+ipv4 --> fragments : taille limitée
+fragments --> assemblage
+assemblage --> code : vérifier les données
 ipv4 --> code : modèle et scénario
 [Effectif, action et répétitions] as repetitions
 ecole --> repetitions

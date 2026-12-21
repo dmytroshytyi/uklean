@@ -161,10 +161,19 @@ Le TTL initial peut varier de 1 à 255. La valeur 0 affichée code une
 absence de paquet en sortie. Le compilateur vérifie le paramètre avant
 d’émettre le scénario. Le texte de la demande ne devient jamais du code.
 
-Le périmètre couvre un saut sur un datagramme IPv4 complet, avec un en-tête
-de 20 octets, sans options ni fragmentation. Les routes, les messages
-ICMP et la couche transport restent hors du modèle. La création d’un
-autre modèle demande des définitions et des règles supplémentaires.
+Pour étudier la fragmentation, saisir « Змоделюй IPv4 з MTU 68. ».
+La MTU indique la taille maximale d’un paquet sur le lien. Le scénario
+autorise la fragmentation d’un paquet de 115 octets. L’en-tête occupe
+20 octets, il reste donc 48 octets par fragment pour les données.
+Les 95 octets sont répartis en 48 et 47. Lean vérifie la reconstruction
+après le saut. Avec une MTU de 115, un seul paquet suffit.
+
+Le compilateur accepte une MTU de 68 à 65 535 octets. Un TTL de 1
+interrompt le transfert. Le modèle lit les options, vérifie leur
+longueur et applique le bit de copie. Il traite la fin de liste et
+le remplissage. Les données propres aux autres options restent opaques.
+Le choix de route, les messages ICMP et la couche transport restent
+hors du modèle.
 
 ### Exécuter le programme
 

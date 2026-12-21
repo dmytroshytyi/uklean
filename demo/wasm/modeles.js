@@ -30,6 +30,15 @@ module.exports = async function(compiler) {
       {input, encoding:"utf8", timeout:60000});
     assert.equal(obtenu.trim(), String(ttl-1));
   }
+  for (const [phrase, nombre] of [["з MTU 68",2], ["з TTL 1 та MTU 80",0],
+                                   ["з MTU 114",2], ["з MTU 115 байтів",1]]) {
+    const texte = "Побудуй модель IPv4 " + phrase + ".";
+    const formule = await compiler(texte, false, 7);
+    const input = await compiler(formule + "\n" + texte, false, 5);
+    const sortie = execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
+      {input, encoding:"utf8", timeout:60000});
+    assert.equal(sortie.trim(), String(nombre));
+  }
   await assert.rejects(compiler("?ipv4 63\nЗмоделюй IPv4.", false, 5), {code:3});
   console.log("IPv4", oui, "formulations,", non, "refus et cinq TTL vérifiés.");
 };

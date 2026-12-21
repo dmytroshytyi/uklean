@@ -30,7 +30,7 @@ Sous Linux x86_64, prévoir Git, GNU Make 4.3+, Python 3, un compilateur C17, la
 
 La compilation des phrases exige [VESUM 6.8.6](docs/vesum.md). Ses données sont soumises à la licence CC BY-NC-SA 4.0. Vérifier les droits nécessaires avant tout usage commercial.
 
-Enregistrer le texte ukrainien en UTF-8 dans `entree.txt`.
+Une fois le dépôt cloné, enregistrer le texte ukrainien en UTF-8 dans `entree.txt` à sa racine.
 
 ~~~sh
 git clone https://github.com/dmytroshytyi/uklean.git
@@ -40,10 +40,11 @@ sh scripts/lean.sh
 export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 make vesum
 make
+build/uklean analyser < entree.txt > build/Analyse.lean && lean build/Analyse.lean
 build/uklean semantique --auto < entree.txt > build/Resultat.lean && lean build/Resultat.lean
 ~~~
 
-La commande produit un module lorsque les contrôles aboutissent. L’option `--sonder` du mode trilingue contrôle les hypothèses une à une. La commande `miroir` examine les cycles d’un graphe lexical.
+La commande `analyser` conserve le texte, relève les lectures lexicales et examine les faits cités. Dans l’atelier, choisir « Analyser le texte ukrainien ». Pour demander un calcul ou un modèle, utiliser `semantique --auto`. L’option `--sonder` du mode trilingue contrôle les hypothèses une à une. La commande `miroir` examine les cycles d’un graphe lexical.
 
 ## Tester
 

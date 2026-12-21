@@ -19,6 +19,12 @@ bool lexique_texte(void);
    au nominatif, t une forme verbale impersonnelle en -но ou -то, b un adverbe. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 
+/* Un mot peut avoir plusieurs lectures. Les deux index sont parcourus
+   sans priorité entre catégories. Un lemme vide indique un cas ambigu. */
+enum { MAX_LECTURES = 32 };
+typedef struct { char lemme[64], categorie; } LectureMot;
+unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES]);
+
 /* c conserve le génitif pluriel ambigu. Les candidats instrumentaux
    ambigus (w) se vérifient par rapport au lemme demandé. */
 bool instrumental_possible(const char *forme, const char *lemme);

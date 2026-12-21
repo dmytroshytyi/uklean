@@ -168,6 +168,15 @@ with sync_playwright() as moteur:
         page.locator("#compiler:enabled").wait_for()
         assert page.is_disabled("#lancer") and not page.text_content("#code")
         assert page.input_value("#uk") == texte
+    libre = "Мати замок гарний фцшфцш. 1/0."
+    page.fill("#uk", libre)
+    page.tap("#analyser")
+    page.locator("#lancer:enabled").wait_for()
+    assert page.input_value("#uk") == libre
+    assert "namespace Discours" in page.text_content("#code")
+    assert "фцшфцш" in page.text_content("#lemmes")
+    assert "undefined" not in page.text_content("#lemmes")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.fill("#uk", '"\n#eval 999')
     page.tap("#texteSeul")
     page.locator("#lancer:enabled").wait_for()

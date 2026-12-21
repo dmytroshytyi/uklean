@@ -111,25 +111,29 @@ static bool ukrainien(const char *mot)
     return true;
 }
 
-/* Une seule lecture candidate par forme, dans l'ordre de la première
-   apparition. Le rôle zéro interroge tous les cas de l'index nominal. */
+/* Le dictionnaire compact indexe plusieurs rôles pour une même forme.
+   Garder chaque couple distinct de lemme et catégorie sans élire de sens. */
 static bool annoter(FILE *f, const char *forme, char vus[][64], unsigned n)
 {
     if (!ukrainien(forme)) return false;
     for (unsigned i = 0; i < n; ++i)
         if (!strcmp(vus[i], forme)) return false;
-
-    char lemme[64];
-    bool verbe = nom_vesum(forme, 'v', lemme);
-    if ((!verbe && !nom_vesum(forme, 0, lemme)) || !ukrainien(lemme))
-        return false;
     if (!n)
         fputs("\nnamespace Lexique\n"
-              "-- Une lecture possible par forme. Priorité au verbe en cas d'homonymie.\n"
-              "-- Chaque triplet donne la forme, le lemme et la catégorie (n ou v).\n", f);
+              "-- Candidats de l'index compact. Une case vide indique un lemme indéterminé.\n"
+              "-- n nom, v verbe, j adjectif ou participe, b adverbe, h verbe ambigu, ? hors index.\n", f);
     strcpy(vus[n], forme);
-    fprintf(f, "def mot_%u : String × String × String := (\"%s\", \"%s\", \"%c\")\n",
-            n + 1, forme, lemme, verbe ? 'v' : 'n');
+    LectureMot liste[MAX_LECTURES];
+    unsigned total = lectures_vesum(forme, liste);
+    unsigned ecrits = 0;
+    for (unsigned i = 0; i < total; ++i) {
+        if (*liste[i].lemme && !ukrainien(liste[i].lemme)) continue;
+        fprintf(f, "def mot_%u_%u : String × String × String := (\"%s\", \"%s\", \"%c\")\n",
+                n + 1, ++ecrits, forme, liste[i].lemme, liste[i].categorie);
+    }
+    if (!ecrits)
+        fprintf(f, "def mot_%u_1 : String × String × String := (\"%s\", \"\", \"?\")\n",
+                n + 1, forme);
     return true;
 }
 

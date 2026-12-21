@@ -113,7 +113,7 @@ static bool relever(Releve *r, bool etapes)
         if (*s<'0' || *s>'9') continue;
         if (horloge(c,i,etapes)) {
             if (etapes) {
-                if (r->nb_instants==2) return false;
+                if (r->nb_instants==3) return false;
                 r->instants[r->nb_instants++]=i;
             }
             i+=2;
@@ -217,10 +217,13 @@ bool relire_grandeurs(Composition *c)
     c->t.graphe=(RegistreIR){0};
     c->t.fin=c->t.n;
     if (!relever(&r,true)) return false;
+    if (r.nb_instants==3) return lire_reliquats(&r);
     if (lire_etapes(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (lire_comptes(&r)) return true;
-    return !c->t.graphe.erreur && !c->t.cible && compter_effectifs(&r);
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    if (compter_effectifs(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && lire_reliquats(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */

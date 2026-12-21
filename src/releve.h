@@ -19,7 +19,7 @@ typedef struct {
     unsigned n, question;
     RefIR zero, un;
     /* Les heures du jour sont des repères, jamais des durées. */
-    unsigned instants[2], nb_instants;
+    unsigned instants[3], nb_instants;
     bool centimes;
 } Releve;
 
@@ -39,6 +39,7 @@ bool meme_nom(const char *forme, const char *nom);
 bool demande_nom(const Releve *r, const char *nom);
 bool lire_etapes(const Releve *r);
 bool lire_comptes(const Releve *r);
+bool lire_reliquats(const Releve *r);
 bool composer_cadences(const Releve *r);
 bool suivre_suite(const Releve *r);
 bool resoudre_inconnue(const Releve *r);

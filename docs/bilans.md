@@ -48,6 +48,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Comparaison des soldes](#comparaison-des-soldes) | 14 | 1 066 |
 | [Comptes et devises](#comptes-et-devises) | 33 | 1 099 |
 | [Effectifs composés](#effectifs-composés) | 55 | 1 154 |
+| [Répartitions proportionnelles](#répartitions-proportionnelles) | 50 | 1 204 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -646,3 +647,37 @@ Pour la question 591, on prévoit une place pour la personne qui organise
 l'événement. Pour la question 1138, le calcul du mélange suppose que les
 deux volumes d'eau se mélangent sans perte de chaleur. Ces conventions
 sont des hypothèses de lecture.
+
+## Répartitions proportionnelles
+
+Le [lecteur des répartitions](../src/registre_reliquats.c) conserve deux
+nombres pour chaque groupe, la part déjà comptée et le reste. Le
+[lecteur des coefficients](../src/registre_coefficients.c) rattache
+ensuite les mots de comparaison à la quantité concernée.
+
+Une file contient 24 personnes le matin. La moitié vote avant midi.
+À 17 heures, la moitié des personnes encore en attente a voté.
+
+| Étape | Base | Votants de cette étape | Reste |
+| --- | ---: | ---: | ---: |
+| Avant midi | 24 | 12 | 12 |
+| De midi à 17 heures | 12 | 6 | 6 |
+
+La question doit reprendre la dernière heure observée. La seconde moitié
+porte sur 12 personnes. Les [tests](../tests/reliquats.tsv) refusent
+une autre heure, une fraction supérieure au tout ou un partage qui
+produirait une fraction de personne.
+
+Dans un autobus, une entrée peut être proportionnelle à la sortie du
+même arrêt. Le registre contrôle les sorties avant de calculer les
+entrées. Pour les comparaisons de poids, VESUM vérifie aussi le rôle des
+mots après « стільки ж, скільки ».
+
+Les règles du cahier gardent des limites de lecture. Au numéro 326, le
+personnel est réparti en deux catégories. Au numéro 354, les trois
+activités constituent ensemble la première part du temps. Au numéro 372,
+les ventes et les retours sont comptés en paires. Au numéro 444, le
+pourcentage réduit la durée de nage. Au numéro 895, les paiements sont
+proportionnels au nombre de tontes. Au numéro 1199, la seconde plantation
+de chênes dépasse la première du nombre indiqué. Lean contrôle les
+conséquences arithmétiques de ces choix.

@@ -36,6 +36,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Âges et chronologie](https://github.com/dmytroshytyi/uklean/pull/123) | 18 | 800 |
 | [Prix unitaires et frais fixes](https://github.com/dmytroshytyi/uklean/pull/124) | 32 | 832 |
 | [Équations à une inconnue](#retrouver-une-inconnue) | 28 | 860 |
+| [Suites et seuils](#suites-et-seuils) | 18 | 878 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -310,3 +311,24 @@ les totaux à partir de valeurs connues. Dans les problèmes de populations,
 on suppose deux pattes pour les oiseaux et quatre pour les mammifères reconnus.
 Dans les problèmes de durées additionnées, on suppose des tâches successives.
 Ces hypothèses de lecture restent à valider sur le texte.
+
+## Suites et seuils
+
+Le [lecteur de suites](../src/registre_suite.c) sépare trois questions.
+Pour 5 oiseaux le premier jour et deux fois plus chaque jour, la suite
+sur trois jours donne 5, 10 et 20. Le dernier jour en compte 20, le cumul
+vaut 35 et la moyenne est de 35/3. Le calcul du dernier terme effectue
+deux transitions. Si le départ précède le premier jour, trois jours
+complets demandent trois transitions.
+
+Un seuil strict exige de vérifier les étapes antérieures. Une plante de
+4 mètres qui double de taille chaque jour atteint 16 mètres au deuxième
+jour et les dépasse au troisième. Lean vérifie chaque comparaison, y
+compris celle du départ. Le lecteur limite la recherche à 32 transitions.
+Une unité incompatible ou un seuil hors de portée provoque un refus.
+
+Le même test décide d'une prime au-dessus d'un seuil et de la partie
+facturée en supplément. Un forfait associe les quantités par nom d'objet.
+Une catégorie inconnue ou répétée dans la commande bloque le calcul.
+Les [essais](../tests/suites.tsv) couvrent entre autres le seuil déjà
+franchi, l'égalité, la diminution et les changements de question.

@@ -364,6 +364,9 @@ int contenu(const Scene *s,Bilan *b)
     for (unsigned i=0;i<s->q;++i) {
         const char *m=s->m[i];
         if (parmi(m,"кожне кожен кожна кожній кожному кожного кожну")) return 2;
+        /* Un débit par unité de temps décrit une cadence. */
+        if (!strcmp(m,"на") && parmi(mot_scene(s,i+1),"секунду хвилину годину день тиждень"))
+            return 2;
         partage|=!strcmp(m,"порівну");
         mesure|=unite(m+strspn(m,"0123456789."))!=0 || !strcmp(m,"півлітра") || contenance(m)!=0;
         vide_initial|=est_vide(m);

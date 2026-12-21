@@ -112,7 +112,7 @@ static bool relever(Releve *r)
         if (!nom_vesum(x->forme,'m',x->nom) && !nom_vesum(x->forme,'f',x->nom))
             if (!nom_vesum(x->forme,'s',x->nom)) nom_vesum(x->forme,'g',x->nom);
     }
-    if (!r->n || r->question>=t->n) return false;
+    if (r->question>=t->n) return false;
     g->ancre=t->mots[r->question].ancre;
     r->zero=ir_constante(g,rat(0,1));
     r->un=ir_constante(g,rat(1,1));
@@ -126,6 +126,7 @@ bool relire_grandeurs(Composition *c)
     c->t.fin=c->t.n;
     c->t.cible=0;
     if (!relever(&r)) return false;
+    if (!r.n) return suivre_suite(&r);
     if (contient(c,0,c->t.n,"або")) return capacite_discrete(&r);
     if (contient(c,0,c->t.n,"% відсоток")) {
         if (appliquer_taux(&r)) return true;
@@ -151,5 +152,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (prix_unitaires(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return resoudre_inconnue(&r);
+    if (resoudre_inconnue(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return suivre_suite(&r);
 }

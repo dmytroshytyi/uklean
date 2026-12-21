@@ -3,6 +3,7 @@
 #include "scene.h"
 #include "noms.h"
 #include <string.h>
+#include <stdlib.h>
 
 RefIR multiplier_par(const Releve *r, RefIR valeur, unsigned facteur)
 {
@@ -188,4 +189,25 @@ bool relire_grandeurs(Composition *c)
     if (relier_groupes(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     return repartir_fractions(&r);
+}
+
+/* Le choix ne contient jamais de nombre ni de fragment de code. */
+int preciser_base(const char *texte, size_t n, const char *choix, FILE *sortie)
+{
+    bool question=!strcmp(choix,"?base");
+    bool oui=!strcmp(choix,"?base oui");
+    if (!question && !oui && strcmp(choix,"?base non")) return 2;
+    Composition *c=calloc(1,sizeof *c);
+    if (!c) return 5;
+    Releve r={.c=c};
+    RefIR solde=0, initiale=0;
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r))
+        initiale=vente_terrain(&r,&solde);
+    int code=2;
+    if (initiale && solde && !c->t.graphe.erreur) {
+        RefIR choix_lu=question?0:(oui?initiale:solde);
+        code=ir_alternative(sortie,&c->t.graphe,initiale,solde,choix_lu)?0:5;
+    }
+    free(c);
+    return code;
 }

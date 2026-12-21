@@ -1,0 +1,27 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Choisir la base d'une fraction
+start
+:Lire les quantités du texte;
+if (Base explicite ?) then (oui)
+  :Calculer avec la base indiquée;
+else (non)
+  :Construire les deux calculs;
+  if (Deux prix distincts et admissibles ?) then (oui)
+    :Rechercher le choix pour ce texte et ce témoin;
+    if (Choix absent ?) then (oui)
+      :Poser la question en ukrainien;
+      :Enregistrer la réponse dans l'onglet;
+    endif
+    :Recalculer avec la base choisie;
+  else (non)
+    :Refuser la clarification;
+    stop
+  endif
+endif
+:Produire le module Lean;
+stop
+@enduml

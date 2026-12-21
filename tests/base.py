@@ -1,0 +1,42 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+"""Rejouer les décisions dans Chromium sur la page autonome, sans serveur."""
+import os
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
+vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1]
+
+
+def saisir(texte):
+    page.fill("#uk", texte)
+    page.evaluate("compiler()")
+
+
+def choisir(bouton):
+    page.click("#" + bouton)
+    page.wait_for_function("!document.getElementById('compiler').disabled")
+
+
+with sync_playwright() as outil:
+    navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    page = navigateur.new_page(viewport={"width": 390, "height": 830})
+    page.goto(Path("demo/Atelier.html").resolve().as_uri())
+    saisir(vente)
+    assert page.is_visible("#initiale") and not page.inner_text("#code")
+    for bouton, valeur in [("initiale", "90"), ("solde", "105")]:
+        choisir(bouton)
+        assert page.inner_text("#formule") == valeur
+        assert "theorem lecture" in page.inner_text("#code")
+    page.reload()
+    saisir(vente)
+    assert page.inner_text("#formule") == "105"
+    saisir(vente.replace("60", "68"))
+    assert not page.inner_text("#code")
+    saisir(vente)
+    choisir("oublierBase")
+    assert not page.inner_text("#code")
+    saisir(vente.replace("своєї", "початкової"))
+    assert not page.is_visible("#initiale") and page.inner_text("#formule") == "90"
+    navigateur.close()

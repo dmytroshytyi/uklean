@@ -123,6 +123,7 @@ static bool sortie_valide(const char *s, bool question, bool rationnel, const ch
         return n && strlen(s)==n+1 && s[n]=='\n' && !memcmp(s,p,n);
     }
     bool variable = rationnel && (strstr(source, "\nnamespace Variable\n") ||
+                                  strstr(source, "\n#eval IO.println (toString initiale)\n#eval IO.println (toString solde)\n") ||
                                   strstr(source, "\n#eval proposition2\n"));
     unsigned lignes = question && !variable ? 1 : 2;
     if (rationnel && strstr(source, "\n#eval depart\n#eval arrivee\n#eval total\n")) lignes = 3;

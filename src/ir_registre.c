@@ -132,9 +132,8 @@ static void litteral(FILE *f, Rat x)
     fprintf(f,"((%" PRId64 " : Rat) / %" PRId64 ")",x.n,x.d);
 }
 
-bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
+static void graphe(FILE *f, const RegistreIR *r)
 {
-    if (!f || r->erreur || !cible || cible>r->n) return false;
     fputs("-- Author : Dmytro Shytyi , date 21:12:2026\nimport Std\n\nnamespace Registre\n",f);
     for (unsigned i=1;i<=r->n;++i) {
         const CalculIR *t=r->noeuds+i;
@@ -185,11 +184,47 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
                 "  exact ⟨h, fun y hy => racineUnique q%u q%u q%u q%u y q%u (by decide +kernel) hy h⟩\n",
                 i,i,u->x,i,u->x,i,u->x,i,u->a,u->b,u->c,u->d,u->x);
     }
+}
+
+static bool conclure(FILE *f, const RegistreIR *r, RefIR cible)
+{
     fprintf(f,"def modele (x : Rat) : Prop := x = q%u\ndef solution : Rat := ",cible);
     litteral(f,r->noeuds[cible].q.valeur);
     fputs("\ntheorem resultat : modele solution := by unfold modele; decide +kernel\n"
           "theorem reponseUnique : ∃ x, modele x ∧ ∀ y, modele y → y = x :=\n"
           "  ⟨solution, resultat, fun _ h => Eq.trans h (Eq.symm resultat)⟩\n"
           "#eval IO.println (toString solution)\nend Registre\n",f);
+    return !ferror(f);
+}
+
+bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
+{
+    if (!f || r->erreur || !cible || cible>r->n) return false;
+    graphe(f,r);
+    return conclure(f,r,cible);
+}
+
+/* Exposer les deux montants sans publier de solution avant le choix.
+   Le noyau vérifie les valeurs rendues et leur différence. */
+bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix)
+{
+    if (!f || r->erreur || !a || !b || a>r->n || b>r->n ||
+        (choix && choix!=a && choix!=b)) return false;
+    graphe(f,r);
+    fprintf(f,"def initiale : Rat := q%u\ndef solde : Rat := q%u\n",a,b);
+    fputs("theorem distinction : initiale ≠ solde := by decide +kernel\n"
+          "theorem montants : initiale = ",f);
+    litteral(f,r->noeuds[a].q.valeur);
+    fputs(" ∧ solde = ",f);
+    litteral(f,r->noeuds[b].q.valeur);
+    fputs(" := by decide +kernel\n",f);
+    if (!choix) {
+        fputs("#eval IO.println (toString initiale)\n#eval IO.println (toString solde)\nend Registre\n",f);
+        return !ferror(f);
+    }
+    fprintf(f,"-- Le calcul utilise la %s.\n",choix==a?"surface initiale":"surface restante");
+    if (!conclure(f,r,choix)) return false;
+    fprintf(f,"theorem lecture : Registre.solution = Registre.%s := by decide +kernel\n",
+            choix==a?"initiale":"solde");
     return !ferror(f);
 }

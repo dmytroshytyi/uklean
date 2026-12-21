@@ -49,6 +49,10 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         if b"127.0.0.1:8765/" not in serveur.stderr.readline():
             raise RuntimeError("Atelier indisponible. Vérifier le port local 8765.")
         verifier_refus()
+        lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
+        vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()
+        assert requete("/executer-formule", 200, b"?base\n" + vente) == b"90\n105\n"
+        assert requete("/executer-formule", 200, b"?base non\n" + vente) == b"105\n"
         if requete("/", 200) != Path("demo/Atelier.html").read_bytes():
             raise RuntimeError("La page locale diffère de la page distribuée.")
         for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n"), ("partage", b"8\n")):

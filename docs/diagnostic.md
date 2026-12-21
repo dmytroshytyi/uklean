@@ -6,7 +6,7 @@ ou ouvrir le [fichier local](../demo/Diagnostic.html) dans un navigateur.
 La recherche accepte un numéro, un mot ukrainien, une partie du commentaire
 ou un emplacement dans le code. Les filtres se combinent. Par exemple,
 choisir la comparaison et les cas sans égalité avec le corrigé laisse
-119 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
+80 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
 Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
@@ -38,15 +38,15 @@ Le relevé sépare cinq observations.
    un refus sur le signe % ne signifie pas que les autres lecteurs ignorent
    les pourcentages, ni que supprimer ce signe suffirait à résoudre le cas.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
-   [règles de composition](composition.md). Le résultat numérique provient
+   [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 37 réponses, puis le proposeur en ajoute quatre.
-   Les 745 cas restants comprennent 686 refus, 55 textes sans calcul,
-   deux inconnues et deux autres valeurs. Le [bilan](corpus.md) présente
+   autonome gagne 222 réponses, puis le proposeur en ajoute quatre.
+   Les 560 cas restants comprennent 507 refus, 44 textes sans calcul,
+   deux inconnues et sept autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les trois premières familles parmi ces 745 cas sont la comparaison (119),
-le partage (87) et la cadence (86). Les familles se fondent sur le calcul
+Les trois premières familles parmi ces 560 cas sont la comparaison (80),
+les groupes (65) et la cadence (61). Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -92,7 +92,21 @@ Le relevé enrichi est une photographie de la mesure. La commande de
 comparaison ci-dessus produit les quatorze colonnes de travail pour une
 nouvelle analyse. Elle ne modifie pas les sept dernières colonnes relues
 du relevé publié. La page est indépendante de l’atelier de compilation.
-Pour la reconstruire après relecture du tableau, lancer la commande suivante.
+Pour publier une nouvelle mesure, examiner d'abord chaque réponse
+qui change. Mettre à jour les deux lignes du tableau dans
+[le bilan du corpus](corpus.md). Puis exécuter les commandes suivantes.
+
+```sh
+python3 -B scripts/suivi.py --actualiser build/corpus-uk/resultats.jsonl build/corpus-uk/propositions.jsonl
+git diff -- docs/diagnostic.tsv
+```
+
+Le script compare les questions du corpus au cahier et contrôle l'ordre
+des deux journaux. Il protège les succès précédents, y compris les 533
+absents du tableau. Seuls les deux statuts actuels et le résultat numérique
+sont remplacés. Une proposition doit suivre un refus du lecteur autonome.
+La commande suivante reconstruit la page hors ligne à partir du tableau
+déjà publié.
 
 ```sh
 python3 -B scripts/suivi.py --ecrire

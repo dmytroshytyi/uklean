@@ -282,5 +282,6 @@ verification: test-seuils
 .PHONY: test-diagnostic
 test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
 	python3 -B tests/diagnostic.py $(OUT)/diagnostic-lecteurs
+	python3 -B tests/suivi.py
 	python3 -B scripts/suivi.py
 verification: test-diagnostic

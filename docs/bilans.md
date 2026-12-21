@@ -7,6 +7,39 @@ conservée. Le [lecteur](../src/registre_releve.c) reçoit le texte seul
 quand les lecteurs spécialisés et la composition précédente ont rendu la main.
 Il sépare les heures écrites avec deux points des quantités à additionner.
 
+![Du texte au calcul vérifié](bilans.svg)
+
+Le [diagramme UML](bilans.puml) montre les dépendances des sept lecteurs.
+Le code les essaie dans un ordre fixe, de gauche à droite, selon les mots
+rencontrés. Le premier calcul complet fournit le graphe. Un calcul en
+erreur interrompt cette recherche. Lean vérifie les égalités et les
+inégalités produites. Le choix du sens des mots reste à vérifier par
+la personne qui lit le texte.
+
+## Suivre les gains
+
+Avant cette série, le lecteur autonome résolvait 570 des 1 319 questions.
+Le [rejeu des deux modes](corpus.md) conserve chaque réponse exacte
+de la version précédente. Le proposeur facultatif apporte les mêmes
+quatre réponses supplémentaires à chaque étape.
+
+| Modification | Gain autonome | Total autonome |
+| --- | ---: | ---: |
+| [Bilan de mouvements](https://github.com/dmytroshytyi/uklean/pull/114) | 13 | 583 |
+| [Cadence et calendrier](https://github.com/dmytroshytyi/uklean/pull/115) | 19 | 602 |
+| [Capacité et lots entiers](https://github.com/dmytroshytyi/uklean/pull/116) | 28 | 630 |
+| [Mesures composées](https://github.com/dmytroshytyi/uklean/pull/117) | 30 | 660 |
+| [Base des pourcentages](https://github.com/dmytroshytyi/uklean/pull/118) | 23 | 683 |
+| [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
+| [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
+
+Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
+contrôlent le comportement des règles sur des données différentes.
+Le [diagnostic](diagnostic.md) conserve les énoncés étudiés, y compris
+les sept désaccords avec le corrigé.
+
+## Identifier le solde demandé
+
 Le [bilan](../src/registre_bilan.c) cherche le rôle de chaque nombre.
 Un objectif peut précéder ou suivre la liste des apports. La question
 détermine si elle demande le complément, le solde ou le minimum à fournir.

@@ -1,0 +1,47 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentBackgroundColor white
+skinparam defaultFontName SansSerif
+skinparam componentStyle rectangle
+title Du texte au calcul vérifié
+[Question ukrainienne] as q
+[VESUM] as v
+[Quantités, unités et positions] as r
+q --> r
+v --> r
+[Taux] as t
+[Bilan] as b
+[Cadence] as p
+[Lots] as l
+[Mesures] as m
+[Écarts] as e
+[Partage] as f
+r --> t
+r --> b
+r --> p
+r --> l
+r --> m
+r --> e
+r --> f
+[Graphe des opérations] as g
+t --> g
+b --> g
+p --> g
+l --> g
+m --> g
+e --> g
+f --> g
+[Preuves du calcul dans Lean] as k
+g --> k
+[Réponse] as a
+k --> a
+package "Mesure de couverture" {
+  [Corrigé] as c
+  [Comparaison] as s
+  c --> s
+}
+a --> s
+@enduml

@@ -419,3 +419,21 @@ Le rédacteur choisit les actions et les correspondances entre les mots. La preu
 Pour les récits par lots, les quantités nouvelles se saisissent en chiffres de 0 à 9999, sans zéro initial. Les nombres en lettres sont limités aux valeurs des exemples du patron et aux formes du dictionnaire. Une forme qui exige un autre accord demande un exemple adapté. Un récit accepte 40 phrases par langue, 32 lots, un seul objet et une seule cible. Le total doit être compris entre 1 et 9999.
 
 Le code de sortie vaut 0 en cas de succès, 2 pour une entrée inconnue ou mal formée, 3 pour une incohérence ou une ambiguïté sémantique, 4 pour un échec de Lean et 5 pour un problème de configuration ou de ressource. Les diagnostics vont sur la sortie d’erreur.
+
+## Composer des propositions
+
+« Хто біжить, той зігрівається » lie le même sujet à la condition et à la
+conséquence. La condition peut suivre sa conséquence dans la phrase.
+Une locution sans analyse complète peut rester un prédicat littéral avec
+un sujet variable. Le lecteur compare alors les mots de cette locution
+dans leur ordre. Une question peut déplacer un prénom après le verbe.
+
+Pour « Чи дме вітер і світить сонце? », la réponse positive demande les
+deux faits. Une négation établie sur un seul suffit pour la réponse
+négative. Si les deux preuves existent, le résultat est un conflit. Si
+aucune n’existe, la question reste ouverte. Le moteur construit des
+règles locales pour cette question sans l’ajouter aux faits de départ.
+
+Dans le fragment verbal, après une négation, le génitif d’un objet est
+prioritaire sur un accusatif pluriel homographe. Cette convention exige
+une vérification humaine quand les deux lectures sont possibles.

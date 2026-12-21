@@ -87,37 +87,11 @@ static bool sujet(LectureClasse *l)
     return !l->pluriel && !l->resultat.universel && nom_vesum(s,'n',nom);
 }
 
-static bool meme_verbe(const char *forme, const char *lemme)
-{
-    char autre[64];
-    return nom_vesum(forme,'v',autre) && !strcmp(lemme,autre);
-}
-
-/* VESUM fournit le lemme sans le temps. Les formes perfectives comme
-   « засне » ont une terminaison de présent mais expriment le futur.
-   Exiger un futur synthétique distinct du même lemme, par exemple
-   « спатиме » pour « спить » et « навчатиметься » pour « навчаються ». */
+/* Seule la troisième personne du présent permet de passer du pluriel
+   de la règle au singulier de son instance sans changer de temps. */
 bool classe_present(const char *s, bool pluriel, char lemme[64])
 {
-    if (!nom_vesum(s,'v',lemme) || !strcmp(lemme,"бути")) return false;
-    bool pronominal=finit(lemme,"ся");
-    char futur[80];
-    int base=(int)strlen(lemme)-(pronominal?(int)strlen("ся"):0);
-    snprintf(futur,sizeof futur,"%.*s%s",base,lemme,pronominal?"меться":"ме");
-    if (!strcmp(futur,s) || !meme_verbe(futur,lemme)) return false;
-    snprintf(futur,sizeof futur,"%.*s%s",base,lemme,pronominal?"муться":"муть");
-    if (!strcmp(futur,s)) return false;
-    if (pluriel)
-        return finit(s,"уть") || finit(s,"ють") || finit(s,"ать") || finit(s,"ять") ||
-               finit(s,"уться") || finit(s,"ються") || finit(s,"аться") || finit(s,"яться");
-    if (finit(s,"е")) {
-        /* La forme en -е ressemble aussi à une deuxième personne du pluriel. */
-        char autre[80];
-        snprintf(autre,sizeof autre,"%.*sуть",(int)(strlen(s)-strlen("е")),s);
-        return meme_verbe(autre,lemme);
-    }
-    return finit(s,"є") || finit(s,"ить") || finit(s,"їть") || finit(s,"їсть") ||
-           finit(s,"ється") || finit(s,"еться") || finit(s,"иться") || finit(s,"їться");
+    return nom_vesum(s,pluriel?'y':'e',lemme) && strcmp(lemme,"бути")!=0;
 }
 
 static bool attribut(const char *mot, bool pluriel, bool etre, char lemme[64])

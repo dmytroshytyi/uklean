@@ -7,7 +7,7 @@ from pathlib import Path
 EMPREINTE = "7f7c236709757fa1ee2847c573b2c54c0b28ca23d76d210e784f412141583634"
 
 
-VERBES = "ed8682a104af97f4078265c8cf92061d05c44ed865fba354c6fb3c428e19a073"
+VERBES = "ee317e9b9fbf9de6a2108b12ef208e9be7f5d03f62c8f4a1bb249a462c6e63a1"
 
 
 def ajouter(bloc, reference, mot):

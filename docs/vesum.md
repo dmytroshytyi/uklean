@@ -83,8 +83,10 @@ de forme et de rôle. Le nominatif, l’accusatif et le datif sont distingués.
 Il inclut les adjectifs au nominatif, les adverbes et les formes verbales
 impersonnelles en -но et -то. Un mot peut avoir plusieurs rôles.
 Le second contient 934 971
-formes verbales. Le script [lemmes.py](../scripts/lemmes.py) écarte les
-formes qui conduisent à plusieurs lemmes verbaux. Le terminal vérifie
+formes verbales à lemme unique. Le script [lemmes.py](../scripts/lemmes.py)
+conserve séparément 5 386 formes à plusieurs lemmes verbaux pour repérer
+un verbe sans choisir de sens. Les marques du présent et du passé permettent
+de comparer des sujets de nombre ou de genre différents dans une règle. Le terminal vérifie
 la taille et l’empreinte des deux index. La page autonome contient une
 copie compressée de ces données dérivées, soumises à la même licence.
 

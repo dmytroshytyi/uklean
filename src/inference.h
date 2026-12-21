@@ -5,11 +5,12 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-enum { CLAUSES=128, MOTS_PHRASE=48 };
+enum { CLAUSES=128, MOTS_PHRASE=48, MAX_PREMISSES=16 };
 typedef enum { LIBRE, CONDITION, CONSEQUENCE } Emploi;
 
 /* Un prédicat peut contenir des compléments ordonnés par rôle. Une règle
-   lie le même sujet à toutes les occurrences de sa variable. */
+   lie le même sujet à toutes les occurrences de sa variable.
+   Les questions consécutives d'une même phrase forment une conjonction. */
 typedef struct {
     char sujet[64], predicat[4096], classe[68];
     unsigned phrase;

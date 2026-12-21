@@ -1,5 +1,5 @@
 # Author : Dmytro Shytyi , date 21:12:2026
-"""Générer le rôle verbal v dans le format TSV de l'index nominal."""
+"""Générer les formes verbales et leurs flexions dans le format TSV de l'index nominal."""
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +10,7 @@ from verbes import EXCLUS
 
 def extraire(source):
     index = {}
+    flexions = {}
     empreinte = sha256()
     lemme = None
     with source.open("rb") as flux:
@@ -25,12 +26,33 @@ def extraire(source):
             if not balises.startswith(b"verb:") or EXCLUS.intersection(balises.decode().split(":")):
                 continue
             forme = normaliser(mot)
-            if forme and index.setdefault(forme, lemme) != lemme:
+            if not forme:
+                continue
+            if index.setdefault(forme, lemme) != lemme:
                 index[forme] = None
+            # Les rôles e et y indiquent la troisième personne au présent.
+            # Le passé singulier k permet l'accord avec plusieurs genres.
+            traits = set(balises.split(b":"))
+            role = None
+            if {b"pres", b"3"} <= traits:
+                role = "e" if b"s" in traits else "y" if b"p" in traits else None
+            elif b"past" in traits and traits & {b"m", b"f", b"n"}:
+                role = "k"
+            if role and flexions.setdefault(forme, role) != role:
+                flexions[forme] = None
     if empreinte.hexdigest() != EMPREINTE:
         raise ValueError("Empreinte de VESUM incorrecte.")
-    print("Formes ambiguës écartées", sum(v is None for v in index.values()), flush=True)
-    return sorted(f"{forme}\t{lemme}\tv\n".encode() for forme, lemme in index.items() if lemme)
+    print("Formes verbales sans lemme unique", sum(v is None for v in index.values()), flush=True)
+    lignes = []
+    for forme, lemme in index.items():
+        if not lemme:
+            # La forme commune indique seulement un verbe possible.
+            lignes.append(f"{forme}\t{forme}\th\n".encode())
+            continue
+        lignes.append(f"{forme}\t{lemme}\tv\n".encode())
+        if role := flexions.get(forme):
+            lignes.append(f"{forme}\t{lemme}\t{role}\n".encode())
+    return sorted(lignes)
 
 
 if __name__ == "__main__":
@@ -41,4 +63,4 @@ if __name__ == "__main__":
         with fichier.open("wb") as sortie:
             sortie.writelines(lignes)
         fichier.replace(cible)
-    print(f"{len(lignes)} formes verbales dans {cible}.")
+    print(f"{len(lignes)} entrées verbales dans {cible}.")

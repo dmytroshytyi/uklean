@@ -22,7 +22,7 @@ $(OUT):
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
-$(OUT)/test-formule: tests/formule.c src/formule.c src/formule.h src/intention.c build/ipv4.inc | $(OUT)
+$(OUT)/test-formule: tests/formule.c src/formule.c src/formule.h src/intention.c src/automate.c src/noms.c src/morpho.c build/ipv4.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)

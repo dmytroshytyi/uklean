@@ -355,6 +355,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     if (!strncmp(texte, "?ipv4 ", 6)) return emettre_ipv4(texte, ligne, sortie);
+    if (!strncmp(texte, "?etats ", 7)) return emettre_protocole(texte, ligne, sortie);
     Graphe g = {.suite = texte};
     bool decimal = !strncmp(texte, "?decimal ", 9);
     if (!parametres(&g, ligne, decimal)) return 2;

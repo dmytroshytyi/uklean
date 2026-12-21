@@ -201,3 +201,46 @@ int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
     fputs(" := by decide +kernel\n#eval demonstration.getD 0\n\nend IPv4\n",sortie);
     return ferror(sortie) ? 5 : 0;
 }
+
+/* Le titre est facultatif. Seules les déclarations du texte déterminent
+   les objets et les règles. Aucun nom de protocole n'est un identifiant Lean. */
+static size_t corps(const char *texte, size_t taille)
+{
+    size_t i=0;
+    while (i<taille && !strchr(".:\n",texte[i])) ++i;
+    if (i==taille) return 0;
+    wchar_t titre[LONGUEUR];
+    bool question=false;
+    if (!preparer(texte,i,titre,&question) || question) return 0;
+    const wchar_t *p=titre;
+    if (modele(&p,false)) lire_groupe(&p,L"для");
+    else p=titre;
+    if (!lire_groupe(&p,L"протоколу|протокол|протокола|автомат|автомата")) return 0;
+    if (wcslen(p)>64) return 0;
+    for (;*p;++p)
+        if (!iswalnum(*p) && !wcschr(L" _-«»'\"",*p)) return 0;
+    do ++i; while (i<taille && strchr(" \t\r\n",texte[i]));
+    return i==taille ? 0 : i;
+}
+
+static int decrire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
+{
+    size_t d=corps(texte,taille);
+    int code=protocole_etats(texte+d,taille-d,f,sortie);
+    return d && code==2 ? 3 : code;
+}
+
+int intention_protocole(const char *texte, size_t taille, Ligne *f)
+{
+    int code=decrire(texte,taille,f,NULL);
+    return code==2 ? intention_ipv4(texte,taille,f) : code;
+}
+
+int emettre_protocole(const char *formule, const char *texte, FILE *sortie)
+{
+    Ligne attendu={0};
+    size_t taille=strlen(texte);
+    if (taille>=LIGNE || decrire(texte,taille,&attendu,NULL) || strcmp(attendu.texte,formule))
+        return 3;
+    return decrire(texte,taille,&attendu,sortie);
+}

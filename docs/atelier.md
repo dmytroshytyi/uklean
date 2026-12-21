@@ -136,6 +136,23 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Décrire des transitions
+
+Dans le champ de saisie habituel, on peut décrire les règles sans donner
+de nom au protocole. Les états et les événements viennent du texte.
+
+> Спочатку сон. Дзвінок переводить сон у рух. Події Дзвінок.
+
+Le départ est l’état 1. La sonnerie mène à l’état 2. Ajoutez une seconde
+sonnerie à la liste. En l’absence de règle pour repartir de l’état 2,
+le résultat devient 0. Une règle en double ou un événement jamais déclaré
+interrompt la génération. Le programme construit une fonction de transition,
+prouve la composition des parcours et vérifie chaque étape du scénario.
+Les noms restent en commentaire dans Lean.
+
+Pour essayer un cycle, ouvrir [le récit du vent](../exemples/recits/automate.txt).
+La commande locale est `build/uklean semantique --auto < exemples/recits/automate.txt`.
+
 ## Construire un modèle de protocole
 
 Dans le même champ « Texte libre », saisir

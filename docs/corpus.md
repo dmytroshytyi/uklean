@@ -13,6 +13,8 @@ Les [repères de calcul](bilans.md#repères-de-calcul) détaillent le dé
 le dénombrement des États et le cadran de douze heures.
 Le [rejeu guidé](#rejouer-les-décisions-documentées) atteint 1 297 références
 avec 26 décisions documentées.
+Le [profil scolaire](#activer-les-conventions-scolaires) retrouve
+**1 303 références sur 1 319** (98,79 %) avec 32 hypothèses signalées.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -67,6 +69,7 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Lecteur autonome | 1271 | 8 | 2 | 38 | 0 |
 | Lecteur puis proposition après refus | 1271 | 8 | 2 | 38 | 0 |
+| Profil scolaire | 1303 | 4 | 2 | 10 | 0 |
 
 La question 214 attend désormais un [choix explicite](bilans.md#choisir-une-hypothèse-de-calcul)
 entre 500 acheteurs pour le troisième jour et 250 pour ce jour si le
@@ -93,9 +96,12 @@ achat sur cinq semaines en donnerait 300. Le texte seul ne fixe pas la
 durée du mois.
 
 Le [profil](bilans.md#appliquer-une-convention-scolaire) applique les
-conventions retenues pendant l’étude du lot. Les 26 décisions sont prises
-sans saisie individuelle. La mesure sur ce lot connu atteint 1 297 valeurs
-de référence. Elle dépend des conventions choisies pendant le développement.
+conventions retenues pendant l’étude du lot. Aux 26 décisions guidées
+s’ajoutent [six reformulations](bilans.md#conserver-deux-calculs).
+Quatre conservent une réponse numérique différente dans la première branche.
+Deux proposent une réponse là où le lecteur attendait une précision.
+Les 1 303 correspondances mesurent la couverture de ce lot connu.
+Certaines reformulations modifient une unité ou la portée d’un mot.
 Il faut un autre lot pour mesurer la généralisation.
 
 ~~~sh
@@ -107,7 +113,8 @@ reçoit uniquement le texte ukrainien. Le second passage active la case
 une fois par lot. Le [contrôle](../tests/scolaire.py) compare les journaux
 après exécution par Lean et refuse toute modification sans provenance.
 Dans `build/corpus-uk/scolaire.jsonl`, chaque hypothèse porte les champs
-`origine` et `convention`. Le profil ne lit ni le cahier ni le fichier
+`origine` et `convention`. Le champ `lectures` conserve les deux valeurs
+quand la preuve les distingue. Le profil ne lit ni le cahier ni le fichier
 des décisions. Le [rejeu guidé](#rejouer-les-décisions-documentées) reste
 un contrôle indépendant des boutons.
 

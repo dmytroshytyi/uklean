@@ -7,25 +7,29 @@ title Distinguer une convention et une donnée du texte
 start
 :Lire le texte ukrainien seul;
 :Essayer les lecteurs habituels;
-if (Calcul trouvé ?) then (oui)
-  :Conserver le calcul;
-else (non)
-  if (Profil scolaire activé ?) then (oui)
+if (Profil scolaire activé ?) then (oui)
+  if (Aucun calcul ou calcul composé ?) then (oui)
     :Chercher une convention applicable;
     if (Règle complète ?) then (oui)
-      :Construire le graphe des quantités;
-      :Indiquer l'hypothèse retenue;
-    else (non)
-      :Demander une précision ou refuser;
-      stop
+      if (Calcul déjà disponible ?) then (oui)
+        if (Première valeur identique ?) then (oui)
+          :Conserver les deux lectures;
+          :Signaler la seconde comme hypothèse;
+        else (non)
+          :Garder le calcul initial;
+        endif
+      else (non)
+        :Indiquer l'hypothèse retenue;
+      endif
     endif
-  else (non)
-    :Attendre une décision ou refuser;
-    stop
   endif
 endif
-:Produire le module Lean;
-:Vérifier le calcul dans Lean;
-:Comparer ensuite avec la référence;
+if (Calcul disponible ?) then (oui)
+  :Produire le module Lean;
+  :Vérifier le calcul dans Lean;
+  :Comparer ensuite avec la référence;
+else (non)
+  :Demander une précision ou refuser;
+endif
 stop
 @enduml

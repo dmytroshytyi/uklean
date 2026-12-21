@@ -27,5 +27,6 @@ dessiner don don
 dessiner controle-don controle-don
 dessiner lecture lecture
 dessiner bilans bilans
+dessiner scolaire scolaire
 dessiner verification verification
 cp "$dossier"/*.svg docs/

@@ -18,8 +18,11 @@ def controler(avant, apres):
                 raise ValueError(f"Résultat modifié sans convention pour {i}.")
             continue
         if (b["origine"] != "scolaire" or not b.get("convention") or
-                a["statut"] != "refus" or b["statut"] != "exact"):
+                a["statut"] not in {"refus", "erreur"} or b["statut"] != "exact"):
             raise ValueError(f"Convention à examiner pour {i}.")
+        if a["statut"] == "erreur" and b.get("lectures") != {
+                "premiere": str(a["obtenu"]), "seconde": str(b["obtenu"])}:
+            raise ValueError(f"Lecture initiale perdue pour {i}.")
         gains.append(i)
     return gains
 
@@ -31,5 +34,5 @@ if __name__ == "__main__":
     gains = controler(simple, profil)
     total = sum(l["statut"] == "exact" for l in profil)
     print("Gains sous hypothèse", len(gains), gains, "total", total)
-    if total < 1297:
+    if total < 1303:
         raise SystemExit("Couverture scolaire en recul.")

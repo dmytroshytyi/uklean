@@ -33,6 +33,16 @@ with sync_playwright() as moteur:
 
     # Le résultat reste identique avant et après le premier texte descriptif.
     panier = "У кошику лежало 18 груш. До сніданку з нього взяли сім груш, а по обіді поклали ще чотири. Скільки груш тепер у кошику?"
+    # Deux mêmes quantités. Le datif inverse le sens du mouvement.
+    saisir("В Олени було 12 яблук. Олена віддала Оксані 5 яблук. Скільки яблук тепер має Олена?", 7, False)
+    assert "12 - 5 = 7" in page.inner_text("#modele")
+    saisir("В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?", 17, False)
+    compte = page.inner_text("#modele")
+    assert "12 + 5 = 17" in compte and "Олені" in compte
+    assert "Оксана" in compte.splitlines()[0] and "Олена" in compte.splitlines()[1]
+    saisir("У Марка було 23 яблука. Марині віддав Марко 6 яблук. Скільки яблук тепер має Марко?", 17, False)
+    assert "Марина / Мариня" in page.inner_text("#modele")
+    assert "theorem alternatives" in page.text_content("#code")
     saisir(panier, 15, False)
     saisir("Двадцять три каченя крякнули  2 рази. Скільки звуків було?", 46, False)
     assert "23*2" in page.inner_text("#modele").replace(" ", "")

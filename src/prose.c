@@ -171,7 +171,11 @@ static bool prenom(const Texte *t, unsigned i, char acteur[64])
     }
     bool possession = est(mot(t, i-1), "у в");
     if (nom_vesum(mot(t, i), possession ? 'p' : 'n', acteur)) return true;
-    if (!possession) return false;
+    return possession && genitif_precise(mot(t,i),t->mots,t->n,acteur);
+}
+
+bool genitif_precise(const char *forme, const char *const *mots, unsigned n, char acteur[64])
+{
     /* Un génitif commun à plusieurs prénoms exige une mention explicite
        unique du sujet dans le reste du texte. */
     static const struct { const char *forme, *nom; } table[] = {
@@ -179,9 +183,9 @@ static bool prenom(const Texte *t, unsigned i, char acteur[64])
     };
     const char *choix = NULL;
     for (unsigned j = 0; j < sizeof table / sizeof table[0]; ++j) {
-        if (strcmp(mot(t, i), table[j].forme)) continue;
-        for (unsigned k = 0; k < t->n; ++k)
-            if (!strcmp(mot(t, k), table[j].nom) && !est(mot(t, k-1), "у в")) {
+        if (strcmp(forme, table[j].forme)) continue;
+        for (unsigned k = 0; k < n; ++k)
+            if (!strcmp(mots[k], table[j].nom) && (!k || !est(mots[k-1], "у в"))) {
                 if (choix && strcmp(choix, table[j].nom)) return false;
                 choix = table[j].nom;
             }
@@ -190,8 +194,8 @@ static bool prenom(const Texte *t, unsigned i, char acteur[64])
     return choix != NULL;
 }
 
-/* Le datif désigne le bénéficiaire d'un transfert. Un datif homonyme
-   ne suffit pas. Le donneur et le bénéficiaire doivent avoir un stock. */
+/* Le datif désigne le bénéficiaire. Un nom commun homonyme ne
+   remplace pas un prénom dans ce rôle. */
 const char *destinataire(const char *s)
 {
     static const struct { const char *forme, *nom; } table[] = {
@@ -522,9 +526,12 @@ static int construire(Lecture *r, Ligne *l)
         *r->acteur = 0;
         if (!r->ecart) r->total = true;
     }
-    for (unsigned i = 0; i < r->n; ++i)
-        if (r->faits[i].transfert && r->faits[i].destinataire && r->n > 2)
-            return transfert(r, l);
+    for (unsigned i = 0; i < r->n; ++i) {
+        if (!r->faits[i].transfert || !r->faits[i].destinataire) continue;
+        /* Un seul stock connu exige le journal des rôles. Une expression
+           arithmétique seule ne justifie pas le choix du signe. */
+        return r->n > 2 ? transfert(r, l) : 3;
+    }
     int special = relation(r, l);
     if (special != 1) return special;
     /* Détecter un bénéficiaire indéterminé avant de filtrer par personne. */
@@ -583,7 +590,12 @@ static int construire(Lecture *r, Ligne *l)
         if (*objet && *unite && strcmp(objet, unite)) return 3;
         if (*unite) strcpy(objet, unite);
         if (r->manger && est(objet, "книга книжка олівець")) return 3;
-        if (*r->acteur && *f->acteur && strcmp(r->acteur, f->acteur)) continue;
+        if (*r->acteur && *f->acteur && strcmp(r->acteur, f->acteur)) {
+            /* Un geste d'autrui peut changer le solde demandé. Seul le
+               journal des transferts peut départager les deux rôles. */
+            if (f->transfert) return 3;
+            continue;
+        }
         if (*f->acteur) {
             if (*acteur && strcmp(acteur, f->acteur)) plusieurs = true;
             strcpy(acteur, f->acteur);
@@ -854,6 +866,9 @@ int grandeurs(const char *texte, size_t taille, Ligne *formule)
 {
     if (!texte || !taille || memchr(texte, 0, taille)) return 2;
     if (memchr(texte, '#', taille)) return composer_recit(texte,taille,formule,NULL);
+    /* Même priorité pour les appels directs depuis l'atelier. */
+    int don=mouvements_explicites(texte,taille,formule);
+    if (don!=2) return don;
     int ferme=ferme_autonome(texte,taille,formule,NULL);
     if (ferme!=2) return ferme;
     Ligne prix = {0}, fraction = {0};

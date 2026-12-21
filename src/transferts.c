@@ -23,6 +23,11 @@ typedef struct {
     char action;
     char dernier[64];
     bool externe[PERSONNES], incoherent, mouvement;
+    /* Témoins du cas élémentaire à un seul solde initial. */
+    int initial, donneur, beneficiaire, quantite, demande;
+    const char *datif;
+    int debut_don, fin_don;
+    char article[64], signe;
 } Journal;
 
 static bool est(const char *s, const char *mots)
@@ -142,6 +147,7 @@ static int nommer(Journal *j, int i, bool genitif, int sauf)
     if (est(s,"я мене мені")) return personne(j,"я");
     char nom[64];
     if (nom_vesum(s,genitif?'p':'n',nom)) return personne(j,nom);
+    if (genitif && genitif_precise(s,j->mots,(unsigned)j->n,nom)) return personne(j,nom);
     if (genitif && nom_vesum(s,'l',nom)) return personne(j,nom);
     if (famille(s)) return personne(j,s);
     if (genitif && objet(s,nom) && famille(nom)) return personne(j,nom);
@@ -158,6 +164,33 @@ static Compte *compte(Journal *j, int qui, const char *quoi)
     return NULL;
 }
 
+/* Un même datif peut appartenir à plusieurs prénoms. Un seul titulaire
+   déjà cité peut le préciser. Sans titulaire, garder la forme de surface
+   et vérifier le solde pour chaque candidat. Deux comptes possibles
+   exigent une précision. La chaîne vide signale ce dernier cas. */
+static const struct { const char *forme, *nom; } homonymes[] = {
+#include "datifs.inc"
+};
+
+static const char *datif_contextuel(const Journal *j, const char *s)
+{
+    const char *unique=destinataire(s);
+    if (unique || !j->comptes_n) return unique;
+    const char *choix=NULL;
+    bool connu=false;
+    for (size_t i=0;i<sizeof homonymes/sizeof *homonymes;++i) {
+        if (strcmp(s,homonymes[i].forme)) continue;
+        connu=true;
+        const char *nom=homonymes[i].nom;
+        for (int k=0;k<j->comptes_n;++k)
+            if (!strcmp(nom,j->noms[j->comptes[k].qui])) {
+                if (choix && strcmp(nom,choix)) return "";
+                choix=nom;
+            }
+    }
+    return choix ? choix : connu ? s : NULL;
+}
+
 static bool mouvement(Journal *j, int qui, const char *quoi, char op, int v, const char *ref)
 {
     Compte *c=compte(j,qui,quoi);
@@ -172,6 +205,7 @@ static bool mouvement(Journal *j, int qui, const char *quoi, char op, int v, con
         j->incoherent=true;
         return false;
     }
+    j->signe=op;
     c->solde+=op=='-' ? -v : v;
     size_t n=strlen(c->calcul);
     if (n+strlen(ref)+2>sizeof c->calcul) return false;
@@ -197,6 +231,7 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
     int sujet=-1, cible=-1, valeur=-1, source=-1, unite=1;
     char op=0, quoi[64]="", ref[16];
     bool possession=false, impersonnel=false;
+    const char *forme_dative=NULL;
     for (int i=debut;i<fin;++i) {
         const char *s=j->mots[i];
         if (i==debut && est(s,"якщо")) continue;
@@ -251,11 +286,33 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
             impersonnel=est(s,"дали подарували передали віддали надіслали");
             continue;
         }
-        const char *datif=destinataire(s);
+        const char *datif=j->majuscule[i] ? datif_contextuel(j,s) : destinataire(s);
+        if (datif && !*datif) {
+            j->incoherent=true;
+            return false;
+        }
+        /* Après un nombre, « олені » peut être le pluriel de « олень ».
+           L'accord et la minuscule distinguent cet objet du prénom. */
+        if (datif && valeur>=0 && !*quoi && !j->majuscule[i] &&
+            nom_vesum(s,accord_nombre((unsigned)valeur),quoi)) continue;
+        /* Le titulaire d'un stock est sujet. Dans un don, la présence
+           d'un autre datif univoque départage un prénom invariable. */
+        if (datif && sujet<0 && nom_vesum(s,'n',NULL)) {
+            if (cible>=0 || op=='=') datif=NULL;
+            for (int k=i+1;datif && k<fin;++k) {
+                const char *autre=j->mots[k];
+                if (verbe(autre)=='=' ||
+                    (datif_contextuel(j,autre) && !nom_vesum(autre,'n',NULL))) datif=NULL;
+            }
+        }
         char proche[64];
         bool parent=nom_vesum(s,'l',proche) && famille(proche);
         if (datif || parent || est(s,"їй йому мені")) {
-            if (cible!=-1) return false;
+            if (cible!=-1) {
+                if (j->comptes_n && (datif || forme_dative)) j->incoherent=true;
+                return false;
+            }
+            if (datif) forme_dative=s;
             cible=datif || parent ? personne(j,datif ? datif : proche) : nommer(j,i,false,sujet);
             if (cible<0) return false;
             continue;
@@ -263,8 +320,14 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
         if (est(s,"він вона я") || famille(s) || nom_vesum(s,'n',NULL) ||
             (j->majuscule[i] && !objet(s,(char[64]){0}))) {
             if (sujet<0) sujet=nommer(j,i,false,-1);
-            else if (cible<0 && (op=='>' || (!op && suite && j->action=='>')))
+            else if (cible<0 && (op=='>' || (!op && suite && j->action=='>'))) {
+                /* Deux nominatifs ne justifient pas un datif. */
+                if (nom_vesum(s,'n',NULL)) {
+                    j->incoherent=true;
+                    return false;
+                }
                 cible=nommer(j,i,false,sujet);
+            }
             else return false;
             if (sujet<0) return false;
             continue;
@@ -284,6 +347,7 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
     }
     if (!op) op=possession ? '=' : suite ? j->action : 0;
     if (op=='>' && sujet<0 && cible>=0 && impersonnel) {
+        if (forme_dative) j->mouvement=true;
         sujet=cible;
         cible=-1;
         op='+';
@@ -310,6 +374,23 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
         if (compte(j,source,quoi)) {
             if (!mouvement(j,source,quoi,'-',valeur,ref)) return false;
         } else j->externe[source]=true;
+    }
+    /* « A donne à B » et « B reçoit de A » désignent le même mouvement.
+       Si un seul compte est connu, seul son solde peut être demandé. */
+    if (!j->actions && op=='=') j->initial=valeur;
+    if (op=='>' && j->comptes_n && !compte(j,sujet,quoi) && !compte(j,cible,quoi)) {
+        j->incoherent=true;
+        return false;
+    }
+    if (op=='>' && forme_dative) {
+        j->datif=forme_dative;
+        j->debut_don=debut;
+        j->fin_don=fin;
+        j->donneur=sujet;
+        j->beneficiaire=cible;
+        j->quantite=valeur;
+        strcpy(j->article,quoi);
+        if (!compte(j,sujet,quoi) || !compte(j,cible,quoi)) j->mouvement=true;
     }
     if (op=='>' && cible>=0 && !compte(j,sujet,quoi) && compte(j,cible,quoi))
         j->externe[sujet]=true;
@@ -385,6 +466,7 @@ static bool interroger(Journal *j, int i, Ligne *f)
         if (strcmp(nom,quoi)) return false;
         Compte *c=compte(j,p,nom);
         if (!c) return false;
+        j->demande=p;
         int n=snprintf(f->texte+k,sizeof f->texte-k,"%s%s",k?"+":"",c->calcul);
         if (n<0 || (size_t)n>=sizeof f->texte-k) return false;
         k+=(size_t)n;
@@ -393,9 +475,89 @@ static bool interroger(Journal *j, int i, Ligne *f)
     return k>0 && strpbrk(f->texte,"+-")!=NULL;
 }
 
-static int journal(const char *texte, size_t taille, Ligne *formule, bool prioritaire)
+/* Les noms viennent de mots déjà découpés et du lexique. Les seules
+   données insérées sont des lettres, des chiffres et l'apostrophe. */
+static int preuve_don(const Journal *j, FILE *sortie)
 {
-    Journal j={.sujet=-1};
+    static const unsigned char modele[] = {
+#include "don.inc"
+    };
+    const Compte *c=j->comptes;
+    const char *titulaire=j->noms[c->qui], *donneur=j->noms[j->donneur];
+    const char *beneficiaire=j->noms[j->beneficiaire], *cible=j->noms[j->demande];
+    const char *champs[]={titulaire,donneur,beneficiaire,cible,c->objet,j->article,j->datif};
+    for (size_t i=0;i<sizeof champs/sizeof *champs;++i)
+        if (!*champs[i] || strpbrk(champs[i],"\"\\\r\n")) return 3;
+    const char *lemme=datif_contextuel(j,j->datif);
+    if (!lemme || strcmp(lemme,beneficiaire)) return 3;
+    /* La forme de surface est conservée telle quelle pour un tiers
+       dont aucun des prénoms possibles ne possède de compte. */
+    bool alternatives=lemme==j->datif;
+    if (fwrite(modele,1,sizeof modele,sortie)!=sizeof modele) return 5;
+    fputs("\nnamespace Transfert\ndef mots : List String := [",sortie);
+    bool nom_explicite=false, chiffres=false;
+    char nombre[16];
+    snprintf(nombre,sizeof nombre,"%d",j->quantite);
+    for (int i=j->debut_don;i<j->fin_don;++i) {
+        const char *mot=j->mots[i];
+        if (!strcmp(mot,donneur)) nom_explicite=true;
+        if (!strcmp(mot,nombre)) chiffres=true;
+        fprintf(sortie,"%s\"%s\"",i==j->debut_don?"":", ",mot);
+    }
+    fputs("]\n",sortie);
+    if (alternatives) {
+        fputs("def candidats : List String := [",sortie);
+        const char *sep="";
+        for (size_t i=0;i<sizeof homonymes/sizeof *homonymes;++i)
+            if (!strcmp(j->datif,homonymes[i].forme)) {
+                fprintf(sortie,"%s\"%s\"",sep,homonymes[i].nom);
+                sep=", ";
+            }
+        fputs("]\n",sortie);
+    }
+    fprintf(sortie,"def datif : String × String := (\"%s\", \"%s\")\n"
+            "def titulaire := \"%s\"\n"
+            "def passage : Don.Passage := ⟨\"%s\", \"%s\", \"%s\", %d⟩\n"
+            "def cible := \"%s\"\n"
+            "def ukrainien : Nat := %d %c %d\n\n"
+            "%s%s"
+            "theorem lecture : datif.1 ∈ mots ∧ datif.2 = passage.destinataire ∧\n"
+            "    cible = titulaire ∧\n"
+            "    Don.solde passage cible \"%s\" %d = some ukrainien := by decide +kernel\n",
+            j->datif,lemme,titulaire,donneur,beneficiaire,j->article,j->quantite,
+            cible,j->initial,j->signe,j->quantite,
+            nom_explicite ? "theorem sujet : passage.donneur ∈ mots := by decide +kernel\n" : "",
+            chiffres ? "theorem nombre : toString passage.quantite ∈ mots := by decide +kernel\n" : "",
+            c->objet,j->initial);
+    if (alternatives)
+        fprintf(sortie,"theorem alternatives : candidats ≠ [] ∧\n"
+                "    (candidats.all fun nom => Don.solde { passage with destinataire := nom }\n"
+                "      cible \"%s\" %d == some ukrainien) = true := by decide +kernel\n",
+                c->objet,j->initial);
+    fprintf(sortie,"theorem resultat : ukrainien = %d := by decide +kernel\n"
+            "#eval ukrainien\nend Transfert\n",c->solde);
+    return ferror(sortie)?5:0;
+}
+
+/* Une proposition mal comprise peut encore désigner un don. Si un
+   compte est déjà ouvert, ignorer cette proposition fausserait le solde. */
+static bool don_incomplet(const Journal *j, int debut)
+{
+    if (!j->comptes_n) return false;
+    bool transfert=false, datif=false;
+    for (int i=debut;i<j->n && !est(j->mots[i],". скільки");++i) {
+        const char *s=j->mots[i];
+        if (verbe(s)=='>') transfert=true;
+        /* Un prénom invariable, à lui seul, ne prouve pas la présence
+           d'un bénéficiaire. Un autre lecteur peut résoudre la phrase. */
+        if (datif_contextuel(j,s) && !nom_vesum(s,'n',NULL)) datif=true;
+    }
+    return transfert && datif;
+}
+
+static int journal(const char *texte, size_t taille, Ligne *formule, bool prioritaire, FILE *sortie)
+{
+    Journal j={.sujet=-1, .initial=-1, .demande=-1};
     if (!texte || !formule || taille>=LIGNE || !decouper(&j,texte,taille)) return 2;
     if (est(j.mots[j.n-1],".")) --j.n;
     int debut=0;
@@ -404,10 +566,20 @@ static int journal(const char *texte, size_t taille, Ligne *formule, bool priori
         const char *s=j.mots[i];
         bool question=est(s,"скільки");
         if (!question && !est(s,". , і й та а потім згодом тоді")) continue;
-        if (i>debut && !evenement(&j,debut,i,suite)) return j.incoherent ? 3 : 2;
+        if (i>debut && !evenement(&j,debut,i,suite))
+            return j.incoherent || (j.datif && j.mouvement) || don_incomplet(&j,debut) ? 3 : 2;
         if (question) {
+            /* Si un don externe est établi, une cible indéterminée ne doit
+               jamais retomber sur le seul nombre connu de l'inventaire. */
             if (j.actions<2 || i+1>=j.n || !interroger(&j,i+1,formule))
-                return j.incoherent ? 3 : 2;
+                return j.incoherent || (j.datif && j.mouvement) ? 3 : 2;
+            if (j.datif && j.actions==2 && j.comptes_n==1 && j.initial>=0 &&
+                j.demande>=0 && (j.signe=='+' || j.signe=='-')) {
+                if (sortie) return preuve_don(&j,sortie);
+                strcpy(formule->texte,"?don");
+                return 0;
+            }
+            if (sortie) return 2;
             return prioritaire && !j.mouvement ? 2 : 0;
         }
         if (est(s,".")) suite=false;
@@ -420,10 +592,17 @@ static int journal(const char *texte, size_t taille, Ligne *formule, bool priori
 /* Le transfert avec donneur explicite prime sur la lecture du seul stock initial. */
 int mouvements_explicites(const char *texte, size_t taille, Ligne *formule)
 {
-    return journal(texte,taille,formule,true);
+    return journal(texte,taille,formule,true,NULL);
 }
 
 int transferts(const char *texte, size_t taille, Ligne *formule)
 {
-    return journal(texte,taille,formule,false);
+    return journal(texte,taille,formule,false,NULL);
+}
+
+/* Le marqueur ?don ne contient ni rôles ni résultat. Tout est relu. */
+int certifier_don(const char *texte, size_t taille, FILE *sortie)
+{
+    Ligne formule={0};
+    return journal(texte,taille,&formule,true,sortie);
 }

@@ -401,6 +401,29 @@ vérifie que `14 + 17 = 31`. Pour un transfert, chaque compte est identifié
 par une personne et un objet. Donner quatre crayons réduit le solde de
 l’un et augmente celui de l’autre. Le nombre total reste le même.
 
+## Reconnaître la personne qui reçoit le don
+
+Saisir « В Олени було 12 яблук. Олена віддала Оксані 5 яблук. Скільки яблук тепер має Олена? ».
+Remplacer ensuite la deuxième phrase. Les mêmes nombres donnent deux soldes.
+
+| Phrase | Donneur | Destinataire | Stock final d’Олена |
+| --- | --- | --- | --- |
+| Олена віддала Оксані 5 яблук. | Олена | Оксана | 12 - 5 = 7 |
+| Олені віддала Оксана 5 яблук. | Оксана | Олена | 12 + 5 = 17 |
+| Оксана віддала 5 яблук Олені. | Оксана | Олена | 12 + 5 = 17 |
+
+La page affiche les deux rôles et la forme au datif. Dans « Олені віддала
+Оксана », « Олені » répond à la question « à qui ? ». Dans « 3 олені »,
+le même mot en minuscule désigne les animaux comptés. Le dictionnaire
+fournit les deux sens. La construction de la phrase permet de choisir.
+
+Quand plusieurs prénoms restent possibles pour un tiers, l’atelier les
+affiche séparés par une barre oblique. Lean vérifie que chacun donne le
+même solde à la personne interrogée.
+
+Dans le tableau, le stock initial d’Оксана reste inconnu. Demander son solde ou le total
+des deux personnes suspend le calcul. Voir le [contrôle dans Lean](semantique.md#vérifier-le-sens-du-don).
+
 Les [32 reformulations](../tests/paraphrases.tsv) ont été rédigées
 séparément des règles. Au premier passage, 13 réponses sur 28 étaient
 exactes, une était fausse et 14 manquaient. Après examen et correction,

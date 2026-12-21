@@ -84,7 +84,23 @@ with sync_playwright() as moteur:
     page.tap("#texteSeul")
     page.locator("#lancer:enabled").wait_for()
     assert "\n#eval 999" not in page.text_content("#code")
-    # Le cahier ne doit pas fournir sa formule au mode libre.
+    # Deux longueurs distinctes sont possibles. La longueur réelle vient du lecteur.
+    sujets = {l.split("\t")[0]: l.split("\t")[1] for l in
+              Path("exemples/cahier.tsv").read_text(encoding="utf-8").splitlines() if not l.startswith("#")}
+    saisir(sujets["513"], "480\n960", False)
+    assert page.is_visible("#manque") and "513" in page.inner_text("#origine")
+    page.fill("#valeurLibre", "0,4")
+    page.tap("#preciser")
+    page.locator("#lancer:enabled").wait_for()
+    assert "solution = 192 " in page.text_content("#code")
+    saisir(sujets["183"], "false", False)
+    assert page.is_hidden("#manque") and "183" in page.inner_text("#origine")
+    page.uncheck("#avecCahier")
+    page.locator("#compiler:enabled").wait_for()
+    assert page.is_hidden("#origine") and page.is_disabled("#lancer")
+    page.check("#avecCahier")
+    page.locator("#lancer:enabled").wait_for()
+    # Une modification des quantités demande un choix explicite de la formule.
     page.select_option("#exemple", "cahier")
     page.locator("#lancer:enabled").wait_for()
     assert "solution = 18 " in page.text_content("#code")

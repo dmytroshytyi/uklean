@@ -21,8 +21,23 @@ def charger():
     return lignes
 
 
+def lectures():
+    lignes = [l.split("\t") for l in Path("exemples/lectures.tsv").read_text(encoding="utf-8").splitlines()
+              if not l.startswith("#")]
+    d = {l[0]: l[1:] for l in lignes}
+    if (len(d) != len(lignes) or any(len(l) != 8 for l in lignes) or
+            set(d) != {l[0] for l in charger() if l[-1] != "lecture"}):
+        raise ValueError("Vérifier la correspondance des lectures commentées.")
+    return d
+
+
+def contenu():
+    notes = lectures()
+    return [l[1:] + notes.get(l[0], []) for l in charger()]
+
+
 def compacter():
-    texte = "\n".join("\t".join(l[1:]) for l in charger())
+    texte = "\n".join("\t".join(l) for l in contenu())
     # Les versions de zlib peuvent différer. Le contrôle porte sur le TSV décompressé.
     return base64.b64encode(gzip.compress(texte.encode(), mtime=0)).decode()
 
@@ -33,5 +48,5 @@ def verifier(page):
         raise ValueError("Bloc du cahier absent.")
     bloc = page.split(debut)[1].split('"', 1)[0]
     texte = gzip.decompress(base64.b64decode(bloc, validate=True)).decode()
-    if [l.split("\t") for l in texte.splitlines()] != [l[1:] for l in charger()]:
+    if [l.split("\t") for l in texte.splitlines()] != contenu():
         raise ValueError("Le cahier embarqué doit être régénéré.")

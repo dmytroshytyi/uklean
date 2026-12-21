@@ -76,5 +76,10 @@ int main(void)
     refuse("2147483647+1\n", 3);
     refuse("1 #eval INTRUS\n", 3);
     refuse("--------------------------------1\n", 3);
+    refuse("?libre a-a\n", 3);
+    refuse("?libre a/(b-2)\n4", 3);
+    refuse("?libre sqrt(a)\n", 3);
+    refuse("?entier 1/0\n", 3);
+    refuse("?nul b\n4", 3);
     return 0;
 }

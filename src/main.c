@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "cahier.h"
 #include "dag.h"
 #include "formule.h"
 #include "libre.h"
@@ -143,15 +144,8 @@ static const Noeud graphe[] = {
 
 /* Le mode automatique conserve le refus d'une incohérence. Seul un échec
    de reconnaissance autorise une lecture par rôles de la prose originale. */
-static int automatique(FILE *sortie, bool *rationnel)
+static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel)
 {
-    char texte[65536];
-    size_t n = fread(texte, 1, sizeof texte, stdin);
-    if (ferror(stdin)) return 5;
-    if (!n || n == sizeof texte || memchr(texte, 0, n)) {
-        fputs("Texte vide, trop long ou contenant un octet nul.\n", stderr);
-        return 2;
-    }
     FILE *source = fmemopen(texte, n, "r");
     if (!source) return 5;
     int code = suggerer(source, sortie, true);
@@ -188,13 +182,42 @@ static int automatique(FILE *sortie, bool *rationnel)
     return proposer_calcul(sortie, &e);
 }
 
+static int automatique(FILE *sortie, bool *rationnel, bool cahier)
+{
+    char texte[65536];
+    size_t n = fread(texte, 1, sizeof texte, stdin);
+    if (ferror(stdin)) return 5;
+    if (!n || n == sizeof texte || memchr(texte, 0, n)) {
+        fputs("Texte vide, trop long ou contenant un octet nul.\n", stderr);
+        return 2;
+    }
+    texte[n] = 0;
+    if (!cahier) return lecture_libre(texte, n, sortie, rationnel);
+
+    Fiche fiche = {0};
+    int code = consulter_cahier(texte, &fiche);
+    if (code) return code;
+    /* Les cas revus demandent un contrôle explicite avant tout calcul.
+       Pour les autres, la lecture indépendante reste prioritaire. */
+    if (!fiche.revue) {
+        code = lecture_libre(texte, n, sortie, rationnel);
+        if (!fiche.numero[0] || (code != 2 && code != 3)) return code;
+        if (ferror(sortie) || ftell(sortie) != 0) return 5;
+    }
+    fprintf(stderr, "Cahier ukrainien, exercice %s. Formule annotée %s.\n",
+            fiche.numero, fiche.formule.texte);
+    *rationnel = true;
+    return fprintf(sortie, "%s\n%s", fiche.formule.texte, texte) < 0 ? 5 : 0;
+}
+
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
-          "  uklean semantique [--auto] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
+          "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
+          "  --cahier autorise les lectures annotées pour les énoncés identiques.\n"
           "  uklean formule < formule-et-enonce.txt\n"
           "  uklean texte < original.txt\n"
           "  uklean miroir [--trace] < graphe.tsv\n"
@@ -205,7 +228,7 @@ int main(int argc, char **argv)
 {
     Travail t = {0};
     bool trace = false;
-    bool dernier = false, auto_traduire = false;
+    bool dernier = false, auto_traduire = false, cahier = false;
     const char *regles = NULL;
     bool formule = argc == 2 && !strcmp(argv[1], "formule");
     bool libre = argc == 2 && !strcmp(argv[1], "texte");
@@ -224,12 +247,18 @@ int main(int argc, char **argv)
             regles = argv[++i];
         else if (recit && !strcmp(argv[i], "--auto") && !auto_traduire)
             auto_traduire = true;
+        else if (recit && !strcmp(argv[i], "--cahier") && !cahier)
+            cahier = true;
         else if (recit && !strcmp(argv[i], "--dernier") && !dernier)
             dernier = true;
         else {
             usage(stderr);
             return 2;
         }
+    }
+    if (cahier && !auto_traduire) {
+        usage(stderr);
+        return 2;
     }
     if (!setlocale(LC_CTYPE, "C.UTF-8")) {
         fputs("Locale C.UTF-8 indisponible.\n", stderr);
@@ -263,7 +292,7 @@ int main(int argc, char **argv)
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {
-            code = automatique(texte, &rationnel);
+            code = automatique(texte, &rationnel, cahier);
             if (!code && fseek(texte, 0, SEEK_SET))
                 code = 5;
         }

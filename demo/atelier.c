@@ -110,11 +110,14 @@ fin:
 }
 
 /* Une formule peut donner une fraction. Un récit donne deux effectifs naturels. */
-static bool sortie_valide(const char *s, bool question, bool rationnel)
+static bool sortie_valide(const char *s, bool question, bool rationnel, const char *source)
 {
-    if (question && *s == '-') ++s;
-    unsigned lignes = question ? 1 : 2;
+    if (rationnel && strstr(source, "\n#eval compatible\n"))
+        return !strcmp(s, "true\n") || !strcmp(s, "false\n");
+    bool variable = rationnel && strstr(source, "\nnamespace Variable\n");
+    unsigned lignes = question && !variable ? 1 : 2;
     for (unsigned i = 0; i < lignes; ++i) {
+        if (question && *s == '-') ++s;
         size_t n = strspn(s, "0123456789");
         if (rationnel && n && s[n] == '/' && s[n+1] >= '1' && s[n+1] <= '9')
             n += 1 + strspn(s + n + 1, "0123456789");
@@ -142,7 +145,7 @@ static void traiter(int fd, const char *texte, bool executer, const char *mode)
         repondre(fd, "200 OK", source, false);
         return;
     }
-    if (lancer(true, mode, source, resultat) || !sortie_valide(resultat, question, !strcmp(mode, "formule"))) {
+    if (lancer(true, mode, source, resultat) || !sortie_valide(resultat, question, !strcmp(mode, "formule"), source)) {
         repondre(fd, "500 Internal Server Error", "Lean n’a pas pu exécuter le module.\n", false);
         return;
     }

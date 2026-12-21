@@ -53,6 +53,7 @@ $(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
 .PHONY: test-lean
 test-lean: $(OUT)/test-preuve
 	lean -DwarningAsError=true tests/Coherence.lean
+	lean -DwarningAsError=true tests/Lectures.lean
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
 	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }
 
@@ -80,6 +81,7 @@ $(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) build/geometrie.inc | $(OUT
 integration: dictionnaire $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
 	LC_ALL=C sh tests/semantique.sh $(OUT)/uklean
+	LC_ALL=C sh tests/recours.sh $(OUT)/uklean
 
 verification: test test-lean integration test-vesum demonstration
 
@@ -137,3 +139,8 @@ test-cahier:
 comparer-cahier: test-cahier
 	python3 scripts/gsm8k.py
 	python3 -B scripts/verifier_cahier.py --comparer
+
+.PHONY: test-resolution
+test-resolution:
+	python3 scripts/gsm8k.py
+	python3 -B scripts/resoudre.py

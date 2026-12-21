@@ -9,8 +9,10 @@ deux traductions. L’ukrainien reste la langue de référence.
 
 Ouvrir le [cahier de 1 319 problèmes](cahier.md) dans la liste des exemples.
 La formule reste visible et modifiable. Son interprétation est préparée à
-l’avance. L’atelier peut aussi la proposer sur demande lorsqu’un texte libre
-reprend un énoncé du cahier avec d’autres nombres.
+l’avance. Coller le texte d’origine dans « Texte libre » permet maintenant
+d’obtenir aussi le calcul ou le diagnostic, sans ouvrir l’exercice à la main.
+Le numéro signale tout recours à une annotation. Pour utiliser uniquement
+les règles linguistiques, décocher l’option du cahier ou ouvrir `#regles`.
 
 ## Saisir un texte quelconque
 

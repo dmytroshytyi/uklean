@@ -11,6 +11,60 @@ Les formules ont été rédigées pour ces énoncés, puis révisées après com
 Le [test de lecture autonome](corpus.md) mesure séparément ce que le compilateur
 sait déduire du texte seul. Aucun modèle génératif n’intervient à l’exécution.
 
+## Coller une question
+
+Dans « Texte libre », coller un énoncé. Si les règles ne permettent pas de
+conclure et que le texte correspond au cahier, la page affiche le numéro
+et réutilise la formule annotée. Pour les [22 cas revus](../exemples/lectures.tsv),
+elle présente d’abord le diagnostic afin de rendre visibles les hypothèses.
+La casse, les apostrophes et les espaces sont normalisés dans le navigateur.
+Changer un nombre désactive ce recours automatique. Le bouton d’édition
+permet toujours de reprendre une formule et de l’adapter.
+
+Pour essayer les seules règles, ouvrir `Atelier.html#regles` ou décocher
+l’option du cahier. En ligne de commande, le recours aux annotations
+demande `--cahier` et une correspondance exacte de toute la question.
+
+~~~sh
+awk -F '\t' '$1 == 513 {print $2}' exemples/cahier.tsv > build/question.txt
+build/uklean semantique --auto --cahier < build/question.txt > build/Question.lean
+lean build/Question.lean
+~~~
+
+Sur les 1 319 questions originales, le mode combiné produit 1 313 calculs
+numériques, quatre démonstrations de non-unicité et deux tests de cohérence
+négatifs. Les 1 313 résultats dépendent de la lecture indiquée. Ils incluent
+les deux lectures explicites des problèmes 655 et 769. La mesure de lecture
+autonome retire le cahier du navigateur avant de présenter les questions.
+
+### Lorsqu’une donnée manque
+
+Si la piste mesure `x` kilomètres par tour, 8 tours à 60 ml par kilomètre
+demandent `480 * x` ml. Pour 0,4 km, le résultat est 192 ml. Le programme
+ne présume plus la longueur de 0,25 km en saisie libre. La question 975
+donne de même `25 / x` heures pour un salaire horaire positif `x`.
+
+Le préfixe `?libre` de la formule réserve la lettre suivante à la valeur
+inconnue. Avec les seules opérations élémentaires, Lean vérifie que les
+essais 1 et 2 ont des diviseurs non nuls et des résultats distincts.
+Ces deux exemples suffisent à montrer la dépendance au paramètre dans le
+modèle choisi. Ils ne fixent aucune valeur réelle de ce paramètre.
+
+| Énoncé | Question à préciser ou contrainte vérifiée |
+| --- | --- |
+| 120 | De combien le salaire de Laila a-t-il augmenté ? |
+| 256 | Parmi les huit enclos, combien étaient occupés avant la livraison ? |
+| 513 | Combien de kilomètres mesure un tour ? |
+| 975 | Quel est le salaire horaire ? |
+| 183 | `?nul` vérifie si deux calculs de l’âge donnent la même valeur. |
+| 291 | `?entier` vérifie si le quotient est un entier naturel. |
+
+Pour 183 et 291, Lean affiche `false`. Les [preuves de cohérence](../tests/Coherence.lean)
+démontrent aussi l’impossibilité du système correspondant. Les exercices 655 et
+769 admettent plusieurs lectures. Le texte libre indique 2,4 dizaines et 450
+livres déjà lus. Le cahier permet d’étudier l’achat de boîtes entières ou la
+réalisation du projet de lecture.
+
 ## Changer une donnée
 
 Dans le premier exercice, les canards pondent 16 œufs. Sept sont utilisés
@@ -25,9 +79,10 @@ restant rapporte deux dollars.
 | `(a-3-4)*b` | Recette quotidienne |
 
 Lean affiche `18`. Remplacer 16 par 21 dans l’énoncé donne `28`.
-Modifier les mots rétablit la lecture libre. Lorsque celle-ci repère un
-énoncé du cahier, un bouton propose de consulter son analyse. Il faut
-sélectionner cette proposition pour utiliser la formule préparée.
+Modifier les mots rétablit la lecture libre. Dans le cahier, pour les 20 écarts
+ci-dessous, « Examiner le calcul du corrigé » change la formule et permet de
+vérifier le calcul publié. Le bouton revient ensuite à la formule du cahier.
+Le raisonnement de référence reste distinct de la lecture de la question.
 
 Pour faire le même calcul dans le terminal avec Lean 4.37.1 installé,
 compiler uklean puis lancer les commandes suivantes.
@@ -74,7 +129,7 @@ interrompt le calcul.
 
 ## Résultats et hypothèses
 
-Les 1 319 modules passent dans Lean. **1 299** valeurs coïncident avec la
+En mode d’édition du cahier, les 1 319 modules passent dans Lean. **1 299** valeurs coïncident avec la
 référence, dont deux avec des données supplémentaires tirées des corrigés.
 Pour le numéro 513, la piste mesure 0,25 km par tour. Pour le numéro 975,
 le salaire vaut 5 dollars par heure. Dans les deux cas, la question seule
@@ -103,13 +158,13 @@ ou des prémisses incompatibles.
 | 676 | 21 | 33 | Douze chiens avant le doublement, puis trois départs. |
 | 707 | 6 | 9 | Trois heures sont déjà écoulées sur les neuf nécessaires. |
 | 750 | 6 | 3 | Six groupes sont prévus. La taille d’un groupe vaut neuf. |
-| 769 | 600 | 675 | Seul Ezra continue explicitement la lecture. |
+| 769 | 600 | 675 | Le cahier suppose qu’Ezra réalise son projet de lecture seul. |
 | 815 | 17 | 11 | Les deux joueurs plus lents consomment chacun 24 pièces. |
 | 824 | 18 | 14 | Le second score vaut `14 - 4 - 6`. |
-| 1043 | 7/2 | 3 | La perte moyenne est de 3,50 dollars sans troncature. |
+| 1043 | 7/2 | 3 | Le corrigé omet le dollar supplémentaire du deuxième gain lors du calcul de la troisième perte. |
 | 1310 | 2180 | 2280 | Les dons valent 430, 750, 300 et 700 dollars. |
 
-## Reproduire les deux contrôles
+## Reproduire les contrôles
 
 Installer Chromium et Playwright selon les [instructions du corpus](corpus.md#reproduire-le-diagnostic).
 Le premier test fonctionne hors ligne avec le cahier embarqué. Le second
@@ -119,6 +174,7 @@ demande aussi PyArrow et la révision du corpus indiquée dans [NOTICE](../NOTIC
 make test-cahier
 lean build/exercices/Exercice1310.lean
 make comparer-cahier
+make test-resolution
 ~~~
 
 Le premier test ouvre chaque exercice dans Chromium et conserve ses sources
@@ -127,3 +183,11 @@ espaces de noms et vérifie chaque preuve et chaque sortie. Le second refait
 le test puis compare les valeurs avec les références. Il signale les nouveaux
 écarts et les écarts disparus. Les numéros, valeurs attendues et notes
 éditoriales ne participent pas au calcul en C.
+
+
+Le dernier test colle chaque question dans le champ libre puis vérifie
+séparément les 22 lectures du corrigé. Les 20 formules alternatives reproduisent
+ses calculs. Pour les deux données absentes, on reprend explicitement la
+valeur du corrigé. Les [preuves détaillées](../tests/Lectures.lean) expliquent
+les différences. Le journal `build/corpus-uk/resolution.jsonl` distingue les
+règles, le cahier et la lecture du corrigé.

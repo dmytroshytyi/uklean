@@ -569,6 +569,9 @@ int comparaisons(const char *texte, size_t taille, Ligne *formule)
     Nombre quand=zero;
     if (!texte || !formule || !taille || taille>=LIGNE ||
         !decouper(&p,texte,taille) ||
+        /* Une couleur en tête qualifie un groupe. Le lecteur dédié
+           exige le même objet dans les faits et dans la question. */
+        couleur_groupe(mot(&p,0)) ||
         chercher(&p,0,p.n,"відсотків відсотки раніше можливо не кожен кожна кожну нього "
                  "заощадити щодня щороку щотижня щомісяця щогодини щохвилини "
                  "третину третина чверть чверті двох третини дюжину")>=0 ||

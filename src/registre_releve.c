@@ -162,5 +162,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (composer_taux(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return composer_lots(&r);
+    if (composer_lots(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return relier_groupes(&r);
 }

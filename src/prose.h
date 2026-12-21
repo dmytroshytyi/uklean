@@ -13,6 +13,7 @@ int tarifs(const char *texte, size_t taille, Ligne *formule);
 /* Ces lecteurs produisent une formule paramétrée sur les nombres du texte. */
 int ventes(const char *texte, size_t taille, Ligne *formule);
 int parts(const char *texte, size_t taille, Ligne *formule);
+bool couleur_groupe(const char *nom);
 int comparaisons(const char *texte, size_t taille, Ligne *formule);
 int achats(const char *texte, size_t taille, Ligne *formule);
 int durees(const char *texte, size_t taille, Ligne *formule);

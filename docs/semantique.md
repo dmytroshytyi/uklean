@@ -112,7 +112,7 @@ interrompent la compilation.
 
 La commande `make` construit [l’index des noms](../scripts/noms.py) après
 `make vesum`. Une forme et un rôle grammatical désignent au plus un lemme.
-Les 565 473 entrées sont communes au programme natif et au navigateur.
+Les 1 079 082 entrées sont communes au programme natif et au navigateur.
 Les [équivalents français et anglais](../src/etiquettes.c) servent à proposer
 des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
 Ce lexique indique comment identifier un objet. Les règles de calcul déterminent

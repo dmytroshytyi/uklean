@@ -136,6 +136,38 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Déduire une règle et vérifier les limites de la réponse
+
+Le lecteur distingue les observations, la demande et les valeurs libres.
+Les noms viennent de la saisie. Les exemples ne sont pas ajoutés au cahier.
+
+> Зоря(2, 3) = 7. Зоря(4,5)=21. Зоря(3,4) = ?
+
+Avec ces seules observations, les programmes `y + x*x` et `7*(x-1)`
+conviennent. Le premier prédit 13, le second 14. Lean vérifie les deux
+programmes sur les exemples, puis prouve que les prédictions diffèrent.
+Ajoutez `Зоря(5,6)=31.` avant la question pour éliminer le second.
+
+Le moteur essaie les expressions par nombre croissant d’opérations.
+Il compare leurs valeurs sur toutes les entrées, y compris celle de la
+question. Deux expressions de même comportement sur ces entrées partagent
+une seule ligne de calcul. Il suffit de deux prédictions différentes au
+coût minimal pour signaler une ambiguïté. Une prédiction seule reste une
+hypothèse. Les preuves portent sur les exemples fournis.
+
+Le domaine de recherche comporte de 2 à 16 observations, de 1 à 4 entrées,
+les constantes 0 à 10 et au plus trois opérations parmi l’addition, la
+soustraction, le produit, le minimum et le maximum. Les entrées et sorties
+observées sont des entiers de 0 à 10 000. Les valeurs intermédiaires sont
+bornées en valeur absolue à 100 000 000, la table à 24 000 programmes.
+
+Pour un dénombrement, les contraintes associent chaque quantité à un lieu,
+un objet et un attribut éventuel. Une information manquante laisse une
+variable libre. La sortie 0 puis 1 illustre deux situations possibles.
+`лише` ou `тільки` ferme explicitement la liste. Une catégorie est une
+étiquette dans ce modèle. Les classes grammaticales de VESUM guident la
+lecture sans imposer de lois sur le monde.
+
 ## Relier les données du texte
 
 Le lecteur ukrainien traite les noms et les relations dans le texte courant.

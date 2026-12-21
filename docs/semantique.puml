@@ -66,6 +66,16 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture de la demande en C17] as ecole
+[Observations et variables] as faits
+[Recherche de programmes par coût] as induction
+[Contraintes sur les effectifs] as modele
+[Une solution ou deux témoins] as temoins
+ecole --> faits
+faits --> induction : exemples alignés
+faits --> modele : objets liés
+induction --> temoins : prédictions
+modele --> temoins : valeurs possibles
+temoins --> code : prouver les conditions
 [Définitions et dépendances] as definitions
 [Rapports entre unités] as rapports
 [Poids et effectifs] as poids

@@ -73,6 +73,12 @@ module.exports = async function(compiler) {
         ++refus;
         continue;
       }
+      if (valeur === "INCONNU") {
+        const code = await produire(texte);
+        assert.match(code, /theorem nonUnicite/);
+        assert.equal(execFileSync("lean", ["--stdin", "-DwarningAsError=true"], {input:code, encoding:"utf8"}).trim(), "0\n1");
+        continue;
+      }
       lot.push({code: await produire(texte), valeur, texte});
       if (lot.length === 24) verifier();
       ++succes;

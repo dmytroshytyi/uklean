@@ -52,6 +52,11 @@ with sync_playwright() as moteur:
     for demande, reponse in [("dependances", 24), ("conversions", 140), ("points", 34)]:
         saisir(Path(f"exemples/recits/{demande}.txt").read_text().splitlines()[1], reponse, False)
         assert page.input_value("#exemple") == "libre"
+    saisir("Скільки в кошику з 30 яйцями птахів?", "0\n1", False)
+    assert "невідома" in page.inner_text("#formule") and "повний" in page.inner_text("#legende")
+    saisir("У кошику тільки 30 яєць. Скільки в ньому птахів?", 0, False)
+    saisir(Path("exemples/recits/ambiguite.txt").read_text().splitlines()[1], "13\n14", False)
+    assert "прогнози" in page.inner_text("#formule")
     saisir(paquet, 8, False)
     assert page.input_value("#exemple") == "libre"
     assert "some 8" in page.text_content("#code")

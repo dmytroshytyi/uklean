@@ -101,6 +101,45 @@ async function verifierMots(compiler, recit) {
   console.log(faux.length, "modifications refusées par le vérificateur de lecture.");
 }
 
+// Combiner deux types de dons sur une à neuf étapes. Le calcul
+// de référence conserve chaque découvert, même après un nouveau crédit.
+async function verifierOrdres(compiler) {
+  const retraits = ["Олена віддала Ірині 3 яблука. ", "Ірині три яблука віддала Олена. "];
+  const credits = ["Олені віддала Оксана 5 яблук. ", "Оксана віддала Олені п’ять яблук. "];
+  let admis = 0, refus = 0;
+  for (let taille=1; taille<=9; ++taille) {
+    for (let ordre=0; ordre<2**taille; ++ordre) {
+      let texte = "В Олени було 12 яблук. ";
+      const operations = [];
+      let solde = 12, possible = true;
+      for (let i=0; i<taille; ++i) {
+        const credit = (ordre >> i) & 1;
+        texte += (credit ? credits : retraits)[(ordre+i)%2];
+        operations.push(credit ? "+ 5" : "- 3");
+        solde += credit ? 5 : -3;
+        if (solde < 0) possible = false;
+      }
+      texte += "Скільки яблук тепер має Олена?";
+      if (!possible) {
+        await assert.rejects(compiler(texte, false, 7), {code:3}, texte);
+        await assert.rejects(compiler("?don\n"+texte, false, 5), {code:3}, texte);
+        ++refus;
+        continue;
+      }
+      assert.equal(await compiler(texte, false, 7), "?don", texte);
+      const code = await compiler("?don\n"+texte, false, 5);
+      assert.equal((code.match(/^def passage\d* /gm)||[]).length, taille, texte);
+      const calculs = code.matchAll(/^def (?:solde\d+|ukrainien) : Nat := \w+ ([+-] \d+)$/gm);
+      assert.deepEqual(Array.from(calculs, m => m[1]), operations, texte);
+      assert.ok(code.includes("theorem resultat : ukrainien = "+solde+" :="), texte);
+      ++admis;
+    }
+  }
+  assert.equal(admis, 956);
+  assert.equal(refus, 66);
+  console.log(admis, "suites admises et", refus, "découverts refusés dans WebAssembly.");
+}
+
 async function verifierSuite(compiler) {
   const stock = "В Олени було 12 яблук. ";
   const entree = "Олені віддала Оксана 5 яблук. ";
@@ -159,6 +198,7 @@ async function verifierSuite(compiler) {
 module.exports = async function(compiler) {
   await verifierPrenoms(compiler);
   await verifierSuite(compiler);
+  await verifierOrdres(compiler);
   let total = 0;
   for (const [sujet, datif, signe, reponse] of [
     ["Олена", "Оксані", "-", 7], ["Оксана", "Олені", "+", 17]
@@ -206,11 +246,13 @@ module.exports = async function(compiler) {
   const original = await compiler("?don\n"+tiers, false, 5);
   const invalide = original.replace('["марина", "мариня"]', '["марина", "марко"]');
   refuser(original, invalide);
-  // Dans une énumération, seul le premier groupe rappelle l'objet.
+  // Une énumération peut répéter l'objet ou le sous-entendre.
   const liste = "У Тараса є 120 яблук. Він віддає 25 яблук Алісі, 30 Бонні та 12 Нікі. Скільки яблук залишилося у Тараса?";
   const paire = "У Марії було 52 груші. Вона дарує 4 груші Алісі та 12 Нікі. Скільки груш залишилося у Марії?";
   const famille = "У Марти було 36 фішок. Вона віддала 5 фішок Олегу, 4 фішки Івану та три фішки сестрі. Скільки фішок у Марти залишилося?";
-  for (const [texte,calcul,solde] of [[liste,"a-b-c-d",53],[paire,"a-b-c",36],[famille,"a-b-c-3",24]]) {
+  const crayons = "Учитель Петро має 12 олівців. Він віддав 2 олівці Олені, 1 Дмитру та два Маші. Скільки олівців у Петра?";
+  for (const [texte,calcul,solde] of [[liste,"a-b-c-d",53],[paire,"a-b-c",36],
+       [famille,"a-b-c-3",24],[crayons,"a-b-c-2",7]]) {
     assert.equal(await compiler(texte, false, 7), calcul);
     const module = await compiler(calcul+"\n"+texte, false, 5);
     assert.equal(execFileSync("lean", lean, {input:module, encoding:"utf8"}), solde+"\n");
@@ -221,6 +263,7 @@ module.exports = async function(compiler) {
     await assert.rejects(compiler("?don\n"+texte, false, 5), {code:3});
   }
   for (const faute of [liste.replace("30 Бонні","130 Бонні"), liste.replace("12 Нікі","12"),
+       crayons.replace("два Маші","два"), crayons.replace("два Маші","десять Маші"),
        famille.replace("три фішки","три фішок"), famille.replace("сестрі","сестра"),
        famille.replace("віддала","віддав"), famille.replace("4 фішки","4 груші"),
        liste.replace("25 яблук","25 груш"), liste.replace("залишилося у Тараса","залишилося у Бонні")])

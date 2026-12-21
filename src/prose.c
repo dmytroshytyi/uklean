@@ -22,14 +22,14 @@ typedef struct {
     unsigned debut, fin, valeur;
     char objet[64], acteur[64], action;
     bool par, ajouter, relatif, ensemble, transfert;
-    const char *destinataire;
+    const char *destinataire, *lemme;
 } Donnee;
 
 typedef struct {
     Donnee faits[PHRASES];
     unsigned n;
     char objet[64], acteur[64], autre[64];
-    bool total, ecart, partage, reste, avant, groupe, chacun, comparaison, calcul, manger;
+    bool filtre, total, ecart, partage, reste, avant, groupe, chacun, comparaison, calcul, manger;
     unsigned question, fin_question;
 } Lecture;
 
@@ -46,16 +46,19 @@ static bool est(const char *mot, const char *liste)
     return false;
 }
 
-static char verbe(const char *mot)
+static char action(const char *mot, const char **lemme)
 {
-    static const struct { const char *mot; char action; } table[] = {
+    static const struct { const char *mot; char signe; const char *lemme; } table[] = {
 #include "verbes.inc"
     };
     size_t a = 0, b = sizeof table / sizeof table[0];
     while (a < b) {
         size_t i = a + (b - a) / 2;
         int sens = strcmp(mot, table[i].mot);
-        if (!sens) return table[i].action;
+        if (!sens) {
+            if (lemme) *lemme = table[i].lemme;
+            return table[i].signe;
+        }
         if (sens > 0) a = i + 1;
         else b = i;
     }
@@ -64,6 +67,11 @@ static char verbe(const char *mot)
     if (est(mot, "поділи розділи")) return '/';
     if (est(mot, "помнож")) return '*';
     return 0;
+}
+
+static char verbe(const char *mot)
+{
+    return action(mot, NULL);
 }
 
 static const char *mot(const Texte *t, unsigned i)
@@ -125,6 +133,20 @@ static unsigned quantite(const Texte *t, unsigned i, unsigned *v)
 {
     unsigned k = lire_numeral(t->mots + i, t->n - i, v);
     if (k) return k;
+    /* La matière première suit « з » au génitif. */
+    if (est(mot(t, i-1), "з із зі")) {
+        static const char *const genitifs[] = {
+            "", "однієї одного", "двох", "трьох", "чотирьох", "п'яти", "шести",
+            "семи", "восьми", "дев'яти", "десяти", "одинадцяти", "дванадцяти",
+            "тринадцяти", "чотирнадцяти", "п'ятнадцяти", "шістнадцяти",
+            "сімнадцяти", "вісімнадцяти", "дев'ятнадцяти", "двадцяти"
+        };
+        for (unsigned j = 1; j < sizeof genitifs / sizeof genitifs[0]; ++j)
+            if (est(mot(t, i), genitifs[j])) {
+                *v = j;
+                return 1;
+            }
+    }
     static const char *const variantes[] = {
         "", "одним однією одному одній", "двома двом двоє", "трьома трьом троє",
         "чотирма чотирьом четверо", "п'ятьма п'ятьом п'ятеро", "шістьма шістьом шестеро",
@@ -168,7 +190,7 @@ static bool prenom(const Texte *t, unsigned i, char acteur[64])
 
 /* Le datif désigne le bénéficiaire d'un transfert. Un datif homonyme
    ne suffit pas. Le donneur et le bénéficiaire doivent avoir un stock. */
-static const char *destinataire(const char *s)
+const char *destinataire(const char *s)
 {
     static const struct { const char *forme, *nom; } table[] = {
 #include "destinataires.inc"
@@ -220,11 +242,13 @@ static int question(const Texte *t, Lecture *r)
             r->fin_question = i;
             break;
         }
+        if (est(s, "тільки лише саме")) r->filtre = true;
         if (est(s, "разом всього усього загалом загальна загальну обох обидва обидві всіх усіх сумарно суму сума")) r->total = true;
         if (est(s, "різниця різницю наскільки") || (est(s, "більше менше") && est(mot(t, r->question), "скільки"))) r->ecart = true;
         if (est(s, "кожен кожна кожному кожній кожного кожну одному одній")) r->chacun = true;
         if (est(s, "залишилося залишилось лишилось лишилося залишиться решта залишку")) r->reste = true;
-        if (est(s, "спочатку початку початкова початкову")) r->avant = true;
+        if (est(s, "спочатку початку початкова початкову") ||
+            (est(s, "до") && est(mot(t, i+1), "цього того"))) r->avant = true;
         if (est(s, "число чисел результат значення буде вийде")) r->calcul = true;
         if (est(s, "першому першій другому другій")) r->groupe = true;
         if (i == r->question || est(s, ", у в на ще вже їх ним них неї нього усіх всіх решта обох стільки саме тільки тепер більше менше")) continue;
@@ -279,6 +303,8 @@ static int relever(const Texte *t, Lecture *r)
             const char *precedent = mot(t, j-1);
             if (*precedent >= '0' && *precedent <= '9') return 3;
         }
+        if (repere_temps(mot(t, i+n)) && est(mot(t, i-1), "за через кожні на протягом"))
+            return 3;
         if (repere_temps(mot(t, i+n)) ||
             (appartient_question(r, i) && est(s, "одній одному"))) {
             i += n;
@@ -312,10 +338,16 @@ static int decrire(const Texte *t, Lecture *r, unsigned k)
         if (!f->destinataire && !est(mot(t, i-1), "у в"))
             f->destinataire = destinataire(s);
         if (!*f->acteur) prenom(t, i, f->acteur);
-        char op = verbe(s);
-        if (!f->action && op && op != '?') f->action = op;
+        const char *lemme = NULL;
+        char op = action(s, &lemme);
+        if (!f->action && op && op != '?') {
+            f->action = op;
+            f->lemme = lemme;
+        }
         if (i + 1 < f->debut && est(s, ", а потім згодом тоді")) break;
     }
+    char role = f->valeur > 1 && est(mot(t, f->debut-1), "з із зі")
+              ? 'm' : accord(f->valeur);
     for (unsigned i = f->fin; i < b; ++i) {
         const char *s = mot(t, i);
         if (appartient_question(r, i) || est(s, ". , а але потім ще та і й по")) break;
@@ -326,18 +358,22 @@ static int decrire(const Texte *t, Lecture *r, unsigned k)
             break;
         }
         if (est(s, "раз рази разів")) continue;
-        char op = verbe(s);
+        const char *lemme = NULL;
+        char op = action(s, &lemme);
         if (op) {
             /* Un verbe après le nom peut précéder la quantité suivante. */
             if (i + 1 == b && k + 1 < r->n) break;
-            if ((!f->action || f->action == '=') && op != '?') f->action = op;
+            if ((!f->action || f->action == '=') && op != '?') {
+                f->action = op;
+                f->lemme = lemme;
+            }
             break;
         }
         if (est(s, "в у на до між за з із")) break;
         if (f->transfert && !f->destinataire && (f->destinataire = destinataire(s)))
             continue;
         char candidat[64];
-        if (nom_vesum(s, accord(f->valeur), candidat)) {
+        if (nom_vesum(s, role, candidat)) {
             if (!*f->objet || !strcmp(candidat, r->objet)) strcpy(f->objet, candidat);
             continue;
         }
@@ -346,6 +382,9 @@ static int decrire(const Texte *t, Lecture *r, unsigned k)
             (nom_vesum(s, 's', f->objet) || pluriel(s, f->objet)))
             return 3;
     }
+    if (f->transfert && !*f->acteur && !f->destinataire)
+        for (unsigned i = f->debut; i > a && strcmp(mot(t, i-1), "."); --i)
+            if (est(mot(t, i-1), "їй йому їм нам вам")) return 3;
     if (!f->action && f->ajouter)
         f->action = k && r->faits[k-1].action == '-' && r->reste ? '-' : '+';
     return 0;
@@ -380,6 +419,7 @@ static int relation(const Lecture *r, Ligne *l)
     unsigned a = x->valeur, b = y->valeur;
     if ((r->ecart || r->comparaison || r->avant || r->groupe || r->partage)
         && *r->objet && *x->objet && strcmp(r->objet, x->objet)) return 3;
+    if (r->comparaison && (r->ecart || x->action == '/' || x->action == '*')) return 3;
     if (r->ecart && r->n == 2 && meme_objet(x, y) && !y->relatif) {
         return deux(l, a > b ? a : b, '-', a > b ? b : a);
     }
@@ -507,21 +547,28 @@ static int construire(Lecture *r, Ligne *l)
             snprintf(valeur, sizeof valeur, "%u", f->valeur);
             return relier(l, '/', valeur) ? 0 : 3;
         }
-        char terme[40];
+        if (f->par) return 2;
+        char terme[80];
         int64_t v = f->valeur;
         const char *unite = f->objet;
-        if (i+1 < r->n && r->faits[i+1].par) {
+        snprintf(terme, sizeof terme, "%u", f->valeur);
+        /* Les facteurs d'un lot restent liés avant tout ajout ou retrait. */
+        while (i+1 < r->n && r->faits[i+1].par) {
             const Donnee *g = &r->faits[++i];
-            if (meme_objet(f, g) || !*g->objet) return 2;
-            snprintf(terme, sizeof terme, "%u * %u", f->valeur, g->valeur);
+            if (!*unite || !*g->objet || !strcmp(unite, g->objet) ||
+                g->transfert || g->action == '-') return 3;
+            size_t k = strlen(terme);
+            int n = snprintf(terme + k, sizeof terme - k, " * %u", g->valeur);
+            if (n < 0 || (size_t)n >= sizeof terme - k) return 3;
             v *= g->valeur;
+            if (v > INT32_MAX) return 3;
             unite = g->objet;
-        } else {
-            if (f->par) return 2;
-            snprintf(terme, sizeof terme, "%u", f->valeur);
         }
         if (*r->objet && *unite && strcmp(r->objet, unite)) {
-            if (f->action == '-' || r->total || est(unite, "кілограм метр літр година гривня")) return 3;
+            /* Un filtre explicite autorise une autre catégorie. Un prix
+               ou une capacité liés au calcul ne sont pas un autre stock. */
+            if ((!r->filtre && !*r->acteur) || f->action == '-' || r->total ||
+                est(unite, "кілограм метр літр година гривня")) return 3;
             continue;
         }
         if (*objet && *unite && strcmp(objet, unite)) return 3;
@@ -548,6 +595,118 @@ static int construire(Lecture *r, Ligne *l)
     if (*r->acteur && !*acteur && !r->reste) return 2;
     if (retenus == 1 && !*r->objet && !*r->acteur && !strchr(l->texte, '*')) return 2;
     return 0;
+}
+
+/* Avec un stock initial et un seul mouvement, la question peut désigner
+   l'un de ces deux faits. « Додали » et « додала » ont le même lemme.
+   Une demande sur un autre verbe ne justifie aucun calcul de solde. */
+static int fait_demande(const Texte *t, const Lecture *r, Ligne *l)
+{
+    const Donnee *a = r->faits, *b = a + 1;
+    if (r->partage || r->calcul || r->comparaison || r->ecart) return 1;
+    const char *cible = NULL;
+    for (unsigned i = r->question; i < r->fin_question; ++i) {
+        const char *lemme = NULL;
+        char op = action(mot(t, i), &lemme);
+        if (op != '+' && op != '-') continue;
+        if (cible || !lemme || !*lemme) return 3;
+        cible = lemme;
+    }
+    if (a->action != '=' || (r->avant && r->n > 2)) return 1;
+    if (!r->avant && !cible) return 1;
+    if (r->n != 2 || r->reste || (cible && r->avant) || b->par || b->relatif ||
+        (b->action != '+' && b->action != '-') || (b->action == '-' && b->valeur > a->valeur) ||
+        !*r->objet || strcmp(r->objet, a->objet) || !meme_objet(a, b) ||
+        *r->acteur || *b->acteur || b->destinataire) return 3;
+    if (cible && (!b->lemme || strcmp(cible, b->lemme))) return 3;
+    snprintf(l->texte, sizeof l->texte, "%u", cible ? b->valeur : a->valeur);
+    return 0;
+}
+
+/* Un prix, une fraction ou une périodicité modifie le rôle d'une quantité.
+   Tant qu'une opération ne les consomme pas, refuser le bilan de stock. */
+static bool compatible(const Texte *t, const Lecture *r)
+{
+    unsigned comparaisons = 0;
+    for (unsigned i = 0; i < t->n; ++i) {
+        const char *s = mot(t, i);
+        if (est(s, "удвічі вдвічі утричі втричі двічі тричі удвоє вдвоє втроє утроє "
+                   "відсоток відсотка відсотків відсотки відсотку процент процентів "
+                   "дюжина дюжини дюжин півтора півтори половини третина третини чверть "
+                   "середній середня середнє середньому однаково однакову однакові "
+                   "щодня щороку щотижня щомісяця щогодини щохвилини")) return false;
+        if (est(s, "більше менше більша менша більший менший більшу меншу"))
+            ++comparaisons;
+        if (est(s, "раз рази разів") && !est(mot(t, i+1), "більше менше")) return false;
+        if (est(s, "один одна одне одні") &&
+            est(mot(t, i+1), "одного одної одне одній одних іншої іншого")) return false;
+        if (appartient_question(r, i) &&
+            (est(s, "понеділок вівторок середу четвер п'ятницю суботу неділю") ||
+             (verbe(s) == '-' && r->faits[0].action != '=')))
+            return false;
+        if (est(s, "з із серед") && est(mot(t, i+1), "них яких")) return false;
+    }
+    return !comparaisons || (comparaisons == 1 && (r->comparaison || r->ecart));
+}
+
+/* Pour une cadence constante, les trois unités doivent suivre A, B, A.
+   La question porte sur B. La division doit fournir un entier exact. */
+static int proportion(const Texte *t, const Lecture *r, Ligne *l)
+{
+    if (r->n != 3 || r->total || r->reste || r->partage || r->comparaison ||
+        r->ecart || r->avant || r->groupe || *r->acteur || !*r->objet)
+        return 1;
+    const Donnee *a = r->faits, *b = a + 1, *c = b + 1;
+    if (!*a->objet || !strcmp(a->objet, b->objet) || strcmp(a->objet, c->objet) ||
+        strcmp(b->objet, r->objet)) return 1;
+    for (unsigned i = 0; i < 3; ++i) {
+        const Donnee *f = &r->faits[i];
+        if (!f->valeur || f->par || f->ensemble ||
+            (f->action && f->action != '=') || (*f->acteur && strcmp(a->acteur, f->acteur)))
+            return 3;
+    }
+    bool cadence = est(mot(t, a->debut-1), "кожні кожен кожну кожний кожне");
+    if (est(mot(t, b->debut-1), "за") && est(b->objet, "година хвилина секунда"))
+        for (unsigned i = b->fin; i < t->n; ++i)
+            if (est(mot(t, i), "швидкості швидкістю темпом темпі") &&
+                est(mot(t, i-1), "самою самій же ж однаковою однаковій сталому однаковому самому"))
+                cadence = true;
+    bool origine = est(mot(t, a->debut-1), "з із зі") && est(mot(t, c->debut-1), "з із зі");
+    for (unsigned i = a->fin; i < b->debut; ++i) {
+        if (!strcmp(mot(t, i), ".")) return 3;
+        if (origine && est(mot(t, i), "виходить виходять вийде виготовити отримують"))
+            cadence = true;
+    }
+    if (!cadence) return 1;
+    if ((b->valeur * c->valeur) % a->valeur) return 3;
+    snprintf(l->texte, sizeof l->texte, "%u * %u / %u", b->valeur, c->valeur, a->valeur);
+    return 0;
+}
+
+/* « У кожному ящику » peut introduire un facteur sans « по ».
+   Vérifier le nom du contenant au locatif avant de lier deux valeurs. */
+static bool lots(const Texte *t, Lecture *r)
+{
+    if (r->partage) return true;
+    for (unsigned i = 0; i < t->n; ++i) {
+        const char *s = mot(t, i);
+        if (!est(s, "кожен кожна кожне кожні кожний кожного кожної кожній кожному кожну"))
+            continue;
+        if (appartient_question(r, i)) return false;
+        unsigned k = 0;
+        while (k < r->n && r->faits[k].debut < i) ++k;
+        if (!k) return false;
+        Donnee *avant = &r->faits[k-1];
+        if (k < r->n && est(s, "кожному кожній") && est(mot(t, i-1), "в у")) {
+            char nom[64];
+            if (nom_vesum(mot(t, i+1), 'l', nom)) {
+                if (strcmp(avant->objet, nom)) return false;
+                r->faits[k].par = true;
+            }
+        }
+        if (!avant->par && (k == r->n || !r->faits[k].par)) return false;
+    }
+    return true;
 }
 
 /* Une salutation seule ne décrit aucun stock. Le calcul qui suit doit être
@@ -585,6 +744,9 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
 {
     if (!texte || !taille || !formule) return 2;
     if (calcul_apres_salutation(texte, taille, formule)) return 0;
+    int special = ages(texte, taille, formule);
+    if (special == 2) special = tarifs(texte, taille, formule);
+    if (special != 2) return special;
     Texte *t = calloc(1, sizeof *t);
     if (!t) return 5;
     Lecture r = {0};
@@ -594,7 +756,11 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
     for (unsigned i = 0; !code && i < r.n; ++i)
         code = decrire(t, &r, i);
     Ligne proposition = {0};
-    if (!code) code = construire(&r, &proposition);
+    if (!code) {
+        code = compatible(t, &r) ? fait_demande(t, &r, &proposition) : 3;
+        if (code == 1) code = proportion(t, &r, &proposition);
+        if (code == 1) code = lots(t, &r) ? construire(&r, &proposition) : 3;
+    }
     if (!code) {
         Expression e;
         int resultat;

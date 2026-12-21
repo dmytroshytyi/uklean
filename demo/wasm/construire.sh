@@ -48,7 +48,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
     -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source,--export=reserver_noms \
     "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c \
     src/geometrie.c src/figure.c src/traduire_figure.c \
-    src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
+    src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/ages.c src/tarifs.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 
 # Joindre le module, le lexique et leurs notices au même script autonome.
 python3 -B - "$tmp" "$ici" <<'PY'

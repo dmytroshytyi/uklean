@@ -144,7 +144,7 @@ def extraire():
             signe = action(lemme, forme, roles.get(lemme), traits)
             if signe:
                 retenus.add(lemme)
-                formes.setdefault(forme, set()).add(signe)
+                formes.setdefault(forme, set()).add((signe, lemme))
 
     if empreinte.hexdigest() != EMPREINTE:
         raise ValueError("Empreinte de VESUM 6.8.6 incorrecte. Relancer make vesum.")
@@ -152,10 +152,13 @@ def extraire():
         raise ValueError("Lemmes sans forme admissible. " + " ".join(sorted(attendus - retenus)))
     # Si deux analyses produisent des opérations différentes, écarter la forme.
     lignes = []
-    for mot, signes in sorted(formes.items()):
+    for mot, analyses in sorted(formes.items()):
+        signes = {signe for signe, _ in analyses}
         if len(signes) == 1:
             signe, = signes
-            lignes.append(f"""{{"{mot}", '{signe}'}},\n""")
+            # Deux verbes de même signe peuvent décrire deux actions distinctes.
+            lemme = next(iter(analyses))[1] if len(analyses) == 1 else ""
+            lignes.append(f"""{{"{mot}", '{signe}', "{lemme}"}},\n""")
     prenoms = [f'{{"{mot}", "{lemme}"}},\n'
                for mot, (_, lemme) in sorted(datifs.items()) if lemme]
     # Le contexte peut départager deux prénoms de même génitif.

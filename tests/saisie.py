@@ -65,9 +65,13 @@ with sync_playwright() as moteur:
     assert page.inner_text("#formule") == "Кути 4"
     assert "theorem exhaustif" in page.text_content("#code")
     saisir("Скільки буде 1 + 1?", 2, False)
+    saisir("Мені 13 років. Скільки мені буде через 5 років?", 18, False)
+    saisir("Я купив 2 яблука по 7 грн і 5 груш по 6 грн. Скільки заплатив?", 44, False)
+    saisir("З 4 яблук виходить 6 порцій. Скільки порцій вийде з 12 яблук?", 18, False)
     page.check("#auto")
     # Une erreur doit invalider le module précédent, même pendant la frappe.
-    for texte in ("1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?"):
+    for texte in ("1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?",
+                  "Розрахуйте загальну суму витрат за рік.", "Товар коштує 10 грн і 3 долари. Скільки заплатити?"):
         page.fill("#uk", texte)
         page.tap("#compiler")
         page.locator("#compiler:enabled").wait_for()

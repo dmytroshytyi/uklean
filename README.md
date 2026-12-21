@@ -15,7 +15,7 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/6562d2f3a1aa1bb1cbdcd995e67ede31d7f82121/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/3e08912e48f15e29de852613f98934253c1dcd42/demo/Atelier.html#libre)
 
 Dans « Texte libre », saisir ou coller un texte ukrainien. Le code Lean 4 apparaît après une courte pause. Le navigateur analyse le texte sans modèle de langue. La prose ordinaire se lit sans traduction.
 
@@ -24,6 +24,14 @@ Saisir une question ou choisir « Géométrie ».
 > Скільки кутів в прямокутній квартирі?
 
 Lean énumère les paires d’extrémités des deux axes du rectangle et renvoie **4**. Le modèle exclut les cloisons. Si la forme du logement manque, l’atelier demande de la préciser.
+
+Essayer de changer uniquement la question.
+
+> Було 4 книги. Додали ще 3 книги. Скільки книг додали?
+
+La question porte sur les livres ajoutés. La réponse vaut `3`. Avec « Скільки книг стало? », la question porte sur le total. Lean calcule `4 + 3` et renvoie `7`. L’atelier accepte aussi des problèmes d’âge, d’achat, de remise et de proportion.
+
+Sur [1 319 problèmes en ukrainien](docs/corpus.md), 22 résultats correspondent à la référence et 1 297 énoncés restent sans solution numérique. Le rapport détaille les difficultés et permet de refaire le test.
 
 > Кіт спить. Я читаю книжку.
 

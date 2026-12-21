@@ -4,6 +4,11 @@
 
 #include "semantique.h"
 
+/* Résoudre les rôles propres au domaine avant le lecteur général. */
+const char *destinataire(const char *s);
+int ages(const char *texte, size_t taille, Ligne *formule);
+int tarifs(const char *texte, size_t taille, Ligne *formule);
+
 /* Extraire une lecture arithmétique. Aucun fragment de prose n'entre dans Lean.
    2 signale une lecture inconnue, 3 une ambiguïté ou une incohérence. */
 int extraire_prose(const char *texte, size_t taille, Ligne *formule);

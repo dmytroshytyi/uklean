@@ -45,7 +45,15 @@ lecture --> forme : géométrie
 forme --> recit
 forme ..> refus : forme imprécise
 lecture --> prose : tournure inconnue
-prose --> calcul : rôles identifiés
+[Âges et dates relatives] as ages
+[Prix, remise et monnaie] as prix
+[Stocks, lots et proportions] as lots
+prose --> ages
+prose --> prix
+prose --> lots
+ages --> calcul
+prix --> calcul
+lots --> calcul
 prose ..> choix : sens à préciser
 choix ..> calcul
 calcul --> recit

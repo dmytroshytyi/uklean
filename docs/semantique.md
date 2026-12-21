@@ -460,6 +460,17 @@ le total reste le même. Le théorème `unique` établit que deux certificats
 acceptés pour le même texte et le même lexique ont la même lecture et le
 même résultat.
 
+### Énumération dans une phrase
+
+> У Тараса є 120 яблук. Він віддає 25 яблук Алісі, 30 Бонні та 12 Нікі. Скільки яблук залишилося у Тараса?
+
+Un seul donneur distribue un seul objet. Le deuxième et le troisième
+groupe reprennent le verbe et l'objet du premier. Le journal C17 exige
+un destinataire pour chaque montant et contrôle le solde à chaque retrait.
+Il produit le calcul `120 - 25 - 30 - 12`. Lean vérifie que le résultat
+vaut 53. Cette preuve porte sur le calcul. La certification des rôles
+par `?don` exige toujours une phrase complète par transfert.
+
 ### Essai avec deux dons
 
 > В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Олена віддала Ірині 3 яблука. Скільки яблук тепер має Олена?

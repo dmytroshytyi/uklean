@@ -206,6 +206,22 @@ module.exports = async function(compiler) {
   const original = await compiler("?don\n"+tiers, false, 5);
   const invalide = original.replace('["марина", "мариня"]', '["марина", "марко"]');
   refuser(original, invalide);
+  // Dans une énumération, seul le premier groupe rappelle l'objet.
+  const liste = "У Тараса є 120 яблук. Він віддає 25 яблук Алісі, 30 Бонні та 12 Нікі. Скільки яблук залишилося у Тараса?";
+  const paire = "У Марії було 52 груші. Вона дарує 4 груші Алісі та 12 Нікі. Скільки груш залишилося у Марії?";
+  for (const [texte,calcul,solde] of [[liste,"a-b-c-d",53],[paire,"a-b-c",36]]) {
+    assert.equal(await compiler(texte, false, 7), calcul);
+    const module = await compiler(calcul+"\n"+texte, false, 5);
+    assert.equal(execFileSync("lean", lean, {input:module, encoding:"utf8"}), solde+"\n");
+    const natif = execFileSync("build/uklean", ["semantique", "--auto"], {
+      input:texte+"\n", encoding:"utf8", stdio:["pipe","pipe","pipe"]
+    });
+    assert.equal(natif, module);
+    await assert.rejects(compiler("?don\n"+texte, false, 5), {code:3});
+  }
+  for (const faute of [liste.replace("30 Бонні","130 Бонні"), liste.replace("12 Нікі","12"),
+       liste.replace("25 яблук","25 груш"), liste.replace("залишилося у Тараса","залишилося у Бонні")])
+    await assert.rejects(compiler(faute, false, 7), {code:3}, faute);
   // Le prénom invariable ne doit pas bloquer le lecteur des dons en chaîne.
   const suite = "Ерін має 8 льодяників. Її мати дає Ерін ще 11 льодяників. Якщо Ерін віддає 4 своїх льодяників Елі, скільки льодяників у неї залишилося?";
   await assert.rejects(compiler(suite, false, 7), {code:2});

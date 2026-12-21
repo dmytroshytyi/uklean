@@ -49,6 +49,7 @@ bool rapport_parts(Composition *c)
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
     const TermeRecit *x=c->termes;
+    if (!objet_annonce(c)) return false;
     if (c->n<3 || c->n>4 || contient(c,0,t->n,"/ % щодня кожен кожна половина половину")) return false;
     unsigned separateurs=0;
     for (unsigned j=0;j<t->n;++j)

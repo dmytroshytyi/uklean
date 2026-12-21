@@ -50,7 +50,7 @@ module.exports = async function(compiler) {
   const cahier = lignes("exemples/cahier.tsv");
   const essais = lignes("tests/parametres.tsv");
   const ids = new Set();
-  let lot = [], n = 0;
+  let lot = [], n = 0, cibles = 0;
   const sansImport = s => s.replace("import Std\n","").replace(/^#eval .*$/gm,"");
   function verifier() {
     const input = "import Std\n" + lot.join("\n");
@@ -63,6 +63,13 @@ module.exports = async function(compiler) {
     assert.equal(numero, id);
     assert(!ids.has(id));
     ids.add(id);
+    // Garder tous les nombres, mais demander un objet absent du récit.
+    const autre = texte.replace(/([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
+                                "$1 тракторів");
+    if (autre !== texte) {
+      await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
+      ++cibles;
+    }
     const valeurs = new Set();
     for (let k=0; k<=3; ++k) {
       const [question, calcul] = k ? changer(texte, formule, parametre, k*Number(pas)) : [texte, formule];
@@ -90,6 +97,9 @@ module.exports = async function(compiler) {
     const prioritaire = relation === "?composition" ? "" :
       sansImport(await compiler(relation + "\n" + texte, false, 5)) +
       "\nexample : Exercice.solution = Registre.solution := by decide +kernel\n";
+    const unite = texte.replace("кілограмів", "кілометрів");
+    assert.notEqual(unite, texte);
+    await assert.rejects(compiler("?composition\n" + unite, false, 5), {code:2}, unite);
     assert.notEqual(cycle, texte);
     await assert.rejects(compiler("?composition\n" + cycle, false, 5), {code:2}, cycle);
     lot.push("namespace Boites" + nb + "\n" + sansImport(lu) + prioritaire +
@@ -99,6 +109,8 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
+  assert.equal(cibles, 32);
+  console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
   assert.equal(ids.size, 38);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");

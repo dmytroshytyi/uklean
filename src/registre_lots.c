@@ -86,7 +86,7 @@ static bool rendre_monnaie(Composition *c)
     bool reste=contient(c,c->question,t->n,"залишиться залишилося залишилось");
     if (depense!=reste) return false;
     if (prix) {
-        if (depense || !contient(c,c->question,t->n,"купити придбати")) return false;
+        if (depense || !objet_annonce(c) || !contient(c,c->question,t->n,"купити придбати")) return false;
         /* Les bornes prouvent que le quotient est maximal. */
         Rat q=rat_div(g->noeuds[solde].q.valeur,g->noeuds[prix].q.valeur);
         if (!q.d) return false;

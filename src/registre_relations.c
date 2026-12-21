@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "composition.h"
 #include "noms.h"
+#include "scene.h"
 #include <string.h>
 
 /* Une ligne est une quantité absolue ou une transformation d'une ligne
@@ -273,6 +274,99 @@ static bool cumul_demande(const Composition *c)
     return contient(c,a,q,jours) || contient(c,a,q,"року");
 }
 
+/* Le mot « ensemble » ne dit pas ce qu'il faut compter. Chaque nom
+   explicite doit désigner la classe demandée ou l'un de ses membres. */
+static bool inclure(const Composition *c, const char *nom, const char *classe)
+{
+    if (meme_classe(nom,classe)) return true;
+    if (!strcmp(classe,"дерево")) return ir_est(nom,"груша слива вишня черешня абрикос персик");
+    if (ir_est(classe,"квіти квітка")) return ir_est(nom,"петунія гераніум");
+    if (!strcmp(classe,"учень") && contient(c,0,c->question,"учень учні учнів"))
+        return ir_est(nom,"учениця хлопець дівчина хлопчик дівчинка");
+    if (!strcmp(classe,"прилад") && contient(c,c->question,c->t.n,"столових"))
+        return ir_est(nom,"тарілка чашка склянка ложка ніж виделка");
+    if (!strcmp(classe,"блок") && contient(c,0,c->question,"набір набору") &&
+        contient(c,0,c->question,"конструктора lego")) return !strcmp(nom,"частина");
+    return false;
+}
+
+static bool nom_compte(const char *s, char nom[64])
+{
+    if (!strcmp(s,"гераніумів")) { strcpy(nom,"гераніум"); return true; }
+    return nom_vesum(s,'m',nom) || nom_vesum(s,'f',nom) ||
+           nom_vesum(s,'s',nom) || nom_vesum(s,'i',nom);
+}
+
+/* Une part ou un complément porte sur un objet déjà annoncé.
+   Les montants génériques sont autorisés si la devise est explicite. */
+bool objet_annonce(const Composition *c)
+{
+    unsigned q=c->question;
+    if (!strcmp(mot_recit(c,q+1),",")) q+=2;
+    if (strcmp(mot_recit(c,q),"скільки")) return true;
+    ++q;
+    while (q<c->t.n && (ir_est(mot_recit(c,q),total) || descriptif(mot_recit(c,q)))) ++q;
+    const char *s=mot_recit(c,q);
+    char objet[64];
+    if (ir_est(s,"він вона вони у в")) return true;
+    if (!strcmp(s,"грошей") && contient(c,0,c->question,"гривень доларів $ ₴ євро")) return true;
+    if (!nom_vesum(s,'m',objet)) return contient(c,0,c->question,s);
+    for (unsigned i=0;i<c->question;++i) {
+        char nom[64];
+        if (nom_compte(mot_recit(c,i),nom) && !strcmp(nom,objet)) return true;
+    }
+    return false;
+}
+
+/* Les qualificatifs et les adverbes précèdent parfois le nom.
+   Un terme sans nom après une virgule hérite de son antécédent. */
+static bool objet_du_total(const Composition *c)
+{
+    unsigned q=c->question+1;
+    bool depense=false;
+    while (q<c->t.n) {
+        const char *mot=mot_recit(c,q);
+        if (ir_est(mot,"витрачає витратив витратила витратили заплатив заплатила")) depense=true;
+        else if (!ir_est(mot,total) && !ir_est(mot,"кількість усіх всіх вони він вона столових") &&
+                 !nom_vesum(mot,'v',NULL)) break;
+        ++q;
+    }
+    const char *s=mot_recit(c,q);
+    if (!strcmp(s,"?") && depense) s="грошей";
+    char classe[64];
+    Grandeur unite=ir_unite(s);
+    bool argent=ir_est(s,"грошей капіталу");
+    bool longueur=ir_est(s,"товщина довжина висота ширина");
+    /* Une question restreinte par un adjectif exige un sous-total. */
+    if (descriptif(s) && nom_vesum(mot_recit(c,q+1),'m',NULL)) return false;
+    if (!argent && !longueur && !unite.valeur.d && !nom_vesum(s,'m',classe))
+        return !strcmp(s,"?") && contient(c,c->question,c->t.n,total);
+    unsigned reconnus=0;
+    for (unsigned i=0;i<c->n;++i) {
+        unsigned j=c->termes[i].fin, fin=borne(c,i);
+        while (j<fin && (ir_est(mot_recit(c,j),plus) || ir_est(mot_recit(c,j),moins) ||
+                         descriptif(mot_recit(c,j)))) ++j;
+        if (j==fin || ir_est(mot_recit(c,j),". , ніж у в на за і та а від з із")) continue;
+        const char *mot=mot_recit(c,j);
+        Grandeur mesure=ir_unite(mot);
+        if (argent || longueur) {
+            if (!mesure.dim.exposant[argent?ARGENT_IR:LONGUEUR_IR]) return false;
+        } else if (unite.valeur.d) {
+            if (!mesure.valeur.d || !ir_meme_dim(mesure.dim,unite.dim) ||
+                !rat_egal(mesure.valeur,unite.valeur)) return false;
+        } else {
+            char nom[64];
+            if (!nom_compte(mot,nom)) {
+                if (nom_vesum(mot,'v',NULL) || nom_vesum(mot,'y',NULL)) continue;
+                return false;
+            }
+            if (!inclure(c,nom,classe)) return false;
+        }
+        ++reconnus;
+    }
+    return reconnus>0;
+}
+
 bool relations_composees(Composition *c)
 {
     RecitIR *t=&c->t;
@@ -298,6 +392,7 @@ bool relations_composees(Composition *c)
         contient(c,c->termes[0].fin,c->question,"загальна загальний загальну") ||
         contient(c,c->termes[0].fin,c->question,"стільки однаково разом")) return false;
     bool somme=cumul_demande(c);
+    if (!(somme ? objet_du_total(c) : objet_annonce(c))) return false;
     unsigned n=c->n;
     RefIR tout=0;
     if (!somme) {

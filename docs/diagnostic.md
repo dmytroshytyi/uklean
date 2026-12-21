@@ -1,12 +1,20 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Examiner chaque échec
 
-Le [relevé par énoncé](diagnostic.tsv) correspond au lecteur autonome de
+[Ouvrir les 786 fiches](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html)
+ou ouvrir le [fichier local](../demo/Diagnostic.html) dans un navigateur.
+La recherche accepte un numéro, un mot ukrainien, une partie du commentaire
+ou un emplacement dans le code. Les filtres se combinent. Par exemple,
+choisir la comparaison et les cas sans égalité avec le corrigé laisse
+119 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
+source demandent une connexion.
+
+Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
 `a603609`. Chacune des 786 lignes conserve le numéro du [cahier](../exemples/cahier.tsv).
 Les 533 autres questions donnent la valeur de référence. Le proposeur facultatif
 résout ensuite les cas 340, 596, 882 et 1318.
 
-Le relevé sépare trois observations.
+Le relevé sépare cinq observations.
 
 1. Le statut vient du navigateur et de Lean. Un texte reconnu sans solution
    numérique porte le statut `texte`. Une valeur encore dépendante d'une donnée
@@ -18,8 +26,30 @@ Le relevé sépare trois observations.
    lecteur a rendu la main. Une tentative abandonnée peut revenir en arrière.
 3. La première lettre décrit l'opération principale retenue à la relecture.
    Une seconde précise une opération associée. Les indices lexicaux, le calcul
-   du cahier et sa description aident à examiner cette décision. La dernière
-   colonne signale les réserves sur le corrigé ou le texte.
+   du cahier et sa description aident à examiner cette décision. La colonne
+   « réserve » signale les difficultés du corrigé ou du texte.
+4. La condition en C situe le retour observé en instrumentant une copie
+   des lecteurs lors de la relecture. Les liens visent la révision
+   [7233bce](https://github.com/dmytroshytyi/uklean/commit/7233bcee147f4a23cd2a9e4cbcacbca8d3cab601).
+   Les 40 conditions correspondent aux mêmes codes et étapes que lors
+   de la première mesure. Le terme relevé précise la condition quand un
+   signe ou un mot la déclenche. Un trait long indique une absence de terme.
+   Ce point d’arrêt concerne uniquement le lecteur de prose. Par exemple,
+   un refus sur le signe % ne signifie pas que les autres lecteurs ignorent
+   les pourcentages, ni que supprimer ce signe suffirait à résoudre le cas.
+5. Les quatre dernières colonnes comparent les deux modes après ajout des
+   [règles de composition](composition.md). Le résultat numérique provient
+   du second mode. La référence du corpus reste inchangée. Le lecteur
+   autonome gagne 37 réponses, puis le proposeur en ajoute quatre.
+   Les 745 cas restants comprennent 686 refus, 55 textes sans calcul,
+   deux inconnues et deux autres valeurs. Le [bilan](corpus.md) présente
+   aussi les 533 réponses déjà exactes.
+
+Les trois premières familles parmi ces 745 cas sont la comparaison (119),
+le partage (87) et la cadence (86). Les familles se fondent sur le calcul
+à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
+des noms composés que des qualificatifs de mesure et de la ponctuation.
+Les traiter tous comme une soustraction fausserait le calcul.
 
 | Code | Relation | Code | Relation |
 | --- | --- | --- | --- |
@@ -55,3 +85,19 @@ perte ou une nouvelle réponse incorrecte fait échouer la comparaison.
 Le relevé décrit les lecteurs du binaire utilisé. Rejouer chaque version avec
 son binaire pour localiser un changement d'étape. Le classement manuel reste
 dans ce dossier. Le compilateur et les proposeurs ne le consultent jamais.
+
+## Vérifier la page publiée
+
+Le relevé enrichi est une photographie de la mesure. La commande de
+comparaison ci-dessus produit les quatorze colonnes de travail pour une
+nouvelle analyse. Elle ne modifie pas les sept dernières colonnes relues
+du relevé publié. La page est indépendante de l’atelier de compilation.
+Pour la reconstruire après relecture du tableau, lancer la commande suivante.
+
+```sh
+python3 -B scripts/suivi.py --ecrire
+make test-diagnostic
+```
+
+Le test contrôle la numérotation, les calculs, les comptes par statut et
+l’identité des données affichées avec le tableau et les questions sources.

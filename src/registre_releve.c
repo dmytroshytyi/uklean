@@ -1,0 +1,110 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "releve.h"
+#include "scene.h"
+#include "noms.h"
+#include <string.h>
+
+bool avant_fait(const Releve *r, unsigned i, const char *mots)
+{
+    return i<r->n && contient(r->c,i?r->faits[i-1].fin:0,r->faits[i].debut,mots);
+}
+
+bool apres_fait(const Releve *r, unsigned i, const char *mots)
+{
+    return i<r->n && contient(r->c,r->faits[i].fin,
+        i+1<r->n?r->faits[i+1].debut:r->question,mots);
+}
+
+bool demande(const Releve *r, const char *mots)
+{
+    return contient(r->c,r->question,r->c->t.n,mots);
+}
+
+bool meme_nom(const char *forme, const char *nom)
+{
+    if (!*nom || !*forme) return false;
+    if (!strcmp(forme,nom)) return true;
+    char lemme[64];
+    for (const char *p="mfsigz";*p;++p)
+        if (nom_vesum(forme,*p,lemme) && !strcmp(lemme,nom)) return true;
+    return false;
+}
+
+bool demande_nom(const Releve *r, const char *nom)
+{
+    for (unsigned j=r->question+1;j<r->c->t.n;++j)
+        if (meme_nom(mot_recit(r->c,j),nom)) return true;
+    return false;
+}
+
+/* Une heure écrite avec deux points est un repère de la collecte.
+   Les deux nombres ne sont jamais traités comme des montants. */
+static bool horloge(const Composition *c, unsigned i)
+{
+    const char *h=mot_recit(c,i), *m=mot_recit(c,i+2);
+    return ir_est(mot_recit(c,(int)i-1),"о до після об") &&
+           !strcmp(mot_recit(c,i+1),":") && strlen(h)<=2 && strlen(m)==2 &&
+           strspn(h,"0123456789")==strlen(h) && strspn(m,"0123456789")==2 &&
+           (strlen(h)==1 || strcmp(h,"24")<0) && strcmp(m,"60")<0;
+}
+
+static bool relever(Releve *r)
+{
+    Composition *c=r->c;
+    RecitIR *t=&c->t;
+    RegistreIR *g=&t->graphe;
+    if (strcmp(mot_recit(c,t->n-1),"?") ||
+        contient(c,0,t->n-1,"? ! + − = або ні приблизно десь майже можливо")) return false;
+    r->question=t->n;
+    for (unsigned i=0;i<t->n;++i) {
+        const char *s=mot_recit(c,i);
+        if (ir_est(s,"скільки наскільки яка якою яку який які")) {
+            if (r->question==t->n || ir_est(s,"скільки наскільки") ||
+                (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
+        }
+        if (*s<'0' || *s>'9') continue;
+        if (horloge(c,i)) { i+=2; continue; }
+        const char *avant=mot_recit(c,(int)i-1);
+        if (ir_est(avant,": /") || (i && !strcmp(avant,"-") &&
+            t->mots[i-1].ancre.fin==t->mots[i].ancre.debut)) return false;
+        if (!strcmp(mot_recit(c,i+1),"-") && ir_est(mot_recit(c,i+2),"й го му") &&
+            ir_est(mot_recit(c,i+3),"день дня року")) { i+=2; continue; }
+        if (r->n==TERMES_MAX) return false;
+        Observation *x=&r->faits[r->n++];
+        t->i=i;
+        g->ancre=t->mots[i].ancre;
+        x->debut=i;
+        x->valeur=ir_lire_nombre(t);
+        if (!x->valeur || g->erreur) return false;
+        x->fin=t->i;
+        i=t->i-1;
+        unsigned j=t->i;
+        while (j<t->n && !nom_vesum(mot_recit(c,j),'m',NULL) && descriptif(mot_recit(c,j)) &&
+               !ir_est(mot_recit(c,j),"більше менше")) ++j;
+        x->forme=mot_recit(c,j);
+        Grandeur u=ir_unite(x->forme);
+        x->devise=u.dim.devise;
+        if (ir_est(avant,"$ ₴ €")) {
+            if (x->devise) return false;
+            x->devise=ir_unite(avant).dim.devise;
+        }
+        if (x->devise && u.valeur.d && u.valeur.d!=1) return false;
+        if (!nom_vesum(x->forme,'m',x->nom) && !nom_vesum(x->forme,'f',x->nom))
+            nom_vesum(x->forme,'s',x->nom);
+    }
+    if (r->n<2 || r->question>=t->n) return false;
+    g->ancre=t->mots[r->question].ancre;
+    r->zero=ir_constante(g,rat(0,1));
+    r->un=ir_constante(g,rat(1,1));
+    return !g->erreur;
+}
+
+bool relire_grandeurs(Composition *c)
+{
+    Releve r={.c=c};
+    c->t.graphe=(RegistreIR){0};
+    c->t.fin=c->t.n;
+    c->t.cible=0;
+    if (!relever(&r)) return false;
+    return bilan_cible(&r);
+}

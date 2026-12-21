@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "composition.h"
+#include "releve.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -74,7 +75,8 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
 {
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
-    bool ok=ir_tokeniser(&c->t,texte,n);
+    bool lu=ir_tokeniser(&c->t,texte,n);
+    bool ok=lu;
     bool rapport=contient(c,0,c->t.n,"співвідношення співвідношенні відношення відношенні");
     bool douzaine=contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина півдюжини півдюжину");
     bool monnaie=contient(c,0,c->t.n,"нікелів нікелі даймів дайми четвертаків четвертаки п'ятаків"
@@ -83,6 +85,7 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
         ok=douzaine!=monnaie && !rapport && lots_nommes(c,monnaie);
     else if (ok)
         ok=relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c));
+    if (lu && !ok && !rapport && !monnaie && !douzaine) ok=relire_grandeurs(c);
     ok=ok && !c->t.graphe.erreur && c->t.cible;
     int code=ok?0:2;
     if (ok && formule) strcpy(formule->texte,"?composition");

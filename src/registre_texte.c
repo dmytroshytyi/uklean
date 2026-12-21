@@ -74,7 +74,7 @@ static bool borne(const RecitIR *t, unsigned i)
 bool ir_lecture(RecitIR *t, const char *texte, size_t n)
 {
     if (!ir_tokeniser(t,texte,n) || !lexique_texte()) return false;
-    bool rythme=false, age=false;
+    bool rythme=false, age=false, travail=false, proportions=false;
     while (t->i<t->n) {
         if (t->nb_etapes==IR_PHRASES || t->cible) return false;
         unsigned a=t->i;
@@ -96,7 +96,11 @@ bool ir_lecture(RecitIR *t, const char *texte, size_t n)
         if (!t->nb_etapes && !dernier)
             for (unsigned j=a;j<t->fin;++j)
                 if (ir_est(t->mots[j].texte,"рік роки років літ")) age=true;
+        if (!t->nb_etapes && !dernier) travail=ir_travail(t);
+        if (!t->nb_etapes && !dernier && !ir_est_prix(t)) proportions=ir_proportions(t);
         if (age) ok=ir_age(t,e,dernier);
+        else if (travail) ok=ir_cadence_agent(t,e,dernier);
+        else if (proportions) ok=ir_proportion(t,e,dernier);
         else if (!t->nb_etapes && dernier) ok=conversion(t,e);
         else if (rythme || (!t->nb_etapes && (ir_est(ir_mot(t),"швидкість продуктивність тариф темп") ||
                      (ir_mot(t)[0]>='0' && ir_mot(t)[0]<='9')))) {

@@ -106,6 +106,11 @@ module.exports = async function(compiler) {
   const cahier = lignes("exemples/cahier.tsv");
   const essais = lignes("tests/parametres.tsv");
   const ids = new Set();
+  // Détecter un doublon avant de compiler le premier lot dans Lean.
+  for (const [id] of essais) {
+    assert(!ids.has(id), "Numéro répété dans les paramètres " + id);
+    ids.add(id);
+  }
   let lot = [], n = 0, cibles = 0;
   const sansImport = s => s.replace("import Std\n","").replace(/^#eval .*$/gm,"");
   function verifier() {
@@ -117,8 +122,6 @@ module.exports = async function(compiler) {
   for (const [id, parametre, pas] of essais) {
     const [numero, texte, formule] = cahier[Number(id)-1];
     assert.equal(numero, id);
-    assert(!ids.has(id));
-    ids.add(id);
     // Garder tous les nombres, mais demander un objet absent du récit.
     // Si la question introduit elle-même un prix unitaire, remplacer
     // sa devise. Tout autre objet vendu au même prix serait recevable.

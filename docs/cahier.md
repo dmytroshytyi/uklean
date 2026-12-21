@@ -50,9 +50,10 @@ modèle choisi. Ils ne fixent aucune valeur réelle de ce paramètre.
 
 Pour 183 et 291, Lean affiche `false`. Les [preuves de cohérence](../tests/Coherence.lean)
 démontrent aussi l’impossibilité du système correspondant. Les exercices 655 et
-769 admettent plusieurs lectures. Le texte libre indique 2,4 dizaines et 450
-livres déjà lus. Le cahier permet d’étudier l’achat de boîtes entières ou la
-réalisation du projet de lecture.
+769 admettent plusieurs lectures. Au 655, 24 œufs représentent 2,4 dizaines.
+Le lecteur autonome et le cahier comptent désormais trois boîtes entières
+de dix. Le corrigé compte deux douzaines. Au 769, on peut distinguer les
+450 livres déjà lus de la réalisation du projet de lecture.
 
 ## Changer une donnée
 

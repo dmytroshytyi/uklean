@@ -116,3 +116,21 @@ aussi les deux effectifs avant d'écrire 36 questions, de 0 à 100 %.
 Les primes de salaire utilisent la convention de 52 paiements hebdomadaires
 dans l'année. Les remises portent sur les articles désignés. Les calculs de
 part supposent que les catégories complémentaires épuisent la population.
+
+## Repérer la valeur comparée
+
+Le [lecteur des écarts](../src/registre_ecart.c) sépare trois questions.
+Quelle quantité sert de référence, quel mouvement a eu lieu et quelle
+personne la question désigne-t-elle ?
+
+Boris a 70 pommes. Bek en a 24 de moins, soit 46. Si Boris lui en donne
+9, Boris en garde 61 et Bek en a 55. Leur écart vaut 6. Le total de 116
+pommes doit rester identique. Un écart initial de 24 s'annule lorsqu'on
+transfère 12 pommes. Au-delà, la question qui suppose Bek encore moins
+bien pourvu doit être reformulée. Les [essais](../tests/ecarts.tsv)
+vérifient également un changement de destinataire et de fruit.
+
+Après une partie, une personne a trois fois le score de son adversaire.
+Pour retrouver le score initial, on retire les points de la dernière
+partie. Le registre vérifie qu'en les rajoutant, on retrouve exactement
+le score final et que le score initial est possible.

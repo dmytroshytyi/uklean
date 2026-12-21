@@ -211,3 +211,6 @@ printf 'Modèle IPv4 vérifié dans la saisie ordinaire.\n'
 "$programme" semantique --auto < exemples/recits/automate.txt > "$tmp/module" 2> "$tmp/log"
 grep -q 'theorem traceVerifiee' "$tmp/module"
 test "$(lean --stdin < "$tmp/module")" = 2
+"$programme" semantique --auto < exemples/recits/paquet.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem surete' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = 8

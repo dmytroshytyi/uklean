@@ -41,7 +41,7 @@ module.exports = async function(compiler) {
   }
   await assert.rejects(compiler("?ipv4 63\nЗмоделюй IPv4.", false, 5), {code:3});
   console.log("IPv4", oui, "formulations,", non, "refus et cinq TTL vérifiés.");
-  for (const [corpus, prefixe] of [["automates","?etats "]]) {
+  for (const [corpus, prefixe] of [["automates","?etats "],["paquets","?paquet "]]) {
     const lignes = fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n");
     let acceptes = 0, refus = 0;
     for (const ligne of lignes) {

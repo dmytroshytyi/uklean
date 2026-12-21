@@ -67,6 +67,11 @@ brut --> code : texte échappé
 hypotheses --> code
 [Lecture de la demande en C17] as ecole
 [Interprétation des règles] as protocole
+[Champs et contraintes] as format
+[Encodage et décodage] as fil
+protocole --> format : largeurs et règles
+format --> fil : format du paquet
+fil --> code : prouver le transfert
 [États, événements et transitions] as automate
 protocole --> automate : transitions déclarées
 automate --> code : prouver le parcours

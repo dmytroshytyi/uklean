@@ -50,7 +50,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
     src/geometrie.c src/figure.c src/traduire_figure.c \
     src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/ages.c src/tarifs.c src/formule.c src/parts.c src/ventes.c \
     src/comparaisons.c src/achats.c src/durees.c src/groupes.c src/moyennes.c src/mesures.c \
-    src/ecole.c src/intention.c src/automate.c src/egalites.c src/dimensions.c src/divisibilite.c src/situations.c \
+    src/ecole.c src/intention.c src/automate.c src/paquets.c src/egalites.c src/dimensions.c src/divisibilite.c src/situations.c \
     src/reformuler.c src/transferts.c src/reseau.c src/repartition.c src/cadences.c src/commerce.c \
     src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 

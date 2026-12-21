@@ -136,6 +136,30 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Définir un format de paquet
+
+La question, les données et le schéma peuvent arriver dans un ordre
+quelconque. Les déclarations des champs fixent leur ordre sur le fil.
+
+> Який буде запас після обробки? Запас зменшується на крок.
+> Пакет: крок 2 і запас 5. Заголовок має поля запас 1 байт і крок 1 байт.
+
+Le résultat vaut 3. Modifiez le pas à 6. Le résultat devient un rejet.
+Chaque règle lit le paquet reçu. Les affectations sont simultanées.
+Les opérations admises sont la copie, l’addition, la soustraction et la
+multiplication par une constante ou un autre champ. Les tests comparent
+deux champs ou un champ et une constante. Une valeur qui déborde entraîne
+un rejet. Les 1 à 24 champs ont chacun 1 à 32 bits. Le total est un
+multiple de 8, au plus 512 bits.
+
+Lean vérifie les bornes pour toute sortie acceptée. Avec un exemple,
+il contrôle aussi les octets, la relecture et la transmission. La sortie
+`none` indique un rejet, `some 0` une valeur nulle. Dans les deux cas
+`#eval` affiche 0. Sans champ demandé, une acceptation donne 1. Sans paquet
+d’essai, le programme fournit la taille de l’en-tête en octets.
+
+Essai local avec `build/uklean semantique --auto < exemples/recits/paquet.txt`.
+
 ## Décrire des transitions
 
 Dans le champ de saisie habituel, on peut décrire les règles sans donner

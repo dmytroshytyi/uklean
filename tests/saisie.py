@@ -48,6 +48,12 @@ with sync_playwright() as moteur:
     saisir(Path("exemples/recits/automate.txt").read_text().splitlines()[1], 2, False)
     assert page.input_value("#exemple") == "libre"
     assert "бриз" in page.inner_text("#formule").lower()
+    paquet = Path("exemples/recits/paquet.txt").read_text().splitlines()[1]
+    saisir(paquet, 8, False)
+    assert page.input_value("#exemple") == "libre"
+    assert "some 8" in page.text_content("#code")
+    saisir(paquet.replace("=9", "=1"), 0, False)
+    assert "відкинуто" in page.inner_text("#formule")
     saisir("Змоделюй IPv4 з TTL 10.", 9, False)
     saisir("Побудуй модель IPv4 з TTL=1.", 0, False)
     assert "відкинуто" in page.inner_text("#modele")

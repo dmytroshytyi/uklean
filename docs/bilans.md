@@ -991,3 +991,26 @@ candidat. Le second contient aussi la solution et la preuve de son
 égalité avec ce candidat. L’acceptation de la convention relève du
 lecteur. Les [tests de refus](../tests/conditions.tsv) changent notamment
 les devises, les achats, les personnes ou le nom de l’alphabet.
+
+## Appliquer une convention scolaire
+
+Le [registre](../src/registre_releve.c) reçoit la commande fermée
+`?scolaire` sur la première ligne et l’énoncé sur la suivante.
+Chaque lecteur reconstruit les valeurs dans un graphe distinct.
+Le [diagramme UML](scolaire.svg) et son [source](scolaire.puml)
+situent cette étape dans l’atelier.
+
+~~~sh
+{ echo '?scolaire'; sed -n '3p' tests/semaines.tsv | cut -f3; } | build/uklean formule
+~~~
+
+[Deux hypothèses](../src/registre_hypotheses.c) peuvent conduire à des
+résultats différents. Lean vérifie chaque valeur, leur différence et
+le lien entre la solution et la branche retenue. Pour une [donnée
+absente](../src/registre_condition.c), la preuve donne la valeur
+conditionnelle. Le commentaire français précise l’hypothèse.
+
+Supposer que la charge des camions est divisible change le problème.
+Une lecture qui exige des objets entiers reste disponible en désactivant
+le profil. Le [test des variantes](../tests/wasm/scolaire.js) compare
+la sortie native et la page, puis contrôle la valeur calculée par Lean.

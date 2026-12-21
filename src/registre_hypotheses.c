@@ -176,7 +176,7 @@ static const char *traversee(const Releve *r, RefIR *oui, RefIR *non)
     return "В обох групах тварини переходять шосе по черзі, а не одночасно?";
 }
 
-const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non)
+const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non, Convention *profil)
 {
     const Composition *t=r->c;
     if (!r->n || r->centimes || r->nb_instants ||
@@ -186,15 +186,42 @@ const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non)
         if (!strcmp(mot_recit(t,i),"не") &&
             !(demande(r,"дерево") && !strcmp(mot_recit(t,i+1),"дає") &&
               !strcmp(mot_recit(t,i+2),"жодного"))) return NULL;
-    if (demande(r,"проїхати")) return trajet(r,oui,non);
+    if (demande(r,"проїхати")) {
+        *profil=(Convention){false,"Compter la distance indiquée chaque jour."};
+        return trajet(r,oui,non);
+    }
     if (contient(t,0,t->t.n,"приблизно")) return NULL;
-    if (cible(r,"вантажівок")) return transport(r,oui,non);
-    if (cible(r,"покупців")) return acheteurs(r,oui,non);
-    if (cible(r,"сторінок")) return pages(r,oui,non);
-    if (cible(r,"пляшок")) return flacons(r,oui,non);
-    if (cible(r,"ціну")) return depreciation(r,oui,non);
-    if (demande(r,"заплатить")) return soins(r,oui,non);
-    if (cible(r,"грошей")) return courses(r,oui,non);
-    if (cible(r,"часу")) return traversee(r,oui,non);
-    return conventions(r,oui,non);
+    if (cible(r,"вантажівок")) {
+        *profil=(Convention){false,"Répartir la masse entre les camions, même si un objet doit être divisé."};
+        return transport(r,oui,non);
+    }
+    if (cible(r,"покупців")) {
+        *profil=(Convention){false,"Cumuler les trois jours dans le total annoncé."};
+        return acheteurs(r,oui,non);
+    }
+    if (cible(r,"сторінок")) {
+        *profil=(Convention){false,"Interpréter la densité comme un nombre de feuilles recto verso."};
+        return pages(r,oui,non);
+    }
+    if (cible(r,"пляшок")) {
+        *profil=(Convention){true,"Pour cet exercice, compter une application par heure."};
+        return flacons(r,oui,non);
+    }
+    if (cible(r,"ціну")) {
+        *profil=(Convention){false,"Déduire chaque année une part du prix initial."};
+        return depreciation(r,oui,non);
+    }
+    if (demande(r,"заплатить")) {
+        *profil=(Convention){false,"Limiter les dessins aux dix ongles des mains."};
+        return soins(r,oui,non);
+    }
+    if (cible(r,"грошей")) {
+        *profil=(Convention){true,"Compter 52 préparations par an."};
+        return courses(r,oui,non);
+    }
+    if (cible(r,"часу")) {
+        *profil=(Convention){true,"Faire traverser les animaux un par un."};
+        return traversee(r,oui,non);
+    }
+    return conventions(r,oui,non,profil);
 }

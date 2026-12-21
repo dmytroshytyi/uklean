@@ -23,7 +23,8 @@ def actualiser(texte, simple, assiste, corpus):
     resultats = {}
     for i, (a, b, q, ligne) in enumerate(zip(avant, apres, exercices, cahier, strict=True), 1):
         if (q["id"] != i or q["question"] != ligne[1] or q["answer"] != a["attendu"]
-                or q["answer"] != b["attendu"] or a.get("origine") == "proposition"):
+                or q["answer"] != b["attendu"] or "origine" in a
+                or b.get("origine") not in {None, "proposition"}):
             raise ValueError(f"Vérifier la question, la référence et les modes pour {i}.")
         sortie = (a["statut"], a["obtenu"]) != (b["statut"], b["obtenu"])
         if sortie != (b.get("origine") == "proposition") or (sortie and a["statut"] != "refus"):

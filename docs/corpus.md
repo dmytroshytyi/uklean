@@ -83,6 +83,34 @@ question en UTF-8 ainsi que l’unicité du résultat.
 Ces énoncés ont servi à choisir les familles. Ce gain mesure la couverture
 du jeu connu.
 
+## Activer les conventions scolaires
+
+Dans l’atelier, cocher « Autoriser les conventions scolaires ». Par défaut,
+la case est vide. En mode scolaire, une règle peut fixer une hypothèse
+commune à une famille de problèmes. Par exemple, deux blocs de trente
+feuilles par semaine donnent 240 feuilles pour quatre semaines. Le même
+achat sur cinq semaines en donnerait 300. Le texte seul ne fixe pas la
+durée du mois.
+
+Le [profil](bilans.md#appliquer-une-convention-scolaire) applique les
+conventions retenues pendant l’étude du lot. Les 26 décisions sont prises
+sans saisie individuelle. La mesure sur ce lot connu atteint 1 297 valeurs
+de référence. Elle dépend des conventions choisies pendant le développement.
+Il faut un autre lot pour mesurer la généralisation.
+
+~~~sh
+make test-scolaire
+~~~
+
+Les deux passages utilisent la même page et les mêmes questions. Le moteur
+reçoit uniquement le texte ukrainien. Le second passage active la case
+une fois par lot. Le [contrôle](../tests/scolaire.py) compare les journaux
+après exécution par Lean et refuse toute modification sans provenance.
+Dans `build/corpus-uk/scolaire.jsonl`, chaque hypothèse porte les champs
+`origine` et `convention`. Le profil ne lit ni le cahier ni le fichier
+des décisions. Le [rejeu guidé](#rejouer-les-décisions-documentées) reste
+un contrôle indépendant des boutons.
+
 ## Rejouer les décisions documentées
 
 Le test reproduit des clics définis dans un [fichier de décisions](../tests/choix.tsv).

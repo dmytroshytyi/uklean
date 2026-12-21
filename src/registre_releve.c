@@ -276,8 +276,8 @@ bool relire_grandeurs(Composition *c)
     return relever(&r,AVEC_ECHELLES) && lire_echelles(&r);
 }
 
-/* Une convention proposée doit être confirmée pour conclure. */
-static int confirmer(const char *texte, size_t n, bool accepte, FILE *sortie)
+/* Distinguer une confirmation individuelle et une hypothèse du profil. */
+static int confirmer(const char *texte, size_t n, bool accepte, bool scolaire, FILE *sortie)
 {
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
@@ -285,44 +285,38 @@ static int confirmer(const char *texte, size_t n, bool accepte, FILE *sortie)
     RefIR valeur=0;
     int code=2;
     if (ir_tokeniser(&c->t,texte,n) && relever(&r,AVEC_CONDITION)) {
-        const char *question=condition_proposee(&r,&valeur);
-        if (question && valeur && ir_controle(&c->t.graphe,r.zero,'L',valeur))
-            code=ir_condition(sortie,&c->t.graphe,valeur,question,accepte)?0:5;
+        const char *motif=NULL;
+        const char *question=condition_proposee(&r,&valeur,&motif);
+        if (question && motif && valeur && ir_controle(&c->t.graphe,r.zero,'L',valeur))
+            code=ir_condition(sortie,&c->t.graphe,valeur,question,accepte,scolaire?motif:NULL)?0:5;
     }
     free(c);
     return code;
 }
 
-/* Seules les commandes fermées sont admises. Les deux valeurs sont
-   reconstruites à partir du texte à chaque demande. */
-int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie)
+typedef enum { QUESTION, PREMIERE, SECONDE_LECTURE, SCOLAIRE } Decision;
+
+static int comparer(const char *texte, size_t n, NatureChoix mode, Decision decision, FILE *sortie)
 {
-    if (!strcmp(choix,"?condition") || !strcmp(choix,"?condition oui"))
-        return confirmer(texte,n,!strcmp(choix,"?condition oui"),sortie);
-    static const struct { const char *demande, *oui, *non; NatureChoix mode; } options[]={
-        {"?base","?base oui","?base non",BASE_TERRAIN},
-        {"?semaines","?semaines 4","?semaines 5",NOMBRE_SEMAINES},
-        {"?lecture","?lecture oui","?lecture non",HYPOTHESE}
-    };
-    unsigned i=0;
-    while (i<sizeof options/sizeof *options && strcmp(choix,options[i].demande) &&
-           strcmp(choix,options[i].oui) && strcmp(choix,options[i].non)) ++i;
-    if (i==sizeof options/sizeof *options) return 2;
-    NatureChoix mode=options[i].mode;
+    Convention profil={0};
     const char *question=NULL;
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
     Releve r={.c=c};
     RefIR a=0, b=0;
     if (ir_tokeniser(&c->t,texte,n) && relever(&r,mode==HYPOTHESE?AVEC_CHOIX:LECTURE_SIMPLE)) {
-        if (mode==HYPOTHESE) question=hypotheses(&r,&a,&b);
+        if (mode==HYPOTHESE) question=hypotheses(&r,&a,&b,&profil);
         else if (mode==NOMBRE_SEMAINES) {
+            profil=(Convention){true,"Compter quatre semaines par mois."};
             RefIR q=quantite_hebdomadaire(&r);
             if (q && ir_controle(&c->t.graphe,r.zero,'<',q)) {
                 a=multiplier_par(&r,q,4);
                 b=multiplier_par(&r,q,5);
             }
-        } else a=vente_terrain(&r,&b);
+        } else {
+            profil=(Convention){false,"Calculer la deuxième vente sur la surface restante."};
+            a=vente_terrain(&r,&b);
+        }
     }
     int code=2;
     RegistreIR *g=&c->t.graphe;
@@ -330,10 +324,40 @@ int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sorti
         ir_controle(g,r.zero,'L',a) && ir_controle(g,r.zero,'L',b)) {
         Rat ecart=rat_sub(g->noeuds[a].q.valeur,g->noeuds[b].q.valeur);
         if (ecart.d && ecart.n) {
-            RefIR choisi=!strcmp(choix,options[i].oui)?a:!strcmp(choix,options[i].non)?b:0;
-            code=ir_alternative(sortie,g,a,b,choisi,mode,question)?0:5;
+            RefIR choisi=decision==PREMIERE?a:decision==SECONDE_LECTURE?b:0;
+            if (decision==SCOLAIRE && profil.motif) choisi=profil.premiere?a:b;
+            if (decision!=SCOLAIRE || choisi) {
+                code=ir_alternative(sortie,g,a,b,choisi,mode,question)?0:5;
+                if (!code && decision==SCOLAIRE &&
+                    fprintf(sortie,"-- Convention scolaire. %s\n",profil.motif)<0) code=5;
+            }
         }
     }
     free(c);
     return code;
+}
+
+/* Le profil est facultatif. Chaque essai reconstruit son propre graphe.
+   Seule une règle inapplicable autorise le passage à la suivante. */
+int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie)
+{
+    static const struct { const char *demande, *oui, *non; NatureChoix mode; } options[]={
+        {"?base","?base oui","?base non",BASE_TERRAIN},
+        {"?semaines","?semaines 4","?semaines 5",NOMBRE_SEMAINES},
+        {"?lecture","?lecture oui","?lecture non",HYPOTHESE}
+    };
+    bool scolaire=!strcmp(choix,"?scolaire");
+    for (unsigned i=0;i<sizeof options/sizeof *options;++i) {
+        Decision decision;
+        if (scolaire) decision=SCOLAIRE;
+        else if (!strcmp(choix,options[i].demande)) decision=QUESTION;
+        else if (!strcmp(choix,options[i].oui)) decision=PREMIERE;
+        else if (!strcmp(choix,options[i].non)) decision=SECONDE_LECTURE;
+        else continue;
+        int code=comparer(texte,n,options[i].mode,decision,sortie);
+        if (!scolaire || code!=2) return code;
+    }
+    if (scolaire || !strcmp(choix,"?condition") || !strcmp(choix,"?condition oui"))
+        return confirmer(texte,n,strcmp(choix,"?condition")!=0,scolaire,sortie);
+    return 2;
 }

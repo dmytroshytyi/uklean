@@ -42,6 +42,9 @@ with TemporaryDirectory() as dossier:
     a = ecrire("simple", simple)
     b = ecrire("assiste", assiste)
     assert actualiser(texte, a, b, q) == texte
+    scolaire = ecrire("scolaire", [dict(simple[0], origine="scolaire"), *simple[1:]])
+    refuser(scolaire, b, q)
+    refuser(a, scolaire, q)
     refuser(ecrire("tronque", simple[:-1]), b, q)
     refuser(a, ecrire("doublon", [assiste[1], *assiste[1:]]), q)
     refuser(a, b, ecrire("autre", [dict(questions[0], question="?"), *questions[1:]]))

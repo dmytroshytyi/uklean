@@ -1,0 +1,31 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Distinguer une convention et une donnée du texte
+start
+:Lire le texte ukrainien seul;
+:Essayer les lecteurs habituels;
+if (Calcul trouvé ?) then (oui)
+  :Conserver le calcul;
+else (non)
+  if (Profil scolaire activé ?) then (oui)
+    :Chercher une convention applicable;
+    if (Règle complète ?) then (oui)
+      :Construire le graphe des quantités;
+      :Indiquer l'hypothèse retenue;
+    else (non)
+      :Demander une précision ou refuser;
+      stop
+    endif
+  else (non)
+    :Attendre une décision ou refuser;
+    stop
+  endif
+endif
+:Produire le module Lean;
+:Vérifier le calcul dans Lean;
+:Comparer ensuite avec la référence;
+stop
+@enduml

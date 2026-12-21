@@ -52,6 +52,15 @@ with sync_playwright() as outil:
         assert f"({valeur})" in cible.inner_text("#initiale")
         assert not cible.inner_text("#code")
         assert cible.evaluate("document.getElementById('initiale').getBoundingClientRect().top < innerHeight")
+        assert not cible.is_checked("#scolaire")
+        cible.check("#scolaire")
+        cible.wait_for_selector("#lancer:enabled")
+        assert cible.evaluate("relationLue") == "?scolaire"
+        assert cible.is_visible("#explicationCas") and not cible.is_visible("#choisi")
+        assert cible.inner_text("#formule").split()[-1] == ("3" if numero == 289 else "17")
+        cible.uncheck("#scolaire")
+        cible.wait_for_selector("#initiale")
+        assert not cible.inner_text("#code")
         cible.close()
 
     # Les deux questions de la ferme suivent le même lien. La réponse

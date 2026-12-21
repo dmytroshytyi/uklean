@@ -128,7 +128,7 @@ static RefIR options_vehicule(const Releve *r)
     return ir_calcul(g,total,'+',x[3].valeur);
 }
 
-const char *condition_proposee(const Releve *r, RefIR *resultat)
+const char *condition_proposee(const Releve *r, RefIR *resultat, const char **motif)
 {
     const Composition *t=r->c;
     if (r->centimes || r->nb_instants || !t->t.n ||
@@ -137,6 +137,7 @@ const char *condition_proposee(const Releve *r, RefIR *resultat)
     if (r->question==t->t.n) {
         if (contient(t,0,t->t.n,"не")) return NULL;
         *resultat=reste_du_panier(r);
+        *motif="Chercher le reste en supposant les groupes disjoints.";
         return "Запитання відсутнє. Чи знайти кількість хороших фруктів, вважаючи перелічені групи неперетинними?";
     }
     if (strcmp(mot_recit(t,t->t.n-1),"?")) return NULL;
@@ -144,19 +145,23 @@ const char *condition_proposee(const Releve *r, RefIR *resultat)
         for (unsigned i=0;i<t->t.n;++i)
             if (!strcmp(mot_recit(t,i),"не") && strcmp(mot_recit(t,(int)i-1),"поки")) return NULL;
         *resultat=alphabet(r);
+        *motif="Prendre un alphabet de 26 lettres.";
         return "Чи взяти за основу латинський алфавіт із 26 літер?";
     }
     if (contient(t,0,t->t.n,"не")) return NULL;
     if (cible(r,"прибутку")) {
         *resultat=devis(r);
+        *motif="Assimiler les deux entrepreneurs et compter les clients potentiels.";
         return "Чи вважати підприємця на початку умови й особу в запитанні однією людиною та врахувати всіх потенційних клієнтів?";
     }
     if (cible(r,"грошей")) {
         *resultat=tirelire(r);
+        *motif="Compter séparément les pièces de un cent et les billets de un dollar.";
         return "Чи вважати першу групу монет окремими монетами по одному центу, а кожну купюру однодоларовою?";
     }
     if (demande(r,"вартість")) {
         *resultat=options_vehicule(r);
+        *motif="Inclure le remorquage dans le prix de base.";
         return "Ціни буксирувального пакета немає. Чи вважати його включеним у початкову ціну?";
     }
     return NULL;

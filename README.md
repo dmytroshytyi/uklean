@@ -27,7 +27,8 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 Sur les 1 319 exercices, le lecteur retrouve 1 271 références de manière
 autonome, y compris les [deux problèmes de ferme](docs/proposition-ferme.md). Avec 26 décisions explicites,
 le [test guidé](docs/corpus.md#rejouer-les-décisions-documentées)
-en retrouve 1 297. Les [22 relectures du corrigé](docs/cahier.md)
+en retrouve 1 297. Le [profil scolaire facultatif](docs/corpus.md#activer-les-conventions-scolaires)
+applique ces conventions sans clic par exercice. Les [22 relectures du corrigé](docs/cahier.md)
 restent séparées de ces mesures. La commande
 [`make test-parcours`](docs/corpus.md#contrôler-les-1-319-parcours)
 vérifie la provenance des 1 319 résultats.

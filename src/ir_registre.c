@@ -245,7 +245,7 @@ bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix,
 
 /* Le candidat ne devient une solution qu'après accord explicite.
    La preuve porte sur les calculs faits sous la convention indiquée. */
-bool ir_condition(FILE *f, const RegistreIR *r, RefIR candidat, const char *question, bool accepte)
+bool ir_condition(FILE *f, const RegistreIR *r, RefIR candidat, const char *question, bool accepte, const char *convention)
 {
     if (!f || r->erreur || !candidat || candidat>r->n || !question) return false;
     graphe(f,r);
@@ -257,7 +257,8 @@ bool ir_condition(FILE *f, const RegistreIR *r, RefIR candidat, const char *ques
         fputs("#eval IO.println (toString candidat)\nend Registre\n",f);
         return !ferror(f);
     }
-    fputs("-- Hypothèse acceptée explicitement.\n",f);
+    if (convention) fprintf(f,"-- Convention scolaire. %s\n",convention);
+    else fputs("-- Hypothèse acceptée explicitement.\n",f);
     if (!conclure(f,r,candidat)) return false;
     fputs("theorem lecture : Registre.solution = Registre.candidat := by decide +kernel\n",f);
     return !ferror(f);

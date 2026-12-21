@@ -227,6 +227,9 @@ Essai local avec `build/uklean semantique --auto < exemples/recits/paquet.txt`.
 
 Dans le champ de saisie habituel, on peut décrire les règles sans donner
 de nom au protocole. Les états et les événements viennent du texte.
+Le [lecteur de transitions](politiques.md#décrire-un-automate-par-ses-rôles)
+sépare les groupes de mots par leur rôle. La page affiche la trace et les
+règles, y compris quand aucune séquence ne les exécute.
 
 > Спочатку сон. Дзвінок переводить сон у рух. Події Дзвінок.
 

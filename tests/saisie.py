@@ -46,6 +46,14 @@ with sync_playwright() as moteur:
     assert "Фрагменти 2" in page.inner_text("#modele")
     saisir(Path("exemples/recits/automate.txt").read_text().splitlines()[1], 2, False)
     assert "бриз" in page.inner_text("#formule").lower()
+    transitions = ("Початковий стан очікування вводу. "
+                   "Після введення 9*3 зі стану очікування вводу перейти у стан пауза. "
+                   "У стані пауза після події 1-8 перейти до стану кінець. Події 9*3, 1-8.")
+    saisir(transitions, -7, False)
+    assert page.inner_text("#formule") == "1-8 = -7"
+    assert "очікування вводу → пауза → кінець" in page.inner_text("#modele")
+    assert "очікування вводу [9*3] → пауза" in page.inner_text("#modele")
+
     paquet = Path("exemples/recits/paquet.txt").read_text().splitlines()[1]
     for demande, reponse in [("dependances", 24), ("conversions", 140), ("points", 34)]:
         saisir(Path(f"exemples/recits/{demande}.txt").read_text().splitlines()[1], reponse, False)

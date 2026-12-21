@@ -185,6 +185,27 @@ int main(void) {
 }
 """)
     compiler(d, etats("c"), preuve, test, [])
+    # Le second signal doit produire sa propre valeur. Inverser les entrées
+    # ne doit pas rendre le calcul accessible depuis un autre état.
+    automate = ("Початковий стан очікування вводу. "
+                "Після введення 9*3 зі стану очікування вводу перейти у стан пауза. "
+                "У стані пауза після події 1-8 перейти до стану кінець. Події 9*3, 1-8.")
+    preuve = etats("lean")
+    assert lean(preuve).strip() == "-7"
+    assert etats("traduire").count("Afficher le résultat") == 2
+    test.write_text("""#include <assert.h>
+struct uklean_ecran { unsigned etat; long long valeur; };
+struct uklean_ecran uklean_calcul(unsigned, unsigned);
+int main(void) {
+    struct uklean_ecran a = uklean_calcul(1,1);
+    struct uklean_ecran b = uklean_calcul(a.etat,2);
+    assert(a.etat == 2 && a.valeur == 27);
+    assert(b.etat == 3 && b.valeur == -7);
+    assert(!uklean_calcul(1,2).etat && !uklean_calcul(1,2).valeur);
+    assert(!uklean_calcul(3,1).etat && !uklean_calcul(3,1).valeur);
+}
+""")
+    compiler(d, etats("c"), preuve, test, [])
     # Le type d’un automate à un seul état a un constructeur unique.
     simple = "Початковий стан А. А + рух → А."
     r = run([app, "automate", "c"], input=simple, text=True, capture_output=True, timeout=60)

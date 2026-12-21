@@ -61,13 +61,16 @@ theorem tableComplete (s : Etat) (e : Evenement) (t : Etat) :
 
 -- L'état de rejet reste distinct d'un résultat arithmétique nul.
 def ecranC : String :=
-  match valeurAffichee with
-  | none => ""
-  | some v =>
+  let lignes := transitions.filterMap fun (s,e,_) =>
+    (afficher s e).map fun v =>
+      s!"    if (etat == {numero (some s)}u && evenement == {signal e}u) return {v}LL;\n"
+  if lignes.isEmpty then "" else
     "\nstruct uklean_ecran { unsigned etat; long long valeur; };\n" ++
+    "static long long valeur_signal(unsigned etat, unsigned evenement)\n{\n" ++
+    String.join lignes ++ "    return 0LL;\n}\n" ++
     "struct uklean_ecran uklean_calcul(unsigned etat, unsigned evenement)\n{\n" ++
     "    unsigned suivant = uklean_transition(etat, evenement);\n" ++
-    "    return (struct uklean_ecran){suivant, suivant ? " ++ toString v ++ "LL : 0LL};\n}\n"
+    "    return (struct uklean_ecran){suivant, valeur_signal(etat, evenement)};\n}\n"
 
 def sourceC : String :=
   let lignes := transitions.map fun (s,e,t) =>
@@ -89,13 +92,13 @@ def documentation : String :=
      s!"У стані «{x}» після події «{z}» перейти до стану «{y}».",
      s!"Dans l’état «{x}», passer à l’état «{y}» à la réception de «{z}».",
      s!"In state «{x}», move to state «{y}» on event «{z}»."]
-  let affichage := match valeurAffichee with
+    ++ match afficher s e with
     | none => []
     | some v => [s!"Показати результат {v}.", s!"Afficher le résultat {v}.", s!"Display the result {v}."]
   let fin := ["Будь-який інший перехід спричиняє остаточне відхилення.",
     "Toute autre transition entraîne un rejet définitif.",
     "Any other transition causes permanent rejection."]
-  String.intercalate "\n" (titres ++ lignes ++ affichage ++ fin)
+  String.intercalate "\n" (titres ++ lignes ++ fin)
 end Protocole
 
 def main (args : List String) : IO Unit := do

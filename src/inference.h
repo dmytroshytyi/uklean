@@ -15,7 +15,7 @@ typedef struct {
     char sujet[64], predicat[4096], classe[68];
     unsigned phrase;
     Emploi emploi;
-    bool question, negatif, incertain, variable, litteral;
+    bool question, negatif, incertain, variable, litteral, recherche;
 } Proposition;
 
 int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel);

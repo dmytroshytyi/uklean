@@ -105,7 +105,12 @@ Le module échoue si le calcul de Lean diffère de l’aperçu en C.
 | `ouvert` | Les informations manquent ou la question est ambiguë. |
 | `description` | Le texte ne pose aucune question. |
 
-Les questions reçoivent chacune une réponse, dans l’ordre du texte.
+Une question fermée reçoit un statut. Une question portant sur le sujet
+reçoit un statut par candidat, dans l’ordre des premières mentions hors
+question. Le [guide de lecture](atelier.md#interroger-les-faits-du-texte)
+précise comment nommer une entité. Le compilateur construit les candidats
+et les atomes. Lean contrôle la longueur des deux listes et recalcule les
+réponses à partir des faits, des règles et des noms transmis.
 La lecture est bornée à 128 propositions et 48 mots par groupe lu.
 Une règle accepte au plus 16 prémisses et une variable de sujet.
 Le calcul se limite à 2 048 atomes et 2 048 règles instanciées.

@@ -21,7 +21,7 @@ typedef struct {
     Regle regles[MAX_REGLES];
     Fait initiaux[CLAUSES], questions[CLAUSES];
     unsigned premiere[CLAUSES], derniere[CLAUSES];
-    const char *sujets[CLAUSES];
+    const char *sujets[CLAUSES], *candidats[CLAUSES];
     unsigned nb_atomes, nb_regles, nb_faits, nb_questions, nb_sujets;
     bool partiel;
 } Programme;
@@ -89,13 +89,13 @@ static void construire(Programme *p, const Proposition *ts, unsigned a, unsigned
 /* Une question composée reçoit son propre atome sans sujet, inaccessible
    aux recherches lexicales. Toutes les composantes signées établissent la
    réponse positive. Le contraire d'une seule suffit pour la réponse négative. */
-static Fait interroger(Programme *p, const Proposition *ts, unsigned n)
+static Fait interroger(Programme *p, const Proposition *ts, unsigned n, const char *sujet)
 {
     const Fait inconnu={MAX_ATOMES,false};
     if (n>MAX_PREMISSES) { p->partiel=true; return inconnu; }
     for (unsigned j=0;j<n;++j)
         if (ts[j].incertain || ts[j].variable || ts[j].emploi!=LIBRE) return inconnu;
-    if (n==1) return instancier(p,ts,NULL);
+    if (n==1) return atomiser(p,sujet ? sujet : ts->sujet,ts->predicat,ts->negatif);
     if (p->nb_atomes==MAX_ATOMES || p->nb_regles+n+1>MAX_REGLES) {
         p->partiel=true;
         return inconnu;
@@ -106,7 +106,7 @@ static Fait interroger(Programme *p, const Proposition *ts, unsigned n)
     Regle *oui=p->regles+p->nb_regles++;
     *oui=(Regle){.n=n,.debut=CLAUSES,.alors={id,false}};
     for (unsigned j=0;j<n;++j) {
-        Fait f=instancier(p,ts+j,NULL);
+        Fait f=atomiser(p,sujet ? sujet : ts[j].sujet,ts[j].predicat,ts[j].negatif);
         if (p->partiel) return inconnu;
         oui->si[j]=f;
         Regle *non=p->regles+p->nb_regles++;
@@ -117,15 +117,39 @@ static Fait interroger(Programme *p, const Proposition *ts, unsigned n)
 
 static void traduire(Programme *p, const Proposition *ts, unsigned n)
 {
+    /* Seuls les sujets cités hors des questions sont candidats. Le
+       domaine des règles conserve aussi les noms à vérifier explicitement. */
     for (unsigned i=0;i<n;++i)
-        if (!ts[i].variable && !ts[i].incertain) sujet_cite(p,ts[i].sujet);
+        if (!ts[i].question && !ts[i].variable && !ts[i].incertain) sujet_cite(p,ts[i].sujet);
+    unsigned cites=p->nb_sujets;
+    for (unsigned i=0;i<n;++i)
+        if (ts[i].question && !ts[i].recherche && !ts[i].variable && !ts[i].incertain)
+            sujet_cite(p,ts[i].sujet);
     for (unsigned i=0;i<n && !p->partiel;++i) {
         if (ts[i].question) {
-            unsigned debut=i, q=p->nb_questions++;
+            unsigned debut=i;
+            bool recherche=ts[i].recherche;
             while (i+1<n && ts[i+1].question && ts[i+1].phrase==ts[debut].phrase) ++i;
-            p->premiere[q]=debut+1;
-            p->derniere[q]=i+1;
-            p->questions[q]=interroger(p,ts+debut,i-debut+1);
+            bool lisible=true;
+            for (unsigned j=debut;j<=i;++j)
+                if (ts[j].incertain || ts[j].recherche!=recherche) lisible=false;
+            unsigned nombre=recherche ? cites : 1;
+            if (!lisible || !nombre) {
+                if (p->nb_questions==CLAUSES) { p->partiel=true; return; }
+                unsigned q=p->nb_questions++;
+                p->premiere[q]=debut+1;
+                p->derniere[q]=i+1;
+                p->questions[q]=(Fait){MAX_ATOMES,false};
+                continue;
+            }
+            if (nombre>CLAUSES-p->nb_questions) { p->partiel=true; return; }
+            for (unsigned k=0;k<nombre && !p->partiel;++k) {
+                unsigned q=p->nb_questions++;
+                p->premiere[q]=debut+1;
+                p->derniere[q]=i+1;
+                p->candidats[q]=recherche ? p->sujets[k] : NULL;
+                p->questions[q]=interroger(p,ts+debut,i-debut+1,p->candidats[q]);
+            }
         } else if (ts[i].emploi==LIBRE) {
             if (ts[i].variable && !*ts[i].classe) continue;
             construire(p,ts,i,i);
@@ -238,13 +262,23 @@ static void emettre(FILE *s, const Programme *p)
         else { fputs("some ",s); fait(s,p->questions[i]); }
     }
     fputs("]\n\n",s);
-    char statut[CLAUSES*16+1]={0};
+    fputs("def candidats : List String := [",s);
+    for (unsigned i=0;i<p->nb_questions;++i)
+        fprintf(s,"%s\"%s\"",i?", ":"",p->candidats[i] ? p->candidats[i] : "");
+    fputs("]\n\n",s);
+    /* Au plus 63 octets par sujet, le séparateur et le statut. */
+    char statut[CLAUSES*84+1]={0};
     if (p->partiel) strcpy(statut,"ouvert");
     else if (!p->nb_questions) strcpy(statut,"description");
     else for (unsigned i=0;i<p->nb_questions;++i) {
         if (i) strcat(statut," / ");
         if (p->premiere[i]!=p->derniere[i])
             fprintf(s,"-- Question groupée %u %u %u\n",i+1,p->premiere[i],p->derniere[i]);
+        if (p->candidats[i]) {
+            fprintf(s,"-- Candidat %u %u\n",i+1,p->derniere[i]);
+            strcat(statut,p->candidats[i]);
+            strcat(statut," = ");
+        }
         strcat(statut,repondre(s,p,i));
     }
     fprintf(s,"-- Statut proposé %s\ndef statutPropose : String := \"%s\"\n",statut,statut);

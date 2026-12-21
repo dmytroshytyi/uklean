@@ -98,34 +98,39 @@ static int notation(const char *texte, size_t taille, Ligne *f)
     return 0;
 }
 
-/* Une question en « чи » porte sur la validité d'une proposition.
-   Lire le premier mot de chaque phrase avant d'essayer un inventaire.
-   Les expressions et les grandeurs sont déjà traitées en amont. */
+/* Les lecteurs spécialisés ont déjà examiné la consigne. Un chiffre
+   interne à un identifiant ne constitue pas une quantité indépendante. */
 static int polarite(const char *texte, size_t taille, Ligne *f)
 {
-    /* Une notation numérique ou un identifiant mixte doit rester
-       accessible aux lecteurs des mesures et des protocoles. */
-    for (size_t i=0;i<taille;++i)
-        if (texte[i]>='0' && texte[i]<='9') return 2;
-    unsigned prefixe=0;
+    bool nom=false, question=false, sujet=false;
+    wchar_t premier[4]={0};
+    unsigned k=0;
     mbstate_t etat={0};
     for (size_t i=0;i<taille;) {
         wchar_t c;
         size_t lu=mbrtowc(&c,texte+i,taille-i,&etat);
         if (!lu || lu>taille-i) return 2;
         i+=lu;
-        if (wcschr(L".!?？;\n",c)) { prefixe=0; continue; }
-        if (iswspace((wint_t)c)) {
-            if (!prefixe) continue;
-            if (prefixe==2) {
-                strcpy(f->texte,"?discours");
-                return 0;
-            }
+        if (c>='0' && c<='9') {
+            if (!nom) return 2;
+        } else nom=iswalpha((wint_t)c)!=0;
+        if (wcschr(L".!?？;\n",c)) {
+            if (sujet && (c=='?' || c==L'？')) question=true;
+            sujet=false;
+            k=0;
+            continue;
         }
-        if (prefixe<2 && towlower((wint_t)c)==(wint_t)L"чи"[prefixe]) ++prefixe;
-        else prefixe=3;
+        if (iswspace((wint_t)c)) {
+            if (!k || k==4) continue;
+            premier[k]=0;
+            if (!wcscmp(premier,L"чи")) question=true;
+            if (!wcscmp(premier,L"хто")) sujet=true;
+            k=4;
+        } else if (k<4) premier[k++]=(wchar_t)towlower((wint_t)c);
     }
-    return 2;
+    if (!question) return 2;
+    strcpy(f->texte,"?discours");
+    return 0;
 }
 
 int ecole(const char *texte, size_t taille, Ligne *f)

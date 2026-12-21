@@ -235,3 +235,17 @@ test "$(lean --stdin < "$tmp/module")" = "affirmé"
 sed 's/Марія читає книжку. //' exemples/recits/discours.txt |
     "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
 test "$(lean --stdin < "$tmp/module")" = "ouvert"
+
+# Le nom de l'entité change à chaque passage. Seul un fait introduit
+# dans le texte autorise une réponse. Une question reste une demande.
+identifiant="rx$$"
+printf 'Робот %s працює. Робот tx27 не працює. Хто працює?\n' "$identifiant" |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem candidatsAlignes' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = "робот $identifiant = affirmé / робот tx27 = nié"
+sed '/^def statutPropose/s/affirmé/nié/' "$tmp/module" > "$tmp/modifie"
+if lean --stdin < "$tmp/modifie" > "$tmp/log" 2>&1; then
+    echo "Réponse modifiée acceptée." >&2
+    exit 1
+fi
+grep -q 'Désaccord sur la déduction' "$tmp/log"

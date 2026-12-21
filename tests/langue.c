@@ -2,11 +2,33 @@
 #include "lexique.h"
 #include <assert.h>
 #include <locale.h>
+#include <string.h>
+
+static void verifier_casse(void)
+{
+    Phrase p[LANGUES];
+    FILE *f = tmpfile();
+    assert(f && fputs("РИБА.\nEXEMPLE.\nEVERY FISH.\n", f) >= 0);
+    rewind(f);
+    assert(!lire(f, p));
+    assert(!strcmp(p[FR].texte[0], "exemple"));
+    assert(!strcmp(p[EN].texte[0], "every"));
+    assert(!fclose(f));
+
+    for (const char *v = "XYZ"; *v; ++v) {
+        f = tmpfile();
+        assert(f && fprintf(f, "Число %c.\nNombre x.\nNumber x.\n", *v) > 0);
+        rewind(f);
+        assert(lire(f, p) == 2);
+        assert(!fclose(f));
+    }
+}
 
 int main(int argc, char **argv)
 {
     assert(setlocale(LC_CTYPE, "C.UTF-8"));
     assert(argc == 6);
+    verifier_casse();
     const char *formes[] = {"число", "числа", "числу", "менше", "більше", "дорівнює",
                             "якщо", "то", "і", "за", "від", "не", "плюс", "натуральне", "натуральному", "натурального"};
     Morpho *dico = vesum_load("build/dict_corp_vis.txt", formes, sizeof formes / sizeof *formes);

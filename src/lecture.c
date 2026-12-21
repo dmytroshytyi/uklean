@@ -23,8 +23,10 @@ static bool decouper(const char *s, size_t taille, Phrase *p)
             longueur = 0;
             continue;
         }
-        /* Les identifiants mathématiques ont une casse stricte. */
-        if (c == 'X' || c == 'Y' || c == 'Z')
+        /* Seuls les identifiants isolés ont une casse stricte.
+           Le Y de EVERY appartient à un mot. */
+        if (!longueur && (c == 'X' || c == 'Y' || c == 'Z') &&
+            (!taille || strchr(" \t,.", *s)))
             return false;
         bool ponctuation = c == ',' || c == '.';
         if (!ponctuation && !((c >= '0' && c <= '9') ||

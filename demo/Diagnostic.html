@@ -81,6 +81,7 @@ function afficher(r) {
   ajouter(a,"p",r[21]).lang="uk";
   if(r[22]) ajouter(a,"p",r[22]==="choix"?
     "L’atelier présente deux lectures.":"L’atelier propose de confirmer une donnée absente.");
+  if(r[22]) ajouter(a,"p","Le profil scolaire de l’atelier peut appliquer une convention. Désactiver ce profil pour examiner le choix.");
   const lien=ajouter(a,"a","Ouvrir l’énoncé dans l’atelier");
   lien.href="Atelier.html#texte="+encodeURIComponent(r[21]);
   lien.target="_blank";

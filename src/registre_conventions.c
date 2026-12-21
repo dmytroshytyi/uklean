@@ -193,14 +193,35 @@ static const char *recoltes(const Releve *r, RefIR *oui, RefIR *non)
     return "До першого згаданого врожаю плодів немає. Чи порівнюємо третій урожай із першим, а не з другим?";
 }
 
-const char *conventions(const Releve *r, RefIR *oui, RefIR *non)
+const char *conventions(const Releve *r, RefIR *oui, RefIR *non, Convention *profil)
 {
-    if (cible(r,"ймовірність")) return billets(r,oui,non);
-    if (demande(r,"дерево")) return recoltes(r,oui,non);
-    if (demande(r,"щомісяця")) return mensualite(r,oui,non);
-    if (demande(r,"дефіцит")) return calendrier(r,oui,non);
-    if (demande(r,"приладів")) return cuilleres(r,oui,non);
-    if (demande(r,"прибуток")) return oeufs(r,oui,non);
-    if (demande(r,"працівникам")) return contrats(r,oui,non);
+    if (cible(r,"ймовірність")) {
+        *profil=(Convention){true,"Supposer les gains indépendants."};
+        return billets(r,oui,non);
+    }
+    if (demande(r,"дерево")) {
+        *profil=(Convention){true,"Rapporter les multiplicateurs à la première récolte."};
+        return recoltes(r,oui,non);
+    }
+    if (demande(r,"щомісяця")) {
+        *profil=(Convention){true,"Appliquer le taux simple à la durée totale du prêt."};
+        return mensualite(r,oui,non);
+    }
+    if (demande(r,"дефіцит")) {
+        *profil=(Convention){true,"Compter 28 jours en février et inclure le dernier jour."};
+        return calendrier(r,oui,non);
+    }
+    if (demande(r,"приладів")) {
+        *profil=(Convention){true,"Appliquer le coefficient directement au nombre de tasses."};
+        return cuilleres(r,oui,non);
+    }
+    if (demande(r,"прибуток")) {
+        *profil=(Convention){false,"Remplacer les dizaines par des douzaines de douze œufs."};
+        return oeufs(r,oui,non);
+    }
+    if (demande(r,"працівникам")) {
+        *profil=(Convention){true,"Compter quatre paies par mois et les départs au début du second mois."};
+        return contrats(r,oui,non);
+    }
     return NULL;
 }

@@ -34,6 +34,13 @@ La preuve porte sur les relations retenues. Une association linguistique
 incorrecte reste possible, en particulier si le récit implique plusieurs
 propriétaires ou une catégorie non exprimée.
 
+## Isoler le calcul sous hypothèse
+
+Le [profil scolaire](corpus.md#activer-les-conventions-scolaires) conserve
+le graphe de calcul et la justification du choix. Le [diagramme UML](scolaire.svg)
+montre le point de décision. Une valeur obtenue sous hypothèse reste
+identifiable dans la page, le module Lean et le journal.
+
 ## Vérifier l’objet demandé
 
 Dans l’exemple du jardin, remplacer « Скільки дерев усього? » par

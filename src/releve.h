@@ -73,9 +73,14 @@ RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille);
 RefIR lots_necessaires(const Releve *r, RefIR besoin, RefIR taille);
 RefIR reste_positif(const Releve *r, RefIR x);
 RefIR quantite_hebdomadaire(const Releve *r);
-const char *condition_proposee(const Releve *r, RefIR *resultat);
-const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non);
-const char *conventions(const Releve *r, RefIR *oui, RefIR *non);
+const char *condition_proposee(const Releve *r, RefIR *resultat, const char **motif);
+/* Le profil ne participe pas au calcul des deux valeurs. */
+typedef struct {
+    bool premiere;
+    const char *motif;
+} Convention;
+const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non, Convention *profil);
+const char *conventions(const Releve *r, RefIR *oui, RefIR *non, Convention *profil);
 RefIR vente_terrain(const Releve *r, RefIR *autre);
 RefIR parts_liees(const Releve *r);
 bool repartir_fractions(const Releve *r);

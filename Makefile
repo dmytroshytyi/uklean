@@ -170,3 +170,7 @@ test-variantes: | $(OUT)
 .PHONY: test-discours
 test-discours:
 	python3 -B tests/couverture.py
+
+.PHONY: test-epreuves
+test-epreuves:
+	python3 -B tests/epreuves.py --lean demo/Atelier.html

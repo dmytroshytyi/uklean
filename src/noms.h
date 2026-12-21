@@ -12,6 +12,9 @@ bool lexique_texte(void);
 /* i indique un instrumental, g un génitif singulier, r un locatif pluriel,
    u un locatif ambigu conservé tel quel. Les rôles a et o
    désignent les lemmes exclusivement animés ou inanimés au sens grammatical. */
+/* q est un nominatif strict de nom commun. d et z désignent le datif et
+   l'accusatif des noms communs ou des prénoms. j est un adjectif ou participe
+   au nominatif, t une forme verbale impersonnelle en -но ou -то, b un adverbe. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 
 #endif

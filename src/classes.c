@@ -79,7 +79,11 @@ static bool sujet(LectureClasse *l)
     const char *s=l->mots[l->i++];
     strcpy(l->resultat.forme,s);
     char *nom=l->resultat.sujet;
-    if (nom_vesum(s,l->pluriel?'f':'s',nom)) return true;
+    if (!l->pluriel && !l->resultat.universel && est(s,"хтось щось він вона воно")) {
+        strcpy(nom,s);
+        return true;
+    }
+    if (nom_vesum(s,l->pluriel?'f':'s',nom) && nom_vesum(s,'q',NULL)) return true;
     return !l->pluriel && !l->resultat.universel && nom_vesum(s,'n',nom);
 }
 
@@ -160,7 +164,7 @@ static bool proposition(LectureClasse *l, bool inverse)
     if (membre==action) return false;
     l->resultat.type=membre?MEMBRE:ACTIVITE;
     strcpy(l->resultat.predicat,membre?nom:verbe);
-    return !strchr(l->resultat.predicat,39) && !strchr(l->resultat.sujet,39);
+    return true;
 }
 
 bool lire_classe(const char mots[][64], unsigned n, Classe *c)

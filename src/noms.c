@@ -12,8 +12,8 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 48601770, "build/noms.tsv",
-    "ad4ba39ca9f78207878d98a82df049407b80d37100afd8c19c7789435ef99226"
+    NULL, 99354035, "build/noms.tsv",
+    "7f7c236709757fa1ee2847c573b2c54c0b28ca23d76d210e784f412141583634"
 };
 static Index verbes = {
     NULL, 45671577, "build/lemmes.tsv",
@@ -93,7 +93,7 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
     }
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-        if (role ? sep[1]!=role : strchr("iraogu",sep[1])!=NULL)
+        if (role ? sep[1]!=role : strchr("iraogujtbdzq",sep[1])!=NULL)
             continue;
         if (lemme) {
             size_t k = (size_t)(sep - mot);

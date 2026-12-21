@@ -36,6 +36,23 @@ successives d’un même lemme, la forme de dictionnaire du mot. Lean vérifie a
 `grapheOrdonne` que chaque lien avance vers un sommet existant. Ce graphe est
 donc sans cycle. Un lien lexical seul ne justifie aucune déduction.
 
+### Distinguer les arguments et les propriétés
+
+Dans « Тарас передав лист Олені », le datif identifie la destinataire.
+Déplacer « Олені » en début de proposition conserve son rôle. Si deux noms
+peuvent tous deux être sujet ou objet, le lecteur garde leur ordre relatif.
+Il signale cette lecture littérale même si seul le verbe change de place.
+
+« Браму зачинено » décrit un résultat. « Брама зачинена » attribue une
+propriété. Les deux expressions ont des représentations différentes.
+« Брама не зачинена » nie la seconde. La présence d’un infinitif reste
+visible pour distinguer la possibilité d’une action de sa réalisation.
+
+La coordination « Олег читає і працює » reprend le même sujet. L’expression
+« Олег має мапу і компас » donne deux possessions dans ce fragment.
+Cette décomposition est limitée aux possessions affirmatives. Les verbes
+collectifs et la portée de la négation demandent une autre analyse.
+
 ### Un même sujet dans plusieurs conditions
 
 ```text
@@ -60,6 +77,10 @@ Une expression inconnue peut servir de symbole littéral. Par exemple,
 « Флакса мерумить. » satisfait la condition « Якщо флакса мерумить ».
 Cette lecture demande les mêmes mots dans le même ordre après normalisation.
 Elle ne confère pas de sens externe à ces mots. La page la signale.
+
+Le [protocole de mesure](mesurer.md) décrit les jeux locaux et deux corpus
+externes. Une réponse ouverte peut venir de faits insuffisants ou d’une
+lecture grammaticale incomplète.
 
 ### Ce que Lean vérifie
 
@@ -236,9 +257,9 @@ personnes et les objets, même lorsque les totaux coïncident. Un retrait imposs
 une question sans objet identifiable ou deux stocks initiaux pour la même paire
 interrompent la compilation.
 
-La commande `make` construit [l’index des noms](../scripts/noms.py) après
+La commande `make` construit [l’index des formes](../scripts/noms.py) après
 `make vesum`. Une forme et un rôle grammatical désignent au plus un lemme.
-Les 1 079 082 entrées sont communes au programme natif et au navigateur.
+Les 2 150 195 entrées sont communes au programme natif et au navigateur.
 Les [équivalents français et anglais](../src/etiquettes.c) servent à proposer
 des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
 Ce lexique indique comment identifier un objet. Les règles de calcul déterminent

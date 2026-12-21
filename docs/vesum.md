@@ -78,7 +78,11 @@ La grammaire ukrainienne refuse un index non vérifié.
 ## Index de la lecture libre
 
 La construction de `build/uklean` génère aussi `build/noms.tsv` et
-`build/lemmes.tsv` à partir de l’export vérifié. Le second contient 934 971
+`build/lemmes.tsv` à partir de l’export vérifié. Le premier contient 2 150 195 couples
+de forme et de rôle. Le nominatif, l’accusatif et le datif sont distingués.
+Il inclut les adjectifs au nominatif, les adverbes et les formes verbales
+impersonnelles en -но et -то. Un mot peut avoir plusieurs rôles.
+Le second contient 934 971
 formes verbales. Le script [lemmes.py](../scripts/lemmes.py) écarte les
 formes qui conduisent à plusieurs lemmes verbaux. Le terminal vérifie
 la taille et l’empreinte des deux index. La page autonome contient une

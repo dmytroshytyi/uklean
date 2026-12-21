@@ -41,7 +41,7 @@ Le relevé sépare cinq observations.
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
    autonome gagne 736 réponses, puis le proposeur en ajoute 2.
-   Les 48 cas restants comprennent 35 refus, 3 textes sans calcul,
+   Les 48 cas restants comprennent 36 refus, 2 textes sans calcul,
    deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 

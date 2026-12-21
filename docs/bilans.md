@@ -899,3 +899,60 @@ cadrans. Le lecteur exige une heure entière le même jour. Les
 [tests](../tests/reperes.tsv) couvrent midi, minuit, les unités
 incompatibles et les changements de sens. Une égalité numérique avec
 le corrigé ne garantit pas la justesse des hypothèses linguistiques.
+
+### Choisir une hypothèse de calcul
+
+Le lecteur attend une réponse quand deux hypothèses admissibles donnent
+des nombres différents. Pour les camions, chaque objet pèse 75 livres.
+Un véhicule de capacité 2 000 livres emporte 26 objets entiers. Trois
+véhicules n’en emportent que 78. Il en faut quatre pour 80 objets.
+Si la charge peut être divisée, ses 6 000 livres tiennent dans trois
+véhicules. La question « Чи потрібно перевозити кожен предмет цілим,
+без поділу між вантажівками? » propose donc 4 pour « Так » et 3 pour « Ні ».
+
+![Choix d’une hypothèse dans le calcul](choix-base.svg)
+
+Les [lectures possibles](../src/registre_hypotheses.c) et les
+[conventions](../src/registre_conventions.c) alimentent le même graphe.
+Le compilateur vérifie les unités, les quantités et les bornes, puis
+émet un module Lean avec deux valeurs distinctes. Si elles coïncident,
+la commande de clarification refuse ce témoin. Une hypothèse déjà
+précisée ou une entrée incompatible peut aussi conduire à un refus.
+
+| Donnée à préciser | Exemples |
+| --- | --- |
+| Cumul ou valeur sur une seule période | 214, 1051 |
+| Objets indivisibles, pages ou feuilles, dizaines ou douzaines | 289, 952, 1242 |
+| Durée du taux, paie, calendrier, nombre de préparations | 381, 410, 511, 1239 |
+| Traversées successives, fréquence des applications, nombre de soins supplémentaires | 836, 978, 1227 |
+| Base de la fraction, du taux ou du multiplicateur | 955, 1049, 1167 |
+| Dépendance des deux gains | 1153 |
+
+Pour 1153, les deux chances de gain sont de 20 % et 60 %. L’indépendance
+donne 12 % de gains conjoints. Si chaque gain du premier billet entraîne
+celui du second, on obtient 20 %. Le graphe vérifie les quatre issues
+possibles de chaque modèle et leur somme de 100 %. D’autres dépendances
+restent possibles. Le lecteur peut laisser la question sans réponse.
+
+Pour vérifier les trois modules du premier exemple, exécuter ces commandes.
+
+~~~sh
+awk -F '\t' '!/^#/ {print $3; exit}' tests/hypotheses.tsv > build/charge.txt
+for mode in '?lecture' '?lecture oui' '?lecture non'
+do
+    { printf '%s\n' "$mode"; cat build/charge.txt; } | build/uklean formule > build/Charge.lean
+    lean -DwarningAsError=true build/Charge.lean
+done
+~~~
+
+Le premier appel affiche les deux valeurs. Les appels suivants prouvent
+que la solution est la valeur choisie. Le serveur local compare le
+module natif à celui de la page pour la question et vérifie les montants
+avec Lean. Hors ligne, la page prépare les modules pour une vérification
+séparée. L’empreinte porte sur le texte complet et le module des deux
+lectures. Une modification du texte invalide le choix enregistré.
+
+Les [essais](../tests/hypotheses.tsv) changent les données pour chaque
+lecture. Les [contrôles](../tests/wasm/hypotheses.js) comparent les deux
+compilateurs, vérifient les trois modules avec Lean et testent les refus.
+Aucun clic ne participe à la [mesure autonome](corpus.md).

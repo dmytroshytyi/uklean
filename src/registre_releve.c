@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES } Lecture;
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES, AVEC_CHOIX } Lecture;
 
 static bool relever(Releve *r, Lecture lecture)
 {
@@ -96,7 +96,7 @@ static bool relever(Releve *r, Lecture lecture)
     bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте визначте");
     if (contient(c,0,t->n,"! + − = ні десь майже") ||
         (lecture!=AVEC_ECHELLES && contient(c,0,t->n,"можливо"))) return false;
-    if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
+    if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES && lecture!=AVEC_CHOIX && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? приблизно"))) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
@@ -109,6 +109,7 @@ static bool relever(Releve *r, Lecture lecture)
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
+        if (lecture==AVEC_CHOIX && !strcmp(s,"яким") && !strcmp(mot_recit(c,i+1),"має")) r->question=i;
         if (lecture==AVEC_REPERES && ir_est(s,"котрій скількома")) r->question=i;
         if (etapes && (!strcmp(s,"підрахуйте") ||
             (!strcmp(s,"якому") && !strcmp(mot_recit(c,i+1),"місці")))) r->question=i;
@@ -136,7 +137,10 @@ static bool relever(Releve *r, Lecture lecture)
         t->i=i;
         g->ancre=t->mots[i].ancre;
         x->debut=i;
-        x->valeur=lecture==AVEC_ECHELLES && strchr(s,',')?groupes_de_mille(t):quantite(t);
+        bool milliers=lecture==AVEC_ECHELLES && strchr(s,',');
+        if (lecture==AVEC_CHOIX && !r->centimes && r->n==1 &&
+            contient(c,0,i,"позичила позичив") && strchr(s,',')) milliers=true;
+        x->valeur=milliers?groupes_de_mille(t):quantite(t);
         if (!x->valeur || g->erreur) return false;
         x->fin=t->i;
         i=t->i-1;
@@ -272,16 +276,24 @@ bool relire_grandeurs(Composition *c)
    reconstruites à partir du texte à chaque demande. */
 int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie)
 {
-    bool semaines=!strncmp(choix,"?semaines",9);
-    bool question=!strcmp(choix,semaines?"?semaines":"?base");
-    bool premier=!strcmp(choix,semaines?"?semaines 4":"?base oui");
-    if (!question && !premier && strcmp(choix,semaines?"?semaines 5":"?base non")) return 2;
+    static const struct { const char *demande, *oui, *non; NatureChoix mode; } options[]={
+        {"?base","?base oui","?base non",BASE_TERRAIN},
+        {"?semaines","?semaines 4","?semaines 5",NOMBRE_SEMAINES},
+        {"?lecture","?lecture oui","?lecture non",HYPOTHESE}
+    };
+    unsigned i=0;
+    while (i<sizeof options/sizeof *options && strcmp(choix,options[i].demande) &&
+           strcmp(choix,options[i].oui) && strcmp(choix,options[i].non)) ++i;
+    if (i==sizeof options/sizeof *options) return 2;
+    NatureChoix mode=options[i].mode;
+    const char *question=NULL;
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
     Releve r={.c=c};
     RefIR a=0, b=0;
-    if (ir_tokeniser(&c->t,texte,n) && relever(&r,LECTURE_SIMPLE)) {
-        if (semaines) {
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,mode==HYPOTHESE?AVEC_CHOIX:LECTURE_SIMPLE)) {
+        if (mode==HYPOTHESE) question=hypotheses(&r,&a,&b);
+        else if (mode==NOMBRE_SEMAINES) {
             RefIR q=quantite_hebdomadaire(&r);
             if (q && ir_controle(&c->t.graphe,r.zero,'<',q)) {
                 a=multiplier_par(&r,q,4);
@@ -290,9 +302,14 @@ int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sorti
         } else a=vente_terrain(&r,&b);
     }
     int code=2;
-    if (a && b && !c->t.graphe.erreur) {
-        RefIR choix_lu=question?0:(premier?a:b);
-        code=ir_alternative(sortie,&c->t.graphe,a,b,choix_lu,semaines)?0:5;
+    RegistreIR *g=&c->t.graphe;
+    if (a && b && (mode!=HYPOTHESE || question) &&
+        ir_controle(g,r.zero,'L',a) && ir_controle(g,r.zero,'L',b)) {
+        Rat ecart=rat_sub(g->noeuds[a].q.valeur,g->noeuds[b].q.valeur);
+        if (ecart.d && ecart.n) {
+            RefIR choisi=!strcmp(choix,options[i].oui)?a:!strcmp(choix,options[i].non)?b:0;
+            code=ir_alternative(sortie,g,a,b,choisi,mode,question)?0:5;
+        }
     }
     free(c);
     return code;

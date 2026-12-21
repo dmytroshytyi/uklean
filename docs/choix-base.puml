@@ -3,13 +3,14 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor white
-title Préciser une surface ou un nombre de périodes
+title Choisir une hypothèse de calcul
 start
 :Lire les quantités du texte;
 if (Donnée explicite ?) then (oui)
   :Calculer avec la donnée indiquée;
 else (non)
-  :Construire les deux calculs;
+  :Construire les deux calculs depuis le texte;
+  :Contrôler les unités et les bornes;
   if (Deux résultats distincts et admissibles ?) then (oui)
     if (Serveur local ?) then (oui)
       :Comparer le module natif au module de la page;
@@ -21,6 +22,7 @@ else (non)
       :Enregistrer la réponse dans l'onglet;
     endif
     :Recalculer avec la donnée choisie;
+    :Relier la solution à cette lecture;
   else (non)
     :Refuser la clarification;
     stop

@@ -58,6 +58,11 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         assert requete("/executer-formule", 200, b"?semaines\n" + papier) == b"240\n300\n"
         assert requete("/executer-formule", 200, b"?semaines 4\n" + papier) == b"240\n"
         requete("/executer-formule", 422, b"?semaines 4 240\n" + papier)
+        lectures = Path("tests/hypotheses.tsv").read_text(encoding="utf-8").splitlines()
+        charge = next(l for l in lectures if not l.startswith("#")).split("\t")[2].encode()
+        assert requete("/executer-formule", 200, b"?lecture\n" + charge) == b"4\n3\n"
+        assert requete("/executer-formule", 200, b"?lecture non\n" + charge) == b"3\n"
+        requete("/executer-formule", 422, b"?lecture non 3\n" + charge)
         if requete("/", 200) != Path("demo/Atelier.html").read_bytes():
             raise RuntimeError("La page locale diffère de la page distribuée.")
         for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n"), ("partage", b"8\n")):

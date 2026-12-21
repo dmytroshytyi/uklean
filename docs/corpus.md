@@ -63,8 +63,16 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 1269 | 8 | 2 | 37 | 3 |
-| Lecteur puis proposition après refus | 1271 | 8 | 2 | 35 | 3 |
+| Lecteur autonome | 1269 | 8 | 2 | 38 | 2 |
+| Lecteur puis proposition après refus | 1271 | 8 | 2 | 36 | 2 |
+
+La question 214 attend désormais un [choix explicite](bilans.md#choisir-une-hypothèse-de-calcul)
+entre 500 acheteurs pour le troisième jour et 250 pour ce jour si le
+total annoncé couvre trois jours. En l’absence de choix, elle passe de
+la colonne « Texte seul » à la colonne « Refus ». Les réponses exactes
+restent identiques. Les 16 nouvelles questions, les quatre questions
+sur le nombre de semaines et celle sur les deux ventes de terrain
+restent hors du total des réponses autonomes.
 
 Le lecteur autonome déduit les âges des lignes 596 et 882, soit 13 et 16.
 Après refus, les lignes 340 et 1318 sur les [effectifs et les proportions](proposition-ferme.md)
@@ -79,13 +87,13 @@ du jeu connu.
 | Nombre égal à la référence | 2 | 22 | 82 | 421 | 1269 |
 | Autre nombre | 43 | 0 | 0 | 1 | 8 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 37 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 3 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 38 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 2 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
-les conditions reconnues. Les 3 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 37 refus, il reste 40 problèmes sans
+les conditions reconnues. Les 2 modules de ce type ne comptent pas comme
+solutions numériques. Avec les 38 refus, il reste 40 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 

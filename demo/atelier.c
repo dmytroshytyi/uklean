@@ -124,6 +124,7 @@ static bool sortie_valide(const char *s, bool question, bool rationnel, const ch
     }
     bool variable = rationnel && (strstr(source, "\nnamespace Variable\n") ||
                                   strstr(source, "\n#eval IO.println (toString initiale)\n#eval IO.println (toString solde)\n") ||
+                                  strstr(source, "\n#eval IO.println (toString premiere)\n#eval IO.println (toString seconde)\n") ||
                                   strstr(source, "\n#eval IO.println (toString quatre)\n#eval IO.println (toString cinq)\n") ||
                                   strstr(source, "\n#eval proposition2\n"));
     unsigned lignes = question && !variable ? 1 : 2;

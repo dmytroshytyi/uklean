@@ -11,6 +11,7 @@ typedef struct {
 } Politique;
 
 bool accepte(const Politique *p, unsigned ttl, unsigned longueur);
+int attester_vesum(FILE *f);
 int compiler_politique(const char *source, size_t taille, FILE *sortie);
 int automate_cli(const char *option);
 int politique_cli(int argc, char **argv);

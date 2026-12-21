@@ -262,6 +262,18 @@ static int consigne(FILE *s, FILE *resultat, const char *option, const char *tex
 static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
 {
     const char *op=argv[0];
+    if (argc==1 && !strcmp(op,"attester")) {
+        char brut[CAPACITE+1], ligne[CAPACITE];
+        size_t n=fread(brut,1,CAPACITE,stdin);
+        if (ferror(stdin)) return 5;
+        int code=copier(ligne,brut,n);
+        if (!code) code=documenter(s,ligne,false);
+        if (code) return code;
+        brut[n]=0;
+        octets(s,"fichier",brut);
+        code=attester_vesum(s);
+        return code ? code : verifier(s);
+    }
     bool deux=!strcmp(op,"comparer") || !strcmp(op,"verifier");
     bool choix=!strcmp(op,"choisir"), reprise=!strcmp(op,"rejouer");
     if (argc!=(choix || reprise?2:1) && !(deux && argc==3)) return 2;

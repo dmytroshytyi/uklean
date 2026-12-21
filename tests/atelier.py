@@ -75,6 +75,10 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         figure = ("Скільки кутів в прямокутній квартирі?\n"
                   "Combien de coins dans un rectangle ?\nHow many corners in a rectangle?\n")
         verifier("contour", figure.encode(), b"4\n")
+        expression = "?ipv4 32\nЗмоделюй IPv4 з TTL 32.".encode()
+        assert b"namespace IPv4" in requete("/formule", 200, expression)
+        assert requete("/executer-formule", 200, expression) == b"31\n"
+        requete("/formule", 422, "?ipv4 32\nЗмоделюй IPv6.".encode())
         exercice = "(a-3-4)*b\nЄ 16 яєць. По 2 гривні.".encode()
         code = requete("/formule", 200, exercice)
         assert b"theorem resultat : solution = 18" in code

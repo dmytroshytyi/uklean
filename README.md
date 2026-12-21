@@ -15,15 +15,17 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#libre)
 
-[Essayer une équation](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#algebre), [une remise](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#remise) ou [des fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#fractions). Pour `3(x + 4) = 42`, le lecteur obtient `x = 10`. Lean remplace x par 10 et vérifie l’égalité. Essayer ensuite 54 à la place de 42.
+[Construire le modèle IPv4](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#ipv4) dans le même champ. La demande « побудувати математичну модель інтернет протоколу версії чотири » produit un [programme Lean 4](lean/IPv4.lean) qui vérifie un datagramme et simule un saut. Le TTL passe de 64 à 63. Pour changer la valeur initiale, essayer « Змоделюй IPv4 з TTL 10 ». Le [périmètre du modèle](docs/atelier.md#construire-un-modèle-de-protocole) couvre les datagrammes complets sans options.
+
+[Essayer une équation](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#algebre), [une remise](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#remise) ou [des fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#fractions). Pour `3(x + 4) = 42`, le lecteur obtient `x = 10`. Lean remplace x par 10 et vérifie l’égalité. Essayer ensuite 54 à la place de 42.
 
 Sans formules préparées, les [6 301 exercices de Kmit Math 5](docs/kmit.md) donnent les valeurs de référence après correction. Ces variantes générées couvrent 35 compétences de cinquième année.
 
-[Ouvrir le cahier de problèmes](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#cahier/1). Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
+[Ouvrir le cahier de problèmes](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#cahier/1). Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
 
-Coller un énoncé du cahier dans « Texte libre ». Pour chacun des 1 319 problèmes, la page présente le calcul ou explique pourquoi la réponse n’est pas unique. Quand elle utilise une formule préparée, elle affiche le numéro du problème. [Essayer les règles seules](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#regles).
+Coller un énoncé du cahier dans « Texte libre ». Pour chacun des 1 319 problèmes, la page présente le calcul ou explique pourquoi la réponse n’est pas unique. Quand elle utilise une formule préparée, elle affiche le numéro du problème. [Essayer les règles seules](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#regles).
 
 Dans l’exercice 513, la longueur du tour manque. Saisir 0,4 km donne 192 ml. [Les 22 cas revus](docs/cahier.md#coller-une-question) distinguent les données absentes, les contradictions et les hypothèses du corrigé.
 
@@ -47,9 +49,9 @@ Essayer deux changements de prix successifs.
 
 La hausse porte le prix à 120 hryvnias. La remise s’applique à ces 120 hryvnias. Lean renvoie **96**.
 
-[Compter les cris des canetons](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#repetitions). Vingt-trois canetons poussent deux cris chacun. Lean vérifie `23 * 2 = 46`. Si l’énoncé précise « загалом 2 рази », les deux cris concernent tout le groupe.
+[Compter les cris des canetons](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#repetitions). Vingt-trois canetons poussent deux cris chacun. Lean vérifie `23 * 2 = 46`. Si l’énoncé précise « загалом 2 рази », les deux cris concernent tout le groupe.
 
-[Relier plusieurs faits](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#reseau) permet de retrouver une quantité en remontant une chaîne de comparaisons. Le lecteur suit aussi les transferts entre personnes et vérifie les équations par substitution.
+[Relier plusieurs faits](https://rawcdn.githack.com/dmytroshytyi/uklean/1bc154b3e4090164560feed727fa6b446bf9bfc6/demo/Atelier.html#reseau) permet de retrouver une quantité en remontant une chaîne de comparaisons. Le lecteur suit aussi les transferts entre personnes et vérifie les équations par substitution.
 
 Sans les formules du cahier, [le lecteur autonome](docs/corpus.md) retrouve 532 résultats de référence sur 1 319, contre 421 auparavant. Il produit aussi une autre valeur justifiée et deux formules avec une inconnue. Les 784 autres énoncés restent sans solution dans ce mode.
 

@@ -136,6 +136,58 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Construire un modèle de protocole
+
+Dans le même champ « Texte libre », saisir
+« побудувати математичну модель інтернет протоколу версії чотири ».
+Le texte sélectionne le [modèle IPv4](../lean/IPv4.lean) enregistré dans
+le compilateur. La page affiche le programme entier. Le nombre 63 correspond
+au TTL après un saut dans le scénario de démonstration.
+
+Le modèle transforme une liste d’octets en un datagramme typé. La fonction
+`decoder` vérifie la version, la longueur, les indicateurs, la position du
+fragment, le TTL et la somme de contrôle. La fonction `saut` enlève une
+unité au TTL ou rejette un datagramme qui expire. La fonction `encoder`
+recalcule la longueur et la somme de contrôle. La fonction `transmettre`
+enchaîne les trois étapes et renvoie `none` dès qu’une étape échoue.
+
+| Texte à saisir | TTL initial | Résultat de `#eval` |
+| --- | ---: | --- |
+| Змоделюй IPv4. | 64 | 63 |
+| Побудуй модель IPv4 з TTL 10. | 10 | 9 |
+| Створи математичну модель IPv4 з TTL=1. | 1 | 0, le paquet a expiré |
+
+Le TTL initial peut varier de 1 à 255. La valeur 0 affichée code une
+absence de paquet en sortie. Le compilateur vérifie le paramètre avant
+d’émettre le scénario. Le texte de la demande ne devient jamais du code.
+
+Le périmètre couvre un saut sur un datagramme IPv4 complet, avec un en-tête
+de 20 octets, sans options ni fragmentation. Les routes, les messages
+ICMP et la couche transport restent hors du modèle. La création d’un
+autre modèle demande des définitions et des règles supplémentaires.
+
+### Exécuter le programme
+
+Après la [préparation du projet](../README.md), utiliser le même compilateur
+que pour les problèmes de calcul.
+
+~~~sh
+build/uklean semantique --auto < exemples/recits/ipv4.txt > build/Paquet.lean
+lean -DwarningAsError=true build/Paquet.lean
+make test-lean
+~~~
+
+Les théorèmes de Lean contrôlent notamment l’expiration, la décrémentation
+du TTL, les adresses et la conservation des données. Les [tests
+exécutables](../tests/IPv4.lean) couvrent aussi les 255 TTL initiaux,
+les limites de longueur et 160 modifications d’un bit dans l’en-tête
+de référence. La somme de contrôle passe de `0xb861` à `0xb961` après
+le saut de l’exemple.
+
+Les définitions suivent le format de la [RFC 791, section 3.1](https://www.rfc-editor.org/rfc/rfc791#section-3.1),
+la somme de contrôle de la [RFC 1071](https://www.rfc-editor.org/rfc/rfc1071)
+et la règle du TTL de la [RFC 1812, section 5.3.1](https://www.rfc-editor.org/rfc/rfc1812#section-5.3.1).
+
 ## Compter les actions répétées
 
 Dans « Texte libre », saisir « Двадцять три каченя крякнули  2 рази. Скільки звуків було? ».

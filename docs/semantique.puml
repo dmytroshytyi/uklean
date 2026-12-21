@@ -65,7 +65,13 @@ brut --> hypotheses
 index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
-[Lecture des exercices en C17] as ecole
+[Lecture de la demande en C17] as ecole
+[Protocole, version et TTL] as protocole
+[Modèle IPv4 en Lean 4\nDécoder, transmettre et encoder] as ipv4
+ecole --> protocole
+protocole --> ipv4 : IPv4 et TTL valide
+protocole ..> refus : demande incompatible
+ipv4 --> code : modèle et scénario
 [Effectif, action et répétitions] as repetitions
 ecole --> repetitions
 repetitions --> rat : par personne ou au total

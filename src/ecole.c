@@ -103,6 +103,7 @@ static int notation(const char *texte, size_t taille, Ligne *f)
 static int polarite(const char *texte, size_t taille, Ligne *f)
 {
     bool nom=false, question=false, sujet=false;
+    bool identifiant=false, declaration=false, contenu=false;
     wchar_t premier[4]={0};
     unsigned k=0;
     mbstate_t etat={0};
@@ -113,9 +114,13 @@ static int polarite(const char *texte, size_t taille, Ligne *f)
         i+=lu;
         if (c>='0' && c<='9') {
             if (!nom) return 2;
+            identifiant=true;
         } else nom=iswalpha((wint_t)c)!=0;
+        if (nom) contenu=true;
         if (wcschr(L".!?？;\n",c)) {
             if (sujet && (c=='?' || c==L'？')) question=true;
+            if (contenu && !question && c!='?' && c!=L'？') declaration=true;
+            contenu=false;
             sujet=false;
             k=0;
             continue;
@@ -128,7 +133,9 @@ static int polarite(const char *texte, size_t taille, Ligne *f)
             k=4;
         } else if (k<4) premier[k++]=(wchar_t)towlower((wint_t)c);
     }
-    if (!question) return 2;
+    /* Une question isolée qui cite une version ou une référence reste
+       disponible pour les lecteurs spécialisés et l’analyse libre. */
+    if (!question || (identifiant && !declaration)) return 2;
     strcpy(f->texte,"?discours");
     return 0;
 }

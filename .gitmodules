@@ -15,3 +15,7 @@
 	path = tiers/nlp_uk
 	url = https://github.com/brown-uk/nlp_uk.git
 	shallow = true
+[submodule "tiers/cbmc"]
+	path = tiers/cbmc
+	url = https://github.com/diffblue/cbmc.git
+	shallow = true

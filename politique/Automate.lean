@@ -72,13 +72,39 @@ def ecranC : String :=
     "    unsigned suivant = uklean_transition(etat, evenement);\n" ++
     "    return (struct uklean_ecran){suivant, valeur_signal(etat, evenement)};\n}\n"
 
+-- Comparer le code C à la fonction typée évaluée pour chaque paire déclarée.
+-- Les deux entrées symboliques couvrent aussi les numéros inconnus.
+def harnais : String :=
+  let lignes := transitions.map fun (s,e,_) =>
+    let i := numero (some s)
+    let j := signal e
+    let valeur := (afficher s e).getD 0
+    s!"    if (s == {i}u && e == {j}u) attendu = {pas i j}u;\n" ++
+      (if ecranC.isEmpty then "" else
+        s!"    if (s == {i}u && e == {j}u) valeur = {valeur}LL;\n")
+  r#"
+#ifdef UKLEAN_CBMC
+#include <assert.h>
+int main(void)
+{
+    unsigned s, e, attendu = 0u;
+    __CPROVER_havoc_object(&s);
+    __CPROVER_havoc_object(&e);
+"# ++
+    (if ecranC.isEmpty then "" else "    long long valeur = 0LL;\n") ++
+    String.join lignes ++
+    "    assert(uklean_transition(s, e) == attendu);\n" ++
+    (if ecranC.isEmpty then "" else
+      "    struct uklean_ecran r = uklean_calcul(s, e);\n    assert(r.etat == attendu && r.valeur == valeur);\n") ++
+    "    return 0;\n}\n#endif\n"
+
 def sourceC : String :=
   let lignes := transitions.map fun (s,e,t) =>
     s!"    if (etat == {numero (some s)}u && evenement == {signal e}u) return {numero (some t)}u;\n"
   "/* Author : Dmytro Shytyi , date 21:12:2026 */\n" ++
   "/* Etat initial 1. Le rejet 0 est definitif. */\n" ++
   "unsigned uklean_transition(unsigned etat, unsigned evenement)\n{\n" ++
-  String.join lignes ++ "    return 0u;\n}\n" ++ ecranC
+  String.join lignes ++ "    return 0u;\n}\n" ++ ecranC ++ harnais
 
 def documentation : String :=
   let depart := nomEtat .s1

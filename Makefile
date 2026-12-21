@@ -232,3 +232,7 @@ test-politique: $(OUT)/uklean $(OUT)/test-delta
 	$(OUT)/test-delta
 	python3 -B tests/politique.py $(OUT)/uklean
 	python3 -B tests/propositions.py $(OUT)/uklean
+
+.PHONY: test-cbmc
+test-cbmc: $(OUT)/uklean
+	sh tests/cbmc.sh $(OUT)/uklean

@@ -85,6 +85,7 @@ select{max-width:100%}
 <div class="ligne">
 <h2><i>01</i><span data-t="saisie">Вхідний текст</span></h2>
 </div>
+<button type="button" id="importer" data-t="importer" hidden></button>
 <label for="uk" data-t="original">Український текст або задача.</label>
 <textarea spellcheck="false" id="uk" lang="uk"></textarea>
 <div aria-live="polite"><button type="button" id="voir" hidden></button></div>
@@ -221,6 +222,7 @@ const messages={
  formeManquante:"Уточніть форму й потрібну величину.",
  questionInconnue:"Для цього запитання поки немає однозначного розв’язання. Код відповіді не створено. Можна окремо переглянути слова й леми.",
  analyser:"Аналізувати український текст",autres:{"j": "прикметник або дієприкметник", "b": "прислівник", "h": "неоднозначне дієслово", "?": "немає в індексі"},aideLecture:"Для окремого мовного аналізу виберіть «Аналізувати український текст».",
+ importer:"Вставити умову з посилання",
  texteSeul:"Лише слова й леми", voir:"Переглянути Lean 4", raison:"Переглянути пояснення", vider:"Очистити поле",
  index:"Словниковий аналіз",forme:"У тексті",lemme:"Початкова форма",categorie:"Можлива роль",nom:"іменник",verbe:"дієслово",invitation:"Введіть текст українською мовою.",
  mots:"Кількість слів",
@@ -304,6 +306,7 @@ const messages={
  formeManquante:"Préciser la figure et la mesure.",
  questionInconnue:"Aucune réponse déterminée pour cette question. Aucun calcul produit. Les mots et les lemmes sont accessibles séparément.",
  analyser:"Analyser le texte ukrainien",autres:{"j": "adjectif ou participe", "b": "adverbe", "h": "verbe ambigu", "?": "hors index"},aideLecture:"Pour examiner la langue séparément, choisir « Analyser le texte ukrainien ».",
+ importer:"Insérer l’énoncé du lien",
  texteSeul:"Mots et lemmes seuls", voir:"Voir le code Lean 4", raison:"Voir l’explication", vider:"Effacer le texte",
  index:"Lectures lexicales",forme:"Forme",lemme:"Lemme",categorie:"Lecture possible",nom:"nom",verbe:"verbe",invitation:"Saisir un texte en ukrainien.",
  mots:"Nombre de mots",
@@ -386,6 +389,7 @@ const messages={
  formeManquante:"Specify the shape and the measurement.",
  questionInconnue:"No unambiguous answer was found for this question. No calculation was produced. You can inspect the words and lemmas separately.",
  analyser:"Analyse Ukrainian text",autres:{"j": "adjective or participle", "b": "adverb", "h": "ambiguous verb", "?": "outside the index"},aideLecture:"Choose “Analyse Ukrainian text” to examine the wording separately.",
+ importer:"Insert the question from the link",
  texteSeul:"Words and lemmas only", voir:"View Lean 4 code", raison:"View explanation", vider:"Clear text",
  index:"Lexical analysis",forme:"Word form",lemme:"Lemma",categorie:"Possible reading",nom:"noun",verbe:"verb",invitation:"Enter your own text in Ukrainian.",
  mots:"Word count",
@@ -1863,7 +1867,10 @@ function afficherResultat(){
 async function produire(brut,analyse=false){
  const v=version+1;
  await compiler(false,brut,"",analyse);
- if(version===v&&matchMedia("(max-width:850px)").matches)afficherResultat();
+ if(version===v&&matchMedia("(max-width:850px)").matches){
+   if(!source&&!el("bases").hidden)el("bases").scrollIntoView({block:"start"});
+   else afficherResultat();
+ }
 }
 el("voir").onclick=afficherResultat;
 el("analyser").onclick=()=>produire(false,true);
@@ -1887,6 +1894,28 @@ traduire("uk");
 // Préserver le texte saisi pendant le chargement du dictionnaire.
 brouillon=el("uk").value;
 initialiser();
+// Le lien propose une saisie. Seul un clic peut ajouter ce texte au
+// champ vide. La compilation reste une action séparée.
+function proposerLien(){
+ const fragment=location.hash;
+ if(!fragment.startsWith("#texte=")||fragment.length>192007)return;
+ let question;
+ try{question=decodeURIComponent(fragment.slice(7))}
+ catch{return}
+ if(!question.trim()||question.length>16000||/[\u0000-\u001f\u007f]/u.test(question))return;
+ const bouton=el("importer");
+ const vide=()=>blocs.every(id=>!el(id).value)&&!el("relation").value;
+ bouton.hidden=!vide();
+ bouton.onclick=()=>{
+   bouton.hidden=true;
+   if(!vide())return;
+   effacer();
+   el("uk").value=brouillon=question;
+   el("uk").focus();
+ };
+ for(const id of [...blocs,"relation"])el(id).addEventListener("input",()=>{bouton.hidden=true},{once:true});
+}
+proposerLien();
 document.documentElement.classList.remove("chargement");
 </script>
 </html>

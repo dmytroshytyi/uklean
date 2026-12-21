@@ -22,7 +22,7 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 
 [Analyse trilingue](docs/ancrage.md) | [Protocoles et politiques](docs/politiques.md) | [Mesure de couverture](docs/corpus.md)
 
-[Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md) | [Quantités et preuves de calcul](docs/bilans.md)
+[Décisions à examiner](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage) | [Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md) | [Quantités et preuves de calcul](docs/bilans.md)
 
 Sur les 1 319 exercices, le lecteur retrouve 1 269 références de manière
 autonome. Le proposeur en ajoute deux. Avec 26 décisions explicites,

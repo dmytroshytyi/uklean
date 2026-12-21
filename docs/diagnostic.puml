@@ -1,0 +1,38 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Examiner un énoncé dans l’atelier
+start
+partition Diagnostic {
+  :Lire les mesures et la catégorie de décision;
+  :Filtrer les fiches;
+  :Ouvrir un onglet avec le texte ukrainien seul;
+}
+partition Atelier {
+  :Afficher un champ vide;
+  if (Lien valide et saisie vide ?) then (oui)
+    :Proposer d’insérer le texte;
+    if (Insertion acceptée ?) then (oui)
+      :Copier le texte dans la zone de saisie;
+    else (non)
+      stop
+    endif
+  else (non)
+    :Conserver la saisie existante;
+    stop
+  endif
+  :Attendre le lancement du calcul;
+  :Reconstruire les relations;
+  if (Précision nécessaire ?) then (oui)
+    :Demander une décision;
+    if (Lecture acceptée ?) then (non)
+      :Conserver la question sans solution;
+      stop
+    endif
+  endif
+  :Afficher le module Lean ou le diagnostic;
+}
+stop
+@enduml

@@ -1,0 +1,68 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+"""Contrôler le passage du diagnostic à l’atelier sur un écran étroit."""
+import os
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+atelier = Path("demo/Atelier.html").resolve().as_uri()
+diagnostic = Path("demo/Diagnostic.html").resolve().as_uri()
+with sync_playwright() as outil:
+    navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    contexte = navigateur.new_context(viewport={"width": 390, "height": 830})
+    page = contexte.new_page()
+    page.goto(diagnostic + "#guidage")
+    assert page.inner_text("#compte") == "1 à 20 sur 26"
+    page.click("#apres")
+    assert page.inner_text("#compte") == "21 à 26 sur 26"
+    for filtre, n in [("choix", 21), ("confirmation", 5), ("reserve", 22), ("reste", 48), ("", 786)]:
+        page.select_option("#etat", filtre)
+        assert page.inner_text("#compte") == f"1 à {min(n,20)} sur {n}"
+    # Contrôler chaque lien. Le texte du problème est son unique donnée.
+    total = 0
+    while True:
+        liens = page.locator("article").evaluate_all("""articles => articles.map(a => [
+            a.querySelector('p[lang=uk]').textContent, a.querySelector('a').href])""")
+        for texte, lien in liens:
+            assert lien.split("#")[0] == atelier
+            assert unquote(urlsplit(lien).fragment) == "texte=" + texte
+            total += 1
+        if page.is_disabled("#apres"):
+            break
+        page.click("#apres")
+    assert total == 786
+
+    for numero, valeur in [(289, "4"), (61, "17")]:
+        page.fill("#recherche", str(numero))
+        assert page.inner_text("#compte") == "1 à 1 sur 1"
+        texte = page.inner_text("article p[lang=uk]")
+        with contexte.expect_page() as ouverture:
+            page.click("article a[href^='Atelier.html']")
+        cible = ouverture.value
+        cible.wait_for_selector("#importer")
+        assert cible.evaluate("window.opener === null")
+        assert not cible.input_value("#uk") and not cible.inner_text("#code")
+        cible.click("#importer")
+        assert cible.input_value("#uk") == texte and not cible.inner_text("#code")
+        assert not cible.is_visible("#importer") and not cible.is_visible("#initiale")
+        cible.click("#compiler")
+        cible.wait_for_selector("#initiale")
+        assert f"({valeur})" in cible.inner_text("#initiale")
+        assert not cible.inner_text("#code")
+        assert cible.evaluate("document.getElementById('initiale').getBoundingClientRect().top < innerHeight")
+        cible.close()
+
+    for fragment in ("", "#libre", "#texte=%zz", "#texte=%00", "#texte=a%0Ab", "#texte=" + "a"*16001):
+        cible = contexte.new_page()
+        # Chaque ouverture doit être une nouvelle navigation.
+        cible.goto(atelier + fragment)
+        assert not cible.is_visible("#importer") and not cible.input_value("#uk")
+        cible.close()
+    cible = contexte.new_page()
+    cible.goto(atelier + "#texte=Question")
+    cible.fill("#uk", "Текст")
+    assert not cible.is_visible("#importer") and cible.input_value("#uk") == "Текст"
+    navigateur.close()
+print("786 liens, filtres, import manuel et refus vérifiés.")

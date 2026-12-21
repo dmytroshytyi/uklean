@@ -51,6 +51,17 @@ def actualiser(texte, simple, assiste, corpus):
 def donnees(texte, bilan):
     cahier = charger()
     groupes = familles(len(cahier))
+    # La page publie le type de clarification. La décision et les
+    # réponses du test restent hors du compilateur et du lien de saisie.
+    choix = {}
+    for ligne in Path("tests/choix.tsv").read_text(encoding="utf-8").splitlines():
+        if ligne.startswith("#"):
+            continue
+        numero, mode, _ = ligne.split("\t")
+        if numero in choix or mode not in {"?lecture oui", "?lecture non", "?condition oui",
+                                          "?base oui", "?base non", "?semaines 4", "?semaines 5"}:
+            raise ValueError(f"Vérifier la décision pour {numero}.")
+        choix[numero] = "confirmation" if mode == "?condition oui" else "choix"
     lignes = []
     for ligne in texte.splitlines():
         if ligne.startswith("#"):
@@ -66,7 +77,12 @@ def donnees(texte, bilan):
                 or not re.fullmatch(r"-?\d+", r[20])
                 or not re.fullmatch(r"-?\d+(/[1-9]\d*)?" if r[18] in ("exact", "erreur") else "—", r[19])):
             raise ValueError(f"Vérifier la ligne {identifiant} du relevé.")
-        lignes.append([*r, cas[1]])
+        guidage = choix.pop(identifiant, "")
+        if guidage and (r[18] != "refus" or r[13] != "-"):
+            raise ValueError(f"Relire le diagnostic avant de proposer un choix pour {identifiant}.")
+        lignes.append([*r, cas[1], guidage])
+    if choix:
+        raise ValueError("Décision sans fiche de diagnostic.")
     if (len(groupes) != 786 or len({r[14] for r in lignes}) != 40
             or [int(r[0]) for r in lignes] != sorted(map(int, groupes))):
         raise ValueError("Le périmètre historique du relevé a changé.")

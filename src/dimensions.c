@@ -208,14 +208,11 @@ static bool analyser(Probleme *p, Ligne *ligne)
 
 /* La conversion est un rapport exact. Pour les aires et les volumes
    on élève le rapport, et non la mesure, à la puissance demandée. */
-static bool exprimer(Donnee *d, const char *nom, Unite cible)
+static bool rapport(Unite u, Unite cible, int *num, int *den)
 {
-    Unite u = d->unite;
-    if (u.famille != cible.famille || u.degre != cible.degre) return false;
-    if (u.echelle == cible.echelle) {
-        snprintf(d->terme,sizeof d->terme,"%.11s",nom);
-        return true;
-    }
+    if (u.famille!=cible.famille || u.degre!=cible.degre) return false;
+    *num=*den=1;
+    if (u.echelle==cible.echelle) return true;
     int haut = u.echelle > cible.echelle ? u.echelle : cible.echelle;
     int bas = u.echelle > cible.echelle ? cible.echelle : u.echelle;
     if (haut % bas) return false;
@@ -224,7 +221,23 @@ static bool exprimer(Donnee *d, const char *nom, Unite cible)
         k *= haut/bas;
         if (k > INT32_MAX) return false;
     }
-    snprintf(d->terme,sizeof d->terme,"(%.11s%c%d)",nom,u.echelle > cible.echelle ? '*' : '/',(int)k);
+    if (u.echelle>cible.echelle) *num=(int)k;
+    else *den=(int)k;
+    return true;
+}
+
+bool rapport_mesure(const char *origine, const char *but, int *haut, int *bas)
+{
+    Unite u=unite(origine);
+    return u.famille && rapport(u,unite(but),haut,bas);
+}
+
+static bool exprimer(Donnee *d, const char *nom, Unite cible)
+{
+    int haut, bas;
+    if (!rapport(d->unite,cible,&haut,&bas)) return false;
+    if (haut==bas) snprintf(d->terme,sizeof d->terme,"%.11s",nom);
+    else snprintf(d->terme,sizeof d->terme,"(%.11s%c%d)",nom,haut>bas ? '*' : '/',haut>bas ? haut : bas);
     return true;
 }
 

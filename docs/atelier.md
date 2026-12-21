@@ -136,6 +136,41 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Relier les données du texte
+
+Le lecteur ukrainien traite les noms et les relations dans le texte courant.
+Une nouvelle saisie repart à zéro. Les exemples ci-dessous ne nécessitent
+aucune entrée dans le cahier.
+
+| Texte | Relation | Résultat |
+| --- | --- | --- |
+| Маса = об’єм * густина. Густина дорівнює 3. Об’єм = 8. Знайди масу. | 8 × 3 | 24 |
+| 1 флар = 5 лювітів. 1 лювіт = 7 зонів. Скільки зонів у 4 фларах? | 4 × 5 × 7 | 140 |
+| Кожна синя фішка дає 4 очки, а біла 2. Маю 5 синіх і 3 білих. Скільки очок я набрав? | 5 × 4 + 3 × 2 | 26 |
+
+Dans la première ligne, la masse dépend de deux grandeurs. Le compilateur
+enregistre leurs noms, résout les dépendances puis émet les opérations dans
+le bon ordre. Les noms inconnus, les cycles et les définitions doubles
+bloquent le calcul. Un nom peut comporter jusqu’à quatre mots.
+
+Dans la deuxième ligne, chaque égalité relie deux unités. Pour revenir en
+arrière, on inverse le rapport. Deux chemins doivent donner la même valeur.
+Un cycle de conversions cohérent est donc valide. Les unités ont un seul mot.
+
+Dans la troisième ligne, le nom ou l’adjectif relie chaque effectif à sa
+valeur. Une question peut viser une personne, une catégorie ou un total.
+Les formes disponibles dans VESUM aident à reconnaître un mot décliné.
+Les terminaisons régulières donnent aussi des candidats pour une unité
+inventée. Une ressemblance peut induire une mauvaise association. Il faut
+donc lire l’expression affichée avant d’interpréter son résultat.
+
+La même commande produit le programme pour les trois familles. Par exemple,
+`build/uklean semantique --auto < exemples/recits/dependances.txt`.
+Le calcul rationnel est exact dans les bornes du compilateur. Les lecteurs
+limitent le nombre de symboles, la longueur et la profondeur des expressions.
+Lean contrôle la formule produite. La fidélité de la lecture du texte relève
+des tests linguistiques.
+
 ## Définir un format de paquet
 
 La question, les données et le schéma peuvent arriver dans un ordre

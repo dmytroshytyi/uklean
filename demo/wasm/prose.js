@@ -49,7 +49,8 @@ module.exports = async function(compiler) {
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
   for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures", "ecole", "egalites", "dimensions", "divisibilite", "situations",
-                        "paraphrases", "reformuler", "reseau", "transferts", "repartition", "cadences", "commerce", "repetitions"]) {
+                        "paraphrases", "reformuler", "reseau", "transferts", "repartition", "cadences", "commerce", "repetitions",
+                        "definitions", "conversions", "poids", "generalisation"]) {
     let succes = 0, refus = 0;
     const lot = [];
     // Charger Std une seule fois par lot et isoler les espaces de noms.

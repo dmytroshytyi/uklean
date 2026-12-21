@@ -23,3 +23,30 @@ for fin in '\r' '\0' '\n\n'; do
     if printf '%s%b' "$texte" "$fin" | "$app" politique attester > "$tmp/log"; then exit 1; fi
     test ! -s "$tmp/log"
 done
+
+# Contrôler une attestation de tiers en conservant les deux fichiers
+# comme données. Aucune commande du certificat ne doit être exécutée.
+export UKLEAN_ORIGINAL="$tmp/original" UKLEAN_CERTIFICAT="$tmp/recu"
+controle=build/ControleDonnees.lean
+for fin in '' '\n' '\r\n'; do
+    printf '%s%b' "$texte" "$fin" > "$UKLEAN_ORIGINAL"
+    "$app" politique certificat < "$UKLEAN_ORIGINAL" > "$UKLEAN_CERTIFICAT"
+    lean -DwarningAsError=true "$controle"
+done
+cp "$UKLEAN_CERTIFICAT" "$tmp/reference"
+refuser() {
+    if lean "$controle" > "$tmp/log" 2>&1; then exit 1; fi
+    grep -q 'error:' "$tmp/log"
+}
+for faute in 's/v_zna/v_naz/' 's/CRLF/LF/' 's/and the length/or the length/' 's/255/254/'; do
+    sed "$faute" "$tmp/reference" > "$UKLEAN_CERTIFICAT"
+    refuser
+done
+printf '#eval IO.FS.writeFile "%s/indesirable" "x"\n' "$tmp" > "$UKLEAN_CERTIFICAT"
+refuser
+test ! -e "$tmp/indesirable"
+cp "$tmp/reference" "$UKLEAN_CERTIFICAT"
+printf '%s\n' "$texte" > "$UKLEAN_ORIGINAL"
+refuser
+dd if=/dev/zero of="$UKLEAN_CERTIFICAT" bs=2048 count=1 2>/dev/null
+refuser

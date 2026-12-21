@@ -54,7 +54,7 @@ build/ferme.inc: lean/Ferme.lean | build
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
-$(OUT)/test-formule $(OUT)/uklean: build/ferme.inc
+$(OUT)/test-formule $(OUT)/diagnostic-lecteurs $(OUT)/uklean: build/ferme.inc
 .PHONY: test-ferme
 test-ferme: $(OUT)/uklean
 	sh tests/ferme.sh $(OUT)/uklean
@@ -66,12 +66,14 @@ build/ancrage.inc: lean/Ancrage.lean | build
 	mv $@.tmp $@
 	rm -f $@.octets
 
-$(OUT)/test-formule $(OUT)/uklean: build/ancrage.inc
+$(OUT)/test-formule $(OUT)/diagnostic-lecteurs $(OUT)/uklean: build/ancrage.inc
 
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
-$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc | $(OUT)
+$(OUT)/test-formule: tests/formule.c
+$(OUT)/diagnostic-lecteurs: tests/diagnostic.c
+$(OUT)/test-formule $(OUT)/diagnostic-lecteurs: $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -275,3 +277,8 @@ test-cbmc: $(OUT)/uklean
 test-seuils: dictionnaire $(OUT)/uklean
 	sh tests/seuils.sh $(OUT)/uklean
 verification: test-seuils
+
+.PHONY: test-diagnostic
+test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
+	python3 -B tests/diagnostic.py $(OUT)/diagnostic-lecteurs
+verification: test-diagnostic

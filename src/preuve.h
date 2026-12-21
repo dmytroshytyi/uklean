@@ -10,4 +10,5 @@ int verifier(FILE *f);
 int verifier_vers(FILE *f, FILE *resultat);
 int publier(FILE *f);
 
+void ecrire_fait(FILE *f, Fait a);
 #endif

@@ -7,7 +7,7 @@
 #include <wctype.h>
 
 /* La locale C.UTF-8 est choisie par le programme, sans dépendre de l'appelant. */
-static bool decouper(const char *s, size_t taille, Phrase *p)
+bool decouper_phrase(const char *s, size_t taille, Phrase *p)
 {
     size_t longueur = 0;
     mbstate_t lecture = {0}, ecriture = {0};
@@ -74,7 +74,7 @@ int lire(FILE *entree, Phrase phrases[LANGUES])
             entete = true;
             continue;
         }
-        if (!decouper(ligne, n, &phrases[i])) {
+        if (!decouper_phrase(ligne, n, &phrases[i])) {
             fprintf(stderr, "Ligne %zu vide, trop longue ou caractère interdit.\n", i + 1);
             return 2;
         }

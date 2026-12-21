@@ -37,4 +37,5 @@ int lire(FILE *entree, Phrase phrases[LANGUES]);
 bool lire_valeur(const char *s, unsigned *valeur);
 int traduire(const Phrase *phrase, size_t langue, Regle *regle);
 
+bool decouper_phrase(const char *s, size_t taille, Phrase *p);
 #endif

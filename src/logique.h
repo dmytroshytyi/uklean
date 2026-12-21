@@ -9,4 +9,5 @@ bool bien_formee(const Regle *r);
 bool accord(const Regle *a, const Regle *b);
 bool chercher(const Regle *r, Temoin *t);
 
+bool satisfait_fait(Fait f, Temoin t);
 #endif

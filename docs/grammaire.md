@@ -67,6 +67,10 @@ Ces exemples illustrent la grammaire. Une égalité entre deux variables libres 
 3. Le moteur cherche un témoin pour les hypothèses parmi 0 à 15 et, pour chaque constante c de prémisse à partir de 15, c moins un, c, c plus un et la partie entière de c divisée par deux. Au plus 64 valeurs sont essayées par variable. L'absence de témoin indique un refus, même si d'autres valeurs pourraient convenir.
 4. Lean reçoit trois paires de définitions. Il vérifie séparément les équivalences des hypothèses et celles des conclusions avec la version ukrainienne. Il contrôle ensuite le témoin et démontre l'implication pour tous les naturels. Le domaine de la preuve est indépendant des bornes du moteur de recherche.
 
+## Comparer des règles
+
+La commande [seuils comparer](seuils.md) traite deux fichiers ukrainiens contenant des conditions numériques. Lean contrôle chaque inclusion ou donne le plus petit triplet qui la contredit.
+
 ## Diagnostics
 
 | Code | Signification | Contrôle à effectuer |

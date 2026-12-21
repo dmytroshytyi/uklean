@@ -13,6 +13,13 @@ Les formulations de ce guide servent à tester les règles. Les jeux de mesure
 restent séparés de l’atelier. La commande facultative `--cahier` concerne
 uniquement le terminal.
 
+Depuis une [fiche de diagnostic](diagnostic.md#examiner-une-décision),
+l’atelier propose d’insérer l’énoncé après un clic. Le champ s’ouvre vide
+et une saisie en cours est préservée. Le lien transporte le texte ukrainien
+seul. Vérifier le texte inséré, puis lancer la compilation. Sur un écran
+étroit, la page fait défiler la question de clarification si le lecteur
+doit choisir une hypothèse.
+
 Le bouton « Analyser le texte ukrainien » lit uniquement le champ ukrainien.
 Il conserve les mots inconnus et examine les faits, même si une demande de
 calcul ou de modélisation a échoué. Les traductions manuelles restent hors de

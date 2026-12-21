@@ -9,6 +9,30 @@ choisir la comparaison et les cas sans égalité avec le corrigé laisse
 8 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
+## Examiner une décision
+
+Le filtre [Décision attendue](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage)
+réunit les 21 choix entre deux lectures et les 5 confirmations de données
+absentes. Deux filtres permettent de séparer ces groupes. Le filtre
+[Réserve](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#reserve)
+affiche les 22 énoncés nécessitant une relecture du texte ou du corrigé.
+
+1. Rechercher la fiche 289 et ouvrir l’énoncé dans l’atelier.
+2. Choisir « Insérer l’énoncé du lien », puis « Produire le code Lean 4 ».
+3. Vérifier la question sur les camions. Il en faut quatre si les objets
+   restent entiers et trois si la charge est divisible.
+
+Le [diagramme UML](diagnostic.puml) montre les données échangées.
+Le lien contient seulement le texte ukrainien après le signe « # ».
+Le numéro, la formule, le choix du test et la réponse restent dans le
+diagnostic ou ses fichiers de contrôle. Le champ reste vide avant le clic.
+Pour utiliser les deux pages hors ligne, placer les deux fichiers HTML
+dans le même dossier.
+
+![Du diagnostic à la lecture dans l’atelier](diagnostic.svg)
+
+## Lire une fiche
+
 Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
 `a603609`. Chacune des 786 lignes conserve le numéro du [cahier](../exemples/cahier.tsv).
 Les 533 autres questions donnent la valeur de référence. Le proposeur facultatif
@@ -106,7 +130,13 @@ dans ce dossier. Le compilateur et les proposeurs ne le consultent jamais.
 Le relevé enrichi est une photographie de la mesure. La commande de
 comparaison ci-dessus produit les quatorze colonnes de travail pour une
 nouvelle analyse. Elle ne modifie pas les sept dernières colonnes relues
-du relevé publié. La page est indépendante de l’atelier de compilation.
+du relevé publié. La page ajoute le type de clarification du
+[fichier de test](../tests/choix.tsv) à chaque fiche concernée.
+La commande refuse une décision sans fiche ou portant sur une réponse
+déjà résolue. Le [test du navigateur](../tests/liens_diagnostic.py)
+contrôle les 786 liens et l’insertion manuelle sur un écran de 390 pixels.
+Lancer `python3 -B tests/liens_diagnostic.py` après installation des
+[dépendances du navigateur](corpus.md#reproduire-le-diagnostic).
 Pour publier une nouvelle mesure, examiner d'abord chaque réponse
 qui change. Mettre à jour le tableau des familles ci-dessus et les deux lignes du tableau dans
 [le bilan du corpus](corpus.md). Puis exécuter les commandes suivantes.

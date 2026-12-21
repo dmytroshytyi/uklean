@@ -21,9 +21,15 @@ if "</script" in moteur.lower():
 empreinte = hashlib.sha256(Path("regles/recits.tsv").read_bytes()).hexdigest()
 if "// SHA-256 de regles/recits.tsv " + empreinte not in moteur:
     raise SystemExit("Recompiler les règles avec make atelier-web.")
+# Une seule lecture du fragment est autorisée dans la proposition
+# d’import. Le test du navigateur contrôle le consentement au clic.
+lecture = "function proposerLien(){\n const fragment=location.hash;"
+if apres.count(lecture) != 1:
+    raise SystemExit("Vérifier le point d’entrée de l’import manuel.")
+interface = avant + apres.replace(lecture, "", 1)
 for cle in ("exercicesGzip", "const journaux", "const exemples", "const formules",
             "proposerCahier", "location.hash", 'id="exemple"', '<pre lang="uk">'):
-    if cle in avant + apres:
+    if cle in interface:
         raise SystemExit(f"Donnée préremplie dans l’atelier, marqueur {cle}.")
 # Contrôler la saisie effective même si les noms des données changent.
 if not re.search(r'<textarea\b[^>]*\bid="uk"[^>]*>\s*</textarea>', avant):

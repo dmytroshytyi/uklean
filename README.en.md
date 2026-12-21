@@ -15,11 +15,13 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#libre)
 
-[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
 
-Lean checked all 1,319 calculations. Of these, 1,299 match the reference, including problems 513 and 975 where the worked solution supplies a missing quantity. The [20 differences](docs/cahier.md#résultats-et-hypothèses) are documented separately. Free text analysis works independently of these formulas.
+Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#regles).
+
+Problem 513 leaves out the lap length. Entering 0.4 km gives 192 ml. [The 22 reviewed cases](docs/cahier.md#coller-une-question) distinguish missing information, contradictions and assumptions in the reference solutions.
 
 Enter or paste Ukrainian text in “Custom text”. The Lean 4 code appears after a short pause. Analysis runs in the browser without a language model. Ordinary prose requires no translations.
 

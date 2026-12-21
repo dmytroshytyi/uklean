@@ -134,3 +134,22 @@ Après une partie, une personne a trois fois le score de son adversaire.
 Pour retrouver le score initial, on retire les points de la dernière
 partie. Le registre vérifie qu'en les rajoutant, on retrouve exactement
 le score final et que le score initial est possible.
+
+## Partager un reste
+
+Le [lecteur de partage](../src/registre_partage.c) vérifie que le nombre
+de participants est strictement positif. Il multiplie chaque part par
+le nombre de participants pour retrouver le total. La division peut donner
+une mesure fractionnaire. Un objet indivisible impose une part entière.
+
+Pour 480 hryvnias et des livres à 10 hryvnias, le premier calcul donne
+48 livres. Le partage entre quatre enfants donne 12 livres chacun.
+Avec 490 hryvnias, le premier calcul donne 49 livres. Le partage égal
+de tous les livres est alors impossible. Les [essais](../tests/partages.tsv)
+vérifient aussi un prix nul et un prix dans une autre devise.
+
+Dans un triangle euclidien, les trois angles totalisent 180 degrés.
+Si les deux plus grands valent deux et trois fois le plus petit,
+les coefficients valent 1, 2 et 3. Le plus petit angle vaut 30 degrés
+et le plus grand 90 degrés. Les tests modifient les coefficients et
+le sens de la question en maintenant la somme des angles.

@@ -365,6 +365,14 @@ static void etapes(FILE *f, const Probleme *p, const char *type)
     fprintf(f, "theorem interpretation : phrase_%u = ukrainien := rfl\n", p->n);
 }
 
+/* Le proposeur fournit une seule expression dans la langue source. */
+void produire_calcul_uk(FILE *f, const Expression *e, int resultat)
+{
+    fprintf(f, "\nnamespace Calcul\n\ndef ukrainien : %s := ", e->entier_relatif ? "Int" : "Nat");
+    ecrire(f, e, e->n - 1, false);
+    fprintf(f, "\ntheorem resultat : ukrainien = %d := by decide\nend Calcul\n", resultat);
+}
+
 int produire_calcul(FILE *f, const Expression expressions[LANGUES], int resultat,
                     const Probleme *probleme)
 {

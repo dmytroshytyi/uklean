@@ -31,6 +31,13 @@ with sync_playwright() as moteur:
         assert resultat.strip() == str(attendu), texte
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+    def refuser_negation(verbe, negation):
+        page.fill("#uk", page.input_value("#uk").replace(verbe, negation))
+        page.tap("#compiler")
+        page.locator("#compiler:enabled").wait_for()
+        assert page.is_disabled("#lancer") and not page.text_content("#code")
+        assert page.is_hidden("#modele")
+
     # Le résultat reste identique avant et après le premier texte descriptif.
     panier = "У кошику лежало 18 груш. До сніданку з нього взяли сім груш, а по обіді поклали ще чотири. Скільки груш тепер у кошику?"
     # Deux mêmes quantités. Le datif inverse le sens du mouvement.
@@ -41,11 +48,13 @@ with sync_playwright() as moteur:
     assert "12 + 5 = 17" in compte and "Олені" in compte
     assert "Оксана" in compte.splitlines()[0] and "Олена" in compte.splitlines()[1]
     assert "Don.verifier original lexique certificat" in page.text_content("#code")
-    page.fill("#uk", page.input_value("#uk").replace("віддала", "не віддала"))
-    page.tap("#compiler")
-    page.locator("#compiler:enabled").wait_for()
-    assert page.is_disabled("#lancer") and not page.text_content("#code")
-    assert page.is_hidden("#modele")
+    refuser_negation("віддала", "не віддала")
+    saisir("В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Олена віддала Ірині 3 яблука. Скільки яблук тепер має Олена?", 14, False)
+    compte = page.inner_text("#modele")
+    assert "12 + 5 - 3 = 14" in compte and "Ірині" in compte
+    assert compte.index("Оксана") < compte.index("Олена") < compte.index("Ірина")
+    assert "Don.suiteCertifiee" in page.text_content("#code")
+    refuser_negation("Олена віддала", "Олена не віддала")
     saisir("У Марка було 23 яблука. Марині віддав Марко 6 яблук. Скільки яблук тепер має Марко?", 17, False)
     assert "Марина / Мариня" in page.inner_text("#modele")
     assert "theorem alternatives" in page.text_content("#code")

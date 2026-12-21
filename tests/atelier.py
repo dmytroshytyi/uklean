@@ -54,6 +54,9 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
             don = f"?don\nВ Олени було 12 яблук. {phrase} 5 яблук. Скільки яблук тепер має Олена?".encode()
             assert b"theorem lecture" in requete("/formule", 200, don)
             assert requete("/executer-formule", 200, don) == attendu
+        suite = don.replace("Скільки".encode(), "Олена віддала Ірині 3 яблука. Скільки".encode())
+        assert b"Don.suiteCertifiee" in requete("/formule", 200, suite)
+        assert requete("/executer-formule", 200, suite) == b"14\n"
         negatif = don.replace("віддала".encode(), "не віддала".encode())
         for route in ("/formule", "/executer-formule"):
             requete(route, 422, negatif)

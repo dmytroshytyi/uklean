@@ -445,19 +445,64 @@ Le [module d’émission](../src/don.c) joint trois éléments au vérificateur
 | --- | --- |
 | `original` | Le texte ukrainien complet, sans le dernier saut de ligne de transport |
 | `lexique` | Les lectures de ses formes dans les tables VESUM, y compris les homonymes |
-| `certificat` | Les mots du don dans l’ordre, les rôles, le stock, l’objet, la quantité, la cible et les autres destinataires possibles |
+| `certificat` | Le stock initial, le titulaire, l’objet, la liste ordonnée des dons et la personne interrogée |
 
-`Don.lire` reçoit uniquement le texte et le lexique. Lean découpe les trois
-phrases. Il relit le stock et la question, puis exige quatre groupes dans le
-don. Le sujet est au nominatif, le destinataire au datif. Un verbe de don et
-une quantité suivie de son objet complètent la phrase. L’ordre des groupes
-est libre. Aucun mot supplémentaire ne peut rester sans rôle.
+`Don.lire` reçoit le texte et le lexique. La première phrase fixe le stock
+et la dernière pose la question. Chaque phrase intermédiaire décrit un don.
+`Don.lireEtape` exige quatre groupes, dans un ordre libre. Il faut un sujet
+au nominatif, un destinataire au datif, un verbe de don et une quantité
+suivie de son objet. Chaque mot sert une seule fois. La lecture conserve
+les mots, les rôles, la quantité et les autres destinataires possibles.
 
-`Don.verifier` compare toute la lecture au certificat. En cas d’accord,
-`Don.solde` calcule le solde de la personne interrogée. Un retrait excessif
-échoue. La preuve `reponse` relie le nombre à la lecture indépendante.
-Le théorème `unique` établit que deux certificats acceptés pour le même
-texte et le même lexique ont la même lecture et le même résultat.
+`Don.verifier` compare toute la liste à celle du certificat. Supprimer,
+dupliquer ou permuter deux dons distincts modifie cette liste, même quand
+le total reste le même. Le théorème `unique` établit que deux certificats
+acceptés pour le même texte et le même lexique ont la même lecture et le
+même résultat.
+
+### Essai avec deux dons
+
+> В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Олена віддала Ірині 3 яблука. Скільки яблук тепер має Олена?
+
+| Étape | Donneur | Destinataire | Calcul du stock d’Олена |
+| --- | --- | --- | --- |
+| Départ | | | 12 |
+| 1 | Оксана | Олена | 12 + 5 = 17 |
+| 2 | Олена | Ірина | 17 - 3 = 14 |
+
+~~~sh
+printf '%s\n' 'В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Олена віддала Ірині 3 яблука. Скільки яблук тепер має Олена?' > build/suite.txt
+build/uklean semantique --auto < build/suite.txt > build/Suite.lean
+build/uklean don verifier build/Suite.lean < build/suite.txt
+sed 's/solde1 - 3/solde1 + 3/; s/ 14 :=/ 20 :=/g' build/Suite.lean > build/Faux.lean
+lean -DwarningAsError=true build/Faux.lean
+~~~
+
+La vérification locale donne 14. La dernière commande échoue. Le calcul
+`17 + 3 = 20` est exact mais la seconde phrase de don désigne Олена comme
+donneuse. Le théorème `lecture` échoue et `#eval` affiche « Refus ».
+
+### Une preuve pour toute longueur
+
+`Don.evaluer` utilise `List.foldl`. Il part du stock initial et applique
+chaque don au solde précédent. `some 17` représente un solde connu de 17.
+`none` indique un échec. Par exemple, donner 3 pommes quand on en possède
+2 entraîne un refus, même si on en reçoit 5 ensuite. Le théorème
+`refusPersistant` prouve cette propriété pour toute suite de dons.
+
+La preuve de `Don.parcours` procède par induction.
+
+1. Sans don, le solde de départ est aussi le solde final.
+2. Avec un premier don, Lean vérifie son effet pour chaque destinataire
+   possible. Tous doivent donner le même solde. La preuve se poursuit
+   sur les dons restants à partir de ce solde.
+
+`Don.suiteCertifiee` relie ce parcours à la lecture du texte original.
+Le module produit applique ce théorème au récit. La preuve `reponse`
+établit le résultat final. La preuve `etapes` compare aussi chaque solde
+à la liste calculée par `List.scanl`. Ainsi, inverser les deux signes de
+`12 + 5 - 5` conserve le total de 12 mais remplace le solde de 17 par 7.
+Le contrôle des étapes rejette cette modification.
 
 ### Essai avec une négation
 
@@ -483,13 +528,19 @@ et exige le même solde pour chaque candidat. Aucun solde initial nul n’est
 attribué à un tiers. Le théorème `conservation` reste valable pour toute
 paire de soldes réalisables.
 
-La garantie porte sur **un stock, un don explicite et une question**.
-Les deux premières phrases se terminent par un point. La question commence
-par « Скільки » et nomme l’objet et la personne. Les cardinaux de 0 à 9 999
+La garantie couvre **un stock, un ou plusieurs dons explicites et une
+question**. Chaque don concerne le même objet et le titulaire du stock.
+Les déclarations se terminent par un point. La question commence par
+« Скільки » et nomme l’objet et la personne. Les cardinaux de 0 à 9 999
 peuvent être écrits en chiffres ou en lettres. Le verbe doit appartenir aux
-formes admises du présent ou du passé. Le filtre C refuse les constructions
-hors de ce fragment avant l’émission de `?don`. Les autres lecteurs, dont
-celui des mouvements multiples, gardent leurs propres garanties.
+formes admises du présent ou du passé. Les récits avec plusieurs stocks,
+des pronoms ou un mélange de dons et d’achats sortent de cette garantie.
+
+Le théorème Lean vaut pour toute liste finie. Le journal C17 limite la
+saisie à 128 mots et signes de ponctuation au total, 12 personnes et moins
+de 4 096 octets. Les [tests](../tests/wasm/don.js) comprennent une suite
+de 19 dons. Une proposition qui ne couvre pas toutes les phrases ne peut
+pas produire le certificat `?don`.
 
 La preuve dépend du texte et du lexique inscrits dans le module. Elle ne
 prouve ni la justesse du dictionnaire ni l’identité d’un fichier reçu avec

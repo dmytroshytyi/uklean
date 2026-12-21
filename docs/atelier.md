@@ -412,6 +412,13 @@ Remplacer ensuite la deuxième phrase. Les mêmes nombres donnent deux soldes.
 | Олені віддала Оксана 5 яблук. | Оксана | Олена | 12 + 5 = 17 |
 | Оксана віддала 5 яблук Олені. | Оксана | Олена | 12 + 5 = 17 |
 
+Pour ajouter un don, insérer « Олена віддала Ірині 3 яблука. » juste
+avant la question du deuxième exemple. La page affiche les deux transferts
+dans l’ordre, puis `12 + 5 - 3 = 14`. Dans le code Lean, `mots1` et `mots2`
+contiennent les deux phrases découpées. Le théorème `etapes` vérifie aussi
+le solde de 17 après le premier don.
+[Essayer de changer le signe du second don](semantique.md#essai-avec-deux-dons).
+
 La page affiche les deux rôles et la forme au datif. Dans « Олені віддала
 Оксана », « Олені » répond à la question « à qui ? ». Dans « 3 олені »,
 le même mot en minuscule désigne les animaux comptés. Le dictionnaire

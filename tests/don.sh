@@ -45,6 +45,18 @@ refuser "$tmp/absent" "$tmp/original" 5
 mkfifo "$tmp/tube"
 refuser "$tmp/tube" "$tmp/original" 5
 
+# Un second don doit être lié au récit, au même titre que le premier.
+sed 's/Скільки/Олена віддала Ірині 3 яблука. Скільки/' "$tmp/original" > "$tmp/suite"
+"$app" semantique --auto < "$tmp/suite" > "$tmp/Suite.lean"
+grep -Fq 'theorem parcours : Don.Parcours' "$tmp/Suite.lean"
+test "$("$app" don verifier "$tmp/Suite.lean" < "$tmp/suite")" = 14
+sed 's/solde1 - 3/solde1 + 3/; s/ 14 :=/ 20 :=/g' "$tmp/Suite.lean" > "$tmp/Faux.lean"
+refuser "$tmp/Faux.lean" "$tmp/suite" 3
+if lean -DwarningAsError=true "$tmp/Faux.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -Fq 'Don.verifier original lexique certificat = some ukrainien' "$tmp/log"
+grep -Fxq 'Refus' "$tmp/log"
+if grep -Eq '^[0-9]+$' "$tmp/log"; then exit 1; fi
+
 # Un module identique reste soumis au contrôle du noyau.
 mkdir "$tmp/bin"
 printf '#!/bin/sh\necho 17\nexit 1\n' > "$tmp/bin/lean"

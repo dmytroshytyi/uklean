@@ -47,11 +47,11 @@ async function verifierPrenoms(compiler) {
 
 // Une source altérée doit échouer sur la proposition, sans afficher le solde.
 const lean = ["--stdin", "-j1", "-M1024", "-DElab.async=false", "-DwarningAsError=true"];
-function refuser(original, faux) {
+function refuser(original, faux, erreur = /Don\.verifier original lexique certificat = some ukrainien\s+is false/) {
   assert.notEqual(faux, original);
   const controle = spawnSync("lean", lean, {input:faux, encoding:"utf8", timeout:90000});
   assert.equal(controle.status, 1, controle.stdout);
-  assert.match(controle.stdout, /Don\.verifier original lexique certificat = some ukrainien\s+is false/);
+  assert.match(controle.stdout, erreur);
   assert.match(controle.stdout, /^Refus$/m);
   assert.doesNotMatch(controle.stdout, /^\d+$/m);
 }
@@ -101,8 +101,64 @@ async function verifierMots(compiler, recit) {
   console.log(faux.length, "modifications refusées par le vérificateur de lecture.");
 }
 
+async function verifierSuite(compiler) {
+  const stock = "В Олени було 12 яблук. ";
+  const entree = "Олені віддала Оксана 5 яблук. ";
+  const sortie = "Олена віддала Ірині 3 яблука. ";
+  const question = "Скільки яблук тепер має Олена?";
+  async function certifier(dons, attendu) {
+    const texte = stock+dons+question;
+    assert.equal(await compiler(texte, false, 7), "?don", texte);
+    const code = await compiler("?don\n"+texte, false, 5);
+    assert.ok(code.includes("theorem parcours : Don.Parcours"));
+    assert.equal(execFileSync("lean", lean, {input:code, encoding:"utf8"}), attendu+"\n");
+    return code;
+  }
+  const code = await certifier(entree+sortie, 14);
+  const recit = stock+entree+sortie+question;
+  assert.equal(execFileSync("build/uklean", ["semantique", "--auto"], {
+    input:recit, encoding:"utf8", stdio:["pipe","pipe","pipe"]
+  }), code);
+
+  // Modifier aussi les conclusions pour isoler le contrôle de la lecture.
+  refuser(code, code.replace("solde1 - 3", "solde1 + 3").replaceAll(" 14 :=", " 20 :="));
+  for (const [avant, apres] of [
+    ["[don1, don2]", "[don2, don1]"], ["[don1, don2]", "[don1]"],
+    ["[don1, don2]", "[don1, don2, don2]"], [sortie, ""],
+    [entree+sortie, sortie+entree], ["Олена віддала", "Олена не віддала"],
+    ['⟨"олена", "ірина"', '⟨"ірина", "олена"'],
+    ['"яблуко", 3⟩', '"яблуко", 4⟩'], ['"яблуко", 3⟩', '"груша", 3⟩'],
+    ['("ірині", "ірина")', '("ірині", "оксана")']
+  ]) refuser(code, code.replace(avant, apres));
+
+  // Les deux signes inversés conservent 12. Seule la trace distingue les soldes.
+  const egal = await certifier(entree+sortie.replace("3 яблука","5 яблук"), 12);
+  refuser(egal, egal.replace("12 + 5", "12 - 5").replace("solde1 - 5", "solde1 + 5"),
+    /Don\.trace certificat = List.map some soldes\s+is false/);
+  const tiers = await certifier(entree+sortie.replace("Ірині","Марині")+entree, 19);
+  refuser(tiers, tiers.replace('["марина", "мариня"]', '["марина", "олена"]'));
+  const long = await certifier((entree+sortie).repeat(9)+entree, 35);
+  assert.equal((long.match(/^def passage\d+ /gm)||[]).length, 19);
+
+  // Un retrait de trois sur deux reste impossible même si cinq arrivent ensuite.
+  const decouvert = stock.replace("12 яблук","2 яблука")+sortie+entree+question;
+  const controle = code + '\nopen Transfert\n' +
+    'def decouvert := Don.lire "'+decouvert+'" lexique\n' +
+    'example : decouvert.isSome = true := by decide +kernel\n' +
+    'example : decouvert.bind Don.evaluer = none := by decide +kernel\n';
+  assert.equal(execFileSync("lean", lean, {input:controle, encoding:"utf8"}), "14\n");
+  for (const texte of [decouvert, recit.replace("Олена віддала","Олена не віддала"),
+      recit.replace("Ірині","Олені"), recit.replace("Ірині ",""), recit.replace("3 яблука","3 груші"),
+      recit.replace("Олена віддала","Олена віддав"), recit.replace("Олена віддала","Оксана віддала")]) {
+    await assert.rejects(compiler(texte, false, 7), {code:3}, texte);
+    await assert.rejects(compiler("?don\n"+texte, false, 5), {code:3}, texte);
+  }
+  console.log("Suites de dons, soldes intermédiaires et modifications du certificat vérifiés.");
+}
+
 module.exports = async function(compiler) {
   await verifierPrenoms(compiler);
+  await verifierSuite(compiler);
   let total = 0;
   for (const [sujet, datif, signe, reponse] of [
     ["Олена", "Оксані", "-", 7], ["Оксана", "Олені", "+", 17]

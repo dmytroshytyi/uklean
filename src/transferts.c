@@ -24,12 +24,10 @@ typedef struct {
     char action;
     char dernier[64];
     bool externe[PERSONNES], incoherent, mouvement;
-    /* Témoins du cas élémentaire à un seul solde initial. */
-    int initial, donneur, beneficiaire, quantite, demande;
-    const char *datif;
-    int debut_don, fin_don, interrogation;
+    /* Un transfert occupe au moins deux mots, même dans une ellipse. */
+    EtapeDon dons[MOTS/2];
+    int nb_dons, transferts, initial, demande, interrogation;
     bool ponctuation_inconnue;
-    char article[64], signe;
 } Journal;
 
 static bool est(const char *s, const char *mots)
@@ -210,7 +208,6 @@ static bool mouvement(Journal *j, int qui, const char *quoi, char op, int v, con
         j->incoherent=true;
         return false;
     }
-    j->signe=op;
     c->solde+=op=='-' ? -v : v;
     size_t n=strlen(c->calcul);
     if (n+strlen(ref)+2>sizeof c->calcul) return false;
@@ -387,14 +384,16 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
         j->incoherent=true;
         return false;
     }
+    if (op=='>') ++j->transferts;
     if (op=='>' && forme_dative) {
-        j->datif=forme_dative;
-        j->debut_don=debut;
-        j->fin_don=fin;
-        j->donneur=sujet;
-        j->beneficiaire=cible;
-        j->quantite=valeur;
-        strcpy(j->article,quoi);
+        if (j->nb_dons>=MOTS/2) return false;
+        const char *lemme=datif_contextuel(j,forme_dative);
+        if (!lemme || strcmp(lemme,j->noms[cible])) return false;
+        j->dons[j->nb_dons++]=(EtapeDon){
+            .debut=debut, .fin=fin, .quantite=valeur,
+            .donneur=j->noms[sujet], .datif=forme_dative, .beneficiaire=lemme,
+            .alternatives=lemme==forme_dative, .signe=compte(j,sujet,quoi)?'-':'+'
+        };
         if (!compte(j,sujet,quoi) || !compte(j,cible,quoi)) j->mouvement=true;
     }
     if (op=='>' && cible>=0 && !compte(j,sujet,quoi) && compte(j,cible,quoi))
@@ -484,16 +483,12 @@ static bool interroger(Journal *j, int i, Ligne *f)
 static int preuve_don(const Journal *j, const char *texte, size_t taille, FILE *sortie)
 {
     if (j->ponctuation_inconnue || (j->interrogation && j->interrogation!=j->n+1)) return 3;
-    const char *lemme=datif_contextuel(j,j->datif);
-    if (!lemme || strcmp(lemme,j->noms[j->beneficiaire])) return 3;
+    if (j->nb_dons!=j->transferts) return 3;
     const Compte *c=j->comptes;
-    if (strcmp(c->objet,j->article)) return 3;
     DonPropose d={
-        .mots=j->mots, .n=j->n, .debut=j->debut_don, .fin=j->fin_don,
-        .titulaire=j->noms[c->qui], .donneur=j->noms[j->donneur], .datif=j->datif,
-        .beneficiaire=lemme, .objet=c->objet, .cible=j->noms[j->demande],
-        .initial=j->initial, .quantite=j->quantite, .resultat=c->solde,
-        .signe=j->signe, .alternatives=lemme==j->datif
+        .mots=j->mots, .n=j->n, .etapes=j->dons, .nombre=j->nb_dons,
+        .titulaire=j->noms[c->qui], .objet=c->objet, .cible=j->noms[j->demande],
+        .initial=j->initial, .resultat=c->solde
     };
     return proposer_don(&d,texte,taille,sortie);
 }
@@ -526,14 +521,16 @@ static int journal(const char *texte, size_t taille, Ligne *formule, bool priori
         bool question=est(s,"скільки");
         if (!question && !est(s,". , і й та а потім згодом тоді")) continue;
         if (i>debut && !evenement(&j,debut,i,suite))
-            return j.incoherent || (j.datif && j.mouvement) || don_incomplet(&j,debut) ? 3 : 2;
+            return j.incoherent || (j.nb_dons && j.mouvement) || don_incomplet(&j,debut) ? 3 : 2;
         if (question) {
             /* Si un don externe est établi, une cible indéterminée ne doit
                jamais retomber sur le seul nombre connu de l'inventaire. */
             if (j.actions<2 || i+1>=j.n || !interroger(&j,i+1,formule))
-                return j.incoherent || (j.datif && j.mouvement) ? 3 : 2;
-            if (j.datif && j.actions==2 && j.comptes_n==1 && j.initial>=0 &&
-                j.demande>=0 && (j.signe=='+' || j.signe=='-')) {
+                return j.incoherent || (j.nb_dons && j.mouvement) ? 3 : 2;
+            /* Toute la suite doit être couverte. Aucun préfixe isolé ne
+               peut fournir une preuve pour le récit complet. */
+            if (j.nb_dons && j.actions==j.transferts+1 && j.comptes_n==1 &&
+                j.initial>=0 && j.demande>=0) {
                 int code=preuve_don(&j,texte,taille,sortie);
                 if (code || sortie) return code;
                 strcpy(formule->texte,"?don");

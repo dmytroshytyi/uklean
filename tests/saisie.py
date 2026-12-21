@@ -46,6 +46,13 @@ with sync_playwright() as moteur:
     assert "Фрагменти 2" in page.inner_text("#modele")
     saisir(Path("exemples/recits/automate.txt").read_text().splitlines()[1], 2, False)
     assert "бриз" in page.inner_text("#formule").lower()
+    # Le numéro d’état vaut 2 pour les deux expressions. Vérifier la valeur affichée.
+    calculatrice = Path("exemples/recits/calculatrice.txt").read_text().splitlines()[1]
+    for expression, valeur in (("1+1", 2), ("7+5", 12), ("1-1", 0)):
+        saisir(calculatrice.replace("1+1", expression), valeur, False)
+        assert page.inner_text("#formule") == f"{expression} = {valeur}"
+        assert "0 → показу відповіді" in page.inner_text("#modele")
+        assert "theorem affichageVerifie" in page.text_content("#code")
     transitions = ("Початковий стан очікування вводу. "
                    "Після введення 9*3 зі стану очікування вводу перейти у стан пауза. "
                    "У стані пауза після події 1-8 перейти до стану кінець. Події 9*3, 1-8.")

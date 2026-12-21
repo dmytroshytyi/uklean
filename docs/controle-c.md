@@ -83,3 +83,42 @@ accepte le chemin explicite d’un exécutable de confiance. La consigne
 reste une donnée et ne choisit jamais l’exécutable. Pour préserver un
 fichier déjà en service, rediriger la sortie vers un nouveau fichier
 puis le renommer seulement lorsque la commande réussit.
+
+## Livrer une révision du filtre
+
+![Chaîne de vérification du filtre IPv4](livraison.svg)
+
+La commande `livrer` accepte une règle identique ou plus restrictive que
+la précédente. Le fichier fourni en argument contient la version de référence.
+La nouvelle règle arrive sur l'entrée standard. Conserver la sortie dans
+un fichier temporaire jusqu'au succès de la commande.
+
+```sh
+printf '%s\n' 'Прийняти пакет IPv4, якщо TTL від 1 до 255 і довжина від 20 до 1500 байтів.' > build/avant.txt
+sed 's/від 1 до/від 2 до/' build/avant.txt > build/apres.txt
+build/uklean politique dossier build/avant.txt < build/apres.txt > build/Dossier.lean &&
+build/uklean politique livrer build/avant.txt < build/apres.txt > build/filtre.tmp &&
+lean --run build/Dossier.lean build/apres.txt build/filtre.tmp &&
+mv build/filtre.tmp build/filtre.c
+```
+
+Le couple (1, 20) cesse d'être accepté. En inversant les deux versions,
+il devient une autorisation supplémentaire. La commande refuse cette
+modification avec le code 3 et conserve le témoin sur le flux d'erreur.
+Le diagnostic contient aussi les trois phrases relues par Lean.
+
+Une [décision enregistrée](politiques.md#préciser-une-borne-ambiguë) peut
+suivre le nom de la version précédente. Dans ce cas, les deux commandes
+lisent la consigne ambiguë et vérifient le reçu. Le fichier à fournir à
+`lean --run` est alors la phrase ukrainienne canonique affichée, sans
+saut de ligne. L'attestation porte sur cette phrase. La décision humaine
+reste une hypothèse explicite.
+
+Le [dossier](../politique/modele.c) relie le prédicat extrait à la lecture
+de la version précédente pour chaque couple TTL et longueur. Sa commande
+de relecture compare la nouvelle règle et le C aux octets attendus.
+Elle ne relance pas CBMC. La commande `livrer` exécute ce dernier contrôle
+avant de publier le moindre octet de C. Le contrat du tampon, l'outil
+CBMC et le compilateur de la cible restent à contrôler pour le déploiement.
+Le [test](../tests/livraison.sh) couvre aussi un reçu altéré et une panne
+du vérificateur.

@@ -146,7 +146,7 @@ static int question(FILE *s, const char *x, const char *y);
 /* Les deux bornes indépendantes donnent quatre rectangles. Pour chaque
    question, Lean contrôle aussi la réponse sur les deux autres rectangles. */
 static int deux_questions(FILE *s, FILE *resultat, const char *op, const char *texte,
-                          const char *arg, Politique large, Politique stricte)
+                          const char *arg, Politique large, Politique stricte, Politique *retenue)
 {
     Politique p[4]={large,large,large,stricte};
     p[1].longueur_max=stricte.longueur_max;
@@ -194,6 +194,7 @@ static int deux_questions(FILE *s, FILE *resultat, const char *op, const char *t
     while (j<4 && strcmp(arg,choix[j])) ++j;
     if (j==4) return 2;
     fprintf(s,"def politique := %s\n",noms[j]);
+    if (retenue) *retenue=p[j];
     if (reprise) afficher(s);
     int code=verifier(s);
     if (!code && !reprise && fprintf(resultat,"%s%s\n",recu,arg)<0) return 5;
@@ -212,7 +213,7 @@ int compiler_politique(const char *source, size_t taille, FILE *sortie)
     if (code!=2) return code;
     Politique a,b;
     unsigned n=proposer(texte,&a,&b);
-    if (n==4) return deux_questions(sortie,NULL,"auto",texte,NULL,a,b);
+    if (n==4) return deux_questions(sortie,NULL,"auto",texte,NULL,a,b,NULL);
     if (n==2) {
         char x[256], y[256];
         exprimer(x,&a);
@@ -260,13 +261,13 @@ static int question(FILE *s, const char *x, const char *y)
     return 0;
 }
 
-static int consigne(FILE *s, FILE *resultat, const char *option, const char *texte, const char *arg)
+static int consigne(FILE *s, FILE *resultat, const char *option, const char *texte, const char *arg, Politique *retenue)
 {
     Politique a,b;
     /* Les bornes de la syntaxe canonique sont toujours inclusives. */
     unsigned n=lire_politique(texte,0,&a)?1:proposer(texte,&a,&b);
     if (!n) return 2;
-    if (n==4) return deux_questions(s,resultat,option,texte,arg,a,b);
+    if (n==4) return deux_questions(s,resultat,option,texte,arg,a,b,retenue);
     char x[256], y[256];
     exprimer(x,&a);
     if (n==2) exprimer(y,&b);
@@ -312,15 +313,95 @@ static int consigne(FILE *s, FILE *resultat, const char *option, const char *tex
               "theorem decision : decide (accepte politique %u %u) = %s := by decide +kernel\n"
               "theorem temoinEnregistre : Delta.temoin = (%u, %u) := by decide +kernel\n",
             oui?"v1":"v2",t,l,oui?"true":"false",t,l);
+    if (retenue) *retenue=oui?a:b;
     if (rejouer) afficher(s);
     code=verifier(s);
     if (!code && !rejouer) fprintf(resultat,"%s%s\n",decision,arg);
     return code;
 }
 
+/* Le reçu est toujours relu. Seule la règle effectivement choisie
+   devient la nouvelle entrée canonique du vérificateur de grammaire. */
+static int resoudre_choix(char ligne[CAPACITE], const char *recu)
+{
+    char decision[CAPACITE];
+    int code=charger(decision,recu);
+    if (code) return code;
+    FILE *preuve=tmpfile();
+    if (!preuve) return 5;
+    Politique p;
+    code=consigne(preuve,NULL,"rejouer",ligne,decision,&p);
+    if (fclose(preuve)) return 5;
+    if (!code) exprimer(ligne,&p);
+    return code;
+}
+
+/* Le diagnostic reste sur le flux d'erreur. Le flux de sortie est
+   réservé au C contrôlé ou au dossier Lean demandé explicitement. */
+static int livrer(FILE *s, FILE *resultat, const char *ancienne, const char *recu, bool dossier)
+{
+    char reference[CAPACITE], brut[CAPACITE+1], ligne[CAPACITE];
+    int code=charger(reference,ancienne);
+    if (code) return code;
+    size_t n=fread(brut,1,CAPACITE,stdin);
+    if (ferror(stdin)) return 5;
+    code=copier(ligne,brut,n);
+    if (code) return code;
+    brut[n]=0;
+    if (recu && (code=resoudre_choix(ligne,recu))) return code;
+
+    Politique a,b;
+    if (!lire_politique(reference,0,&a) || !lire_politique(ligne,0,&b)) return 2;
+    FILE *delta=tmpfile();
+    if (!delta) return 5;
+    code=comparer(delta,reference,ligne);
+    if (!code) {
+        fputs("#eval IO.println (traductions v2)\n",delta);
+        code=verifier(delta);
+    }
+    if (fclose(delta)) return 5;
+    if (code) return code;
+    /* Un élargissement a déjà son témoin vérifié. Lean redémontre
+       l'inclusion positive dans le module qui porte l'extraction. */
+    if (b.ttl_min<a.ttl_min || b.ttl_max>a.ttl_max ||
+        b.longueur_min<a.longueur_min || b.longueur_max>a.longueur_max) return 3;
+    code=documenter(s,ligne,false);
+    if (code) return code;
+    certifier(s,"ancienne",reference,&a);
+    octets(s,"fichier",recu?ligne:brut);
+    fputs("namespace Lecture\n",s);
+    code=attester_vesum(s);
+    if (code) return code;
+    fputs("end Lecture\nnamespace Generation\n",s);
+    fwrite(extraction,1,sizeof extraction,s);
+    fputs("\nend Generation\nopen Lecture Generation\n"
+          "def main (args : List String) : IO Unit := do\n"
+          "  let [texte, code] := args | throw (IO.userError \"Indiquer la règle et le fichier C.\")\n"
+          "  Lecture.main [texte]\n"
+          "  Generation.main [code]\n",s);
+    fputs("\ntheorem conservation (t l : Nat) (h : Attestation.sens fichier analyses t l) :\n"
+          "    analyserAvecLexique source_ancienne extrait t l := by\n"
+          "  apply (sens_ancienne t l).mpr\n"
+          "  have h1 := (interpretation t l).mp h\n"
+          "  dsimp only [accepte, politique, ancienne] at h1 ⊢\n"
+          "  omega\n"
+          "theorem filtreRaffine (t l : Nat) (h : ExtractionC.filtrer t l = true) :\n"
+          "    analyserAvecLexique source_ancienne extrait t l :=\n"
+          "  conservation t l ((interpretation t l).mpr ((ExtractionC.filtreCorrect t l).mp h))\n",s);
+    if (dossier) return verifier(s);
+    fputs("#eval IO.print (ExtractionC.sourceC politique)\n",s);
+    code=verifier_vers(s,resultat);
+    return code?code:controler_c(resultat);
+}
+
 static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
 {
     const char *op=argv[0];
+    if (!strcmp(op,"livrer") || !strcmp(op,"dossier")) {
+        if (argc!=2 && argc!=3) return 2;
+        *module=!strcmp(op,"dossier");
+        return livrer(s,resultat,argv[1],argc==3?argv[2]:NULL,*module);
+    }
     if (argc==1 && (!strcmp(op,"attester") || !strcmp(op,"certificat"))) {
         char brut[CAPACITE+1], ligne[CAPACITE];
         size_t n=fread(brut,1,CAPACITE,stdin);
@@ -362,7 +443,7 @@ static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
     }
     if (deux || choix || reprise || !strcmp(op,"proposer") || !strcmp(op,"question")) {
         *module=!choix && strcmp(op,"proposer");
-        return consigne(s,resultat,op,texte,arg);
+        return consigne(s,resultat,op,texte,arg,NULL);
     }
     bool traduire=!strcmp(op,"traduire"), c=!strcmp(op,"c") || !strcmp(op,"c-verifie");
     if (strcmp(op,"lean") && !traduire && !c && strcmp(op,"preuve-c")) return 2;

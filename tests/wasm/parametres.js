@@ -124,8 +124,8 @@ module.exports = async function(compiler) {
       : fin.replace(/^([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u, "$1 тракторів"));
     if (autre !== texte) substitutions.push(autre);
   }
-  assert.equal(ids.size, 705, "Effectif des énoncés du tableau des paramètres");
-  assert.equal(substitutions.length, 572, "Effectif des substitutions de cible");
+  assert.equal(ids.size, 709, "Effectif des énoncés du tableau des paramètres");
+  assert.equal(substitutions.length, 573, "Effectif des substitutions de cible");
   for (const autre of substitutions)
     await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
 

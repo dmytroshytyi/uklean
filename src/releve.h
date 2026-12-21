@@ -44,6 +44,7 @@ bool lire_reliquats(const Releve *r);
 bool convertir_mesures(const Releve *r);
 bool ventiler(const Releve *r);
 RefIR groupes_de_mille(RecitIR *t);
+bool lire_reperes(const Releve *r);
 bool lire_echelles(const Releve *r);
 bool lire_precisions(const Releve *r);
 bool composer_cadences(const Releve *r);

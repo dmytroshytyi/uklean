@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES } Lecture;
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES } Lecture;
 
 static bool relever(Releve *r, Lecture lecture)
 {
@@ -109,6 +109,7 @@ static bool relever(Releve *r, Lecture lecture)
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
+        if (lecture==AVEC_REPERES && ir_est(s,"котрій скількома")) r->question=i;
         if (etapes && (!strcmp(s,"підрахуйте") ||
             (!strcmp(s,"якому") && !strcmp(mot_recit(c,i+1),"місці")))) r->question=i;
         if (etapes && ir_est(s,"якій далеко швидко") && ir_est(mot_recit(c,(int)i-1),"на як"))
@@ -252,6 +253,13 @@ static bool relire_usuel(Composition *c)
 bool relire_grandeurs(Composition *c)
 {
     if (relire_usuel(c)) return true;
+    if (!c->t.graphe.erreur && !c->t.cible &&
+        contient(c,0,c->t.n,"котрій скількома ймовірніше штатів економії")) {
+        Releve suite={.c=c};
+        c->t.graphe=(RegistreIR){0};
+        c->t.fin=c->t.n;
+        if (relever(&suite,AVEC_REPERES) && lire_reperes(&suite)) return true;
+    }
     if (c->t.graphe.erreur || c->t.cible ||
         !contient(c,0,c->t.n,"обертаються ємності складаючи студентів позик щоразу наповнити")) return false;
     Releve r={.c=c};

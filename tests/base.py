@@ -73,4 +73,16 @@ with sync_playwright() as outil:
         assert page.is_visible("#explicationCas")
     saisir(recit.replace("центрах", "центах"))
     assert page.inner_text("#formule") == "105" and not page.is_visible("#explicationCas")
+    essais = Path("tests/reperes.tsv").read_text(encoding="utf-8").splitlines()
+    for resultat, note in [("25", "points de pourcentage"), ("4", "en main"),
+                           ("8", "moins cher"), ("79", "50 États"), ("2", "")]:
+        recit = next(l for l in essais if l.startswith(resultat+"\t") and
+                     (resultat != "2" or "17:00" in l)).split("\t")[1]
+        saisir(recit)
+        for langue in ["uk", "en", "fr"]:
+            page.evaluate("traduire", langue)
+            assert page.inner_text("#formule") == (resultat if note else "14:00 (2 PM)")
+            assert page.is_visible("#explicationCas") == bool(note)
+        assert note in page.inner_text("#explicationCas")
+    assert "theorem cadran" in page.inner_text("#code")
     navigateur.close()

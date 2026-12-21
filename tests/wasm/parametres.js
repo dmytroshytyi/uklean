@@ -46,6 +46,34 @@ function* structures(phrases = ["Перша коробка важить 35 кг.
   }
 }
 
+// La quantité et l'effectif sont annoncés dans deux listes séparées.
+// Permuter uniquement la seconde sans changer l'association au produit.
+function* commandes() {
+  function* ordres(indices) {
+    if (!indices.length) yield [];
+    for (const i of indices)
+      for (const suite of ordres(indices.filter(k=>k!==i))) yield [i,...suite];
+  }
+  const produits = ["печива","цукерок","пряників","тістечок"];
+  const doses = [5,9,13,16], lots = [6,9,8,7];
+  const liste = xs => xs.slice(0,-1).join(", ") + " і " + xs.at(-1);
+  for (let n=2; n<=4; ++n) {
+    const indices = Array.from({length:n}, (_,i)=>i);
+    const recette = liste(indices.map(k=>doses[k]+" грамів цукру, щоб зробити партію "+produits[k]));
+    const total = indices.reduce((s,k)=>s+doses[k]*lots[k],0);
+    for (const ordre of ordres(indices)) {
+      const commande = liste(ordre.map(k=>lots[k]+" партій "+produits[k]));
+      const texte = "Олені потрібно "+recette+". Скільки цукру потрібно, щоб зробити "+commande+"?";
+      const fin = "партій "+produits[ordre.at(-1)];
+      yield [texte, total, [
+        texte.replace(fin, "партій "+produits[ordre[0]]),
+        texte.replace(fin, "партій тортів"),
+        texte.replace("грамів цукру", "грамів солі")
+      ]];
+    }
+  }
+}
+
 module.exports = async function(compiler) {
   const cahier = lignes("exemples/cahier.tsv");
   const essais = lignes("tests/parametres.tsv");
@@ -118,6 +146,21 @@ module.exports = async function(compiler) {
   }
   assert.equal(groupes, 36);
   console.log(groupes, "questions complémentaires contrôlées dans Lean.");
+  let commandesLues = 0;
+  for (const [texte, total, erreurs] of commandes()) {
+    assert.equal(await compiler(texte, false, 6), "?composition", texte);
+    const code = await compiler("?composition\n" + texte, false, 5);
+    const nom = "Commande" + commandesLues++;
+    lot.push("namespace " + nom + "\n" + sansImport(code) +
+      "\nexample : Registre.solution = " + total + " := by decide +kernel\nend " + nom + "\n");
+    if (lot.length === 16) verifier();
+    for (const autre of erreurs) {
+      assert.notEqual(autre, texte);
+      await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
+    }
+  }
+  assert.equal(commandesLues, 32);
+  console.log(commandesLues, "commandes vérifiées et 96 associations refusées.");
   for (const [texte, attendu, cycle] of structures()) {
     const relation = await compiler(texte, false, 6);
     const lu = await compiler("?composition\n" + texte, false, 5);
@@ -137,9 +180,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 189);
+  assert.equal(cibles, 214);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 227);
+  assert.equal(ids.size, 254);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

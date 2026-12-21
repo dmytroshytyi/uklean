@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 222 réponses, puis le proposeur en ajoute quatre.
-   Les 560 cas restants comprennent 507 refus, 44 textes sans calcul,
+   autonome gagne 249 réponses, puis le proposeur en ajoute quatre.
+   Les 533 cas restants comprennent 481 refus, 43 textes sans calcul,
    deux inconnues et sept autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les trois premières familles parmi ces 560 cas sont la comparaison (80),
-les groupes (65) et la cadence (61). Les familles se fondent sur le calcul
+Les trois premières familles parmi ces 533 cas sont la comparaison (80),
+la cadence (61) et le pourcentage (57). Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.

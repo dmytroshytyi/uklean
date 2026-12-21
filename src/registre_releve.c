@@ -40,7 +40,7 @@ bool meme_nom(const char *forme, const char *nom)
     if (!*nom || !*forme) return false;
     if (!strcmp(forme,nom)) return true;
     char lemme[64];
-    for (const char *p="mfsigz";*p;++p)
+    for (const char *p="mfsigzr";*p;++p)
         if (nom_vesum(forme,*p,lemme) && !strcmp(lemme,nom)) return true;
     return false;
 }
@@ -143,5 +143,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (comparer_releve(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return partager_releve(&r);
+    if (partager_releve(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return compter_groupes(&r);
 }

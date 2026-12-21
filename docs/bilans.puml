@@ -19,6 +19,7 @@ v --> r
 [Mesures] as m
 [Écarts] as e
 [Partage] as f
+[Groupes] as u
 r --> t
 r --> b
 r --> p
@@ -26,6 +27,7 @@ r --> l
 r --> m
 r --> e
 r --> f
+r --> u
 [Graphe des opérations] as g
 t --> g
 b --> g
@@ -34,6 +36,7 @@ l --> g
 m --> g
 e --> g
 f --> g
+u --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

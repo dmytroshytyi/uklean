@@ -37,7 +37,7 @@ RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers)
 unsigned cardinal(const char *s)
 {
     static const char *const formes[]={
-        "один одну одного однієї перший першого","два дві двох двома","три трьох трьома","чотири чотирьох",
+        "один одну одного однієї перший першого","два дві двох двома","три трьох трьома","чотири чотирьох чотирма",
         "п'ять п'яти","шість шести","сім семи","вісім восьми","дев'ять дев'яти","десять десяти"
     };
     for (unsigned i=0;i<sizeof formes/sizeof *formes;++i)

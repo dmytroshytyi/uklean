@@ -31,14 +31,22 @@ question 1 | compiler
 grep -q 'Relation entre grandeurs' "$tmp/log"
 grep -q 'theorem resultat : solution = 18 ' "$tmp/module"
 
-# La formule annotée ne s’applique qu’au texte exact, sur demande.
+# La ration du troupeau passe aussi par la lecture libre.
 question 5 | compiler
-grep -q 'Cahier ukrainien, exercice 5\.' "$tmp/log"
-grep -q 'theorem resultat : solution = 20 ' "$tmp/module"
-question 5 | refuser 3 --auto
-question 5 | sed 's/15/16/' | refuser 3 --auto --cahier
-question 5 | refuser 5 --auto --cahier --vesum "$tmp/absent"
-question 5 | refuser 2 --cahier
+grep -q 'Relation entre grandeurs' "$tmp/log"
+grep -Fq 'def solution : Rat := ((20 : Rat) / 1)' "$tmp/module"
+question 5 | sed 's/15/16/' | compiler
+grep -q 'Relation entre grandeurs' "$tmp/log"
+grep -Fq 'def solution : Rat := ((19 : Rat) / 1)' "$tmp/module"
+
+# La formule annotée ne s’applique qu’au texte exact, sur demande.
+question 44 | compiler
+grep -q 'Cahier ukrainien, exercice 44\.' "$tmp/log"
+grep -q 'theorem resultat : solution = 48 ' "$tmp/module"
+question 44 | refuser 3 --auto
+question 44 | sed 's/1800/1850/' | refuser 3 --auto --cahier
+question 44 | refuser 5 --auto --cahier --vesum "$tmp/absent"
+question 44 | refuser 2 --cahier
 
 # L’absence de donnée donne deux témoins. Une contradiction se vérifie dans Lean.
 for n in 513 975; do

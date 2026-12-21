@@ -160,6 +160,7 @@ static bool lire_taux(LectureVente *p)
     if (contient(p,0,p->question,"по") && contient(p,0,p->question,"їдять з'їдають отримують заробляють")
         && contient(p,p->question,p->n,"вони")) return false;
     int j = p->question + 1;
+    if (contient(p,j,p->n,"першій другій третій першому другому третьому кожній кожному")) return false;
     if (est(mot(p,j), "всього загалом усього")) ++j;
     int cible = unite(p,mot(p,j));
     if (argent(cible) && cible != p->devise) return false;

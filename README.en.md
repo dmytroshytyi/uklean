@@ -15,11 +15,11 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#libre)
 
-[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
 
-Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/9f75db3da00addb677017c771a991abd3fb61c87/demo/Atelier.html#regles).
+Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#regles).
 
 Problem 513 leaves out the lap length. Entering 0.4 km gives 192 ml. [The 22 reviewed cases](docs/cahier.md#coller-une-question) distinguish missing information, contradictions and assumptions in the reference solutions.
 
@@ -43,7 +43,7 @@ Try two consecutive changes in price.
 
 The increase brings the price to 120 hryvnias. The discount applies to that new price. Lean returns **96**.
 
-With the workbook removed, [Custom text](docs/corpus.md) matched 82 of the 1,319 reference answers, up from 22. It produced no numerical answer for 1,237 problems. In the interactive demo, pasting any workbook question also reveals a button to open its prepared solution.
+With the workbook removed, [the standalone reader](docs/corpus.md) matched 421 of 1,319 reference answers, up from 82. It also produced one justified alternative and two formulas with a missing quantity. The remaining 895 prompts have no solution in this mode.
 
 > Кіт спить. Я читаю книжку.
 

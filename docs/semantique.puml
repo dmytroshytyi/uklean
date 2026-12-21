@@ -36,6 +36,14 @@ livre --> incertitude : cas signalé
 [Calcul rationnel en C17\nGraphe des opérations] as rat
 [Parts, restes et variations] as parts
 [Cadences, durées et ventes] as ventes
+[Comparaisons, achats et groupes] as groupes
+[Unités et moyennes] as mesures
+prose --> groupes
+prose --> mesures
+mesures --> rat
+groupes --> rat
+mesures --> incertitude : distance inconnue
+groupes --> incertitude : taux inconnu
 prose --> parts
 prose --> ventes
 parts --> rat

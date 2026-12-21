@@ -41,6 +41,11 @@ question 5 | refuser 5 --auto --cahier --vesum "$tmp/absent"
 question 5 | refuser 2 --cahier
 
 # L’absence de donnée donne deux témoins. Une contradiction se vérifie dans Lean.
+for n in 513 975; do
+    question "$n" | "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+    grep -q '^theorem deuxPossibilites' "$tmp/module"
+    grep -q 'Relation entre grandeurs' "$tmp/log"
+done
 question 513 | compiler
 grep -q 'Diagnostic du cahier (incomplet)' "$tmp/log"
 grep -q '^theorem deuxPossibilites' "$tmp/module"

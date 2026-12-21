@@ -25,17 +25,19 @@ static int multiplicateur(const char *s)
 
 /* Lire chaque nombre une seule fois, y compris les dénominateurs.
    Distinguer « у три рази » d'une quantité de trois objets. */
-static bool relever(Composition *c)
+static bool relever(Composition *c, bool rapport)
 {
     RecitIR *t=&c->t;
-    if (strcmp(mot_recit(c,t->n-1),"?") ||
+    bool ordre=rapport && contient(c,0,t->n,"обчисліть знайдіть розрахуйте");
+    if (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? ! ; не або ні приблизно майже можливо принаймні щонайменше щонайбільше")) return false;
     c->question=t->n;
     for (unsigned i=0; i<t->n; ) {
         const char *s=mot_recit(c,i);
         if (ir_est(s,"скільки обчисліть знайдіть розрахуйте")) {
-            if (c->question<t->n) return false;
-            c->question=i;
+            if (c->question==t->n) c->question=i;
+            else if (!ordre || i!=c->question+2 || strcmp(s,"скільки") ||
+                     strcmp(mot_recit(c,i-1),",")) return false;
         }
         int k=multiplicateur(s);
         bool chiffre=*s>='0' && *s<='9';
@@ -65,14 +67,16 @@ static bool relever(Composition *c)
         for (unsigned j=c->termes[c->n-1].fin;j<t->n;++j)
             if (ir_est(mot_recit(c,j),"яка який якою") &&
                 ir_est(mot_recit(c,j+1),"загальна загальний загальною")) c->question=j;
-    return c->question<t->n && c->n>=2 && c->termes[c->n-1].fin<=c->question;
+    return c->question<t->n && c->n>=2 && (rapport || c->termes[c->n-1].fin<=c->question);
 }
 
 int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
 {
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
-    bool ok=ir_tokeniser(&c->t,texte,n) && relever(c) && relations_composees(c)
+    bool ok=ir_tokeniser(&c->t,texte,n);
+    bool rapport=contient(c,0,c->t.n,"співвідношення співвідношенні відношення відношенні");
+    ok=ok && relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c))
             && !c->t.graphe.erreur && c->t.cible;
     int code=ok?0:2;
     if (ok && formule) strcpy(formule->texte,"?composition");

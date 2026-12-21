@@ -3,7 +3,8 @@
 
 Le dernier lecteur des grandeurs construit une expression par quantité.
 Il utilise le même [registre](../src/ir_registre.c) dans le terminal et
-l'atelier. Le [diagramme UML](composition.puml) montre les décisions.
+l'atelier. Le [diagramme UML](composition.svg) montre les décisions.
+Le [source PlantUML](composition.puml) permet de le modifier.
 
 ```sh
 printf '%s\n' 'У саду 17 яблунь, на 5 груш більше, ніж яблунь, і вдвічі більше слив, ніж груш. Скільки дерев усього?' | build/uklean semantique --auto
@@ -29,3 +30,20 @@ Les [tests de bout en bout](../tests/comparaisons.tsv) passent dans Lean.
 La preuve porte sur les relations retenues. Une association linguistique
 incorrecte reste possible, en particulier si le récit implique plusieurs
 propriétaires ou une catégorie non exprimée.
+
+## Répartir selon un rapport
+
+Le [lecteur de rapports](../src/registre_rapport.c) traite deux groupes
+ordonnés. Dans un rapport de 3 à 5, le premier groupe reçoit trois parts
+et le second cinq. Si le total vaut 64, une part vaut 8. Si le second
+groupe contient à lui seul 65 objets, une part vaut 13.
+
+Le lecteur identifie l'objet demandé dans la question. Il peut comparer
+les deux parts, déduire une dépense ou calculer un âge futur. Il exige
+un résultat initial entier pour chaque groupe. Un coefficient nul, un
+groupe non identifié et un solde négatif entraînent un refus.
+
+Lean vérifie que les deux produits croisés sont égaux et que les parts
+restituent la donnée initiale. Les [tests](../tests/repartition.tsv)
+inversent les noms sans changer les coefficients. La réponse doit changer
+quand la question porte toujours sur le même objet.

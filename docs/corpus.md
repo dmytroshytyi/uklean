@@ -3,7 +3,7 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **546 réponses de référence sur 1 319** (41,39 %). Le proposeur facultatif porte ce nombre à **550** (41,70 %).
+Il retrouve **552 réponses de référence sur 1 319** (41,85 %). Le proposeur facultatif porte ce nombre à **556** (42,15 %).
 Il donne aussi deux valeurs différentes et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
@@ -65,8 +65,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 546 | 2 | 2 | 713 | 56 |
-| Lecteur puis proposition après refus | 550 | 2 | 2 | 709 | 56 |
+| Lecteur autonome | 552 | 2 | 2 | 707 | 56 |
+| Lecteur puis proposition après refus | 556 | 2 | 2 | 703 | 56 |
 
 Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
 sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
@@ -78,16 +78,16 @@ servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 546 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 552 |
 | Autre nombre | 43 | 0 | 0 | 1 | 2 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 713 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 707 |
 | Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 56 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
 les conditions reconnues. Les 56 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 713 refus, il reste 769 problèmes sans
+solutions numériques. Avec les 707 refus, il reste 763 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
@@ -149,6 +149,10 @@ supplémentaires sur les lignes 122, 127, 209, 223, 383, 493, 509, 538, 633,
 866, 1143, 1269 et 1272. Toutes les réponses exactes de la version précédente
 sont conservées. La ligne 1310 donne le second écart détaillé ci-dessus.
 
+Le rapport entre deux groupes donne six réponses supplémentaires, aux
+lignes 31, 117, 320, 392, 705 et 1145. Le détail des calculs et les tests
+figurent dans la [description du partage](composition.md#répartir-selon-un-rapport).
+
 ### Relier plusieurs faits
 
 Les [exemples de l’atelier](atelier.md#relier-les-faits) illustrent
@@ -166,10 +170,10 @@ vient de la modifier ?
 
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés | 493 | 133 | 360 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 203 | 304 | Relier la cadence à la durée |
-| Comparaison | 454 | 140 | 314 | Identifier le terme de référence |
-| Prix ou monnaie | 423 | 179 | 244 | Suivre les achats et les ventes |
+| Au moins quatre calculs annotés | 493 | 135 | 358 | Conserver les résultats intermédiaires |
+| Temps ou durée | 507 | 204 | 303 | Relier la cadence à la durée |
+| Comparaison | 454 | 141 | 313 | Identifier le terme de référence |
+| Prix ou monnaie | 423 | 180 | 243 | Suivre les achats et les ventes |
 | Fraction | 233 | 91 | 142 | Distinguer le tout du reste |
 | Pourcentage | 184 | 78 | 106 | Appliquer les taux dans l’ordre |
 | Écriture décimale | 131 | 59 | 72 | Garder la valeur exacte et son unité |

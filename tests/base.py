@@ -39,4 +39,24 @@ with sync_playwright() as outil:
     assert not page.inner_text("#code")
     saisir(vente.replace("своєї", "початкової"))
     assert not page.is_visible("#initiale") and page.inner_text("#formule") == "90"
+    lignes = Path("tests/semaines.tsv").read_text(encoding="utf-8").splitlines()
+    for ligne in lignes:
+        if ligne.startswith("#"):
+            continue
+        quatre, cinq, recit = ligne.split("\t")
+        saisir(recit)
+        assert page.is_visible("#initiale") and not page.inner_text("#code"), recit
+        assert "чотири" in page.inner_text("#questionBase")
+        for bouton, valeur in [("initiale", quatre), ("solde", cinq)]:
+            assert f"({valeur})" in page.inner_text("#" + bouton)
+            choisir(bouton)
+            assert page.inner_text("#formule") == valeur
+            assert "theorem lecture" in page.inner_text("#code")
+        page.reload()
+        saisir(recit)
+        assert page.inner_text("#formule") == cinq
+        choisir("oublierBase")
+        assert not page.inner_text("#code")
+    saisir(vente)
+    assert "землі" in page.inner_text("#questionBase")
     navigateur.close()

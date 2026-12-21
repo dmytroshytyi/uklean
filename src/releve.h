@@ -69,6 +69,7 @@ RefIR centieme(const Releve *r, RefIR base, RefIR taux, ActionTaux action);
 RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille);
 RefIR lots_necessaires(const Releve *r, RefIR besoin, RefIR taille);
 RefIR reste_positif(const Releve *r, RefIR x);
+RefIR quantite_hebdomadaire(const Releve *r);
 RefIR vente_terrain(const Releve *r, RefIR *autre);
 RefIR parts_liees(const Releve *r);
 bool repartir_fractions(const Releve *r);

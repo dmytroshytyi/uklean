@@ -28,6 +28,7 @@ dessiner controle-don controle-don
 dessiner lecture lecture
 dessiner bilans bilans
 dessiner scolaire scolaire
+dessiner donnees donnees
 dessiner parcours-scolaire parcours-scolaire
 dessiner diagnostic diagnostic
 dessiner verification verification

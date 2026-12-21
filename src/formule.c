@@ -357,6 +357,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (!strncmp(texte, "?scolaire", 9) || !strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||
         !strncmp(texte, "?lecture", 8) || !strncmp(texte, "?condition", 10))
         return preciser_lecture(ligne,strlen(ligne),texte,sortie);
+    if (!strcmp(texte, "?donnees")) return lire_donnees(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?composition")) return composer_recit(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?discours")) return compiler_discours(sortie, ligne, strlen(ligne));
     if (!strncmp(texte, "?scene ", 7) || !strncmp(texte, "?trajet ", 8) || !strncmp(texte, "?synthese ", 10) || !strncmp(texte, "?effectif ", 10))

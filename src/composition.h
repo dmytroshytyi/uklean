@@ -29,5 +29,6 @@ bool rapport_parts(Composition *c);
 unsigned coefficient_recit(const char *s);
 bool lots_nommes(Composition *c, bool monnaie);
 int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie);
+int lire_donnees(const char *texte, size_t n, Ligne *formule, FILE *sortie);
 int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie);
 #endif

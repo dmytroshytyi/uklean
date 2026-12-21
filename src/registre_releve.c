@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES, AVEC_CHOIX, AVEC_CONDITION } Lecture;
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES, AVEC_CHOIX, AVEC_CONDITION, AVEC_DONNEES } Lecture;
 
 static bool relever(Releve *r, Lecture lecture)
 {
@@ -97,7 +97,7 @@ static bool relever(Releve *r, Lecture lecture)
     if (contient(c,0,t->n,"! + − = ні десь майже") ||
         (lecture!=AVEC_ECHELLES && contient(c,0,t->n,"можливо"))) return false;
     if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES &&
-        lecture!=AVEC_CHOIX && lecture!=AVEC_CONDITION && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
+        lecture!=AVEC_CHOIX && lecture!=AVEC_CONDITION && lecture!=AVEC_DONNEES && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? приблизно"))) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
@@ -110,7 +110,7 @@ static bool relever(Releve *r, Lecture lecture)
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
-        if (lecture==AVEC_CHOIX && !strcmp(s,"яким") && !strcmp(mot_recit(c,i+1),"має")) r->question=i;
+        if ((lecture==AVEC_CHOIX || lecture==AVEC_DONNEES) && !strcmp(s,"яким") && !strcmp(mot_recit(c,i+1),"має")) r->question=i;
         if (lecture==AVEC_REPERES && ir_est(s,"котрій скількома")) r->question=i;
         if (etapes && (!strcmp(s,"підрахуйте") ||
             (!strcmp(s,"якому") && !strcmp(mot_recit(c,i+1),"місці")))) r->question=i;
@@ -156,7 +156,7 @@ static bool relever(Releve *r, Lecture lecture)
             x->devise=ir_unite(avant).dim.devise;
         }
         if (x->devise && u.valeur.d && u.valeur.d!=1) {
-            if (lecture==AVEC_CONDITION && u.valeur.d==10) continue;
+            if ((lecture==AVEC_CONDITION || lecture==AVEC_DONNEES) && u.valeur.d==10) continue;
             if (!etapes || u.valeur.d!=100) return false;
             r->centimes=true;
         }
@@ -360,4 +360,24 @@ int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sorti
     if (scolaire || !strcmp(choix,"?condition") || !strcmp(choix,"?condition oui"))
         return confirmer(texte,n,strcmp(choix,"?condition")!=0,scolaire,sortie);
     return 2;
+}
+
+/* Le mode explicite ne lit ni le profil scolaire ni une décision antérieure.
+   Le même graphe est reconstruit lors de la production du module Lean. */
+int lire_donnees(const char *texte, size_t n, Ligne *formule, FILE *sortie)
+{
+    if (!texte || !n || n>=LIGNE || memchr(texte,0,n) || memchr(texte,'#',n)) return 2;
+    Composition *c=calloc(1,sizeof *c);
+    if (!c) return 5;
+    Releve r={.c=c,.explicite=true};
+    int code=2;
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,AVEC_DONNEES)) {
+        RefIR valeur=donnees_explicites(&r);
+        if (valeur && !c->t.graphe.erreur && ir_controle(&c->t.graphe,r.zero,'L',valeur)) {
+            if (formule) strcpy(formule->texte,"?donnees");
+            code=sortie && !ir_preuve(sortie,&c->t.graphe,valeur)?5:0;
+        }
+    }
+    free(c);
+    return code;
 }

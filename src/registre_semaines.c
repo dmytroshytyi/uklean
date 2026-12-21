@@ -10,8 +10,9 @@ RefIR quantite_hebdomadaire(const Releve *r)
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
     if (r->n<2 || x[r->n-1].fin>r->question ||
-        !demande(r,"місяць місяця щомісяця") ||
-        contient(c,0,c->t.n,"або крім мінус без менше більше тижні тижнів щодня % #") ||
+        (!r->explicite && !demande(r,"місяць місяця щомісяця")) ||
+        contient(c,0,c->t.n,"або крім мінус без менше більше щодня % #") ||
+        (!r->explicite && contient(c,0,c->t.n,"тижні тижнів")) ||
         contient(c,0,r->question,"не") ||
         (demande(r,"не") && !demande(r,"вистачає"))) return 0;
     for (unsigned i=0;i<r->n;++i)
@@ -37,7 +38,7 @@ RefIR quantite_hebdomadaire(const Releve *r)
         apres_fait(r,1,"годину") && apres_fait(r,1,"бонус премію") &&
         apres_fait(r,2,"тижня щотижня") && apres_fait(r,2,"добре") &&
         cible(r,"грошей") && demande(r,"заробив заробила") && demande(r,"добре") &&
-        demande(r,"усього всього")) {
+        (r->explicite || demande(r,"усього всього"))) {
         unsigned jours=effectif_avant(r,x[0].fin,x[1].debut,"день дні днів");
         if (!jours || jours>7 || !ir_controle(g,a,'L',nombre(r,24))) return 0;
         RefIR heures=multiplier_par(r,a,jours);
@@ -63,11 +64,28 @@ RefIR quantite_hebdomadaire(const Releve *r)
         apres_fait(r,0,"плюс") && apres_fait(r,1,"сесію заняття") &&
         apres_fait(r,1,"учня учасника") && meme_nom(mot_recit(c,x[1].fin+2),x[2].nom) &&
         apres_fait(r,2,"орендується") && !strcmp(x[3].nom,"день") &&
-        apres_fait(r,3,"тиждень") && demande(r,"доходи дохід") &&
+        apres_fait(r,3,"тиждень") && (demande(r,"доходи дохід") || (r->explicite && demande(r,"вартість") && demande(r,"оренди"))) &&
         entier(r,x[2].valeur) && entier(r,x[3].valeur) &&
         ir_controle(g,x[3].valeur,'L',nombre(r,7))) {
         RefIR variable=ir_calcul(g,b,'*',x[2].valeur);
         return ir_calcul(g,ir_calcul(g,a,'+',variable),'*',x[3].valeur);
     }
     return 0;
+}
+
+/* Le nombre de semaines appartient à la question. Calculer le coût
+   ou la quantité d'une semaine sur les observations qui la précèdent. */
+RefIR duree_explicite(const Releve *r)
+{
+    if (r->n<3) return 0;
+    const Observation *x=r->faits+r->n-1;
+    if (x->debut<=r->question || periode(x->forme)!=SEMAINE ||
+        strcmp(mot_recit(r->c,x->debut-1),"за") || !entier(r,x->valeur) ||
+        x[-1].fin>=r->question || demande(r,"місяць місяця щомісяця")) return 0;
+    RegistreIR *g=&r->c->t.graphe;
+    if (!ir_controle(g,r->zero,'<',x->valeur)) return 0;
+    Releve semaine=*r;
+    --semaine.n;
+    RefIR q=quantite_hebdomadaire(&semaine);
+    return q?ir_calcul(g,q,'*',x->valeur):0;
 }

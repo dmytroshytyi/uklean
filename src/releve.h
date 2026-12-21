@@ -21,6 +21,8 @@ typedef struct {
     /* Les heures du jour sont des repères, jamais des durées. */
     unsigned instants[3], nb_instants;
     bool centimes;
+    /* Les variantes explicites exigent la précision dans le texte. */
+    bool explicite;
 } Releve;
 
 typedef enum { INCONNUE, SECONDE, MINUTE, HEURE, JOUR, SEMAINE, MOIS, AN } Periode;
@@ -91,4 +93,10 @@ bool appliquer_taux(const Releve *r);
 bool mesures_composees(const Releve *r);
 bool capacite_discrete(const Releve *r);
 bool relire_grandeurs(Composition *c);
+RefIR donnees_explicites(const Releve *r);
+RefIR duree_explicite(const Releve *r);
+RefIR condition_explicite(const Releve *r);
+RefIR choix_explicite(const Releve *r);
+RefIR convention_explicite(const Releve *r);
+RefIR variation_explicite(const Releve *r);
 #endif

@@ -16,8 +16,8 @@ static Index noms = {
     "7f7c236709757fa1ee2847c573b2c54c0b28ca23d76d210e784f412141583634"
 };
 static Index verbes = {
-    NULL, 45671577, "build/lemmes.tsv",
-    "ed8682a104af97f4078265c8cf92061d05c44ed865fba354c6fb3c428e19a073"
+    NULL, 56230719, "build/lemmes.tsv",
+    "ee317e9b9fbf9de6a2108b12ef208e9be7f5d03f62c8f4a1bb249a462c6e63a1"
 };
 
 #ifdef __wasm__
@@ -75,7 +75,7 @@ bool lexique_texte(void)
 
 bool nom_vesum(const char *forme, char role, char lemme[64])
 {
-    Index *d = role == 'v' ? &verbes : &noms;
+    Index *d = role && strchr("vheyk",role) ? &verbes : &noms;
     size_t n = strlen(forme);
     if (!n || n >= 64 || !disponible(d))
         return false;

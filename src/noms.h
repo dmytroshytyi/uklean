@@ -7,7 +7,9 @@
 /* Vérifier les deux index avant de proposer des lectures verbales. */
 bool lexique_texte(void);
 
-/* v désigne les verbes. p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
+/* v indique un lemme verbal, h une forme verbale ambiguë, k le passé singulier.
+   e et y indiquent la troisième personne du présent au singulier et au pluriel.
+   p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
    s, f et m distinguent les formes du nom après 1, 2 et 5. */
 /* i indique un instrumental, g un génitif singulier, r un locatif pluriel,
    u un locatif ambigu conservé tel quel. Les rôles a et o

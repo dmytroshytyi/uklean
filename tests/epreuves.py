@@ -104,12 +104,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pages", nargs="+", type=Path)
     parser.add_argument("--dossier", type=Path, default=Path(__file__).resolve().parent)
-    parser.add_argument("--jeu", choices=("53", "54"), help="Limiter la mesure à un jeu")
+    parser.add_argument("--jeu", choices=("53", "54", "55"), help="Limiter la mesure à un jeu")
     parser.add_argument("--lean", action="store_true", help="Exécuter les modules logiques")
     args = parser.parse_args()
     with sync_playwright() as outil:
         navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        for jeu in ([args.jeu] if args.jeu else ["53", "54"]):
+        for jeu in ([args.jeu] if args.jeu else ["53", "54", "55"]):
             fichier = args.dossier / f"epreuve{jeu}.tsv"
             cas = lire(fichier)
             for page in args.pages:

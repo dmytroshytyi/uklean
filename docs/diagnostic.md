@@ -40,12 +40,12 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 299 réponses, puis le proposeur en ajoute quatre.
-   Les 483 cas restants comprennent 433 refus, 41 textes sans calcul,
+   autonome gagne 327 réponses, puis le proposeur en ajoute quatre.
+   Les 455 cas restants comprennent 407 refus, 39 textes sans calcul,
    deux inconnues et sept autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les trois premières familles parmi ces 483 cas sont la comparaison (79),
+Les trois premières familles parmi ces 455 cas sont la comparaison (79),
 la cadence (61) et le pourcentage (57). Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
@@ -63,14 +63,14 @@ corrigé » correspond à la dernière colonne.
 | F | Partage | 92 | 45 | 0 | 47 |
 | R | Arrondi | 71 | 29 | 0 | 42 |
 | G | Groupes | 66 | 28 | 0 | 38 |
-| E | Inversion | 40 | 2 | 1 | 37 |
+| E | Inversion | 40 | 29 | 1 | 10 |
 | U | Conversion | 49 | 15 | 0 | 34 |
 | B | Bilan | 41 | 13 | 0 | 28 |
 | V | Prix | 57 | 33 | 0 | 24 |
 | X | Progression | 18 | 0 | 0 | 18 |
-| M | Moyenne | 12 | 0 | 0 | 12 |
+| M | Moyenne | 12 | 1 | 0 | 11 |
 | A | Chronologie | 27 | 19 | 2 | 6 |
-| | Total | 786 | 299 | 4 | 483 |
+| | Total | 786 | 327 | 4 | 455 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

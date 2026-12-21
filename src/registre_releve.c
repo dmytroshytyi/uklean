@@ -149,5 +149,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (chronologie(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return prix_unitaires(&r);
+    if (prix_unitaires(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return resoudre_inconnue(&r);
 }

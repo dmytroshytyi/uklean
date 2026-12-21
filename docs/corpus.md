@@ -3,8 +3,8 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **602 réponses de référence sur 1 319** (45,64 %). Le proposeur facultatif porte ce nombre à **606** (45,94 %).
-Il donne aussi deux valeurs différentes et deux formules à une inconnue.
+Il retrouve **630 réponses de référence sur 1 319** (47,76 %). Le proposeur facultatif porte ce nombre à **634** (48,07 %).
+Il donne aussi trois valeurs différentes et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -65,8 +65,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 602 | 2 | 2 | 660 | 53 |
-| Lecteur puis proposition après refus | 606 | 2 | 2 | 656 | 53 |
+| Lecteur autonome | 630 | 3 | 2 | 631 | 53 |
+| Lecteur puis proposition après refus | 634 | 3 | 2 | 627 | 53 |
 
 Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
 sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
@@ -78,16 +78,16 @@ servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 602 |
-| Autre nombre | 43 | 0 | 0 | 1 | 2 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 630 |
+| Autre nombre | 43 | 0 | 0 | 1 | 3 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 660 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 631 |
 | Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 53 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
 les conditions reconnues. Les 53 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 660 refus, il reste 713 problèmes sans
+solutions numériques. Avec les 631 refus, il reste 684 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
@@ -96,9 +96,14 @@ personnes mangent **chacune** quatre pommes par jour pendant trente jours.
 Le lecteur calcule `2 * 4 * 30 = 240`. Le corrigé attribue une pomme par
 jour à la seconde personne et annonce 150. Cet écart reste visible.
 
+À la ligne 655, le texte demande des dizaines d’œufs. Pour servir trois
+demi-œufs à chacun des seize invités, il faut 24 œufs. Deux dizaines
+sont insuffisantes. Le lecteur annonce trois dizaines et le corrigé en
+attend deux. La mesure conserve la référence originale.
+
 À la ligne 1310, les dons sont de 750, 430, 700 et 300 dollars.
 Leur somme vaut 2 180. Le corrigé remplace le dernier don par l'écart de
-400 dollars et attend 2 280. Les deux écarts avec le corrigé figurent
+400 dollars et attend 2 280. Les trois écarts avec le corrigé figurent
 dans les résultats bruts.
 
 Les lignes 513 et 975 demandent respectivement la longueur du tour et
@@ -109,7 +114,10 @@ Le comptage des mots reste exclu des réponses mathématiques.
 
 L’égalité numérique peut être fortuite. À la ligne 934, la version initiale
 retenait le nombre 15 isolé. Le corrigé combinait quatre opérations pour
-aboutir à 15. L’atelier refuse désormais cette lecture partielle.
+aboutir à 15. Le [lecteur de capacité](bilans.md#choisir-un-nombre-entier-de-lots) compte
+désormais les 60 boîtes, calcule les 30 tables nécessaires et retire les
+15 tables présentes. Les essais modifient le nombre de boîtes initiales
+pour distinguer les deux lectures.
 Lean vérifie la formule produite. La fidélité de la formule au texte relève
 encore de la vérification des règles et des exemples.
 
@@ -186,13 +194,13 @@ vient de la modifier ?
 
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés | 493 | 150 | 343 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 232 | 275 | Relier la cadence à la durée |
-| Comparaison | 454 | 156 | 298 | Identifier le terme de référence |
-| Prix ou monnaie | 423 | 191 | 232 | Suivre les achats et les ventes |
-| Fraction | 233 | 99 | 134 | Distinguer le tout du reste |
-| Pourcentage | 184 | 78 | 106 | Appliquer les taux dans l’ordre |
-| Écriture décimale | 131 | 61 | 70 | Garder la valeur exacte et son unité |
+| Au moins quatre calculs annotés | 493 | 160 | 333 | Conserver les résultats intermédiaires |
+| Temps ou durée | 507 | 243 | 264 | Relier la cadence à la durée |
+| Comparaison | 454 | 160 | 294 | Identifier le terme de référence |
+| Prix ou monnaie | 423 | 205 | 218 | Suivre les achats et les ventes |
+| Fraction | 233 | 100 | 133 | Distinguer le tout du reste |
+| Pourcentage | 184 | 79 | 105 | Appliquer les taux dans l’ordre |
+| Écriture décimale | 131 | 68 | 63 | Garder la valeur exacte et son unité |
 
 Les lignes se recoupent. Le premier indice compte les annotations
 `<<...>>` présentes dans le corrigé. Les autres utilisent les motifs

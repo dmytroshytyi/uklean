@@ -51,3 +51,29 @@ Pour plusieurs tarifs, on soustrait chaque durée connue de la durée du
 contrat. Le dernier tarif porte sur le reste. Pour deux stocks distincts,
 on vérifie chaque solde avant de les comparer. Les [essais de calendrier](../tests/periodes.tsv)
 couvrent aussi les durées imprécises et les changements de devise.
+
+## Choisir un nombre entier de lots
+
+Le [calcul de capacité](../src/registre_capacite.c) utilise deux règles.
+Pour charger des boîtes, on veut le plus grand nombre qui respecte la
+limite de poids. Pour servir des invités, on veut le plus petit nombre
+de paquets qui couvre les besoins. Une capacité nulle interrompt le calcul.
+
+Si le pont supporte 175 kg et si le véhicule vide pèse 100 kg, il reste
+75 kg. Six boîtes de 12 kg pèsent 72 kg. Sept boîtes pèseraient 84 kg.
+Le registre transmet les deux inégalités à Lean. Pour les lots à acheter,
+il vérifie que le nombre retenu suffit et, s'il est positif, qu'un lot de
+moins serait insuffisant. La taille des lots doit être strictement positive.
+Chaque contrôle concerne les nombres de la question.
+
+La lecture des groupes reste importante. Si deux couleurs occupent des
+rangées distinctes, on calcule le nombre de rangées de chaque couleur
+avant de faire la somme. L'ordre des achats peut changer. Une couleur
+répétée laisse l'autre sans quantité et entraîne un refus.
+
+Les [essais de capacité](../tests/capacites.tsv) vérifient ces limites.
+Plusieurs lectures reposent sur une convention. Un prix de vente sans
+unité explicite porte sur le conditionnement mentionné. Les consommateurs
+partagent le même tarif. Les rangées restent séparées et chaque intervalle
+complet accueille un objet. Ces conventions relèvent de la grammaire.
+Lean vérifie le calcul une fois les rôles attribués.

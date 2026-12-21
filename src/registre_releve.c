@@ -4,6 +4,21 @@
 #include "noms.h"
 #include <string.h>
 
+RefIR multiplier_par(const Releve *r, RefIR valeur, unsigned facteur)
+{
+    RegistreIR *g=&r->c->t.graphe;
+    return ir_calcul(g,valeur,'*',ir_constante(g,rat(facteur,1)));
+}
+
+/* Le sujet peut être repris par son nom, un pronom ou une ellipse. */
+bool sujet_repris(const Releve *r, const char *formes)
+{
+    const char *s=mot_recit(r->c,r->question+1);
+    return ir_est(s,formes) ||
+           (r->question+1<r->c->t.n && r->c->t.mots[r->question+1].majuscule &&
+            contient(r->c,0,r->question,s));
+}
+
 bool avant_fait(const Releve *r, unsigned i, const char *mots)
 {
     return i<r->n && contient(r->c,i?r->faits[i-1].fin:0,r->faits[i].debut,mots);
@@ -112,6 +127,10 @@ bool relire_grandeurs(Composition *c)
     c->t.cible=0;
     if (!relever(&r)) return false;
     if (contient(c,0,c->t.n,"або")) return capacite_discrete(&r);
+    if (contient(c,0,c->t.n,"% відсоток")) {
+        if (appliquer_taux(&r)) return true;
+        if (c->t.graphe.erreur || c->t.cible) return false;
+    }
     if (contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте дюжину дюжини дюжин дюжина"))
         return mesures_composees(&r);
     if (r.n>=2 && bilan_cible(&r)) return true;

@@ -54,15 +54,6 @@ static bool entre(const Releve *r, unsigned i, const char *nom)
     return false;
 }
 
-/* Le sujet peut être repris par son nom, un pronom ou une ellipse. */
-static bool sujet(const Releve *r)
-{
-    const char *s=mot_recit(r->c,r->question+1);
-    return ir_est(s,"він вона вони я ми ви витратить заробить заплатить") ||
-           (r->question+1<r->c->t.n && r->c->t.mots[r->question+1].majuscule &&
-            contient(r->c,0,r->question,s));
-}
-
 /* Les contenants sont séparés par couleur ou par variété. Additionner
    les contenus avant l'arrondi permettrait de mélanger les groupes. */
 static RefIR groupes_distincts(const Releve *r)
@@ -135,7 +126,7 @@ static RefIR transformations(const Releve *r)
     if (r->n==4 && avant_fait(r,0,"потребує потрібно") && avant_fait(r,1,"запрошеного") &&
         avant_fait(r,2,"приходить приходять") && avant_fait(r,2,"не") &&
         avant_fait(r,2,"запросила запросив") && avant_fait(r,3,"коштують") && x[3].devise &&
-        entre(r,3,x[0].nom) && demande(r,"витратить заплатить") && sujet(r) &&
+        entre(r,3,x[0].nom) && demande(r,"витратить заплатить") && sujet_repris(r,"він вона вони я ми ви витратить заробить заплатить") &&
         ir_controle(g,ir_calcul(g,a,'+',b),'=',r->un)) {
         RefIR presents=ir_calcul(g,a,'*',c);
         return ir_calcul(g,lots(r,presents,r->un,SUFFISANTS),'*',d);
@@ -143,7 +134,7 @@ static RefIR transformations(const Releve *r)
     if (r->n==5 && !strcmp(x[0].forme,"-") && !strcmp(x[1].forme,"%") &&
         avant_fait(r,1,"використати") && avant_fait(r,2,"нарізає розрізає") &&
         avant_fait(r,3,"кожної кожного") && avant_fait(r,4,"продає") &&
-        entre(r,4,x[3].nom) && x[4].devise && demande(r,"заробить отримає") && sujet(r)) {
+        entre(r,4,x[3].nom) && x[4].devise && demande(r,"заробить отримає") && sujet_repris(r,"він вона вони я ми ви витратить заробить заплатить")) {
         const char *adjectif=mot_recit(r->c,x[0].fin+1);
         if (!ir_est(adjectif,"футове футовий футову") || !ir_est(x[2].nom,"фут")) return 0;
         RefIR cent=ir_constante(g,rat(100,1));
@@ -185,7 +176,7 @@ static RefIR reserve(const Releve *r)
         return ir_calcul(g,b,'-',jours);
     }
     if (meme_devise(r,0,1) && avant_fait(r,1,"перевищить перевищувати") &&
-        apres_fait(r,1,"за") && entre(r,2,x[2].nom) && sujet(r) && demande(r,"пропустити") &&
+        apres_fait(r,1,"за") && entre(r,2,x[2].nom) && sujet_repris(r,"він вона вони я ми ви витратить заробить заплатить") && demande(r,"пропустити") &&
         demande(r,"перш") && apres_fait(r,1,"всього загалом")) {
         RefIR requis=lots(r,a,b,SUFFISANTS);
         return ir_calcul(g,c,'-',requis);
@@ -231,7 +222,7 @@ static RefIR paquets(const Releve *r)
     if (r->n==4 && meme_nom(x[2].forme,x[0].nom) && avant_fait(r,0,"робить дає містить") &&
         avant_fait(r,2,"кожна кожен кожне") && entre(r,2,x[1].nom) &&
         x[3].devise && avant_fait(r,3,"продається коштує") &&
-        sujet(r) && demande(r,"витратить заплатить") && demande(r,mot_recit(r->c,x[2].fin+1))) {
+        sujet_repris(r,"він вона вони я ми ви витратить заробить заплатить") && demande(r,"витратить заплатить") && demande(r,mot_recit(r->c,x[2].fin+1))) {
         RefIR quantite=ir_calcul(g,b,'*',c);
         return ir_calcul(g,lots(r,quantite,a,SUFFISANTS),'*',d);
     }
@@ -288,7 +279,7 @@ static RefIR depenses(const Releve *r)
         avant_fait(r,0,"двох") && avant_fait(r,0,"народження") && avant_fait(r,1,"інший інша") &&
         apres_fait(r,1,"молодший молодша старший старша") && apres_fait(r,1,"упаковка пачка") &&
         ir_est(x[2].nom,"свічка") && x[3].devise && apres_fait(r,2,"коштує") &&
-        sujet(r) && demande_nom(r,x[2].nom) && demande(r,"витратить заплатить")) {
+        sujet_repris(r,"він вона вони я ми ви витратить заробить заплатить") && demande_nom(r,x[2].nom) && demande(r,"витратить заплатить")) {
         char op=apres_fait(r,1,"молодший молодша")?'-':'+';
         RefIR age=ir_calcul(g,a,op,b);
         if (!ir_controle(g,r->zero,'L',age)) return 0;

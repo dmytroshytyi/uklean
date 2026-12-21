@@ -66,10 +66,12 @@ module.exports = async function(compiler) {
     // Garder tous les nombres, mais demander un objet absent du récit.
     // Si la question introduit elle-même un prix unitaire, remplacer
     // sa devise. Tout autre objet vendu au même prix serait recevable.
-    const prix = /((?<!\p{L})[Сс]кільки \p{L}+ по [0-9]+ )долар\p{L}*/u;
-    const autre = prix.test(texte) ? texte.replace(prix, "$1тракторів")
-      : texte.replace(/(?<!\p{L})([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
-                                "$1 тракторів");
+    // La dernière demande prévaut sur un « скільки » dans le récit.
+    const debut = [...texte.matchAll(/(?<!\p{L})[Сс]кільки /gu)].at(-1)?.index;
+    const fin = debut === undefined ? "" : texte.slice(debut);
+    const prix = /^([Сс]кільки \p{L}+ по [0-9]+ )долар\p{L}*/u;
+    const autre = texte.slice(0, debut) + (prix.test(fin) ? fin.replace(prix, "$1тракторів")
+      : fin.replace(/^([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u, "$1 тракторів"));
     if (autre !== texte) {
       await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
       ++cibles;
@@ -94,6 +96,28 @@ module.exports = async function(compiler) {
     assert.equal(valeurs.size, 4, "Réponse constante ou dupliquée pour " + id);
   }
   let nb = 0;
+  // Générer les effectifs avant le texte. Les deux questions ont
+  // exactement les mêmes données et des cibles complémentaires.
+  let groupes = 0;
+  for (const [nombre, mots] of [[2,"два класи"],[3,"три класи"],[5,"п'ять класів"]]) {
+    for (const filles of [0,5,10,15,20,25]) {
+      const phrase = "У школі " + mots + " мають усього " + (nombre*25) +
+        " учнів. Кожен клас має однакову кількість учнів, і в кожному класі " +
+        (filles*4) + "% учнів становлять дівчата. Скільки ";
+      for (const [cible, effectif] of [["дівчат",filles],["хлопців",25-filles]]) {
+        const question = phrase + cible + " у кожному класі?";
+        const relation = await compiler(question, false, 6);
+        assert.equal(relation, "?composition", question);
+        const preuve = await compiler(relation + "\n" + question, false, 5);
+        lot.push("namespace Classe" + groupes + "\n" + sansImport(preuve) +
+          "\nexample : Registre.solution = " + effectif + " := by decide +kernel\nend Classe" + groupes + "\n");
+        if (lot.length === 16) verifier();
+        ++groupes;
+      }
+    }
+  }
+  assert.equal(groupes, 36);
+  console.log(groupes, "questions complémentaires contrôlées dans Lean.");
   for (const [texte, attendu, cycle] of structures()) {
     const relation = await compiler(texte, false, 6);
     const lu = await compiler("?composition\n" + texte, false, 5);
@@ -113,9 +137,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 104);
+  assert.equal(cibles, 123);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 129);
+  assert.equal(ids.size, 152);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

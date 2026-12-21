@@ -97,3 +97,22 @@ les participants se partagent également le travail, une arrivée occupe
 une place et aucune place ne se libère sans départ indiqué. Pour les
 naissances, seul le groupe initial se reproduit sur la période considérée.
 Le lecteur reconnaît aussi les demandes impératives terminées par un point.
+
+## Identifier la base d'un pourcentage
+
+Le [lecteur de taux](../src/registre_taux.c) distingue la part, la hausse
+et la baisse. Pour un taux de 20 % et une base de 50, la part vaut 10.
+Après une hausse, la valeur vaut 60. Après une baisse, elle vaut 40.
+Lean vérifie que cent fois la part vaut la base multipliée par le taux
+et que l'opération inverse reconstitue la base.
+
+Trois classes de même effectif réunissent 90 élèves. Chaque classe
+comprend 40 % de filles. Le premier partage donne 30 élèves par classe.
+Il y a donc 12 filles et 18 garçons par classe selon les deux catégories
+de l'énoncé. Un effectif fractionnaire entraîne un refus. Les [essais](../tests/taux.tsv)
+changent la question tout en gardant les données. Un générateur calcule
+aussi les deux effectifs avant d'écrire 36 questions, de 0 à 100 %.
+
+Les primes de salaire utilisent la convention de 52 paiements hebdomadaires
+dans l'année. Les remises portent sur les articles désignés. Les calculs de
+part supposent que les catégories complémentaires épuisent la population.

@@ -464,9 +464,12 @@ même résultat.
 
 > У Тараса є 120 яблук. Він віддає 25 яблук Алісі, 30 Бонні та 12 Нікі. Скільки яблук залишилося у Тараса?
 
-Un seul donneur distribue un seul objet. Le deuxième et le troisième
-groupe reprennent le verbe et l'objet du premier. Le journal C17 exige
-un destinataire pour chaque montant et contrôle le solde à chaque retrait.
+Un seul donneur distribue des objets de même nature. Chaque groupe
+reprend le verbe du premier. Il peut répéter le nom de l'objet ou
+l'omettre. Le journal C17 exige un destinataire pour chaque montant
+et contrôle le solde à chaque retrait. Un destinataire peut être un
+proche désigné au datif, par exemple « сестрі ». Le nombre peut être
+écrit en lettres, comme dans « два Маші ».
 Il produit le calcul `120 - 25 - 30 - 12`. Lean vérifie que le résultat
 vaut 53. Cette preuve porte sur le calcul. La certification des rôles
 par `?don` exige toujours une phrase complète par transfert.

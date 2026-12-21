@@ -480,37 +480,49 @@ static bool interroger(Journal *j, int i, Ligne *f)
 }
 
 /* Une seule phrase peut énumérer plusieurs sorties du même stock.
-   Seul le premier groupe nomme l'objet. Le journal a déjà vérifié chaque
-   débit et chaque datif. Cette forme fournit une preuve arithmétique. */
+   Le journal vérifie le titulaire, chaque débit et la personne interrogée.
+   Ici, chaque groupe doit fournir un nombre et un destinataire. */
 static bool enumeration(const Journal *j)
 {
     const char *const *m=j->mots;
     const Compte *c=j->comptes;
-    if (j->nb_dons<2 || j->nb_dons!=j->transferts || j->demande!=c->qui ||
-        j->interrogation!=j->n+1 || j->param!=j->nb_dons+1 ||
-        j->dons[0].debut!=6 || !est(m[0],"у в") || !j->majuscule[1] ||
-        !est(m[2],"є було") || strcmp(m[5],".") || !est(m[6],"він вона") ||
-        !est(m[7],"віддає дає дарує передає")) return false;
+    if (j->transferts<2 || j->demande!=c->qui || j->interrogation!=j->n+1 ||
+        j->n<9 || j->dons[0].debut!=6 || !j->majuscule[1] || strcmp(m[5],".")) return false;
+    bool possession=est(m[0],"у в") && est(m[2],"є було");
+    bool titre=nom_vesum(m[0],'s',NULL) && !nom_vesum(m[0],'n',NULL) && est(m[2],"має мав мала");
+    if ((!possession && !titre) || !est(m[6],"він вона")) return false;
+    if (!est(m[7],"віддає дає дарує передає") &&
+        !est(m[7],est(m[6],"він") ? "віддав дав подарував передав" :
+                                     "віддала дала подарувала передала")) return false;
     char nom[64];
     if (!nom_vesum(m[4],accord_nombre((unsigned)j->initial),nom) || strcmp(nom,c->objet))
         return false;
     int pos=8;
-    for (int k=0;k<j->nb_dons;++k) {
-        const EtapeDon *e=&j->dons[k];
-        if (k) {
-            if (pos>=j->n || !est(m[pos],"і й та ,") || e->debut!=pos+1) return false;
-            ++pos;
-        }
-        if (e->fin!=pos+(k ? 2 : 3) || e->signe!='-' || !e->quantite ||
-            strcmp(e->donneur,j->noms[c->qui]) || !j->majuscule[e->fin-1] ||
-            strcmp(e->datif,m[e->fin-1]) || e->alternatives) return false;
-        if (!k && (!nom_vesum(m[pos+1],accord_nombre((unsigned)e->quantite),nom) ||
-                   strcmp(nom,c->objet))) return false;
-        pos=e->fin;
+    for (int k=0;k<j->transferts;++k) {
+        if (k && (pos>=j->n || !est(m[pos++],"і й та ,"))) return false;
+        if (pos>=j->n) return false;
+        unsigned valeur;
+        int n=(int)lire_numeral(m+pos,(unsigned)(j->n-pos),&valeur);
+        if (!n || !valeur || pos+n>=j->n) return false;
+        pos+=n;
+        /* L'objet doit être nommé au premier groupe. Il peut être repris
+           ensuite avec l'accord qui correspond au nouveau nombre. */
+        if (nom_vesum(m[pos],accord_nombre(valeur),nom) && !strcmp(nom,c->objet)) ++pos;
+        else if (!k) return false;
+        if (pos>=j->n) return false;
+        const char *datif=destinataire(m[pos]);
+        bool proche=nom_vesum(m[pos],'d',nom) && famille(nom);
+        if (!(j->majuscule[pos] && datif) && !proche) return false;
+        ++pos;
     }
-    return pos+6==j->n && !strcmp(m[pos],".") && !strcmp(m[pos+1],"скільки") &&
-        nom_vesum(m[pos+2],'m',nom) && !strcmp(nom,c->objet) && est(m[pos+3],"залишилось залишилося") &&
-        est(m[pos+4],"у в") && !strcmp(m[pos+5],m[1]);
+    if (pos+5>j->n || strcmp(m[pos],".") || strcmp(m[pos+1],"скільки") ||
+        !nom_vesum(m[pos+2],'m',nom) || strcmp(nom,c->objet)) return false;
+    pos+=3;
+    bool reste=est(m[pos],"залишилось залишилося");
+    if (reste) ++pos;
+    if (pos+2>j->n || !est(m[pos],"у в") || !j->majuscule[pos+1]) return false;
+    pos+=2;
+    return pos==j->n || (!reste && pos+1==j->n && est(m[pos],"залишилось залишилося"));
 }
 
 /* Transmettre la proposition du journal sans modifier le texte source. */

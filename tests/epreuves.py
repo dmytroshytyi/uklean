@@ -36,21 +36,21 @@ def produire(navigateur, fichier, textes):
     # Retirer les données du cahier en mémoire, sans modifier la page sur disque.
     html, n = re.subn(r'const exercicesGzip="[^"]*";', 'const exercicesGzip="";',
                       fichier.read_text(encoding="utf-8"))
-    if n != 1:
+    if n > 1 or (not n and "const exercicesGzip" in html):
         raise ValueError(f"{fichier}, cahier impossible à désactiver")
     page = navigateur.new_page(offline=True, service_workers="block")
     page.goto("about:blank#libre")
     page.set_content(html)
     # Seuls les textes sont transmis au navigateur.
     resultats = page.evaluate(r"""async textes => {
-        el("avecCahier").checked = false;
+        if (el("avecCahier")) el("avecCahier").checked = false;
         const sorties = [];
         for (const texte of textes) {
             el("uk").value = texte;
             el("uk").dispatchEvent(new Event("input"));
             clearTimeout(minuterie);
             await compiler();
-            if (el("avecCahier").checked || exercicesGzip) throw Error("Cahier actif");
+            if (el("avecCahier")?.checked || (typeof exercicesGzip !== "undefined" && exercicesGzip)) throw Error("Cahier actif");
             const code = el("code").textContent;
             const statut = code.match(/^-- Statut proposé (.+)$/m)?.[1];
             if (!code.includes("namespace Discours") || !statut) {

@@ -43,7 +43,7 @@ def lire(fichier):
 def produire(navigateur, fichier, textes):
     html, n = re.subn(r'const exercicesGzip="[^"]*";', 'const exercicesGzip="";',
                       fichier.read_text(encoding="utf-8"))
-    if n != 1:
+    if n > 1 or (not n and "const exercicesGzip" in html):
         raise ValueError(f"{fichier}, cahier impossible à désactiver")
     page = navigateur.new_page(offline=True, service_workers="block")
     requetes = []
@@ -52,14 +52,14 @@ def produire(navigateur, fichier, textes):
     page.set_content(html)
     # Ni les résultats attendus ni les catégories ne sont fournis à la page.
     sorties = page.evaluate("""async textes => {
-        el("avecCahier").checked = false;
+        if (el("avecCahier")) el("avecCahier").checked = false;
         const sorties = [];
         for (const texte of textes) {
             el("uk").value = texte;
             el("uk").dispatchEvent(new Event("input"));
             clearTimeout(minuterie);
             await compiler();
-            if (el("avecCahier").checked || exercicesGzip || el("exemple").value !== "libre")
+            if (el("avecCahier")?.checked || (typeof exercicesGzip !== "undefined" && exercicesGzip) || (el("exemple") && el("exemple").value !== "libre"))
                 throw Error("Le champ libre sans cahier est requis");
             sorties.push([el("code").textContent, el("formule").hidden ? "" : el("formule").textContent]);
         }

@@ -1,5 +1,5 @@
 # Author : Dmytro Shytyi , date 21:12:2026
-"""Coller les énoncés, vérifier les modules et distinguer l'origine de chaque calcul."""
+"""Comparer les lectures, vérifier les modules et distinguer l'origine de chaque calcul."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -20,44 +20,28 @@ def produire(questions, notes):
         page = navigateur.new_page()
         page.route(re.compile("^https?://"), lambda route: route.abort())
         page.goto(Path("demo/Atelier.html").resolve().as_uri() + "#libre")
-        for debut in range(0, len(questions), 40):
-            # Seule la chaîne source est fournie au champ libre.
-            groupes = page.evaluate("""async questions => {
-              const lot = [];
-              for (const texte of questions) {
-                el("uk").value = texte;
-                el("uk").dispatchEvent(new Event("input"));
-                await compiler();
-                if (exercice || !source || integrale || el("lancer").disabled)
-                  throw Error(texte.slice(0, 60) + " " + el("etat").textContent);
-                if (recours && el("origine").hidden) throw Error("Source non signalée");
-                lot.push([recours?.numero || 0, source]);
-              }
-              return lot;
-            }""", questions[debut:debut + 40])
-            for i, (renvoi, code) in enumerate(groupes, debut + 1):
-                if renvoi and renvoi != i:
-                    raise ValueError(f"Renvoi vers le mauvais exercice pour {i}.")
-                yield i, "cahier" if renvoi else "règles", code
-
-        # La lecture du corrigé doit être un choix explicite, reproductible à part.
-        page.select_option("#exemple", "cahier")
-        for cle, note in notes.items():
-            i = int(cle)
-            code = page.evaluate("""async i => {
-              await ouvrirExercice(i);
-              if (!el("comparer").hidden) {
-                el("comparer").click();
-                return null;
-              }
-              return source;
-            }""", i)
-            if code is None:
-                page.wait_for_function("() => varianteCorrige && !el('lancer').disabled")
-                code = page.text_content("#code")
-            elif note[4] != "-":
-                raise ValueError(f"Seconde lecture manquante pour {i}.")
-            yield i, "corrigé", code
+        # Le banc de mesure autorise ici un recours explicite aux annotations.
+        lignes = charger()
+        for i, texte in enumerate(questions, 1):
+            note = notes.get(str(i))
+            ligne = lignes[i-1]
+            code = None
+            if not note:
+                code = page.evaluate("""async texte => {
+                  el("uk").value = texte;
+                  actualiser();
+                  await compiler();
+                  return !integrale && source ? source : null;
+                }""", texte)
+            if code:
+                yield i, "règles", code
+            else:
+                formule = note[5] if note and note[5] != "-" else ligne[2]
+                yield i, "cahier", page.evaluate("s => compilerRecit(s,false,5)", formule+"\n"+texte)
+            if note:
+                formule = note[4] if note[4] != "-" else ligne[2]
+                ajout = "" if ligne[5] == "-" else "\n" + ligne[5]
+                yield i, "corrigé", page.evaluate("s => compilerRecit(s,false,5)", formule+"\n"+texte+ajout)
         navigateur.close()
 
 
@@ -122,7 +106,7 @@ def main():
         bilan[r["origine"], r["statut"]] += 1
     journal = source.with_name("resolution.jsonl")
     journal.write_text("".join(json.dumps(r, ensure_ascii=False)+"\n" for r in resultats), encoding="utf-8")
-    print(len(questions), "questions collées et", len(notes), "lectures séparées du corrigé.")
+    print(len(questions), "questions contrôlées et", len(notes), "lectures séparées du corrigé.")
     for (origine, statut), n in sorted(bilan.items()):
         print(origine, statut, n)
 

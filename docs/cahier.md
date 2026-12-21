@@ -2,27 +2,16 @@
 # Les 1 319 exercices du cahier
 
 Chaque [énoncé ukrainien](../exemples/cahier.tsv) est accompagné d’une formule
-paramétrée et d’une explication en français. Dans l’atelier, choisir
-« Cahier de problèmes », saisir un numéro et valider. Le lien vers une page
-se termine par `#cahier/1`, `#cahier/2` et ainsi de suite jusqu’à `#cahier/1319`.
+paramétrée et d’une explication en français. Le cahier est réservé au banc de mesure et au mode explicite du terminal.
 
 Le cahier est une édition annotée du [jeu ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
 Les formules ont été rédigées pour ces énoncés, puis révisées après comparaison.
 Le [test de lecture autonome](corpus.md) mesure séparément ce que le compilateur
 sait déduire du texte seul. Aucun modèle génératif n’intervient à l’exécution.
 
-## Coller une question
+## Vérifier une annotation
 
-Dans « Texte libre », coller un énoncé. Si les règles ne permettent pas de
-conclure et que le texte correspond au cahier, la page affiche le numéro
-et réutilise la formule annotée. Pour les [22 cas revus](../exemples/lectures.tsv),
-elle présente d’abord le diagnostic afin de rendre visibles les hypothèses.
-La casse, les apostrophes et les espaces sont normalisés dans le navigateur.
-Changer un nombre désactive ce recours automatique. Le bouton d’édition
-permet toujours de reprendre une formule et de l’adapter.
-
-Pour essayer les seules règles, ouvrir `Atelier.html#regles` ou décocher
-l’option du cahier. En ligne de commande, le recours aux annotations
+L’atelier traite uniquement les mots saisis. En ligne de commande, le recours aux annotations
 demande `--cahier` et une correspondance exacte de toute la question.
 
 ~~~sh
@@ -79,9 +68,7 @@ restant rapporte deux dollars.
 | `(a-3-4)*b` | Recette quotidienne |
 
 Lean affiche `18`. Remplacer 16 par 21 dans l’énoncé donne `28`.
-Modifier les mots rétablit la lecture libre. Dans le cahier, pour les 20 écarts
-ci-dessous, « Examiner le calcul du corrigé » change la formule et permet de
-vérifier le calcul publié. Le bouton revient ensuite à la formule du cahier.
+Le banc de mesure vérifie aussi les calculs du corrigé dans des modules distincts.
 Le raisonnement de référence reste distinct de la lecture de la question.
 
 Pour faire le même calcul dans le terminal avec Lean 4.37.1 installé,
@@ -129,7 +116,7 @@ interrompt le calcul.
 
 ## Résultats et hypothèses
 
-En mode d’édition du cahier, les 1 319 modules passent dans Lean. **1 299** valeurs coïncident avec la
+Avec les formules du cahier, les 1 319 modules passent dans Lean. **1 299** valeurs coïncident avec la
 référence, dont deux avec des données supplémentaires tirées des corrigés.
 Pour le numéro 513, la piste mesure 0,25 km par tour. Pour le numéro 975,
 le salaire vaut 5 dollars par heure. Dans les deux cas, la question seule
@@ -167,7 +154,7 @@ ou des prémisses incompatibles.
 ## Reproduire les contrôles
 
 Installer Chromium et Playwright selon les [instructions du corpus](corpus.md#reproduire-le-diagnostic).
-Le premier test fonctionne hors ligne avec le cahier embarqué. Le second
+Le premier test fonctionne hors ligne avec le cahier local. Le second
 demande aussi PyArrow et la révision du corpus indiquée dans [NOTICE](../NOTICE).
 
 ~~~sh

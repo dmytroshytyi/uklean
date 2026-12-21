@@ -34,7 +34,7 @@ Python 3 sert à comparer les sources intégrées dans la page.
 Dans une session graphique, depuis la racine du dépôt, exécuter la commande suivante.
 
 ~~~sh
-xdg-open build/demo/ArithmetiqueDuSoir.html
+xdg-open bui../tests/poeme/ArithmetiqueDuSoir.html
 ~~~
 
 Sur une machine sans interface graphique, copier ce fichier HTML sur un poste
@@ -73,7 +73,7 @@ et la valeur. Les neuf lignes suivantes alimentent la génération de `Recit.lea
 | 9 | Одне. | Seul le décompte de la cible donne un. |
 
 Les deux autres strophes sont annotées à la main dans
-[Contexte.lean](../demo/Contexte.lean). La première prête au soir la capacité
+[Contexte.lean](../tests/poeme/Contexte.lean). La première prête au soir la capacité
 d’apprendre à compter. La seconde décrit la lumière qui monte, tourne à gauche
 et semble se souvenir du chemin. Lean contrôle la cohérence des définitions.
 L’interprétation littéraire reste un choix humain.
@@ -82,7 +82,7 @@ L’interprétation littéraire reste un choix humain.
 
 | Fichier dans `build/demo/` | Origine et contrôle |
 | --- | --- |
-| `Angle.lean` | Le compilateur traduit [Angle.txt](../demo/Angle.txt) et fait vérifier par Lean la règle d’addition pour un angle de la façade. |
+| `Angle.lean` | Le compilateur traduit [Angle.txt](../tests/poeme/Angle.txt) et fait vérifier par Lean la règle d’addition pour un angle de la façade. |
 | `Recit.lean` | Le mode sémantique génère les preuves de la progression, du total et du décompte final à partir des neuf phrases. |
 | `CentFenetres.lean` | La démonstration historique reprend la règle d’angle et ajoute à la main la preuve par récurrence et le choix d’une fenêtre. Lean vérifie le module complet. |
 | `Contexte.lean` | Lean vérifie les annotations manuelles des deux strophes. |

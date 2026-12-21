@@ -31,6 +31,16 @@ $(OUT)/test-ir: tests/ir.c $(wildcard src/ir_*.c src/ir_*.h) build/genres.inc | 
 $(OUT):
 	mkdir -p $@
 
+build/traces.inc: politique/Traces.lean | build
+	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
+	mv $@.tmp $@
+
+$(OUT)/uklean: build/traces.inc
+.PHONY: test-traces
+test-traces: $(OUT)/uklean
+	sh tests/traces.sh $(OUT)/uklean
+verification: test-traces
+
 build/proposition.inc: lean/Proposition.lean | build
 	od -An -v -tu1 $< > $@.octets
 	awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' $@.octets > $@.tmp

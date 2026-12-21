@@ -1,34 +1,12 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
+#include "automate.h"
 #include "calcul.h"
 #include "noms.h"
 #include <limits.h>
 #include <string.h>
 #include <wchar.h>
 #include <wctype.h>
-
-/* Les numéros commencent à 1. Le zéro indique un rejet définitif. */
-enum { REGLES=64, ETATS=2*REGLES+1, SIGNAUX=128, JETONS=16*REGLES+2*SIGNAUX+16 };
-typedef struct {
-    const char *forme, *cle;
-    bool cite;
-} Jeton;
-typedef struct {
-    Jeton mots[JETONS];
-    char texte[2*LIGNE], minuscules[2*LIGNE];
-    char groupes[4*LIGNE];
-    const char *titre;
-    unsigned n, pos, utilises;
-} Consigne;
-typedef struct { unsigned source, evenement, but; } Transition;
-typedef struct {
-    const Jeton *etats[ETATS+1], *evenements[REGLES+1];
-    Transition regles[REGLES];
-    unsigned scenario[SIGNAUX], parcours[SIGNAUX+1];
-    unsigned ne, nv, nr, ns;
-    bool calcul[REGLES+1], demonstration;
-    int valeur[REGLES+1];
-} Automate;
 
 static bool espace(wchar_t c)
 {
@@ -654,4 +632,16 @@ int decrire_automate(const char *texte, size_t taille, FILE *sortie)
     char titre[LONGUEUR];
     size_t debut=debut_protocole(texte,taille,titre);
     return compiler_etats(texte+debut,taille-debut,&formule,sortie,true,titre);
+}
+
+int lire_automate(const char *texte, size_t taille, Consigne *c, Automate *a)
+{
+    if (!taille || taille>=LIGNE) return 2;
+    char titre[LONGUEUR];
+    size_t debut=debut_protocole(texte,taille,titre);
+    *c=(Consigne){.titre=titre};
+    *a=(Automate){0};
+    bool ok=decouper(c,texte+debut,taille-debut) && analyser(c,a);
+    c->titre=NULL;
+    return ok ? 0 : 3;
 }

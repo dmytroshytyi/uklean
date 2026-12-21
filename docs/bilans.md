@@ -43,6 +43,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Registre et propositions](https://github.com/dmytroshytyi/uklean/pull/83) | 2 | 962 |
 | [Relations entre groupes](#relations-entre-groupes) | 24 | 986 |
 | [Fractions et conversions](#fractions-et-conversions) | 21 | 1 007 |
+| [Étapes et horaires](#étapes-et-horaires) | 31 | 1 038 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -498,3 +499,32 @@ de la terre et enfin du reste au mètre carré.
 Avec les dépendances du [diagnostic](corpus.md#reproduire-le-diagnostic),
 lancer `python3 -B tests/base.py` pour contrôler les clics, le rechargement,
 la modification du texte et l’annulation dans Chromium.
+
+## Étapes et horaires
+
+Le [lecteur](../src/registre_etapes.c) garde les heures de la journée à
+part. De 18 h à 21 h, la durée vaut trois heures. Si la première est
+gratuite, il reste deux heures à payer. À 20 dollars pour la première
+heure payante puis trois fois ce prix pour la suivante, la facture vaut
+80 dollars. En dessous du seuil de gratuité, la facture vaut zéro.
+
+Le [calendrier](../src/registre_agenda.c) compte les deux bornes de la
+plage « з неділі по середу ». Elle dure quatre jours. Il en reste trois
+dans la semaine. Pour le mois, la règle des vidéos demande que le texte
+précise le nombre de semaines.
+
+Le [calcul par tarif](../src/registre_tarifs_etapes.c) relie chaque lot
+à sa durée. Les durées peuvent apparaître dans un autre ordre. Chaque
+lot doit avoir une seule durée et la somme des effectifs doit retrouver
+le total annoncé. La division et la soustraction produisent des contrôles
+dans le [graphe](../src/etapes.h). Lean vérifie chaque contrôle.
+
+Certaines lectures dépendent d'une convention. Pour le numéro 783, les
+deux cyclistes font 27 sorties chacun sur leurs propres vélos. On compte
+54 trajets individuels. Pour le numéro 929, la comparaison s'applique
+séparément au mardi et au mercredi. Le calcul seul ne prouve pas cette
+interprétation du texte.
+
+Les [essais](../tests/etapes.tsv) comprennent des heures inversées, une
+facturation sans règle pour les fractions d'heure, deux jours qui se
+recouvrent et des lots sans tarif unique. Ces entrées sont refusées.

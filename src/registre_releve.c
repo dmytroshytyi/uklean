@@ -55,10 +55,10 @@ bool demande_nom(const Releve *r, const char *nom)
 
 /* Une heure écrite avec deux points est un repère de la collecte.
    Les deux nombres ne sont jamais traités comme des montants. */
-static bool horloge(const Composition *c, unsigned i)
+static bool horloge(const Composition *c, unsigned i, bool etapes)
 {
     const char *h=mot_recit(c,i), *m=mot_recit(c,i+2);
-    return ir_est(mot_recit(c,(int)i-1),"о до після об") &&
+    return ir_est(mot_recit(c,(int)i-1),etapes?"о до після об з від":"о до після об") &&
            !strcmp(mot_recit(c,i+1),":") && strlen(h)<=2 && strlen(m)==2 &&
            strspn(h,"0123456789")==strlen(h) && strspn(m,"0123456789")==2 &&
            (strlen(h)==1 || strcmp(h,"24")<0) && strcmp(m,"60")<0;
@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-static bool relever(Releve *r)
+static bool relever(Releve *r, bool etapes)
 {
     Composition *c=r->c;
     RecitIR *t=&c->t;
@@ -97,15 +97,26 @@ static bool relever(Releve *r)
     for (unsigned i=0;i<t->n;++i) {
         const char *s=mot_recit(c,i);
         /* « Une heure ou fraction » décrit une seule unité de facturation. */
-        if (!strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
+        if (!etapes && !strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
             strcmp(mot_recit(c,(int)i-1),",") || strcmp(mot_recit(c,i+1),"її") ||
             strcmp(mot_recit(c,i+2),"частину"))) return false;
         if (ir_est(s,"скільки наскільки яка якою яким яку який які яке обчисліть знайдіть розрахуйте визначте")) {
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
+        if (etapes && ir_est(s,"якій далеко") && ir_est(mot_recit(c,(int)i-1),"на як"))
+            r->question=i;
+        if (etapes && i && !strcmp(s,"яка") && !strcmp(mot_recit(c,(int)i-1),",") &&
+            ir_est(mot_recit(c,i+1),"різниця буде")) r->question=i;
         if (*s<'0' || *s>'9') continue;
-        if (horloge(c,i)) { i+=2; continue; }
+        if (horloge(c,i,etapes)) {
+            if (etapes) {
+                if (r->nb_instants==2) return false;
+                r->instants[r->nb_instants++]=i;
+            }
+            i+=2;
+            continue;
+        }
         const char *avant=mot_recit(c,(int)i-1);
         if (ir_est(avant,": /") || (i && !strcmp(avant,"-") &&
             t->mots[i-1].ancre.fin==t->mots[i].ancre.debut)) return false;
@@ -130,7 +141,10 @@ static bool relever(Releve *r)
             if (x->devise) return false;
             x->devise=ir_unite(avant).dim.devise;
         }
-        if (x->devise && u.valeur.d && u.valeur.d!=1) return false;
+        if (x->devise && u.valeur.d && u.valeur.d!=1) {
+            if (!etapes || u.valeur.d!=100) return false;
+            r->centimes=true;
+        }
         if (!nom_vesum(x->forme,'m',x->nom) && !nom_vesum(x->forme,'f',x->nom))
             if (!nom_vesum(x->forme,'s',x->nom)) nom_vesum(x->forme,'g',x->nom);
     }
@@ -141,13 +155,13 @@ static bool relever(Releve *r)
     return !g->erreur;
 }
 
-bool relire_grandeurs(Composition *c)
+static bool lecture_simple(Composition *c)
 {
     Releve r={.c=c};
     c->t.graphe=(RegistreIR){0};
     c->t.fin=c->t.n;
     c->t.cible=0;
-    if (!relever(&r)) return false;
+    if (!relever(&r,false)) return false;
     if (!r.n) return suivre_suite(&r);
     if (contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина") &&
         !contient(c,0,c->t.n,"щодня щоденно")) return composer_lots(&r);
@@ -191,6 +205,18 @@ bool relire_grandeurs(Composition *c)
     return repartir_fractions(&r);
 }
 
+/* Une seconde lecture garde les repères horaires et les sous-unités
+   de monnaie. Les autres lecteurs ne reçoivent jamais ces nouvelles formes. */
+bool relire_grandeurs(Composition *c)
+{
+    if (lecture_simple(c)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    Releve r={.c=c};
+    c->t.graphe=(RegistreIR){0};
+    c->t.fin=c->t.n;
+    return relever(&r,true) && lire_etapes(&r);
+}
+
 /* Le choix ne contient jamais de nombre ni de fragment de code. */
 int preciser_base(const char *texte, size_t n, const char *choix, FILE *sortie)
 {
@@ -201,7 +227,7 @@ int preciser_base(const char *texte, size_t n, const char *choix, FILE *sortie)
     if (!c) return 5;
     Releve r={.c=c};
     RefIR solde=0, initiale=0;
-    if (ir_tokeniser(&c->t,texte,n) && relever(&r))
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,false))
         initiale=vente_terrain(&r,&solde);
     int code=2;
     if (initiale && solde && !c->t.graphe.erreur) {

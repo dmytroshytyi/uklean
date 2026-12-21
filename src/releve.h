@@ -18,6 +18,9 @@ typedef struct {
     Observation faits[TERMES_MAX];
     unsigned n, question;
     RefIR zero, un;
+    /* Les heures du jour sont des repères, jamais des durées. */
+    unsigned instants[2], nb_instants;
+    bool centimes;
 } Releve;
 
 typedef enum { INCONNUE, SECONDE, MINUTE, HEURE, JOUR, SEMAINE, MOIS, AN } Periode;
@@ -34,6 +37,7 @@ bool apres_fait(const Releve *r, unsigned i, const char *mots);
 bool demande(const Releve *r, const char *mots);
 bool meme_nom(const char *forme, const char *nom);
 bool demande_nom(const Releve *r, const char *nom);
+bool lire_etapes(const Releve *r);
 bool composer_cadences(const Releve *r);
 bool suivre_suite(const Releve *r);
 bool resoudre_inconnue(const Releve *r);

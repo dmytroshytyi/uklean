@@ -15,7 +15,7 @@ bool contient(const Composition *c, unsigned debut, unsigned fin, const char *ch
     return false;
 }
 
-static int multiplicateur(const char *s)
+unsigned coefficient_recit(const char *s)
 {
     if (ir_est(s,"вдвічі удвічі вдвоє удвоє")) return 2;
     if (ir_est(s,"втричі утричі втроє утроє")) return 3;
@@ -39,7 +39,7 @@ static bool relever(Composition *c, bool rapport)
             else if (!ordre || i!=c->question+2 || strcmp(s,"скільки") ||
                      strcmp(mot_recit(c,i-1),",")) return false;
         }
-        int k=multiplicateur(s);
+        unsigned k=coefficient_recit(s);
         bool chiffre=*s>='0' && *s<='9';
         const char *avant=mot_recit(c,(int)i-1);
         t->i=i;
@@ -60,7 +60,7 @@ static bool relever(Composition *c, bool rapport)
         if (fois && !k && !ir_est(avant,"у в")) return false;
         if (fois) ++t->i;
         if (c->n==TERMES_MAX || t->graphe.noeuds[x].q.valeur.n<0) return false;
-        c->termes[c->n++]=(TermeRecit){i,t->i,x,k || fois};
+        c->termes[c->n++]=(TermeRecit){i,t->i,x,k || fois,0};
         i=t->i;
     }
     if (c->question==t->n && c->n)
@@ -76,8 +76,14 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
     if (!c) return 5;
     bool ok=ir_tokeniser(&c->t,texte,n);
     bool rapport=contient(c,0,c->t.n,"співвідношення співвідношенні відношення відношенні");
-    ok=ok && relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c))
-            && !c->t.graphe.erreur && c->t.cible;
+    bool douzaine=contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина півдюжини півдюжину");
+    bool monnaie=contient(c,0,c->t.n,"нікелів нікелі даймів дайми четвертаків четвертаки п'ятаків"
+                          " десятицентових п'ятицентових десятицентові п'ятицентові");
+    if (ok && (douzaine || monnaie))
+        ok=douzaine!=monnaie && !rapport && lots_nommes(c,monnaie);
+    else if (ok)
+        ok=relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c));
+    ok=ok && !c->t.graphe.erreur && c->t.cible;
     int code=ok?0:2;
     if (ok && formule) strcpy(formule->texte,"?composition");
     if (ok && sortie && !ir_preuve(sortie,&c->t.graphe,c->t.cible)) code=5;

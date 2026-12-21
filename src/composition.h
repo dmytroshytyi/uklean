@@ -10,6 +10,7 @@ typedef struct {
     unsigned debut, fin;
     RefIR valeur;
     bool facteur;
+    unsigned lot;
 } TermeRecit;
 typedef struct {
     RecitIR t;
@@ -21,5 +22,7 @@ const char *mot_recit(const Composition *c, int i);
 bool contient(const Composition *c, unsigned debut, unsigned fin, const char *choix);
 bool relations_composees(Composition *c);
 bool rapport_parts(Composition *c);
+unsigned coefficient_recit(const char *s);
+bool lots_nommes(Composition *c, bool monnaie);
 int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie);
 #endif

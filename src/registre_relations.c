@@ -37,7 +37,7 @@ static bool decrire(const Composition *c, unsigned i, LienRecit *r)
         }
         if (ir_est(s,". та і а але")) { r->fin=j; break; }
         if (ir_est(s,plus) || ir_est(s,moins)) {
-            if (r->op || j>t.fin+3) return false;
+            if (t.lot || r->op || j>t.fin+3) return false;
             bool ajout=ir_est(s,plus);
             if (t.facteur) r->op=ajout?'*':'/';
             else if (!strcmp(mot_recit(c,(int)t.debut-1),"на")) r->op=ajout?'+':'-';
@@ -172,6 +172,12 @@ bool relations_composees(Composition *c)
         if (!c->termes[n-1].facteur &&
             contient(c,c->termes[n-2].fin,c->termes[n-1].debut,total)) {
             tout=c->termes[--n].valeur;
+        } else if (c->termes[0].lot && contient(c,0,c->termes[0].debut,"сховав сховала заховали") &&
+                   contient(c,c->question,t->n,"заховано залишилося")) {
+            tout=c->termes[0].valeur;
+            --n;
+            memmove(c->termes,c->termes+1,n*sizeof *c->termes);
+            c->n=n;
         } else if (!c->termes[0].facteur && !c->termes[1].facteur &&
                    contient(c,0,c->termes[0].debut,"міститься містяться містить всього усього") &&
                    contient(c,c->termes[0].fin,c->termes[1].debut,"з із них якщо")) {

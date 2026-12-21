@@ -49,7 +49,7 @@ module.exports = async function(compiler) {
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
   for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures", "ecole", "egalites", "dimensions", "divisibilite", "situations",
-                        "paraphrases", "reformuler", "bilans", "periodes", "capacites", "mesures_composees", "taux", "ecarts", "partages", "produits", "chronologie", "prix_unitaires", "equations", "suites", "reseau", "transferts", "repartition", "cadences", "commerce", "repetitions",
+                        "paraphrases", "reformuler", "bilans", "periodes", "capacites", "mesures_composees", "taux", "ecarts", "partages", "produits", "chronologie", "prix_unitaires", "equations", "suites", "rythmes", "reseau", "transferts", "repartition", "cadences", "commerce", "repetitions",
                         "definitions", "conversions", "poids", "generalisation", "volume", "scenes"]) {
     let succes = 0, refus = 0;
     const lot = [];

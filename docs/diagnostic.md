@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 345 réponses, puis le proposeur en ajoute quatre.
-   Les 437 cas restants comprennent 392 refus, 36 textes sans calcul,
-   deux inconnues et sept autres valeurs. Le [bilan](corpus.md) présente
+   autonome gagne 372 réponses, puis le proposeur en ajoute quatre.
+   Les 410 cas restants comprennent 366 refus, 34 textes sans calcul,
+   deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les trois premières familles parmi ces 437 cas sont la comparaison (77),
-la cadence (60) et le pourcentage (56). Les familles se fondent sur le calcul
+Les trois premières familles parmi ces 410 cas sont la comparaison (77),
+le pourcentage (56) et le partage (47). Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -58,7 +58,7 @@ corrigé » correspond à la dernière colonne.
 | Code | Relation principale | Au départ | Gains autonomes | Gains du proposeur | Restent |
 | --- | --- | ---: | ---: | ---: | ---: |
 | C | Comparaison | 142 | 64 | 1 | 77 |
-| D | Cadence | 88 | 28 | 0 | 60 |
+| D | Cadence | 88 | 55 | 0 | 33 |
 | P | Pourcentage | 83 | 27 | 0 | 56 |
 | F | Partage | 92 | 45 | 0 | 47 |
 | R | Arrondi | 71 | 29 | 0 | 42 |
@@ -70,7 +70,7 @@ corrigé » correspond à la dernière colonne.
 | X | Progression | 18 | 13 | 0 | 5 |
 | M | Moyenne | 12 | 2 | 0 | 10 |
 | A | Chronologie | 27 | 19 | 2 | 6 |
-| | Total | 786 | 345 | 4 | 437 |
+| | Total | 786 | 372 | 4 | 410 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

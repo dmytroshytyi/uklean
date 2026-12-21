@@ -34,6 +34,7 @@ bool apres_fait(const Releve *r, unsigned i, const char *mots);
 bool demande(const Releve *r, const char *mots);
 bool meme_nom(const char *forme, const char *nom);
 bool demande_nom(const Releve *r, const char *nom);
+bool composer_cadences(const Releve *r);
 bool suivre_suite(const Releve *r);
 bool resoudre_inconnue(const Releve *r);
 bool bilan_cible(const Releve *r);

@@ -154,5 +154,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (resoudre_inconnue(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return suivre_suite(&r);
+    if (suivre_suite(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return composer_cadences(&r);
 }

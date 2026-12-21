@@ -13,6 +13,7 @@
 #include "miroir.h"
 #include "preuve.h"
 #include "proposition_age.h"
+#include "proposition_ir.h"
 #include "registre_texte.h"
 #include "semantique.h"
 #include <locale.h>
@@ -279,6 +280,8 @@ static void usage(FILE *flux)
     fputs("Usage\n"
           "  uklean seuils comparer v1.txt v2.txt\n"
           "  uklean registre < question.txt\n"
+          "  uklean proposer [coupure ...] < question.txt > trace.json\n"
+          "  uklean proposition trace.json < question.txt\n"
           "  uklean proposition doublePasse|tripleFutur nom x y calcul < question.txt\n"
           "  uklean automate comparer v1.txt v2.txt\n"
           "  uklean automate lean|traduire|c < automate.txt\n"
@@ -310,6 +313,8 @@ int main(int argc, char **argv)
 {
     if (argc==5 && !strcmp(argv[1],"seuils") && !strcmp(argv[2],"comparer"))
         return comparer_seuils(argv[3],argv[4]);
+    if (argc >= 2 && !strcmp(argv[1], "proposer")) return proposition_ir(NULL,argc-2,argv+2);
+    if (argc == 3 && !strcmp(argv[1], "proposition")) return proposition_ir(argv[2],0,NULL);
     if (argc == 7 && !strcmp(argv[1], "proposition"))
         return proposition_age(argv[2], argv[3], argv[4], argv[5], argv[6]);
     if (argc==5 && !strcmp(argv[1],"automate") && !strcmp(argv[2],"comparer"))

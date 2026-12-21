@@ -38,6 +38,7 @@ Un automate décrit par le texte peut lui-même comporter des boucles.
 | [Produire du C17](controle-c.md) | `automate c` ou `politique c` | Lean régénère le fichier. CBMC contrôle ses accès mémoire, son arithmétique et son résultat sur la cible étudiée. |
 | [Attester une lecture](attestation.md) | `politique attester` | Le certificat relie les octets, quatre analyses VESUM et les bornes au prédicat IPv4. |
 | [Vérifier une proposition](proposition-ferme.md) | `ferme verifier` | Le même modèle doit reconstruire la source et le candidat. Lean établit l’unicité du résultat. |
+| [Rejouer les étapes proposées](corpus.md#essayer-un-proposeur-externe) | `proposition trace.json` | Le registre reconstruit les étapes depuis les octets. Lean vérifie le calcul. |
 
 ## Limites de la preuve
 

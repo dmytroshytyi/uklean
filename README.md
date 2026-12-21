@@ -15,7 +15,11 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/3e08912e48f15e29de852613f98934253c1dcd42/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/15dd557dd49c28ba4aa3ccbfcacc4d7efe5fca1c/demo/Atelier.html#libre)
+
+Choisir **« Cahier de problèmes »** dans la deuxième démonstration. Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
+
+Lean a vérifié les 1 319 calculs. 1 299 résultats concordent avec la référence. Les exercices 513 et 975 utilisent chacun une donnée explicite du corrigé. Les [20 écarts](docs/cahier.md#résultats-et-hypothèses) sont détaillés séparément. Le mode « Texte libre » fonctionne indépendamment de ces formules.
 
 Dans « Texte libre », saisir ou coller un texte ukrainien. Le code Lean 4 apparaît après une courte pause. Le navigateur analyse le texte sans modèle de langue. La prose ordinaire se lit sans traduction.
 

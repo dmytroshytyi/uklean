@@ -45,3 +45,15 @@ sed 's/position > (65535u/position >= (65535u/' "$tmp/fragment.c" > "$tmp/faute.
 refuser
 cc -std=c17 -Wall -Wextra -Wpedantic -Werror -I"$tmp" tests/fragments.c -o "$tmp/valider"
 "$tmp/valider"
+
+# La publication exige un rapport positif avec des assertions contrôlées.
+outil=$(command -v "$cbmc")
+echo "$regle" | CBMC="$outil" "$app" politique c-verifie > "$tmp/valide.c"
+cmp "$tmp/fragment.c" "$tmp/valide.c"
+CBMC="$outil" "$app" automate c-verifie < exemples/recits/calculatrice.txt > "$tmp/valide.c"
+cmp "$tmp/automate.c" "$tmp/valide.c"
+for faux in "$tmp/absent" /bin/false /bin/true; do
+    code=0
+    CBMC="$faux" "$app" automate c-verifie < exemples/recits/calculatrice.txt > "$tmp/vide" || code=$?
+    test "$code" = 4 && test ! -s "$tmp/vide" || exit 1
+done

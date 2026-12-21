@@ -60,3 +60,26 @@ ses assertions peut rendre le test inopérant. La confiance inclut les
 assertions, CBMC et son solveur. La vérification s’arrête au C source.
 La somme de contrôle IPv4, le contenu des options et le réassemblage des
 fragments restent en dehors du contrat.
+
+## Conditionner la publication au contrôle de CBMC
+
+Après `sh scripts/cbmc.sh`, les commandes suivantes contrôlent le fichier
+généré pour la consigne fournie et le publient en cas de succès.
+
+```sh
+build/uklean automate c-verifie < exemples/recits/calculatrice.txt > build/ecran.c
+build/uklean politique c-verifie < build/v1.txt > build/filtre.c
+```
+
+Créer le second fichier d’entrée avec [la première règle IPv4](politiques.md).
+La commande `c` produit le même texte après vérification par Lean seul.
+La commande `c-verifie` exige aussi un rapport positif de CBMC 6.11.0
+avec une assertion du programme de contrôle. Un outil absent, un échec,
+une interruption ou un rapport vide bloque la publication. Le délai
+accordé à CBMC est de 60 secondes.
+
+Le chemin par défaut est `build/verificateur-c`. La variable `CBMC`
+accepte le chemin explicite d’un exécutable de confiance. La consigne
+reste une donnée et ne choisit jamais l’exécutable. Pour préserver un
+fichier déjà en service, rediriger la sortie vers un nouveau fichier
+puis le renommer seulement lorsque la commande réussit.

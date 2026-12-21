@@ -287,6 +287,7 @@ static void usage(FILE *flux)
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  uklean ancrage [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
+          "  uklean automate|politique c-verifie < source.txt > resultat.c\n"
           "  uklean --sonder [--trace] [--vesum fichier] < triplet.txt\n"
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"

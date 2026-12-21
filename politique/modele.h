@@ -14,5 +14,6 @@ bool accepte(const Politique *p, unsigned ttl, unsigned longueur);
 int compiler_politique(const char *source, size_t taille, FILE *sortie);
 int automate_cli(const char *option);
 int politique_cli(int argc, char **argv);
+int controler_c(FILE *source);
 
 #endif

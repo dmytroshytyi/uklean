@@ -36,6 +36,8 @@ v --> r
 [Effectifs composés] as g2
 [Répartitions proportionnelles] as f4
 [Conversions de mesures] as m2
+[Ventilation des quantités] as v2
+[Budget disponible] as b2
 r --> t
 r --> b
 r --> p
@@ -60,6 +62,8 @@ r --> i2
 r --> g2
 r --> f4
 r --> m2
+r --> v2
+v2 --> b2
 v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
@@ -86,6 +90,8 @@ i2 --> g
 g2 --> g
 f4 --> g
 m2 --> g
+v2 --> g
+b2 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

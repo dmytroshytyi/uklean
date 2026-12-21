@@ -211,6 +211,11 @@ static bool lecture_simple(Composition *c)
    de monnaie. Les autres lecteurs ne reçoivent jamais ces nouvelles formes. */
 bool relire_grandeurs(Composition *c)
 {
+    if (contient(c,0,c->t.n,"#")) {
+        Releve choix={.c=c};
+        c->t.fin=c->t.n;
+        return relever(&choix,true) && ventiler(&choix);
+    }
     if (lecture_simple(c)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     Releve r={.c=c};
@@ -225,7 +230,9 @@ bool relire_grandeurs(Composition *c)
     if (compter_effectifs(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (lire_reliquats(&r)) return true;
-    return !c->t.graphe.erreur && !c->t.cible && convertir_mesures(&r);
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    if (convertir_mesures(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && ventiler(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */

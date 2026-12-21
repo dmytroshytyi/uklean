@@ -26,6 +26,7 @@ typedef struct {
 typedef enum { INCONNUE, SECONDE, MINUTE, HEURE, JOUR, SEMAINE, MOIS, AN } Periode;
 
 unsigned cardinal(const char *s);
+unsigned rang_ordinal(const char *s);
 Periode periode(const char *s);
 RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers);
 RefIR jours_du_mois(const Releve *r);
@@ -41,6 +42,7 @@ bool lire_etapes(const Releve *r);
 bool lire_comptes(const Releve *r);
 bool lire_reliquats(const Releve *r);
 bool convertir_mesures(const Releve *r);
+bool ventiler(const Releve *r);
 bool composer_cadences(const Releve *r);
 bool suivre_suite(const Releve *r);
 bool resoudre_inconnue(const Releve *r);

@@ -31,3 +31,17 @@ sed 's/return 0u;/return 1u;/' "$tmp/automate.c" > "$tmp/faute.c"
 refuser
 sed 's/return 2LL;/return 3LL;/' "$tmp/automate.c" > "$tmp/faute.c"
 refuser
+# Vérifier aussi la correspondance avec le modèle IPv4 du dépôt.
+regle='Прийняти пакет IPv4, якщо TTL від 0 до 255 і довжина від 0 до 65535 байтів.'
+echo "$regle" | "$app" politique preuve-c > "$tmp/module"
+{
+    cat lean/IPv4.lean
+    sed '/^import /d' "$tmp/module"
+    cat tests/Fragments.lean
+} > "$tmp/Liaison.lean"
+lean -DwarningAsError=true "$tmp/Liaison.lean"
+echo "$regle" | "$app" politique c > "$tmp/fragment.c"
+sed 's/position > (65535u/position >= (65535u/' "$tmp/fragment.c" > "$tmp/faute.c"
+refuser
+cc -std=c17 -Wall -Wextra -Wpedantic -Werror -I"$tmp" tests/fragments.c -o "$tmp/valider"
+"$tmp/valider"

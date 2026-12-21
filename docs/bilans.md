@@ -9,7 +9,7 @@ Il sépare les heures écrites avec deux points des quantités à additionner.
 
 ![Du texte au calcul vérifié](bilans.svg)
 
-Le [diagramme UML](bilans.puml) montre les dépendances des huit lecteurs.
+Le [diagramme UML](bilans.puml) montre les dépendances des neuf lecteurs.
 Le code les essaie dans un ordre fixe, de gauche à droite, selon les mots
 rencontrés. Le premier calcul complet fournit le graphe. Un calcul en
 erreur interrompt cette recherche. Lean vérifie les égalités et les
@@ -32,7 +32,8 @@ quatre réponses supplémentaires à chaque étape.
 | [Base des pourcentages](https://github.com/dmytroshytyi/uklean/pull/118) | 23 | 683 |
 | [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
-| Produits par groupe | 27 | 782 |
+| [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
+| Âges et chronologie | 18 | 800 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -211,3 +212,27 @@ Les [exemples](../tests/produits.tsv) contrôlent aussi les stocks de roues,
 les groupes d'animaux et la divisibilité par deux pour former des paires.
 Le lecteur exige des noms explicites dans les deux listes. Un synonyme
 inconnu ou un produit implicite peut donc interrompre la lecture.
+
+## Ramener les âges à la même date
+
+Le [lecteur de chronologie](../src/registre_chronologie.c) suit les
+années écoulées pour chaque personne. Pour comparer deux âges, il les
+ramène à la même date. Pour retrouver un âge à partir d'une somme,
+il calcule la valeur puis reconstruit le total demandé. Dans ce fragment,
+chaque âge doit être entier et positif ou nul.
+
+~~~text
+Ірина, Антон і Сергій зустрілися. Вони зрозуміли, що сума їхніх віків становить 34. Якою буде сума їхніх віків через 5 років?
+~~~
+
+Trois personnes vieillissent chacune de cinq ans. Leur total passe de
+34 à 49. Avec une question portant sur cinq ans plus tôt, le total
+devient 19 sous l'hypothèse que les trois personnes étaient déjà nées.
+Le total seul ne permet pas de retrouver leurs âges individuels.
+
+Dans un autre exemple, deux jumeaux ont chacun quatre ans de plus que
+chacun des triplés. La somme des cinq âges vaut 68. Retirer les deux
+écarts donne 60, soit 12 ans pour chaque triplé. Les jumeaux ont donc
+16 ans. Le registre contrôle que 2 × 16 + 3 × 12 = 68. Les
+[tests](../tests/chronologie.tsv) demandent successivement les deux âges
+et vérifient le refus quand le total devient 69.

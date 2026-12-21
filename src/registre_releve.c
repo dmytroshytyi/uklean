@@ -68,7 +68,7 @@ static bool relever(Releve *r)
     Composition *c=r->c;
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
-    bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте");
+    bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте визначте");
     if (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? ! + − = ні приблизно десь майже можливо")) return false;
     r->question=t->n;
@@ -78,8 +78,8 @@ static bool relever(Releve *r)
         if (!strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
             strcmp(mot_recit(c,(int)i-1),",") || strcmp(mot_recit(c,i+1),"її") ||
             strcmp(mot_recit(c,i+2),"частину"))) return false;
-        if (ir_est(s,"скільки наскільки яка якою яку який які яке обчисліть знайдіть розрахуйте")) {
-            if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте") ||
+        if (ir_est(s,"скільки наскільки яка якою яку який які яке обчисліть знайдіть розрахуйте визначте")) {
+            if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
         if (*s<'0' || *s>'9') continue;
@@ -131,7 +131,7 @@ bool relire_grandeurs(Composition *c)
         if (appliquer_taux(&r)) return true;
         if (c->t.graphe.erreur || c->t.cible) return false;
     }
-    if (!contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте дюжину дюжини дюжин дюжина")) {
+    if (!contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте визначте дюжину дюжини дюжин дюжина")) {
         if (r.n>=2 && bilan_cible(&r)) return true;
         if (c->t.graphe.erreur || c->t.cible) return false;
         if (appliquer_periode(&r)) return true;
@@ -145,5 +145,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (partager_releve(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return compter_groupes(&r);
+    if (compter_groupes(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return chronologie(&r);
 }

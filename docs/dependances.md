@@ -9,6 +9,7 @@ Les liens Git fixent les révisions. Chaque projet garde sa propre licence. Les 
 | [nlp_uk](https://github.com/brown-uk/nlp_uk/tree/56aa437e6f38cd9b6730d8ab4c289f79121b8b9a) | 56aa437 | Sources de référence de TagText. Le test lance une distribution distincte | [GPL version 3](https://github.com/brown-uk/nlp_uk/blob/56aa437e6f38cd9b6730d8ab4c289f79121b8b9a/LICENSE) |
 | [Lean 4](https://github.com/leanprover/lean4/tree/6be762c4573d467cf3159beda61a8e74cc269a36) | v4.37.1 | Processus externe obligatoire pour valider un module | [Apache-2.0](https://github.com/leanprover/lean4/blob/v4.37.1/LICENSE) et [composants tiers](https://github.com/leanprover/lean4/blob/v4.37.1/LICENSES) |
 | [Mathlib](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) | v4.37.1 | Référence pour les extensions mathématiques. Les preuves actuelles importent seulement Std | [Apache-2.0](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/LICENSE) |
+| [CBMC](https://github.com/diffblue/cbmc/tree/820ff0f555b43fb78e0cd9332e498461bd14244b) | 6.11.0 | Vérification symbolique des sources C17 générées | [Licence](https://github.com/diffblue/cbmc/blob/cbmc-6.11.0/LICENSE) |
 
 Sous Linux, uklean utilise la bibliothèque système [OpenSSL 3](https://www.openssl.org/source/license.html) pour calculer l'empreinte SHA-256. Cette dépendance de construction utilise la licence Apache-2.0.
 

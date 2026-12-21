@@ -28,6 +28,10 @@ jobs:
         run: make vesum
       - name: Contrôler le compilateur et les preuves
         run: sh tests/entetes.sh && make -j2 verification
+      - name: Contrôler symboliquement le C17 produit par Lean
+        run: |
+          sh scripts/cbmc.sh
+          CBMC=build/verificateur-c make test-cbmc
       - name: Vérifier le module WebAssembly, les exemples et le serveur local
         run: make test-atelier
       - name: Vérifier les accès mémoire et les comportements indéfinis

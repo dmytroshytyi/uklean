@@ -59,6 +59,38 @@ theorem validationCorrecte (a : Array UInt8) :
   · rename_i h
     simp [h]
 
+-- Le harnais reste absent du programme compilé sans UKLEAN_CBMC.
+-- Les vingt premiers octets suffisent même si le datagramme est plus long.
+def harnais (p : Politique) : String :=
+  r#"
+#ifdef UKLEAN_CBMC
+#include <assert.h>
+int main(void)
+{
+    size_t n;
+    __CPROVER_havoc_object(&n);
+    assert(!uklean_accepte(NULL, n));
+    if (n < 20u) {
+        unsigned char court[n ? n : 1u];
+        __CPROVER_havoc_object(court);
+        assert(!uklean_accepte(court, n));
+        return 0;
+    }
+    unsigned char b[20];
+    __CPROVER_havoc_object(b);
+    const unsigned total = ((unsigned)b[2] << 8) | b[3];
+    const unsigned t = b[8];
+    const bool reference = b[0] >= 69u && b[0] <= 79u &&
+        total >= 4u * (b[0] - 64u) && total <= n &&
+"# ++
+  s!"        {p.ttlMin}u <= t && t <= {p.ttlMax}u &&\n" ++
+  s!"        {p.longueurMin}u <= total && total <= {p.longueurMax}u;\n" ++
+  r#"    assert(uklean_accepte(b, n) == reference);
+    return 0;
+}
+#endif
+"#
+
 -- Les bornes du validateur proviennent de la politique certifiée.
 def sourceC (p : Politique) : String :=
   r#"/* Author : Dmytro Shytyi , date 21:12:2026 */
@@ -103,7 +135,7 @@ bool uklean_accepte(const unsigned char *paquet, size_t taille)
 "# ++
   s!"           dans_intervalle(ttl, {p.ttlMin}u, {p.ttlMax}u) &&\n" ++
   s!"           dans_intervalle(total, {p.longueurMin}u, {p.longueurMax}u);\n" ++
-  "}\n"
+  "}\n" ++ harnais p
 
 def sourceExacte (fichier : ByteArray) : Bool :=
   fichier == (sourceC politique).toUTF8

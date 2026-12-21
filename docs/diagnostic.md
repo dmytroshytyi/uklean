@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 533 réponses, puis le proposeur en ajoute 2.
-   Les 251 cas restants comprennent 216 refus, 25 textes sans calcul,
+   autonome gagne 566 réponses, puis le proposeur en ajoute 2.
+   Les 218 cas restants comprennent 183 refus, 25 textes sans calcul,
    deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
 La comparaison (38), le partage (22) et les groupes (34) représentent
-94 des 251 cas restants. Les familles se fondent sur le calcul
+94 des 218 cas restants. Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -59,18 +59,18 @@ corrigé » correspond à la dernière colonne.
 | --- | --- | ---: | ---: | ---: | ---: |
 | C | Comparaison | 142 | 103 | 1 | 38 |
 | D | Cadence | 88 | 69 | 0 | 19 |
-| P | Pourcentage | 83 | 55 | 0 | 28 |
+| P | Pourcentage | 83 | 62 | 0 | 21 |
 | F | Partage | 92 | 70 | 0 | 22 |
-| R | Arrondi | 71 | 58 | 0 | 13 |
+| R | Arrondi | 71 | 60 | 0 | 11 |
 | G | Groupes | 66 | 32 | 0 | 34 |
 | E | Inversion | 40 | 29 | 1 | 10 |
-| U | Conversion | 49 | 29 | 0 | 20 |
-| B | Bilan | 41 | 13 | 0 | 28 |
-| V | Prix | 57 | 35 | 0 | 22 |
+| U | Conversion | 49 | 34 | 0 | 15 |
+| B | Bilan | 41 | 14 | 0 | 27 |
+| V | Prix | 57 | 53 | 0 | 4 |
 | X | Progression | 18 | 14 | 0 | 4 |
 | M | Moyenne | 12 | 4 | 0 | 8 |
 | A | Chronologie | 27 | 22 | 0 | 5 |
-| | Total | 786 | 533 | 2 | 251 |
+| | Total | 786 | 566 | 2 | 218 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

@@ -4,7 +4,7 @@
 
 /* Une distance ou un écart sans sens imposé peut se lire dans les deux
    sens. Dans une question orientée, seul le sens demandé est permis. */
-static RefIR distance(const Releve *r, RefIR a, RefIR b)
+RefIR ecart_absolu(const Releve *r, RefIR a, RefIR b)
 {
     RegistreIR *g=&r->c->t.graphe;
     if (!a || !b || g->erreur) return 0;
@@ -113,7 +113,7 @@ static RefIR points(const Releve *r)
         demande(r,"кожній") && demande(r,"упаковці") && entier(r,e)) {
         for (unsigned i=0;i<4;++i)
             if (!meme_nom(x[i].forme,x->nom) || !entier(r,x[i].valeur)) return 0;
-        RefIR paquets=distance(r,ir_calcul(g,a,'+',b),ir_calcul(g,c,'+',d));
+        RefIR paquets=ecart_absolu(r,ir_calcul(g,a,'+',b),ir_calcul(g,c,'+',d));
         return ir_calcul(g,paquets,'*',e);
     }
     if (r->n==6 && !strcmp(x->nom,"бал") && meme_nom(x[1].forme,x->nom) &&
@@ -124,7 +124,7 @@ static RefIR points(const Releve *r)
         cible(r,"різниця") && demande(r,"балами") && entier(r,d) && entier(r,e)) {
         RefIR avance=ir_calcul(g,ir_calcul(g,a,'*',d),'+',ir_calcul(g,b,'*',e));
         RefIR temps=ir_calcul(g,c,'*',x[5].valeur);
-        return apres_fait(r,5,"повільніше")?distance(r,avance,temps):ir_calcul(g,avance,'+',temps);
+        return apres_fait(r,5,"повільніше")?ecart_absolu(r,avance,temps):ir_calcul(g,avance,'+',temps);
     }
     if (r->n==5 && x->devise && x[2].devise==x->devise && x[4].devise==x->devise &&
         !strcmp(x[1].nom,"квиток") && avant_fait(r,0,"друзів") && avant_fait(r,0,"витратили") &&

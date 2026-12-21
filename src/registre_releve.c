@@ -214,7 +214,9 @@ bool relire_grandeurs(Composition *c)
     Releve r={.c=c};
     c->t.graphe=(RegistreIR){0};
     c->t.fin=c->t.n;
-    return relever(&r,true) && lire_etapes(&r);
+    if (!relever(&r,true)) return false;
+    if (lire_etapes(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && lire_comptes(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */

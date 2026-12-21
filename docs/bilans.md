@@ -46,6 +46,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Étapes et horaires](#étapes-et-horaires) | 31 | 1 038 |
 | [Parts liées au solde](#parts-liées-au-solde) | 14 | 1 052 |
 | [Comparaison des soldes](#comparaison-des-soldes) | 14 | 1 066 |
+| [Comptes et devises](#comptes-et-devises) | 33 | 1 099 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -588,3 +589,29 @@ second lecteur n'a lu aucune page ce jour-là.
 Au numéro 190, les billets sont payés en groupe. Le calcul applique aussi
 au groupe le prix de chaque attraction avant le partage. Lean contrôle
 le calcul sous cette interprétation.
+
+## Comptes et devises
+
+Le [lecteur de comptes](../src/registre_comptes.c) reconnaît chaque
+montant, effectif, fraction et taux dans l'ordre du texte. Il garde une
+seule devise. Il convertit les centimes ou les kopecks avant de calculer,
+puis revient à l'unité de la question. Un taux de remise s'applique au
+prix du lot concerné.
+
+Olha reçoit 5 hryvnias par jour. Elle achète deux pommes à 25 kopecks
+chacune. Elle garde donc 5 − 2 × 25 / 100, soit 4,50 hryvnias par jour.
+En quatre jours, elle économise 18 hryvnias. Si les pommes coûtent
+350 kopecks chacune, le retrait dépasse le budget. La lecture échoue.
+
+Les [essais](../tests/comptes.tsv) changent la devise, le nombre de
+billets, le budget et la durée. Pour une location de groupe, le lecteur
+retire les absents avant de compter les suppléments. En dessous du
+forfait, le supplément vaut zéro. Une quantité de lots nulle ne peut
+pas servir de diviseur.
+
+Les tournures admises restent délimitées. Dans les questions de prix
+du cahier, « у центрах » est lu comme « у центах » pour un tarif en
+dollars. Au numéro 853, chaque lot contient un panier de chaque sorte.
+Ces interprétations linguistiques restent des conventions. Lean vérifie
+les calculs obtenus. Le numéro 145 reste en attente, car le prénom de
+la question diffère de celui du récit.

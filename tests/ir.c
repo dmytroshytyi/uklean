@@ -5,6 +5,7 @@
 #include "ir_commerce.h"
 #include "ir_parts.h"
 #include "ir_taux.h"
+#include "ir_comparer.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -112,6 +113,28 @@ static void taux(void)
     assert(r.noeuds[z].q.valeur.n==96);
 }
 
+static void comparer(void)
+{
+    MentionIR m[]={{1,ir_genre("іван"),false,SUJET_IR},
+                   {2,ir_genre("марія"),false,INDIRECT_IR},
+                   {3,ir_genre("олена"),false,INDIRECT_IR},
+                   {4,0,true,DIRECT_IR}};
+    assert(ir_pronom(m,4,"він")==1 && ir_pronom(m,4,"вони")==4);
+    assert(!ir_pronom(m,4,"вона") && ir_pronom(m,2,"її")==2);
+    m[2].rang=SUJET_IR;
+    assert(ir_pronom(m,4,"вона")==3);
+    RegistreIR r={0};
+    Grandeur base={rat(8,1),ir_dimension(COMPTE_IR,1,0)};
+    RefIR huit=ir_nombre(&r,base);
+    assert(ir_mouvement(&r,1,1,'=',huit));
+    RefIR deux=ir_constante(&r,rat(2,1));
+    assert(ir_comparer(&r,(ComparaisonIR){2,1,1,'*',deux}));
+    assert(r.noeuds[ir_solde(&r,2,1)].q.valeur.n==4);
+    assert(ir_comparer(&r,(ComparaisonIR){2,3,1,'+',huit}));
+    assert(r.noeuds[ir_solde(&r,3,1)].q.valeur.n==12);
+    assert(!ir_comparer(&r,(ComparaisonIR){3,1,1,'+',huit}));
+}
+
 int main(void)
 {
     rationnels();
@@ -120,6 +143,7 @@ int main(void)
     commerce();
     partage();
     taux();
+    comparer();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

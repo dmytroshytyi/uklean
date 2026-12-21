@@ -9,6 +9,7 @@ from noms import EXCLUS as EXCLUS_NOMS
 
 CIBLE = Path("build/verbes.inc")
 DESTINATAIRES = Path("build/destinataires.inc")
+GENRES = Path("build/genres.inc")
 GENITIFS = Path("build/genitifs.inc")
 ENTETE = """/* Author : Dmytro Shytyi , date 21:12:2026 */
 /* Formes extraites de VESUM 6.8.6 par scripts/verbes.py.
@@ -114,6 +115,7 @@ def extraire():
     formes = {}
     datifs = {}
     genitifs = {}
+    genres = {}
     empreinte = hashlib.sha256()
     with EXPORT.open("rb") as flux:
         for ligne in iter(lambda: flux.readline(512), b""):
@@ -123,6 +125,11 @@ def extraire():
             # Seule la ligne sans retrait donne le lemme du groupe.
             if not ligne.startswith(b" "):
                 lemme = normaliser(ligne.split(b" ", 1)[0])
+            if lemme and b":fname" in ligne and b":v_naz" in ligne:
+                traits = ligne.split(maxsplit=2)[1].decode().split(":")
+                if (traits[:2] == ["noun", "anim"] and traits[2] in ("m", "f", "n")
+                        and not EXCLUS_NOMS.intersection(traits)):
+                    genres.setdefault(lemme, set()).add(traits[2])
             if lemme and b":fname" in ligne and b":v_dav" in ligne:
                 inscrire_datif(datifs, lemme, ligne)
             if lemme and b":fname" in ligne and b":v_rod" in ligne:
@@ -164,7 +171,9 @@ def extraire():
     # Le contexte peut départager deux prénoms de même génitif.
     ambigus = [f'{{"{mot}", "{lemme}"}},\n'
                for mot, noms in sorted(genitifs.items()) if len(noms) > 1 for lemme in sorted(noms)]
-    return lignes, prenoms, ambigus
+    accords = [f"""{{"{mot}", '{next(iter(valeurs))}'}},\n"""
+               for mot, valeurs in sorted(genres.items()) if len(valeurs) == 1]
+    return lignes, prenoms, ambigus, accords
 
 
 def main():
@@ -172,8 +181,8 @@ def main():
     options.add_argument("--verifier", action="store_true", help="Comparer sans écrire.")
     args = options.parse_args()
     try:
-        verbes, prenoms, ambigus = extraire()
-        for cible, lignes in ((CIBLE, verbes), (DESTINATAIRES, prenoms), (GENITIFS, ambigus)):
+        verbes, prenoms, ambigus, accords = extraire()
+        for cible, lignes in ((CIBLE, verbes), (DESTINATAIRES, prenoms), (GENITIFS, ambigus), (GENRES, accords)):
             contenu = (ENTETE + "".join(lignes)).encode("utf-8")
             if not cible.exists() or cible.read_bytes() != contenu:
                 if args.verifier:

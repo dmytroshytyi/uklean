@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Utiliser un instantané des règles pour la validation et la génération.
-make build/ipv4.inc build/inference.inc build/geometrie.inc build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
+make build/ipv4.inc build/inference.inc build/geometrie.inc build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc
 cp regles/recits.tsv "$tmp/recits.tsv"
 options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
 cc $options -O2 -Isrc -Ibuild src/geometrie.c src/numeraux.c "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"

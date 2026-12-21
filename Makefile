@@ -22,10 +22,10 @@ test-ir: $(OUT)/test-ir $(OUT)/test-ir-lean
 	$(OUT)/test-ir-lean > $(OUT)/Registre.lean
 	test "$$(lean -DwarningAsError=true $(OUT)/Registre.lean)" = 118
 
-$(OUT)/test-ir-lean: tests/ir_lean.c $(wildcard src/ir_*.c src/ir_*.h) | $(OUT)
+$(OUT)/test-ir-lean: tests/ir_lean.c $(wildcard src/ir_*.c src/ir_*.h) build/genres.inc | $(OUT)
 	$(COMPILE)
 
-$(OUT)/test-ir: tests/ir.c $(wildcard src/ir_*.c src/ir_*.h) | $(OUT)
+$(OUT)/test-ir: tests/ir.c $(wildcard src/ir_*.c src/ir_*.h) build/genres.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT):
@@ -51,7 +51,7 @@ $(OUT)/test-formule $(OUT)/uklean: build/ancrage.inc
 build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 	python3 -B scripts/ipv4.py
 
-$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc | $(OUT)
+$(OUT)/test-formule: tests/formule.c $(filter-out src/main.c,$(wildcard src/*.c src/*.h)) build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -108,7 +108,7 @@ build/lemmes.tsv: scripts/lemmes.py scripts/noms.py scripts/verbes.py build/dict
 build/geometrie.inc: scripts/geometrie.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/geometrie.py
 
-FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
+FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 

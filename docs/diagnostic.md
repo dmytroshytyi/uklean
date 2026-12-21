@@ -35,8 +35,8 @@ dans le même dossier.
 
 Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
 `a603609`. Chacune des 786 lignes conserve le numéro du [cahier](../exemples/cahier.tsv).
-Les 533 autres questions donnent la valeur de référence. Le proposeur facultatif
-résout ensuite les cas 340 et 1318. Les âges aux lignes 596 et 882 sont déduits directement.
+Les 533 autres questions donnent la valeur de référence. Le lecteur des
+[deux espèces](proposition-ferme.md) résout les cas 340 et 1318. Les âges aux lignes 596 et 882 sont déduits directement.
 
 Le relevé sépare cinq observations.
 
@@ -64,7 +64,7 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 736 réponses, puis le proposeur en ajoute 2.
+   autonome gagne 738 réponses. Le proposeur donne le même total.
    Les 48 cas restants comprennent 38 refus, deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
@@ -85,20 +85,20 @@ corrigé » correspond à la dernière colonne.
 
 | Code | Relation principale | Au départ | Gains autonomes | Gains du proposeur | Restent |
 | --- | --- | ---: | ---: | ---: | ---: |
-| C | Comparaison | 142 | 133 | 1 | 8 |
+| C | Comparaison | 142 | 134 | 0 | 8 |
 | D | Cadence | 88 | 78 | 0 | 10 |
 | P | Pourcentage | 83 | 79 | 0 | 4 |
 | F | Partage | 92 | 86 | 0 | 6 |
 | R | Arrondi | 71 | 67 | 0 | 4 |
 | G | Groupes | 66 | 64 | 0 | 2 |
-| E | Inversion | 40 | 36 | 1 | 3 |
+| E | Inversion | 40 | 37 | 0 | 3 |
 | U | Conversion | 49 | 44 | 0 | 5 |
 | B | Bilan | 41 | 39 | 0 | 2 |
 | V | Prix | 57 | 57 | 0 | 0 |
 | X | Progression | 18 | 17 | 0 | 1 |
 | M | Moyenne | 12 | 11 | 0 | 1 |
 | A | Chronologie | 27 | 25 | 0 | 2 |
-| | Total | 786 | 736 | 2 | 48 |
+| | Total | 786 | 738 | 0 | 48 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

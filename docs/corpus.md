@@ -3,7 +3,7 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **1 269 réponses de référence sur 1 319** (96,21 %). Le proposeur facultatif porte ce nombre à **1 271** (96,36 %).
+Il retrouve **1 271 réponses de référence sur 1 319** (96,36 %). Le proposeur facultatif donne le même total.
 Il donne aussi huit valeurs différentes et deux formules à une inconnue.
 Le décompte compare les résultats numériques. Il comprend les estimations
 175 et 1013 et la correction de l’unité en 1287. Les
@@ -12,7 +12,7 @@ Les [repères de calcul](bilans.md#repères-de-calcul) détaillent le dé
 équilibré, les balles tenues en main, le sens de l’écart de prix,
 le dénombrement des États et le cadran de douze heures.
 Le [rejeu guidé](#rejouer-les-décisions-documentées) atteint 1 297 références
-avec le proposeur et 26 décisions documentées.
+avec 26 décisions documentées.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -65,7 +65,7 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 1269 | 8 | 2 | 40 | 0 |
+| Lecteur autonome | 1271 | 8 | 2 | 38 | 0 |
 | Lecteur puis proposition après refus | 1271 | 8 | 2 | 38 | 0 |
 
 La question 214 attend désormais un [choix explicite](bilans.md#choisir-une-hypothèse-de-calcul)
@@ -77,8 +77,9 @@ sur le nombre de semaines et celle sur les deux ventes de terrain
 restent hors du total des réponses autonomes.
 
 Le lecteur autonome déduit les âges des lignes 596 et 882, soit 13 et 16.
-Après refus, les lignes 340 et 1318 sur les [effectifs et les proportions](proposition-ferme.md)
-donnent 160 et 5. Le journal les indique par `"origine": "proposition"`.
+Les lignes 340 et 1318 sur les [effectifs et les proportions](proposition-ferme.md)
+donnent 160 et 5 en lecture autonome. Lean vérifie la restitution de la
+question en UTF-8 ainsi que l’unicité du résultat.
 Ces énoncés ont servi à choisir les familles. Ce gain mesure la couverture
 du jeu connu.
 
@@ -90,8 +91,8 @@ pour le jeu connu. Il reste séparé du compilateur et de la page.
 
 | Étape | Gain | Total sur 1 319 |
 | --- | ---: | ---: |
-| Texte seul | 1 269 | 1 269 |
-| Proposeur après refus | 2 | 1 271 |
+| Texte seul | 1 271 | 1 271 |
+| Proposeur après refus | 0 | 1 271 |
 | [Choix entre deux résultats](bilans.md#choisir-une-hypothèse-de-calcul) | 21 | 1 292 |
 | [Confirmation de données absentes](bilans.md#confirmer-une-donnée-absente) | 5 | 1 297 |
 
@@ -142,24 +143,24 @@ Le test refuse une réponse manquante, un changement de provenance ou un
 écart sans justification avant de remplacer le fichier.
 
 Le total de 1 319 mesure la reproduction du corrigé sur le jeu connu.
-La résolution autonome en retrouve 1 269. Le compilateur ne consulte
+La résolution autonome en retrouve 1 271. Le compilateur ne consulte
 ni le fichier des décisions du test ni ce bilan.
 
 ## Ce qui a changé
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 1269 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 1271 |
 | Autre nombre | 43 | 0 | 0 | 1 | 8 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 40 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 38 |
 | Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 0 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
 les conditions reconnues. Une simple restitution du texte reste exclue
 des solutions numériques. Les lignes 61 et 547 demandent désormais
-une confirmation. Elles figurent dans les 40 refus du lecteur autonome. Les tests de permutation de phrases
+une confirmation. Elles figurent dans les 38 refus du lecteur autonome. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
 Au 307, la boulangerie produit 60 pains et en vend les deux tiers le matin.

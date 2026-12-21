@@ -186,7 +186,7 @@
 332	refus	PV	2	3	découpage	2	0	première proposition	20	pourcentage, prix, temps, comparaison	abs(a*b*(1-c/100)-(d*1000+e-f*1000-g)*(1-h/100))	Comparer les revenus nets après déduction préalable de la taxe foncière.	-	prose.c#L125	%	Signe hors de l’alphabet du lecteur de stocks.	exact	exact	8400	8400
 336	texte	G	2	2	composition	2	0	première proposition	13	-	a*c+b*d	Additionner les besoins en sucre des deux confiseries.	-	prose.c#L593	—	La quantité suivante ne porte pas de signe de mouvement.	exact	exact	310	310
 339	refus	EG	2	3	découpage	2	0	première proposition	0	comparaison	(a-c*d)/b	Retirer les excédents des grands groupes avant de partager.	-	prose.c#L125	(	Signe hors de l’alphabet du lecteur de stocks.	exact	exact	60	60
-340	refus	CG	2	3	question	2	0	première proposition	0	comparaison	a/3*4+2*a/3*2	Compter quatre pattes par vache et deux par poule.	-	prose.c#L234	або	Expression réservée à une lecture spécialisée.	refus	exact	160	160
+340	refus	CG	2	3	question	2	0	première proposition	0	comparaison	a/3*4+2*a/3*2	Compter quatre pattes par vache et deux par poule.	-	prose.c#L234	або	Expression réservée à une lecture spécialisée.	exact	exact	160	160
 341	refus	B	2	3	compatibilité	2	0	première proposition	24	temps	a+4*b-c-1	Supposer que le public ne rend pas les balles rattrapées.	-	prose.c#L662	з	Sous-ensemble dont il faut retrouver le tout.	exact	exact	4	4
 342	refus	CG	2	3	question	2	0	première proposition	13	comparaison	3*c+(c+a)+(c-b)+d	Additionner trois poids identiques, serpent, oiseau et contenant.	-	prose.c#L238	скільки	Plusieurs interrogations quantitatives.	exact	exact	260	260
 343	refus	C	2	3	question	2	0	première proposition	0	comparaison	a+2*a+b	Cumuler les vêtements offerts aux trois occasions.	-	prose.c#L234	не	Expression réservée à une lecture spécialisée.	exact	exact	87	87
@@ -785,4 +785,4 @@
 1312	refus	GB	2	3	lots	2	0	première proposition	0	-	a*b-c	Déduire la corde disponible de la longueur nécessaire au quai.	-	prose.c#L722	кожен	Distributif sans facteur relié au lot.	exact	exact	594	594
 1313	refus	VG	2	3	compatibilité	2	0	première proposition	0	prix, temps	e*a*(b*c+d)	Appliquer à chaque réservation le prix habituel des plats et du vin.	-	prose.c#L643	на	Cadence à convertir avant le bilan.	exact	exact	180	180
 1315	refus	AC	2	3	question	2	0	première proposition	16	temps, comparaison	a+2*(c-b)-d+e	Retrouver l’âge actuel du père puis calculer l’âge futur du cadet.	-	prose.c#L278	років	Repère temporel dans la question.	exact	exact	8	8
-1318	refus	EG	2	3	question	2	0	première proposition	0	-	(4*a-b)/(4-2)	Chaque poule remplace une vache et réduit le total de deux pattes.	-	prose.c#L234	або	Expression réservée à une lecture spécialisée.	refus	exact	5	5
+1318	refus	EG	2	3	question	2	0	première proposition	0	-	(4*a-b)/(4-2)	Chaque poule remplace une vache et réduit le total de deux pattes.	-	prose.c#L234	або	Expression réservée à une lecture spécialisée.	exact	exact	5	5

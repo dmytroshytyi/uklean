@@ -5,6 +5,9 @@ Le dernier lecteur des grandeurs construit une expression par quantité.
 Il utilise le même [registre](../src/ir_registre.c) dans le terminal et
 l'atelier. Le [diagramme UML](composition.svg) montre les décisions.
 Le [source PlantUML](composition.puml) permet de le modifier.
+Le [lecteur de la ferme](proposition-ferme.md) intervient en amont
+pour les questions qui opposent deux espèces. Il vérifie une paire
+d’effectifs avec deux équations et conserve les octets de la question.
 
 ```sh
 printf '%s\n' 'У саду 17 яблунь, на 5 груш більше, ніж яблунь, і вдвічі більше слив, ніж груш. Скільки дерев усього?' | build/uklean semantique --auto

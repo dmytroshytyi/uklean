@@ -12,6 +12,8 @@ controle() {
     test "$(lean -DwarningAsError=true "$tmp/Ferme.lean")" = "$2"
     "$app" ferme auto < "$tmp/texte" > "$tmp/Auto.lean"
     cmp "$tmp/Ferme.lean" "$tmp/Auto.lean"
+    "$app" semantique --auto < "$tmp/texte" > "$tmp/Lecture.lean"
+    cmp "$tmp/Ferme.lean" "$tmp/Lecture.lean"
 }
 refus() {
     if "$app" ferme verifier "$tmp/candidat" < "$tmp/texte" > "$tmp/sortie" 2> "$tmp/log"; then exit 1; fi

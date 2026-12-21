@@ -46,9 +46,14 @@ with TemporaryDirectory() as dossier:
     refuser(a, ecrire("doublon", [assiste[1], *assiste[1:]]), q)
     refuser(a, b, ecrire("autre", [dict(questions[0], question="?"), *questions[1:]]))
     refuser(a, b, ecrire("corrige", [dict(questions[0], answer=-1), *questions[1:]]))
-    refuser(b, a, q)
-    refuser(a, ecrire("origine", [{k: v for k, v in r.items() if k != "origine"}
-                                  for r in assiste]), q)
+    # Simuler un gain afin de tester son origine même lorsque les deux
+    # modes ont obtenu les mêmes réponses sur tout le corpus.
+    k = next(i for i, r in enumerate(simple) if r["statut"] == assiste[i]["statut"] == "refus")
+    gain = dict(assiste[k], statut="exact", obtenu=questions[k]["answer"])
+    avec = ecrire("gain", assiste[:k] + [dict(gain, origine="proposition")] + assiste[k+1:])
+    assert actualiser(texte, a, avec, q) != texte
+    refuser(avec, a, q)
+    refuser(a, ecrire("origine", assiste[:k] + [gain] + assiste[k+1:]), q)
     for ancien in (True, False):
         i = next(k for k, r in enumerate(simple) if r["statut"] == "exact"
                  and (r["id"] not in releve) == ancien)

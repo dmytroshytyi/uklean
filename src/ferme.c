@@ -105,10 +105,8 @@ static void octets(FILE *f, const char *nom, const char *texte)
 
 /* Aucun texte externe ne devient une instruction. Les deux chaînes et
    le nom propre entrent sous forme de listes d'octets. */
-static int certifier(const char *texte, const char *candidat, const Probleme *p)
+static int emettre(FILE *f, const char *texte, const char *candidat, const Probleme *p)
 {
-    FILE *f=tmpfile();
-    if (!f) return 5;
     fwrite(modele,1,sizeof modele,f);
     octets(f,"original",texte);
     octets(f,"candidat",candidat);
@@ -121,15 +119,79 @@ static int certifier(const char *texte, const char *candidat, const Probleme *p)
               "theorem effectifs : Ferme.modele probleme %u %u := by\n"
               "  exact ⟨rfl, rfl⟩\n"
               "def reponse := Ferme.resultat probleme %u %u\n"
+              "theorem resultat : reponse = %u := by decide +kernel\n"
               "theorem reponseUnique (n : Nat) :\n"
               "    (∃ x y, Ferme.modele probleme x y ∧ Ferme.resultat probleme x y = n) ↔ n = reponse :=\n"
               "  (Ferme.certifier _ _ _ lecture _ _ effectifs).2.2 n\n#eval reponse\n",
-            p->x,p->y,p->x,p->y);
-    int code=verifier(f);
-    if (!code) code=publier(f);
-    return fclose(f)?5:code;
+            p->x,p->y,p->x,p->y,p->rapport?2*p->x+4*p->y:(p->cible->bipede?p->x:p->y));
+    return ferror(f)?5:0;
 }
 
+static int analyser(const char *texte, Probleme *p)
+{
+    RecitIR *t=calloc(1,sizeof *t);
+    if (!t) return 5;
+    bool ok=lire_ferme(t,texte,p);
+    free(t);
+    return ok?0:2;
+}
+
+static int consigne(const Probleme *p, char candidat[LIGNE])
+{
+    const Espece *autre=p->cible==p->a?p->b:p->a;
+    int n=p->rapport ?
+        snprintf(candidat,LIGNE,"%s + %s = %u. %s = %u * %s. Знайди кількість ніг.",
+                 p->a->nom,p->b->nom,p->total,p->cible->nom,p->rapport,autre->nom) :
+        snprintf(candidat,LIGNE,"%s + %s = %u. Ніг = %u. Знайди кількість %s.",
+                 p->a->nom,p->b->nom,p->total,p->pattes,p->cible->genitif);
+    return n<0 || n>=LIGNE?5:0;
+}
+
+/* Le navigateur génère le module avant de pouvoir lancer Lean. Refuser
+   dès la lecture ce que Ferme.source ne saurait restituer octet par octet. */
+static bool identique(const char *texte, const Probleme *p)
+{
+    char debut[LIGNE], fin[LIGNE], source[LIGNE];
+    const Espece *autre=p->cible==p->a?p->b:p->a;
+    int n=*p->nom ?
+        snprintf(debut,LIGNE,"Фермер %s має %u тварин на своїй фермі",p->nom,p->total) :
+        snprintf(debut,LIGNE,"На фермі є %u тварин",p->total);
+    if (n<0 || n>=LIGNE) return false;
+    n=p->rapport ?
+        snprintf(fin,LIGNE,"У нього %s більше %s, ніж %s. Скільки ніг у тварин разом?",
+                 p->rapport==2?"вдвічі":"втричі",p->cible->genitif,autre->genitif) :
+        snprintf(fin,LIGNE,"Вони мають у цілому %u ніг. Скільки з цих тварин є %s?",
+                 p->pattes,p->cible->instrumental);
+    if (n<0 || n>=LIGNE) return false;
+    n=snprintf(source,LIGNE,"%s, всі%s або %s, або %s. %s",
+               debut,p->reprise?" вони":"",p->a->nom,p->b->nom,fin);
+    return n>=0 && n<LIGNE && !strcmp(texte,source);
+}
+
+/* Le marqueur ne transporte aucune valeur. La génération relit la
+   question, y compris lorsque le marqueur vient d'un client externe. */
+int ferme_autonome(const char *texte, size_t taille, Ligne *formule, FILE *sortie)
+{
+    static const char fermier[]="Фермер ", lieu[]="На фермі є ";
+    if (!texte || !taille || taille>=LIGNE ||
+        ((taille<sizeof fermier-1 || memcmp(texte,fermier,sizeof fermier-1)) &&
+         (taille<sizeof lieu-1 || memcmp(texte,lieu,sizeof lieu-1)))) return 2;
+    if (memchr(texte,0,taille)) return 2;
+    if (texte[taille-1]=='\n' && --taille && texte[taille-1]=='\r') --taille;
+    char original[LIGNE], candidat[LIGNE];
+    memcpy(original,texte,taille);
+    original[taille]=0;
+    Probleme p={0};
+    int code=analyser(original,&p);
+    if (code) return code;
+    if (!identique(original,&p)) return 2;
+    if (formule) strcpy(formule->texte,"?ferme");
+    if (!sortie) return 0;
+    code=consigne(&p,candidat);
+    return code?code:emettre(sortie,original,candidat,&p);
+}
+
+#ifndef __wasm__
 static int ligne(FILE *f, char *texte)
 {
     size_t n=fread(texte,1,LIGNE,f);
@@ -150,11 +212,8 @@ int ferme_cli(int argc, char **argv)
     int code=ligne(stdin,texte);
     if (code) return code;
     Probleme p={0};
-    RecitIR *t=calloc(1,sizeof *t);
-    if (!t) return 5;
-    bool ok=lire_ferme(t,texte,&p);
-    free(t);
-    if (!ok) return 2;
+    code=analyser(texte,&p);
+    if (code) return code;
     if (externe) {
         FILE *f=fopen(argv[1],"rb");
         if (!f) return 5;
@@ -162,14 +221,15 @@ int ferme_cli(int argc, char **argv)
         if (fclose(f)) return 5;
         if (code) return code;
     } else {
-        const Espece *autre=p.cible==p.a?p.b:p.a;
-        int n=p.rapport ?
-            snprintf(candidat,sizeof candidat,"%s + %s = %u. %s = %u * %s. Знайди кількість ніг.",
-                     p.a->nom,p.b->nom,p.total,p.cible->nom,p.rapport,autre->nom) :
-            snprintf(candidat,sizeof candidat,"%s + %s = %u. Ніг = %u. Знайди кількість %s.",
-                     p.a->nom,p.b->nom,p.total,p.pattes,p.cible->genitif);
-        if (n<0 || (size_t)n>=sizeof candidat) return 5;
+        code=consigne(&p,candidat);
+        if (code) return code;
         if (proposer) return puts(candidat)<0 || fflush(stdout)?5:0;
     }
-    return certifier(texte,candidat,&p);
+    FILE *f=tmpfile();
+    if (!f) return 5;
+    code=emettre(f,texte,candidat,&p);
+    if (!code) code=verifier(f);
+    if (!code) code=publier(f);
+    return fclose(f)?5:code;
 }
+#endif

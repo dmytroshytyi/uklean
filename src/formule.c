@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "composition.h"
+#include "ferme.h"
 #include "formule.h"
 #include "libre.h"
 #include "ir_rat.h"
@@ -349,6 +350,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (!ligne || ligne - texte >= LIMITE) return 2;
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
+    if (!strcmp(texte, "?ferme")) return ferme_autonome(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
     if (!strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||
         !strncmp(texte, "?lecture", 8) || !strncmp(texte, "?condition", 10))

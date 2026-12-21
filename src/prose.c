@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "composition.h"
+#include "ferme.h"
 #include "prose.h"
 #include "calcul.h"
 #include "noms.h"
@@ -853,6 +854,8 @@ int grandeurs(const char *texte, size_t taille, Ligne *formule)
 {
     if (!texte || !taille || memchr(texte, 0, taille)) return 2;
     if (memchr(texte, '#', taille)) return composer_recit(texte,taille,formule,NULL);
+    int ferme=ferme_autonome(texte,taille,formule,NULL);
+    if (ferme!=2) return ferme;
     Ligne prix = {0}, fraction = {0};
     bool a = ventes(texte, taille, &prix) == 0;
     bool b = parts(texte, taille, &fraction) == 0;

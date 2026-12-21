@@ -50,6 +50,16 @@ build/proposition.inc: lean/Proposition.lean | build
 build/inference.inc: lean/Inference.lean scripts/inference.py | build
 	python3 -B scripts/inference.py
 
+build/ferme.inc: lean/Ferme.lean | build
+	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
+	mv $@.tmp $@
+
+$(OUT)/test-formule $(OUT)/uklean: build/ferme.inc
+.PHONY: test-ferme
+test-ferme: $(OUT)/uklean
+	sh tests/ferme.sh $(OUT)/uklean
+verification: test-ferme
+
 build/ancrage.inc: lean/Ancrage.lean | build
 	od -An -v -tu1 $< > $@.octets
 	awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' $@.octets > $@.tmp

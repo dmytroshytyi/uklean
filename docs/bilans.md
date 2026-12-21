@@ -49,6 +49,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Comptes et devises](#comptes-et-devises) | 33 | 1 099 |
 | [Effectifs composés](#effectifs-composés) | 55 | 1 154 |
 | [Répartitions proportionnelles](#répartitions-proportionnelles) | 50 | 1 204 |
+| [Conversions de mesures](#conversions-de-mesures) | 13 | 1 217 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -681,3 +682,27 @@ pourcentage réduit la durée de nage. Au numéro 895, les paiements sont
 proportionnels au nombre de tontes. Au numéro 1199, la seconde plantation
 de chênes dépasse la première du nombre indiqué. Lean contrôle les
 conséquences arithmétiques de ces choix.
+
+## Conversions de mesures
+
+Le [lecteur des mesures](../src/registre_conversions.c) commence par
+associer chaque nombre à son unité. Il calcule dans la même unité pour
+toute la somme. La conversion demandée vient à la fin.
+
+Par exemple, six petits pains de six pouces occupent 36 pouces.
+Deux baguettes d'un pied ajoutent 24 pouces. La rangée de 60 pouces
+mesure donc cinq pieds. Inverser les deux noms dans la liste des lots
+ne change pas le résultat. Donner deux longueurs au même article laisse
+l'autre article sans mesure. Le lecteur refuse ce cas.
+
+Pour un séjour du soir au lendemain matin, le calcul compte les minutes
+jusqu'à minuit, puis les minutes du lendemain. Le séjour doit tenir dans
+le forfait long. Une heure incomplète demande une règle de facturation
+supplémentaire. Le lecteur vérifie les tarifs et les durées répétés avant
+de comparer les coûts. Les [essais](../tests/mesures_mixtes.tsv) changent
+une seule donnée à la fois.
+
+Pour les exercices du cahier, la pyramide suppose une hauteur par étage.
+Le coût du stationnement reprend le minimum indiqué. Le lecteur conserve
+le sens ukrainien de la dizaine. Il ne la convertit jamais en douzaine
+pour retrouver le corrigé.

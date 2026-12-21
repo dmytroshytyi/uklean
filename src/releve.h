@@ -40,6 +40,7 @@ bool demande_nom(const Releve *r, const char *nom);
 bool lire_etapes(const Releve *r);
 bool lire_comptes(const Releve *r);
 bool lire_reliquats(const Releve *r);
+bool convertir_mesures(const Releve *r);
 bool composer_cadences(const Releve *r);
 bool suivre_suite(const Releve *r);
 bool resoudre_inconnue(const Releve *r);

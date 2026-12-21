@@ -223,7 +223,9 @@ bool relire_grandeurs(Composition *c)
     if (lire_comptes(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (compter_effectifs(&r)) return true;
-    return !c->t.graphe.erreur && !c->t.cible && lire_reliquats(&r);
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    if (lire_reliquats(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && convertir_mesures(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */

@@ -3,7 +3,7 @@
 
 /* Seuls les deux repères d'une même journée sont comparables ici.
    La conversion conserve la position de chaque nombre du texte. */
-static RefIR minute_du_jour(const Releve *r, unsigned i)
+RefIR minute_du_jour(const Releve *r, unsigned i)
 {
     RecitIR *t=&r->c->t;
     RegistreIR *g=&t->graphe;

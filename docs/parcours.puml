@@ -1,0 +1,35 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Distinguer les six origines du résultat
+start
+:Lire la question seule;
+if (Refus du lecteur ?) then (oui)
+  :Essayer une proposition externe;
+endif
+:Vérifier les modules dans Lean;
+:Conserver le résultat sans clic;
+if (Décision prévue par le test ?) then (oui)
+  :Exiger un refus;
+  :Simuler un choix ou une confirmation;
+  :Vérifier le calcul dans Lean;
+else (non)
+  if (Réserve documentée ?) then (oui)
+    if (Variable reconnue ?) then (oui)
+      :Saisir la donnée du corrigé;
+    else (non)
+      :Préparer les deux lectures annotées;
+    endif
+    :Vérifier les modules dans Lean;
+  endif
+endif
+:Comparer à la référence;
+if (Provenance et valeur valides ?) then (oui)
+  :Conserver une ligne par question;
+else (non)
+  :Arrêter le test sans remplacer le bilan;
+endif
+stop
+@enduml

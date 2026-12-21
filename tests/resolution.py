@@ -39,3 +39,12 @@ refuser([journal[1], journal[0], *journal[2:]])
 refuser([dict(journal[0], origine="corrigé"), *journal[1:]])
 refuser(journal[:2] + [dict(journal[2], statut="nombre", valeur="6")] + journal[3:])
 refuser(journal[:3] + [dict(journal[3], origine="règles")] + journal[4:])
+
+# Le second passage ne peut traiter que les réserves annoncées.
+assert list(couverture(references, notes, journal[2:], reserves_seules=True)) == lignes[2:]
+for lot in (journal, journal[3:], journal[2:-1], journal[2:] + journal[:1]):
+    try:
+        list(couverture(references, notes, lot, reserves_seules=True))
+    except ValueError:
+        continue
+    raise AssertionError("Une relecture déplacée ou incomplète a été acceptée.")

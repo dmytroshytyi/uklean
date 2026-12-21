@@ -28,7 +28,9 @@ Sur les 1 319 exercices, le lecteur retrouve 1 269 références de manière
 autonome. Le proposeur en ajoute deux. Avec 26 décisions explicites,
 le [test guidé](docs/corpus.md#rejouer-les-décisions-documentées)
 en retrouve 1 297. Les [22 relectures du corrigé](docs/cahier.md)
-restent séparées de ces mesures.
+restent séparées de ces mesures. La commande
+[`make test-parcours`](docs/corpus.md#contrôler-les-1-319-parcours)
+vérifie la provenance des 1 319 résultats.
 
 ## Architecture
 

@@ -172,6 +172,8 @@ réponses retrouvées sans annotation reste **1 269**.
 Le [test guidé](corpus.md#rejouer-les-décisions-documentées) traite
 aussi les 28 lignes de la deuxième catégorie. Deux passent par le
 proposeur et 26 demandent une décision explicite dans l’atelier.
+Pour distinguer chaque intervention et conserver la mesure avant le clic,
+utiliser le [journal des parcours](corpus.md#contrôler-les-1-319-parcours).
 
 ![Contrôle de la provenance](couverture.svg)
 

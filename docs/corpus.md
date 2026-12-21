@@ -101,13 +101,49 @@ Après la mesure avec le proposeur, lancer le [test dans Chromium](../tests/guid
 python3 -B tests/guidage.py build/corpus-uk/propositions.jsonl
 ~~~
 
-Le test retire les exercices intégrés à la page. Pour chaque décision,
+Le test exige une page sans exercices intégrés. Pour chaque décision,
 il vérifie que la page attend un choix, puis clique et envoie le module
 à Lean. Il compare ensuite les résultats au corrigé et contrôle que les
 26 questions étaient bien des refus. Les 22 écarts restants correspondent
 exactement aux [relectures commentées](../exemples/lectures.tsv).
-La reproduction des 1 319 références avec ces relectures relève du
-[bilan annoté](cahier.md#retrouver-la-provenance-de-chaque-résultat).
+Le [bilan avec le cahier](cahier.md#retrouver-la-provenance-de-chaque-résultat)
+offre une autre façon de vérifier les formules annotées.
+
+## Contrôler les 1 319 parcours
+
+Après [installation des dépendances](#reproduire-le-diagnostic) et de
+VESUM, lancer cette commande depuis la racine du dépôt.
+
+~~~sh
+make test-parcours
+~~~
+
+La commande vérifie l’empreinte du corpus, refait la mesure avec le
+proposeur et rejoue les clics du test. Elle obtient les 1 297 résultats
+ci-dessus sans exploiter les formules annotées. Elle traite les 22 réserves
+en deux étapes.
+
+1. Pour les questions 513 et 975, le test saisit uniquement la donnée
+   qui manque dans l’atelier. Elle provient du corrigé. Le lecteur C17
+   construit la formule. On retrouve alors 1 299 références.
+2. Pour les [20 écarts restants](cahier.md#résultats-et-hypothèses),
+   Lean vérifie séparément le calcul annoté et la lecture du corrigé.
+   Les deux lectures sont conservées.
+
+Le [diagramme UML](parcours.puml) décrit le parcours d’un énoncé.
+
+![Provenance du calcul](parcours.svg)
+
+Le fichier `build/corpus-uk/parcours.jsonl` contient 1 319 lignes.
+Chaque ligne conserve `statut_sans_clic` et `obtenu_sans_clic`, puis
+`origine` et `valeur`. La valeur provient de l’exécution dans Lean.
+La ligne 455 conserve ainsi 240 pour le texte et 150 pour le corrigé.
+Le test refuse une réponse manquante, un changement de provenance ou un
+écart sans justification avant de remplacer le fichier.
+
+Le total de 1 319 mesure la reproduction du corrigé sur le jeu connu.
+La résolution autonome en retrouve 1 269. Le compilateur ne consulte
+ni le fichier des décisions du test ni ce bilan.
 
 ## Ce qui a changé
 

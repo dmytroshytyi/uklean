@@ -53,6 +53,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Ventilation des quantités](#ventilation-des-quantités) | 26 | 1 243 |
 | [Portée de la question](#portée-de-la-question) | 12 | 1 255 |
 | [Échelles et capacités](#échelles-et-capacités) | 7 | 1 262 |
+| [Précisions de lecture](#précisions-de-lecture) | 2 | 1 264 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -849,3 +850,31 @@ portions en petites portions avant de retirer le dîner. Enfin, dans la
 question 1013, les deux pertes de charge portent sur la capacité totale.
 La durée annoncée comme approximative donne une estimation de 94 %.
 Lean vérifie l'addition exacte des valeurs retenues.
+
+### Précisions de lecture
+
+L'[atelier](../demo/Atelier.html) indique au-dessus du résultat si le
+calcul utilise une estimation de durée, une estimation de charge, un
+groupement de dollars par milliers ou une correction du nom de l'unité.
+Le [compilateur](../src/registre_composition.c) ajoute la même précision
+en français au module Lean. La note explique le choix linguistique.
+Elle ne fait pas partie de la preuve.
+
+Pour la question 175, une minute et demie vaut 90 secondes. La coupe
+demande environ cinq secondes de plus. Pour 60 pièces de même taille,
+la préparation dure donc environ 95 minutes. Le registre conserve la
+fraction jusqu'à la conversion finale. Modifier la durée de coupe de
+cinq à six secondes donne 96 minutes.
+
+Dans la question 1287, « центрах » désigne normalement des centres.
+La lecture monétaire retient « центах » pour une question sur le montant
+possédé par une personne déjà nommée. Elle exige plusieurs groupes de
+pièces et au moins une valeur en cents explicitement écrite. Une mention
+de lieu comme « у центрах міста » arrête cette correction. Le texte
+original reste visible. Corriger le mot dans la saisie supprime la note
+et conserve le résultat de 105 cents.
+
+Les [variantes et refus](../tests/precisions.tsv) font varier le nombre
+de pièces, la durée de préparation, le produit, le lieu et la personne.
+Le [test de la page](../tests/base.py) vérifie que la note disparaît
+quand elle ne s'applique plus.

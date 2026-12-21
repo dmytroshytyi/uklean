@@ -285,6 +285,47 @@ static RefIR calendrier_humeur(const Releve *r)
     return retirer(r,nombre(r,total),nombre(r,comptes[0]));
 }
 
+/* Même temps de préparation pour chaque pièce. Convertir en secondes
+   avant de multiplier, puis revenir aux minutes sans arrondi. */
+static RefIR preparation(const Releve *r)
+{
+    const Composition *t=r->c;
+    RegistreIR *g=&r->c->t.graphe;
+    const Observation *x=r->faits;
+    if (r->n!=2 || x[1].fin>=r->question || periode(x[1].forme)!=SECONDE ||
+        !avant_fait(r,1,"однаковий") || !avant_fait(r,1,"час") ||
+        !avant_fait(r,1,"кожної кожного") || !avant_fait(r,1,"одну один одне") ||
+        !avant_fait(r,1,"почистити очистити") || !apres_fait(r,1,"нарізати порізати") ||
+        !cible(r,"часу хвилин") || !demande(r,"підготовку") ||
+        contient(t,0,t->t.n,"або ще крім разом більше менше # %")) return 0;
+    const char *produit=x->nom;
+    if (!strcmp(produit,"картоплина")) produit="картопля";
+    if (!strcmp(produit,"морквина")) produit="морква";
+    if (!strcmp(produit,"цибулина")) produit="цибуля";
+    if (!demande_nom(r,produit) || !entier(r,x->valeur) ||
+        !ir_controle(g,r->zero,'<',x->valeur) || !ir_controle(g,r->zero,'<',x[1].valeur)) return 0;
+    RefIR minutes=0;
+    bool objet=false;
+    for (unsigned i=x->fin;i+1<x[1].debut;++i) {
+        const char *mot=mot_recit(t,i);
+        if (ir_est(mot,"одну один одне") && meme_nom(mot_recit(t,i+1),produit)) objet=true;
+        if (periode(mot_recit(t,i+1))!=MINUTE) continue;
+        if (minutes) return 0;
+        g->ancre=t->t.mots[i].ancre;
+        if (!strcmp(mot,"півтори")) minutes=partager(r,nombre(r,3),nombre(r,2));
+        else if (!strcmp(mot,"пів")) minutes=partager(r,r->un,nombre(r,2));
+        else if (cardinal(mot)) minutes=nombre(r,cardinal(mot));
+        else return 0;
+    }
+    if (!minutes || !objet) return 0;
+    g->ancre=t->t.mots[r->question].ancre;
+    RefIR secondes=convertir(g,minutes,MINUTE,SECONDE);
+    RefIR piece=ir_calcul(g,secondes,'+',x[1].valeur);
+    RefIR total=ir_calcul(g,x->valeur,'*',piece);
+    r->c->precision=DUREE_ESTIMEE;
+    return partager(r,total,convertir(g,r->un,MINUTE,SECONDE));
+}
+
 /* Le lecteur étendu reçoit le texte entier. La ponctuation supplémentaire
    sélectionne une seule règle. Aucun suffixe libre n'est effacé. */
 bool lire_precisions(const Releve *r)
@@ -308,7 +349,10 @@ bool lire_precisions(const Releve *r)
     for (unsigned i=0;i<r->n;++i)
         if (r->faits[i].devise) argent=true;
     RefIR v=0;
-    if (approximations) {
+    if (approximations<=2 && questions==1 && !strcmp(fin,"?") && !negatif && !argent &&
+        !r->nb_instants && !ouvertures && avant_fait(r,1,"близько") && demande(r,"підготовку")) {
+        v=preparation(r);
+    } else if (approximations) {
         if (approximations!=1 || negatif || ouvertures || argent) return false;
         if (questions==1 && !strcmp(fin,"?") && !r->nb_instants) v=estimation(r);
         else if (!questions && !strcmp(fin,".") && avant_fait(r,1,"приблизно")) v=arrivees(r);

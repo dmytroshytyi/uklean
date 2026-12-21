@@ -95,6 +95,16 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
     int code=ok?0:2;
     if (ok && formule) strcpy(formule->texte,"?composition");
     if (ok && sortie && !ir_preuve(sortie,&c->t.graphe,c->t.cible)) code=5;
+    /* La note décrit la lecture retenue. Seul le calcul passe en preuve. */
+    if (!code && sortie) {
+        static const char *const notes[]={
+            [DUREE_ESTIMEE]="Durée estimée en minutes.",
+            [CHARGE_ESTIMEE]="Charge estimée en pourcentage.",
+            [CENTS_RECTIFIES]="Unité interprétée comme « центах » au lieu de « центрах ».",
+            [MILLIERS_USD]="Montants en dollars groupés par milliers."
+        };
+        if (c->precision && fprintf(sortie,"-- Lecture. %s\n",notes[c->precision])<0) code=5;
+    }
     free(c);
     return code;
 }

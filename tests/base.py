@@ -59,4 +59,18 @@ with sync_playwright() as outil:
         assert not page.inner_text("#code")
     saisir(vente)
     assert "землі" in page.inner_text("#questionBase")
+    # Les réserves de lecture suivent la langue de la page et disparaissent
+    # dès que la question emploie la forme régulière du mot.
+    essais = Path("tests/precisions.tsv").read_text(encoding="utf-8").splitlines()
+    for prefixe, note in [("95", "Durée estimée"), ("105", "центах")]:
+        recit = next(l for l in essais if l.startswith(prefixe+"\t")).split("\t")[1]
+        saisir(recit)
+        page.evaluate("traduire('fr')")
+        assert page.inner_text("#formule") == prefixe
+        assert note in page.inner_text("#explicationCas")
+        assert note in page.inner_text("#code")
+        page.evaluate("traduire('uk')")
+        assert page.is_visible("#explicationCas")
+    saisir(recit.replace("центрах", "центах"))
+    assert page.inner_text("#formule") == "105" and not page.is_visible("#explicationCas")
     navigateur.close()

@@ -197,6 +197,11 @@ bool lire_echelles(const Releve *r)
     }
     RefIR v=pages?pliage(r):energie?charge(r):r->n?changements(r):portions(r);
     if (!v || !ir_controle(g,r->zero,'L',v)) return false;
+    if (energie && contient(t,0,r->question,"приблизно"))
+        r->c->precision=CHARGE_ESTIMEE;
+    for (unsigned i=0;i<r->n;++i)
+        if (r->faits[i].devise==USD && strchr(mot_recit(t,r->faits[i].debut),','))
+            r->c->precision=MILLIERS_USD;
     r->c->t.cible=v;
     return true;
 }

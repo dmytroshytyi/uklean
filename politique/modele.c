@@ -360,7 +360,7 @@ static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
         *module=!choix && strcmp(op,"proposer");
         return consigne(s,resultat,op,texte,arg);
     }
-    bool traduire=!strcmp(op,"traduire"), c=!strcmp(op,"c");
+    bool traduire=!strcmp(op,"traduire"), c=!strcmp(op,"c") || !strcmp(op,"c-verifie");
     if (strcmp(op,"lean") && !traduire && !c && strcmp(op,"preuve-c")) return 2;
     code=documenter(s,texte,true);
     if (code) return code;
@@ -381,6 +381,7 @@ int politique_cli(int argc, char **argv)
     FILE *resultat=tmpfile();
     bool module=true;
     int code=resultat?traiter(argc,argv,s,resultat,&module):5;
+    if (!code && !strcmp(argv[0],"c-verifie")) code=controler_c(resultat);
     if (!code) code=publier(module?s:resultat);
     if (resultat && fclose(resultat)) code=5;
     if (fclose(s)) code=5;
@@ -392,7 +393,7 @@ int politique_cli(int argc, char **argv)
 
 int automate_cli(const char *option)
 {
-    bool module=!strcmp(option,"lean"), c=!strcmp(option,"c");
+    bool module=!strcmp(option,"lean"), c=!strcmp(option,"c") || !strcmp(option,"c-verifie");
     if (!module && !c && strcmp(option,"traduire")) return 2;
     if (!setlocale(LC_CTYPE,"C.UTF-8")) return 5;
     char texte[LIGNE];
@@ -421,6 +422,7 @@ int automate_cli(const char *option)
             fputs(c?"\n#eval IO.print Protocole.sourceC\n":"\n#eval IO.println Protocole.documentation\n",s);
         code=module?verifier(s):verifier_vers(s,resultat);
     }
+    if (!code && !strcmp(option,"c-verifie")) code=controler_c(resultat);
     if (!code) code=publier(module?s:resultat);
     if (resultat && fclose(resultat)) code=5;
     if (fclose(s)) code=5;

@@ -64,7 +64,11 @@ module.exports = async function(compiler) {
     assert(!ids.has(id));
     ids.add(id);
     // Garder tous les nombres, mais demander un objet absent du récit.
-    const autre = texte.replace(/(?<!\p{L})([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
+    // Si la question introduit elle-même un prix unitaire, remplacer
+    // sa devise. Tout autre objet vendu au même prix serait recevable.
+    const prix = /((?<!\p{L})[Сс]кільки \p{L}+ по [0-9]+ )долар\p{L}*/u;
+    const autre = prix.test(texte) ? texte.replace(prix, "$1тракторів")
+      : texte.replace(/(?<!\p{L})([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u,
                                 "$1 тракторів");
     if (autre !== texte) {
       await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
@@ -109,9 +113,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 58);
+  assert.equal(cibles, 84);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 70);
+  assert.equal(ids.size, 99);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

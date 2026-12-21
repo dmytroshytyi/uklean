@@ -27,5 +27,6 @@ bool meme_nom(const char *forme, const char *nom);
 bool demande_nom(const Releve *r, const char *nom);
 bool bilan_cible(const Releve *r);
 bool appliquer_periode(const Releve *r);
+bool capacite_discrete(const Releve *r);
 bool relire_grandeurs(Composition *c);
 #endif

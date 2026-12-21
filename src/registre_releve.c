@@ -54,10 +54,14 @@ static bool relever(Releve *r)
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
     if (strcmp(mot_recit(c,t->n-1),"?") ||
-        contient(c,0,t->n-1,"? ! + − = або ні приблизно десь майже можливо")) return false;
+        contient(c,0,t->n-1,"? ! + − = ні приблизно десь майже можливо")) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
         const char *s=mot_recit(c,i);
+        /* « Une heure ou fraction » décrit une seule unité de facturation. */
+        if (!strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
+            strcmp(mot_recit(c,(int)i-1),",") || strcmp(mot_recit(c,i+1),"її") ||
+            strcmp(mot_recit(c,i+2),"частину"))) return false;
         if (ir_est(s,"скільки наскільки яка якою яку який які яке")) {
             if (r->question==t->n || ir_est(s,"скільки наскільки") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
@@ -106,7 +110,10 @@ bool relire_grandeurs(Composition *c)
     c->t.fin=c->t.n;
     c->t.cible=0;
     if (!relever(&r)) return false;
+    if (contient(c,0,c->t.n,"або")) return capacite_discrete(&r);
     if (r.n>=2 && bilan_cible(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return appliquer_periode(&r);
+    if (appliquer_periode(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return capacite_discrete(&r);
 }

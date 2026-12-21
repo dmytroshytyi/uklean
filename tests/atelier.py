@@ -2,6 +2,7 @@
 """Rejouer les requêtes de la page avec le compilateur et Lean installés."""
 from http.client import HTTPConnection
 from pathlib import Path
+import socket
 import subprocess as sp
 
 
@@ -19,6 +20,19 @@ def requete(chemin, statut, corps=None, origine="http://127.0.0.1:8765"):
         client.close()
 
 
+def verifier_refus():
+    # Le refus doit être complet même si le corps arrive après les en-têtes.
+    with socket.create_connection(("127.0.0.1", 8765), timeout=5) as client:
+        client.sendall(b"POST /texte HTTP/1.1\r\nHost: 127.0.0.1:8765\r\n"
+                       b"Origin: http://origine.invalid\r\nContent-Length: 3\r\n\r\n")
+        with client.makefile("rb") as flux:
+            if flux.readline() != b"HTTP/1.1 403 Forbidden\r\n":
+                raise RuntimeError("Refus attendu dès la lecture de l'origine.")
+            client.sendall(b"abc")
+            if flux.read().partition(b"\r\n\r\n")[2] != b"Origine locale requise.\n":
+                raise RuntimeError("Réponse de refus incomplète.")
+
+
 def verifier(nom, corps, attendu):
     source = requete("/compiler", 200, corps)
     resultat = requete("/executer", 200, corps)
@@ -34,6 +48,7 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
     try:
         if b"127.0.0.1:8765/" not in serveur.stderr.readline():
             raise RuntimeError("Atelier indisponible. Vérifier le port local 8765.")
+        verifier_refus()
         if requete("/", 200) != Path("demo/Atelier.html").read_bytes():
             raise RuntimeError("La page locale diffère de la page distribuée.")
         for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n"), ("partage", b"8\n")):

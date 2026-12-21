@@ -272,6 +272,25 @@ invalide:
     repondre(fd, "400 Bad Request", "Requête ou longueur incorrecte.\n", false);
 }
 
+/* Une erreur peut partir avant la fin d'un POST. Annoncer la fin de la
+   réponse avant de vider les octets en transit évite une réinitialisation TCP.
+   La quantité lue et le temps d'attente restent bornés. */
+static void terminer(int fd)
+{
+    struct timeval attente = { .tv_usec = 200000 };
+    struct timespec debut;
+    if (shutdown(fd, SHUT_WR) || clock_gettime(CLOCK_MONOTONIC, &debut) ||
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &attente, sizeof attente))
+        return;
+    char tampon[4096];
+    for (size_t reste = RECIT + ENTETES; reste;) {
+        size_t n = reste < sizeof tampon ? reste : sizeof tampon;
+        ssize_t lus = recevoir(fd, tampon, n, debut.tv_sec + 1);
+        if (lus <= 0) break;
+        reste -= (size_t)lus;
+    }
+}
+
 int main(void)
 {
     int ecoute = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
@@ -296,6 +315,7 @@ int main(void)
         if (!setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &duree, sizeof duree) &&
             !setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &duree, sizeof duree))
             servir(fd);
+        terminer(fd);
         close(fd);
     }
 }

@@ -87,7 +87,7 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
         ok=relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c));
     if (lu && !ok && !rapport && !monnaie &&
         (!douzaine || (contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина") &&
-                       contient(c,0,c->t.n,"щодня щоденно півціни підносів рецепт монетами"))))
+                       contient(c,0,c->t.n,"щодня щоденно півціни підносів рецепт монетами розламала розламав"))))
         ok=relire_grandeurs(c);
     ok=ok && !c->t.graphe.erreur && c->t.cible;
     int code=ok?0:2;

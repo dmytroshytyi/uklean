@@ -492,6 +492,56 @@ static RefIR assortiments(const Releve *r, const Caisse *c)
     return 0;
 }
 
+/* Dans un achat groupé, le nombre de participants ou de produits
+   détermine combien de fois chaque tarif doit être appliqué. */
+static RefIR achat_collectif(const Releve *r, const Caisse *c)
+{
+    const Observation *x=r->faits;
+    RegistreIR *g=&r->c->t.graphe;
+    const RefIR *v=c->v;
+    if (!strcmp(c->types,"nnnmqm") && *x->nom && avant_fait(r,0,"купує") &&
+        avant_fait(r,2,"по") && avant_fait(r,3,"кожен") && avant_fait(r,3,x->nom) &&
+        avant_fait(r,3,"коштують") && avant_fait(r,4,"коштують") &&
+        avant_fait(r,5,"ціни") && avant_fait(r,5,"по") && cible(r,"коштувало коштує") &&
+        demande(r,"разом загалом") && ir_controle(g,v[4],'L',r->un)) {
+        Groupe lots[]={{v[0],v[3]},{v[1],ir_calcul(g,v[3],'*',v[4])},
+                       {ir_calcul(g,v[0],'*',v[2]),v[5]}};
+        return distribuer(r,lots,3,0);
+    }
+    if (!strcmp(c->types,"nnm") && avant_fait(r,1,"друзів") && avant_fait(r,1,"ще") &&
+        avant_fait(r,2,"друзями") && avant_fait(r,2,"кожен") && avant_fait(r,2,"однієї") &&
+        apres_fait(r,2,"одиницю") && cible(r,"грошей доларів гривень") && demande(r,"група") &&
+        demande(r,"закуски") && demande(r,"напої")) {
+        unsigned boissons=effectif_avant(r,x[1].fin,x[2].debut,"напоїв напої");
+        unsigned encas=effectif_avant(r,x[1].fin,x[2].debut,"закусок закуски");
+        if (!boissons || !encas) return 0;
+        RefIR tous=ir_calcul(g,r->un,'+',ir_calcul(g,v[0],'+',v[1]));
+        Groupe places[]={{tous,multiplier_par(r,v[2],boissons)},
+                         {tous,multiplier_par(r,v[2],encas)}};
+        return distribuer(r,places,2,0);
+    }
+    if (!strcmp(c->types,"mm") && avant_fait(r,0,"великі") && avant_fait(r,0,"маленьких") &&
+        avant_fait(r,0,"великих") && avant_fait(r,0,"заробила заробив") &&
+        avant_fait(r,1,"маленька маленький") && avant_fait(r,1,"коштує") &&
+        cible(r,"маленьких") && demande(r,"продала продав")) {
+        unsigned prix=multiple(r,0,x->debut,"дорожче");
+        unsigned nb=multiple(r,0,x->debut,"більше");
+        if (!prix || !nb) return 0;
+        RefIR lot=ir_calcul(g,multiplier_par(r,v[1],prix),'+',multiplier_par(r,v[1],nb));
+        return multiplier_par(r,entier(r,partager(r,v[0],lot)),nb);
+    }
+    if (!strcmp(c->types,"m") && avant_fait(r,0,"кожна") && avant_fait(r,0,"уніформа") &&
+        apres_fait(r,0,"більше") && apres_fait(r,0,"ніж") && apres_fait(r,0,"середньому") &&
+        apres_fait(r,0,"стільки") && cible(r,"коштує") && demande(r,"уніформа") &&
+        demande(r,"загалом")) {
+        unsigned k=effectif_avant(r,x->fin,r->question,"рази разів");
+        if (!k) return 0;
+        RefIR total=ir_calcul(g,v[0],'+',multiplier_par(r,v[0],k));
+        return ir_calcul(g,total,'+',partager(r,total,nombre(r,2)));
+    }
+    return 0;
+}
+
 bool lire_comptes(const Releve *r)
 {
     Caisse c={0};
@@ -508,6 +558,7 @@ bool lire_comptes(const Releve *r)
         if (!valeur && !g->erreur) valeur=recettes(r,&c);
         if (!valeur && !g->erreur) valeur=monnaie(r,&c);
         if (!valeur && !g->erreur) valeur=assortiments(r,&c);
+        if (!valeur && !g->erreur) valeur=achat_collectif(r,&c);
     }
     if (!valeur || !ir_controle(g,r->zero,'L',valeur)) return false;
     if (demande(r,"центрах центах копійках")) {

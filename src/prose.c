@@ -703,6 +703,12 @@ static int proportion(const Texte *t, const Lecture *r, Ligne *l)
 static bool lots(const Texte *t, Lecture *r)
 {
     if (r->partage) return true;
+    /* Un total de paquets suivi de leur répartition ne peut pas
+       s'ajouter au contenu. Le registre contrôle les sous-groupes. */
+    if (r->n >= 5 && est(mot(t, r->faits[0].fin), "пачки пачок") &&
+        est(mot(t, r->faits[1].fin), "пачки пачок") &&
+        est(mot(t, r->faits[3].fin), "пачки пачок") &&
+        r->faits[2].par && r->faits[4].par) return false;
     for (unsigned i = 0; i < t->n; ++i) {
         const char *s = mot(t, i);
         if (!est(s, "кожен кожна кожне кожні кожний кожного кожної кожній кожному кожну"))

@@ -46,6 +46,16 @@ bool bilan_cible(const Releve *r);
 bool appliquer_periode(const Releve *r);
 bool prix_unitaires(const Releve *r);
 bool chronologie(const Releve *r);
+/* Une ligne de la distribution porte un effectif et une quantité par
+   membre. Quand le texte annonce le total des membres, le reconstruire
+   avant de valider la somme des produits. */
+typedef struct {
+    RefIR effectif;
+    RefIR quantite;
+} Groupe;
+
+RefIR distribuer(const Releve *r, const Groupe *lignes, unsigned n, RefIR annonce);
+bool compter_effectifs(const Releve *r);
 bool compter_groupes(const Releve *r);
 bool partager_releve(const Releve *r);
 bool comparer_releve(const Releve *r);

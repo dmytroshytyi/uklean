@@ -106,21 +106,84 @@ def sourceC : String :=
   "unsigned uklean_transition(unsigned etat, unsigned evenement)\n{\n" ++
   String.join lignes ++ "    return 0u;\n}\n" ++ ecranC ++ harnais
 
+-- Les noms restent des données. Dans la phrase ukrainienne le signal
+-- précède la cible. Dans les deux autres langues il la suit.
+inductive Langue where | uk | fr | en
+abbrev Arc := String × String × String × Option Int
+abbrev Ligne := String × Option String
+
+def arc (p : Etat × Evenement × Etat) : Arc :=
+  let (s,e,t) := p
+  (nomEtat s, nomSignal e, nomEtat t, afficher s e)
+
+def rediger (l : Langue) (a : Arc) : Ligne :=
+  let (x,z,y,v) := a
+  match l with
+  | .uk => (s!"У стані «{x}» після події «{z}» перейти до стану «{y}».",
+           v.map fun n => s!"Показати результат {n}.")
+  | .fr => (s!"Dans l’état «{x}», passer à l’état «{y}» à la réception de «{z}».",
+           v.map fun n => s!"Afficher le résultat {n}.")
+  | .en => (s!"In state «{x}», move to state «{y}» on event «{z}».",
+           v.map fun n => s!"Display the result {n}.")
+
+def decouper (segment : List Char) : Option (String × String) := do
+  let [nom, suite] := segment.splitOn '»' | none
+  guard (!nom.isEmpty)
+  return (String.ofList nom, String.ofList suite)
+
+def lireAffichage (l : Langue) (phrase : String) : Option Int := do
+  let consigne := match l with
+    | .uk => "Показати результат "
+    | .fr => "Afficher le résultat "
+    | .en => "Display the result "
+  let valeur := (phrase.toList.drop consigne.toList.length).dropLast
+  let negatif := valeur.head? == some '-'
+  let chiffres := if negatif then valeur.drop 1 else valeur
+  guard (!chiffres.isEmpty && chiffres.length ≤ 10 && chiffres.all Char.isDigit)
+  let entier := chiffres.foldl (fun x c => 10*x + (c.toNat - 48)) 0
+  let n : Int := if negatif then -Int.ofNat entier else Int.ofNat entier
+  guard (phrase == consigne ++ toString n ++ ".")
+  return n
+
+def relire (l : Langue) (ligne : Ligne) : Option Arc := do
+  let [intro, a, b, c] := ligne.1.toList.splitOn '«' | none
+  let (x, milieu) ← decouper a
+  let (y, suite) ← decouper b
+  let (z, fin) ← decouper c
+  guard (fin == ".")
+  let valeur ← match ligne.2 with
+    | none => pure none
+    | some phrase => some <$> lireAffichage l phrase
+  match l with
+  | .uk =>
+    guard (String.ofList intro == "У стані " && milieu == " після події " &&
+           suite == " перейти до стану ")
+    return (x,y,z,valeur)
+  | .fr =>
+    guard (String.ofList intro == "Dans l’état " && milieu == ", passer à l’état " &&
+           suite == " à la réception de ")
+    return (x,z,y,valeur)
+  | .en =>
+    guard (String.ofList intro == "In state " && milieu == ", move to state " &&
+           suite == " on event ")
+    return (x,z,y,valeur)
+
+def relecture (l : Langue) : Option (List Arc) :=
+  (transitions.map (rediger l ∘ arc)).mapM (relire l)
+
+theorem relectureFidele (l : Langue) :
+    relecture l = some (transitions.map arc) := by
+  cases l <;> decide +kernel
+
 def documentation : String :=
   let depart := nomEtat .s1
   let titres := [s!"Початковий стан «{depart}».", s!"État initial «{depart}».",
     s!"Initial state «{depart}»."]
-  let lignes := transitions.flatMap fun (s,e,t) =>
-    let x := nomEtat s
-    let y := nomEtat t
-    let z := nomSignal e
-    [s!"[{numero (some s)}, {signal e}] → {numero (some t)}",
-     s!"У стані «{x}» після події «{z}» перейти до стану «{y}».",
-     s!"Dans l’état «{x}», passer à l’état «{y}» à la réception de «{z}».",
-     s!"In state «{x}», move to state «{y}» on event «{z}»."]
-    ++ match afficher s e with
-    | none => []
-    | some v => [s!"Показати результат {v}.", s!"Afficher le résultat {v}.", s!"Display the result {v}."]
+  let lignes := transitions.flatMap fun p =>
+    let (s,e,t) := p
+    let textes := [Langue.uk, .fr, .en].map fun l => rediger l (arc p)
+    [s!"[{numero (some s)}, {signal e}] → {numero (some t)}"] ++
+      textes.map Prod.fst ++ textes.filterMap Prod.snd
   let fin := ["Будь-який інший перехід спричиняє остаточне відхилення.",
     "Toute autre transition entraîne un rejet définitif.",
     "Any other transition causes permanent rejection."]
@@ -128,6 +191,11 @@ def documentation : String :=
 end Protocole
 
 def main (args : List String) : IO Unit := do
-  let [chemin] := args | throw (IO.userError "Indiquer le chemin du fichier C.")
-  unless (← IO.FS.readBinFile chemin) == Protocole.sourceC.toUTF8 do
-    throw (IO.userError "Le fichier ne correspond pas à cet automate.")
+  match args with
+  | ["--document", chemin] =>
+    unless (← IO.FS.readBinFile chemin) == (Protocole.documentation ++ "\n").toUTF8 do
+      throw (IO.userError "La notice diffère des trois lectures vérifiées.")
+  | [chemin] =>
+    unless (← IO.FS.readBinFile chemin) == Protocole.sourceC.toUTF8 do
+      throw (IO.userError "Le fichier ne correspond pas à cet automate.")
+  | _ => throw (IO.userError "Indiquer le chemin du fichier C ou --document et la notice.")

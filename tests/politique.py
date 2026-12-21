@@ -167,7 +167,23 @@ int main(void) {
     # Le numéro d'état reste 2 alors que la réponse varie avec l'événement.
     automate = Path("exemples/recits/calculatrice.txt").read_text()
     assert lean(produire("auto", automate)).strip() == "2"
-    assert "Afficher le résultat 2." in etats("traduire")
+    notice = etats("traduire")
+    assert "Afficher le résultat 2." in notice
+    livret = d/"notice.txt"
+    relecture = d/"Notice.lean"
+    module = etats("lean")
+    relecture.write_text(module)
+    livret.write_text(notice)
+    cmd = ["lean", "--run", relecture, "--document", livret]
+    run(cmd, timeout=60, check=True)
+    livret.write_text(notice.replace("Afficher le résultat 2.", "Afficher le résultat 0."))
+    assert run(cmd, capture_output=True, timeout=60).returncode != 0
+    # Une inversion des rôles dans le rédacteur doit invalider la preuve.
+    for ancien, nouveau in [("після події «{z}»", "після події «{y}»"),
+                            ("passer à l’état «{y}»", "passer à l’état «{x}»"),
+                            ("Display the result {n}.", "Display the result {n+1}.")]:
+        assert module.count(ancien) == 1
+        lean(module.replace(ancien, nouveau), False)
     automate = automate.replace("1+1", "7+5")
     preuve = etats("lean")
     assert lean(preuve).strip() == "12"

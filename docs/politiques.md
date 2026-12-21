@@ -175,6 +175,28 @@ réciproquement. Il prouve aussi l’accord du modèle numérique avec
 l’automate typé pour toute séquence d’événements. La lecture des noms par
 le frontal C et l’impression du C restent à contrôler séparément.
 
+## Vérifier la notice de l’automate
+
+```sh
+f=exemples/recits/calculatrice.txt
+build/uklean automate lean < "$f" > build/Notice.lean
+build/uklean automate traduire < "$f" > build/notice.txt
+lean --run build/Notice.lean --document build/notice.txt
+```
+
+La notice associe à chaque numéro de transition trois phrases et,
+le cas échéant, trois indications d’affichage. En ukrainien, le signal
+précède la destination. Le français et l’anglais placent la destination
+avant le signal. La fonction `Protocole.relire` lit les noms entre
+guillemets, contrôle la ponctuation et rétablit les rôles dans chaque
+langue. Elle distingue une absence d’affichage d’un résultat nul.
+
+Le théorème `relectureFidele` vérifie la liste complète des transitions
+nommées et leurs affichages pour chaque langue. Le contrôle
+`--document` compare ensuite les octets de la notice complète, y compris
+le titre, les numéros et la règle de rejet, avec le rendu du module.
+Les noms et les transitions proviennent du lecteur C17.
+
 ## Décrire un automate par ses rôles
 
 ![Du texte aux transitions](calculatrice.svg)

@@ -3,31 +3,30 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor white
-title Un don et un seul stock initial
+title Certifier un don entre deux personnes
 start
-:Lire les formes possibles dans VESUM;
-:Relier le sujet, le datif et l'objet au verbe;
-if (Rôles distincts et compte demandé connu ?) then (oui)
-  if (Le titulaire reçoit le don ?) then (oui)
-    :Ajouter la quantité au stock;
+:Conserver le texte ukrainien;
+fork
+  :Le journal C17 propose les rôles,\nles quantités et le calcul;
+  :Former le certificat;
+fork again
+  :Extraire les analyses VESUM\ndes formes présentes;
+  :Lean découpe le texte original;
+  :Lire le stock, le don et la question;
+  :Vérifier le verbe, les cas et les quantités;
+end fork
+if (Lecture complète et identique au certificat ?) then (oui)
+  :Calculer le solde de la personne interrogée;
+  if (Même solde pour chaque lecture admissible ?) then (oui)
+    :Le noyau Lean vérifie la réponse;
   else (non)
-    if (Le titulaire donne et dispose du stock ?) then (oui)
-      :Retirer la quantité du stock;
-    else (non)
-      :Refuser le calcul;
-      stop
-    endif
+    :Refuser la réponse;
+    stop
   endif
 else (non)
-  :Refuser le calcul;
+  :Refuser la lecture;
   stop
 endif
-:Émettre les mots, les rôles et le calcul;
-fork
-  :Lean contrôle le datif et le solde;
-fork again
-  :Lean contrôle le résultat arithmétique;
-end fork
-:Exiger les deux preuves;
+:Publier le résultat vérifié;
 stop
 @enduml

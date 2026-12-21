@@ -44,6 +44,11 @@ Le compilateur écrit le module vérifié sur la sortie standard. Un mot hors du
 
 ![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
 
+Pour [un stock et un don explicite](docs/semantique.md#vérifier-le-sens-du-don),
+Lean relit les trois phrases ukrainiennes à partir du texte et des formes VESUM.
+Il compare cette lecture au certificat C17 avant de valider le solde.
+[Essayer la négation « не »](docs/semantique.md#essai-avec-une-négation).
+
 ## Premier essai
 
 Sous Linux x86_64, prévoir Git, GNU Make 4.3+, Python 3, un compilateur C17, la locale C.UTF-8, les en-têtes OpenSSL 3 (libssl-dev sous Debian), curl, sha256sum, bzip2, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.

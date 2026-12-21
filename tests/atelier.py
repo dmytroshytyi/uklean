@@ -54,6 +54,9 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
             don = f"?don\nВ Олени було 12 яблук. {phrase} 5 яблук. Скільки яблук тепер має Олена?".encode()
             assert b"theorem lecture" in requete("/formule", 200, don)
             assert requete("/executer-formule", 200, don) == attendu
+        negatif = don.replace("віддала".encode(), "не віддала".encode())
+        for route in ("/formule", "/executer-formule"):
+            requete(route, 422, negatif)
         requete("/formule", 422, don.replace("має Олена".encode(), "має Оксана".encode()))
         lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
         vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()

@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
+#include "don.h"
 #include "noms.h"
 #include "numeraux.h"
 #include <limits.h>
@@ -26,7 +27,8 @@ typedef struct {
     /* Témoins du cas élémentaire à un seul solde initial. */
     int initial, donneur, beneficiaire, quantite, demande;
     const char *datif;
-    int debut_don, fin_don;
+    int debut_don, fin_don, interrogation;
+    bool ponctuation_inconnue;
     char article[64], signe;
 } Journal;
 
@@ -71,6 +73,9 @@ static bool decouper(Journal *j, const char *s, size_t taille)
                 return false;
             if (ouvert) j->texte[k++]=0;
             ouvert=false;
+            if (c==L'?' && !j->interrogation) j->interrogation=j->n+1;
+            else if (!wcschr(L" .\t\r\n",c) && c!=0xa0 && c!=0x202f)
+                j->ponctuation_inconnue=true;
             if (iswspace(c) || c==0xa0 || c==0x202f || c==0x2014) continue;
             if (!wcschr(L".,;?!",c)) return false;
             j->mots[j->n++]=c==',' ? "," : ".";
@@ -475,68 +480,22 @@ static bool interroger(Journal *j, int i, Ligne *f)
     return k>0 && strpbrk(f->texte,"+-")!=NULL;
 }
 
-/* Les noms viennent de mots déjà découpés et du lexique. Les seules
-   données insérées sont des lettres, des chiffres et l'apostrophe. */
-static int preuve_don(const Journal *j, FILE *sortie)
+/* Transmettre la proposition du journal sans modifier le texte source. */
+static int preuve_don(const Journal *j, const char *texte, size_t taille, FILE *sortie)
 {
-    static const unsigned char modele[] = {
-#include "don.inc"
-    };
-    const Compte *c=j->comptes;
-    const char *titulaire=j->noms[c->qui], *donneur=j->noms[j->donneur];
-    const char *beneficiaire=j->noms[j->beneficiaire], *cible=j->noms[j->demande];
-    const char *champs[]={titulaire,donneur,beneficiaire,cible,c->objet,j->article,j->datif};
-    for (size_t i=0;i<sizeof champs/sizeof *champs;++i)
-        if (!*champs[i] || strpbrk(champs[i],"\"\\\r\n")) return 3;
+    if (j->ponctuation_inconnue || (j->interrogation && j->interrogation!=j->n+1)) return 3;
     const char *lemme=datif_contextuel(j,j->datif);
-    if (!lemme || strcmp(lemme,beneficiaire)) return 3;
-    /* La forme de surface est conservée telle quelle pour un tiers
-       dont aucun des prénoms possibles ne possède de compte. */
-    bool alternatives=lemme==j->datif;
-    if (fwrite(modele,1,sizeof modele,sortie)!=sizeof modele) return 5;
-    fputs("\nnamespace Transfert\ndef mots : List String := [",sortie);
-    bool nom_explicite=false, chiffres=false;
-    char nombre[16];
-    snprintf(nombre,sizeof nombre,"%d",j->quantite);
-    for (int i=j->debut_don;i<j->fin_don;++i) {
-        const char *mot=j->mots[i];
-        if (!strcmp(mot,donneur)) nom_explicite=true;
-        if (!strcmp(mot,nombre)) chiffres=true;
-        fprintf(sortie,"%s\"%s\"",i==j->debut_don?"":", ",mot);
-    }
-    fputs("]\n",sortie);
-    if (alternatives) {
-        fputs("def candidats : List String := [",sortie);
-        const char *sep="";
-        for (size_t i=0;i<sizeof homonymes/sizeof *homonymes;++i)
-            if (!strcmp(j->datif,homonymes[i].forme)) {
-                fprintf(sortie,"%s\"%s\"",sep,homonymes[i].nom);
-                sep=", ";
-            }
-        fputs("]\n",sortie);
-    }
-    fprintf(sortie,"def datif : String × String := (\"%s\", \"%s\")\n"
-            "def titulaire := \"%s\"\n"
-            "def passage : Don.Passage := ⟨\"%s\", \"%s\", \"%s\", %d⟩\n"
-            "def cible := \"%s\"\n"
-            "def ukrainien : Nat := %d %c %d\n\n"
-            "%s%s"
-            "theorem lecture : datif.1 ∈ mots ∧ datif.2 = passage.destinataire ∧\n"
-            "    cible = titulaire ∧\n"
-            "    Don.solde passage cible \"%s\" %d = some ukrainien := by decide +kernel\n",
-            j->datif,lemme,titulaire,donneur,beneficiaire,j->article,j->quantite,
-            cible,j->initial,j->signe,j->quantite,
-            nom_explicite ? "theorem sujet : passage.donneur ∈ mots := by decide +kernel\n" : "",
-            chiffres ? "theorem nombre : toString passage.quantite ∈ mots := by decide +kernel\n" : "",
-            c->objet,j->initial);
-    if (alternatives)
-        fprintf(sortie,"theorem alternatives : candidats ≠ [] ∧\n"
-                "    (candidats.all fun nom => Don.solde { passage with destinataire := nom }\n"
-                "      cible \"%s\" %d == some ukrainien) = true := by decide +kernel\n",
-                c->objet,j->initial);
-    fprintf(sortie,"theorem resultat : ukrainien = %d := by decide +kernel\n"
-            "#eval ukrainien\nend Transfert\n",c->solde);
-    return ferror(sortie)?5:0;
+    if (!lemme || strcmp(lemme,j->noms[j->beneficiaire])) return 3;
+    const Compte *c=j->comptes;
+    if (strcmp(c->objet,j->article)) return 3;
+    DonPropose d={
+        .mots=j->mots, .n=j->n, .debut=j->debut_don, .fin=j->fin_don,
+        .titulaire=j->noms[c->qui], .donneur=j->noms[j->donneur], .datif=j->datif,
+        .beneficiaire=lemme, .objet=c->objet, .cible=j->noms[j->demande],
+        .initial=j->initial, .quantite=j->quantite, .resultat=c->solde,
+        .signe=j->signe, .alternatives=lemme==j->datif
+    };
+    return proposer_don(&d,texte,taille,sortie);
 }
 
 /* Une proposition mal comprise peut encore désigner un don. Si un
@@ -575,7 +534,8 @@ static int journal(const char *texte, size_t taille, Ligne *formule, bool priori
                 return j.incoherent || (j.datif && j.mouvement) ? 3 : 2;
             if (j.datif && j.actions==2 && j.comptes_n==1 && j.initial>=0 &&
                 j.demande>=0 && (j.signe=='+' || j.signe=='-')) {
-                if (sortie) return preuve_don(&j,sortie);
+                int code=preuve_don(&j,texte,taille,sortie);
+                if (code || sortie) return code;
                 strcpy(formule->texte,"?don");
                 return 0;
             }

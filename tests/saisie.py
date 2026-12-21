@@ -40,6 +40,12 @@ with sync_playwright() as moteur:
     compte = page.inner_text("#modele")
     assert "12 + 5 = 17" in compte and "Олені" in compte
     assert "Оксана" in compte.splitlines()[0] and "Олена" in compte.splitlines()[1]
+    assert "Don.verifier original lexique certificat" in page.text_content("#code")
+    page.fill("#uk", page.input_value("#uk").replace("віддала", "не віддала"))
+    page.tap("#compiler")
+    page.locator("#compiler:enabled").wait_for()
+    assert page.is_disabled("#lancer") and not page.text_content("#code")
+    assert page.is_hidden("#modele")
     saisir("У Марка було 23 яблука. Марині віддав Марко 6 яблук. Скільки яблук тепер має Марко?", 17, False)
     assert "Марина / Мариня" in page.inner_text("#modele")
     assert "theorem alternatives" in page.text_content("#code")

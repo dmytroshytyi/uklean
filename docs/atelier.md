@@ -417,6 +417,11 @@ La page affiche les deux rôles et la forme au datif. Dans « Олені від�
 le même mot en minuscule désigne les animaux comptés. Le dictionnaire
 fournit les deux sens. La construction de la phrase permet de choisir.
 
+Pour contrôler la lecture, ajouter « не » avant « віддала ». L’atelier
+refuse le don nié. Dans le module positif, ajouter seulement `"не",` avant
+`"віддала"` dans `mots` fait aussi échouer Lean. La liste ne correspond
+plus à la phrase originale. Voir [l’essai reproductible](semantique.md#essai-avec-une-négation).
+
 Quand plusieurs prénoms restent possibles pour un tiers, l’atelier les
 affiche séparés par une barre oblique. Lean vérifie que chacun donne le
 même solde à la personne interrogée.

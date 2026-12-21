@@ -173,11 +173,19 @@ don() {
     printf 'В Олени було 12 яблук. %s 5 яблук. Скільки яблук тепер має Олена?\n' "$1" |
         "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
     grep -Fxq "def ukrainien : Nat := $2" "$tmp/module"
-    grep -Fq 'theorem lecture : datif.1 ∈ mots' "$tmp/module"
+    grep -Fq 'theorem lecture : Don.verifier original lexique certificat = some ukrainien' "$tmp/module"
     test "$(lean --stdin -DwarningAsError=true < "$tmp/module")" = "$3"
 }
 don 'Олена віддала Оксані' '12 - 5' 7
 don 'Олені віддала Оксана' '12 + 5' 17
+# La preuve du calcul seule reste vraie après insertion de la négation.
+sed 's/"олені", "віддала"/"олені", "не", "віддала"/' "$tmp/module" > "$tmp/Modifie.lean"
+if lean -DwarningAsError=true "$tmp/Modifie.lean" > "$tmp/log" 2>&1; then exit 1; fi
+grep -Fq 'Don.verifier original lexique certificat = some ukrainien' "$tmp/log"
+grep -Fxq 'Refus' "$tmp/log"
+if grep -Fxq '17' "$tmp/log"; then exit 1; fi
+printf '%s\n' 'В Олени було 12 яблук. Олені не віддала Оксана 5 яблук. Скільки яблук тепер має Олена?' |
+    refuser 3 --auto
 printf '%s\n' 'В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Оксана?' |
     refuser 3 --auto
 printf 'Stocks et propriétaires vérifiés.\n'

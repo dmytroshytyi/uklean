@@ -436,38 +436,70 @@ rôles restent incompatibles bloque le retour à l’arithmétique générale.
 
 ![Contrôle du sens du don](don.svg)
 
-Pour un stock initial et un don avec un prénom au datif, le marqueur
-`?don` demande une nouvelle lecture du texte. Il ne contient aucun nombre.
-Le module [Don](../lean/Don.lean) sépare deux vérifications.
+Le marqueur `?don` demande une nouvelle lecture du texte. Il ne contient
+aucun nombre. Le [journal C17](../src/transferts.c) propose une analyse.
+Le [module d’émission](../src/don.c) joint trois éléments au vérificateur
+[Don](../lean/Don.lean).
 
-1. `lecture` vérifie la présence de la forme au datif parmi les mots du don,
-   le lien du lemme avec le destinataire et l’identité du titulaire demandé.
-   `Don.solde` déduit le signe des rôles et écarte un retrait excessif.
-2. `resultat` vérifie la valeur numérique de l’expression générée.
+| Élément | Contenu |
+| --- | --- |
+| `original` | Le texte ukrainien complet, sans le dernier saut de ligne de transport |
+| `lexique` | Les lectures de ses formes dans les tables VESUM, y compris les homonymes |
+| `certificat` | Les mots du don dans l’ordre, les rôles, le stock, l’objet, la quantité, la cible et les autres destinataires possibles |
 
-Un datif peut désigner deux prénoms. Dans « Марко віддав Марині 6 яблук »,
-« Марині » peut renvoyer à Марина ou à Мариня. Le journal rapproche cette
-forme des comptes déjà ouverts. Un seul compte compatible permet de choisir
-son titulaire. Deux comptes compatibles entraînent une demande de précision.
-Si tous les candidats sont externes, le journal garde la forme de surface.
-Le théorème `alternatives` vérifie alors que chaque candidat donne le même
-solde au titulaire interrogé.
+`Don.lire` reçoit uniquement le texte et le lexique. Lean découpe les trois
+phrases. Il relit le stock et la question, puis exige quatre groupes dans le
+don. Le sujet est au nominatif, le destinataire au datif. Un verbe de don et
+une quantité suivie de son objet complètent la phrase. L’ordre des groupes
+est libre. Aucun mot supplémentaire ne peut rester sans rôle.
 
-Le compilateur ajoute une preuve de présence pour le nom du donneur et
-la quantité quand ils figurent explicitement sous leur forme normalisée.
-Le théorème `conservation` vaut pour toute paire de soldes réalisables.
-Aucun solde initial nul n’est attribué à une personne externe.
+`Don.verifier` compare toute la lecture au certificat. En cas d’accord,
+`Don.solde` calcule le solde de la personne interrogée. Un retrait excessif
+échoue. La preuve `reponse` relie le nombre à la lecture indépendante.
+Le théorème `unique` établit que deux certificats acceptés pour le même
+texte et le même lexique ont la même lecture et le même résultat.
 
-Le découpage en mots, les lemmes VESUM et la sélection des rôles restent
-confiés au C17. Lean contrôle les données transmises et leur conséquence.
-Cette vérification ne certifie pas toute la chaîne depuis les octets du texte.
-Les récits à plusieurs comptes ou mouvements gardent leur calcul par étapes.
+### Essai avec une négation
 
-Les [tests](../tests/wasm/don.js) permutent les quatre groupes du don dans
-les deux sens. Ils changent aussi le signe et la réponse simultanément.
-L’égalité arithmétique reste vraie, mais `lecture` échoue. Un autre test
-croise 16 prénoms, les deux titulaires possibles et deux ordres. Il compare
-les rôles et les nombres de 960 modules générés dans WebAssembly.
+~~~sh
+printf '%s\n' 'В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?' > build/question.txt
+build/uklean semantique --auto < build/question.txt > build/Don.lean
+lean -DwarningAsError=true build/Don.lean
+sed 's/"олені", "віддала"/"олені", "не", "віддала"/' build/Don.lean > build/Modifie.lean
+lean -DwarningAsError=true build/Modifie.lean
+~~~
+
+La première exécution donne 17. La dernière commande doit échouer.
+Le théorème `lecture` est faux et `#eval` affiche « Refus ». Si le texte
+original contient également « не », `refusNegation` exclut tout certificat,
+quel que soit le lexique. La grammaire ne donne aucune valeur au don nié.
+
+### Ambiguïté et limites
+
+Dans « Марко віддав Марині 6 яблук », « Марині » peut renvoyer à Марина
+ou à Мариня. Le titulaire connu permet de fixer un destinataire compatible.
+Si tous les candidats sont externes, Lean retrouve la liste dans le lexique
+et exige le même solde pour chaque candidat. Aucun solde initial nul n’est
+attribué à un tiers. Le théorème `conservation` reste valable pour toute
+paire de soldes réalisables.
+
+La garantie porte sur **un stock, un don explicite et une question**.
+Les deux premières phrases se terminent par un point. La question commence
+par « Скільки » et nomme l’objet et la personne. Les cardinaux de 0 à 9 999
+peuvent être écrits en chiffres ou en lettres. Le verbe doit appartenir aux
+formes admises du présent ou du passé. Le filtre C refuse les constructions
+hors de ce fragment avant l’émission de `?don`. Les autres lecteurs, dont
+celui des mouvements multiples, gardent leurs propres garanties.
+
+La preuve dépend du texte et du lexique inscrits dans le module. Elle ne
+prouve ni la justesse du dictionnaire ni l’identité d’un fichier reçu avec
+la saisie d’origine. La page autonome génère le module. La validation exige
+le succès de Lean sur le module complet.
+
+Les [tests](../tests/wasm/don.js) croisent 16 prénoms, deux titulaires et
+deux ordres, soit 960 cas dans WebAssembly. Ils contrôlent dans Lean les
+24 permutations des quatre groupes dans chaque sens, puis modifient les
+mots, le texte, les rôles, les nombres et la question.
 Voir les [exemples](../tests/transferts.tsv) et la [source UML](don.puml).
 
 ## Identifier la grandeur demandée

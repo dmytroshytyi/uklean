@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 722 réponses, puis le proposeur en ajoute 2.
-   Les 62 cas restants comprennent 47 refus, 5 textes sans calcul,
+   autonome gagne 729 réponses, puis le proposeur en ajoute 2.
+   Les 55 cas restants comprennent 41 refus, 4 textes sans calcul,
    deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les cadences (14), les arrondis (5) et les comparaisons (9) représentent
-28 des 62 cas restants. Les familles se fondent sur le calcul
+Les cadences (10), les arrondis (4) et les comparaisons (9) représentent
+23 des 55 cas restants. Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -58,10 +58,10 @@ corrigé » correspond à la dernière colonne.
 | Code | Relation principale | Au départ | Gains autonomes | Gains du proposeur | Restent |
 | --- | --- | ---: | ---: | ---: | ---: |
 | C | Comparaison | 142 | 132 | 1 | 9 |
-| D | Cadence | 88 | 74 | 0 | 14 |
+| D | Cadence | 88 | 78 | 0 | 10 |
 | P | Pourcentage | 83 | 79 | 0 | 4 |
-| F | Partage | 92 | 83 | 0 | 9 |
-| R | Arrondi | 71 | 66 | 0 | 5 |
+| F | Partage | 92 | 85 | 0 | 7 |
+| R | Arrondi | 71 | 67 | 0 | 4 |
 | G | Groupes | 66 | 64 | 0 | 2 |
 | E | Inversion | 40 | 36 | 1 | 3 |
 | U | Conversion | 49 | 42 | 0 | 7 |
@@ -70,7 +70,7 @@ corrigé » correspond à la dernière colonne.
 | X | Progression | 18 | 16 | 0 | 2 |
 | M | Moyenne | 12 | 11 | 0 | 1 |
 | A | Chronologie | 27 | 24 | 0 | 3 |
-| | Total | 786 | 722 | 2 | 62 |
+| | Total | 786 | 729 | 2 | 55 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

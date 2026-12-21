@@ -52,6 +52,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Conversions de mesures](#conversions-de-mesures) | 13 | 1 217 |
 | [Ventilation des quantités](#ventilation-des-quantités) | 26 | 1 243 |
 | [Portée de la question](#portée-de-la-question) | 12 | 1 255 |
+| [Échelles et capacités](#échelles-et-capacités) | 7 | 1 262 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -813,3 +814,38 @@ avec prime, un déficit de livraison et une location. La paie suppose des
 semaines payées en entier avec la prime. La location suppose une séance
 par jour de location. Les questions 121, 305, 573 et 1004 restent des
 refus dans la mesure autonome, qui ne fournit aucun choix.
+
+### Échelles et capacités
+
+Un pneu effectue 725 tours sur deux milles. Pour 400 milles par mois,
+on compte 4 800 milles par an, soit 1 740 000 tours. Une limite de
+10 440 000 tours donne six ans. Le [lecteur](../src/registre_echelles.c)
+vérifie l'unité de distance avant d'appliquer ce rapport. Remplacer
+les deux milles par deux kilomètres sans convertir le trajet déclenche
+un refus.
+
+Le point ou la virgule reste le séparateur décimal du lecteur général.
+Le lecteur spécialisé applique les conventions suivantes.
+
+- Dans un nombre de tours comme `10,440,000`, chaque virgule sépare un
+  groupe de trois chiffres. Le lecteur exige au moins deux virgules.
+- Les exercices 820 et 1039 utilisent deux montants en dollars groupés
+  par milliers. Dans ces deux constructions, une virgule suivie de
+  trois zéros indique un millier. Cette convention dépend du format de
+  la source. Pour éviter l'ambiguïté, écrire `50 000`.
+- Pour la marche du mois de juin, lire `9,300` comme 9,3 milles
+  donnerait un trajet inférieur aux deux marches prévues chaque jour.
+  La lecture par milliers doit laisser une distance supplémentaire
+  positive ou nulle. Si les deux lectures conviennent, le calcul s'arrête.
+
+Chaque groupe possède sa position dans le texte. Le registre multiplie
+le groupe précédent par mille avant d'ajouter le suivant. Les
+[essais](../tests/echelles.tsv) vérifient les changements de devise, les
+groupes incomplets et un nombre trop grand.
+
+Pour les pages imprimées, les quatre positions et les numéros de page
+doivent se correspondre. Pour le repas, le lecteur exprime les grandes
+portions en petites portions avant de retirer le dîner. Enfin, dans la
+question 1013, les deux pertes de charge portent sur la capacité totale.
+La durée annoncée comme approximative donne une estimation de 94 %.
+Lean vérifie l'addition exacte des valeurs retenues.

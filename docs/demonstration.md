@@ -1,13 +1,34 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
-# Ouvrir un atelier vide
+# L’arithmétique du soir et l’atelier
 
-La commande `make demonstration` prépare une page autonome.
-Elle fonctionne hors ligne et demande uniquement Python 3, Make et un navigateur
-si le dépôt est déjà présent. Elle ne charge aucun texte initial et n’intègre
-aucune réponse de référence.
+Depuis la racine du dépôt, exécuter `make demonstration` avec Make et Python 3.
+Les deux pages de `build/demo/` fonctionnent hors ligne dans un navigateur.
+
+## Lire le poème
 
 ~~~sh
-make demonstration
+xdg-open build/demo/ArithmetiqueDuSoir.html
+~~~
+
+Choisir la langue puis « Animation » pour regarder les fenêtres s’allumer.
+L’image [ArithmetiqueDuSoir.svg](../demo/ArithmetiqueDuSoir.svg) accompagne
+la page HTML dans le même dossier. Les trois README utilisent cette même
+animation avec les fragments `#uk`, `#fr` et `#en`. Si le navigateur réduit
+les mouvements, l’image montre le dernier vers.
+
+« Suite » et les flèches du clavier permettent de lire les six strophes à son
+rythme. « Poème entier » met les vers en regard des déclarations Lean.
+« Preuve / Lean 4 » donne accès aux trois modules de la page.
+
+- uklean traduit [neuf vers par langue](../exemples/recits/poeme.txt) en événements dans [Recit.lean](../tests/poeme/Recit.lean). La somme des dix premiers nombres impairs donne cent fenêtres. Au dernier vers, le regard en sélectionne une seule.
+- [Contexte.lean](../tests/poeme/Contexte.lean) décrit les deux strophes annotées à la main, où le soir apprend à compter et la lumière retrouve son chemin.
+- [CentFenetres.lean](../tests/poeme/CentFenetres.lean) conserve la preuve d’origine. La récurrence et le choix final d’une fenêtre y ont été ajoutés à la main à partir de la [règle de l’angle](../tests/poeme/Angle.txt).
+
+## Ouvrir un atelier vide
+
+L’atelier ne charge aucun texte initial et n’intègre aucune réponse de référence.
+
+~~~sh
 xdg-open build/demo/Atelier.html
 ~~~
 
@@ -47,5 +68,9 @@ Python 3 prépare les index. Le serveur local ouvre le même atelier.
 Après modification du code C ou des règles, utiliser `make atelier-web`
 pour reconstruire le moteur et `make test-atelier` pour contrôler la page.
 Les jeux de phrases WebAssembly résident dans `tests/wasm`.
-La cible `make test-poeme` vérifie les anciens modules dans un répertoire
-temporaire. Elle ne copie aucun fichier dans la démonstration.
+
+Une fois Lean et VESUM installés, `make test-poeme` régénère les modules
+`Angle.lean` et `Recit.lean` et vérifie les preuves dans un dossier temporaire.
+Le [script de contrôle](../tests/poeme/verifier.sh) compare aussi les modules
+intégrés au HTML avec leurs sources et les vers de l’animation avec ceux de la
+page dans les trois langues.

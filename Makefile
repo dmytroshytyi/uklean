@@ -169,8 +169,10 @@ verification: test test-lean integration test-vesum demonstration test-poeme tes
 demonstration:
 	python3 -B scripts/atelier.py
 	mkdir -p build/demo
-	cp demo/Atelier.html build/demo/Atelier.html
+	cp demo/Atelier.html demo/ArithmetiqueDuSoir.html demo/ArithmetiqueDuSoir.svg build/demo/
 	cmp demo/Atelier.html build/demo/Atelier.html
+	cmp demo/ArithmetiqueDuSoir.html build/demo/ArithmetiqueDuSoir.html
+	cmp demo/ArithmetiqueDuSoir.svg build/demo/ArithmetiqueDuSoir.svg
 
 test-poeme: dictionnaire $(OUT)/uklean
 	sh tests/poeme/verifier.sh $(OUT)/uklean

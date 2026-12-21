@@ -24,7 +24,7 @@ for nom in Angle Recit; do
 done
 
 # Contrôler les copies de référence sans les publier.
-cp tests/poeme/CentFenetres.lean tests/poeme/Contexte.lean tests/poeme/ArithmetiqueDuSoir.html "$tmp/"
+cp tests/poeme/CentFenetres.lean tests/poeme/Contexte.lean demo/ArithmetiqueDuSoir.html "$tmp/"
 for nom in CentFenetres Contexte; do
     lean -DwarningAsError=true "$tmp/$nom.lean"
 done
@@ -36,6 +36,7 @@ from pathlib import Path
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 dossier = Path(sys.argv[1])
 sources = {"lean": "CentFenetres.lean", "recit": "Recit.lean", "contexte": "Contexte.lean"}
@@ -91,9 +92,16 @@ for i, groupes in enumerate(parties):
             if not re.search(r"^(def|theorem) " + re.escape(nom) + " ", module, re.M):
                 raise SystemExit(f"Déclaration manquante pour la partie {i + 1}, {nom}.")
 
+# La version animée suit les mêmes six strophes, vers par vers.
+animation = ET.parse("demo/ArithmetiqueDuSoir.svg")
+svg = {"s": "http://www.w3.org/2000/svg"}
 texte = []
 for langue in ("uk", "fr", "en"):
     vers = poemes[langue]["vers"]
+    groupes = animation.findall(f".//s:g[@id='{langue}']/s:g", svg)
+    strophes = [[ligne.text for ligne in groupe.findall("s:text", svg)] for groupe in groupes]
+    if strophes != [list(filter(None, strophe.splitlines())) for strophe in vers]:
+        raise SystemExit(f"Les vers animés et la page diffèrent en langue {langue}.")
     if " ".join(" ".join(vers).split()) not in " ".join(page.blocs["lean"].split()):
         raise SystemExit(f"Le poème a changé en langue {langue}.")
     for i in (1, 3, 4, 5):

@@ -6,7 +6,15 @@
 
 Компілятор мовою C17 аналізує український текст за допомогою ВЕСУМ і будує модель на основі розпізнаних зв’язків. Lean 4 перевіряє властивості цієї моделі.
 
-[Відкрити майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
+## Арифметика вечора
+
+[![У будинку навпроти засвічується одне вікно, потім ще три, п’ять, сім… Світяться всі сто, а погляд вирізняє одне.](demo/ArithmetiqueDuSoir.svg#uk)](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
+
+[Читати вірш строфа за строфою й переглянути доведення в Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
+
+uklean відтворює лічбу за дев’ятьма рядками вірша. Образи вечора й світла описано вручну.
+
+## [Відкрити майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 
 Введіть власний текст у порожнє поле. Майстерня не підставляє готових відповідей. Якщо зміст неоднозначний, перевірте слова, зв’язки та припущення.
 

@@ -6,7 +6,15 @@
 
 The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from the relations it recognises. Lean 4 checks the properties expressed in the model.
 
-[Open the workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
+## The Arithmetic of Dusk
+
+[![One window lights up, then three more, then five, then seven… All hundred stay lit. The eye singles out one.](demo/ArithmetiqueDuSoir.svg#en)](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+
+[Read the poem stanza by stanza and explore the Lean 4 proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+
+uklean reconstructs the count from nine lines of the poem. The imagery of evening and light is annotated by hand.
+
+## [Open the workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 
 Start with your own text. The input is empty and the workshop has no stored answers. Review the words, relations and assumptions whenever the meaning is uncertain.
 

@@ -308,7 +308,7 @@ build/uklean semantique < exemples/recits/lots.txt > build/Lots.lean
 | [Livres](../exemples/recits/livres.txt) | Six étapes à partir de 5, avec un pas de 3 | 5 + 8 + 11 + 14 + 17 + 20 = 75 |
 | [Lots](../exemples/recits/lots.txt) | Trois lots cités, sans prolongement | 5 + 9 + 7 = 21 |
 
-La [référence de test](../tests/poeme/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. L’exemple des neuf phrases est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue interrompt la lecture stricte de ce récit.
+La [démonstration du poème](../demo/ArithmetiqueDuSoir.html) conserve sa preuve manuelle. L’exemple des neuf phrases est une nouvelle exécution automatique sur les phrases de comptage du poème. Les passages descriptifs restent en dehors de cet extrait. Une phrase inconnue interrompt la lecture stricte de ce récit.
 
 ## Du texte à la preuve
 

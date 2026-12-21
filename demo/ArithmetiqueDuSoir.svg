@@ -1,0 +1,312 @@
+<!-- Author : Dmytro Shytyi , date 21:12:2026 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="titre recit">
+  <title id="titre">Арифметика вечора · L’arithmétique du soir · The Arithmetic of Dusk</title>
+  <desc id="recit">Вікна засвічуються групами по 1, 3, 5, …, 19. Усі сто світяться. Погляд вирізняє одне.</desc>
+  <style>
+    text { font-family: "Times New Roman", "Liberation Serif", serif; fill: #fff6e2 }
+    .title { font: 600 18px Arial, sans-serif; letter-spacing: 3px; fill: #ffda9d }
+    .poem { font-size: 37px }
+    .answer { font-size: 57px; font-style: italic; fill: #ffda90 }
+    .sum text { font-size: 33px; fill: #ffda9d; font-variant-numeric: lining-nums tabular-nums }
+    #fr, #en, .verse, .sum text { opacity: 0 }
+    #fr:target, #en:target, .v6 { opacity: 1 }
+    #fr:target ~ #uk, #en:target ~ #uk { display: none }
+    .edge { stroke-dasharray: 1; stroke-dashoffset: 0 }
+    .lights { opacity: .55 }
+    /* Les six strophes durent 4, 6, 6, 4, 3 et 5 secondes. Sans mouvement,
+       la dernière strophe reste visible avec les cent fenêtres allumées. */
+    @media (prefers-reduced-motion: no-preference) {
+      .verse, .value, .edge, .lights, .focus, .line, .star {
+        animation: 28s linear infinite;
+      }
+      .v1 { animation-name: first }
+      .v2 { animation-name: second }
+      .v3 { animation-name: third }
+      .v4 { animation-name: fourth }
+      .v5 { animation-name: fifth }
+      .v6 { animation-name: last }
+      .answer { animation-name: one }
+      .plus3 { animation-name: three }
+      .plus5 { animation-name: five }
+      .plus7 { animation-name: seven }
+      .lights { animation-name: lit }
+      .focus { animation-name: gaze }
+      .star { animation: shimmer 5s ease-in-out infinite alternate }
+      .star.late { animation-delay: -3s }
+      .e2 { animation-name: edge2 }
+      .e3 { animation-name: edge3 }
+      .e4 { animation-name: edge4 }
+      .e5 { animation-name: edge5 }
+      .e6 { animation-name: edge6 }
+      .e7 { animation-name: edge7 }
+      .e8 { animation-name: edge8 }
+      .e9 { animation-name: edge9 }
+      .e10 { animation-name: edge10 }
+      .s1 { animation-name: sum1 }
+      .s2 { animation-name: sum2 }
+      .s3 { animation-name: sum3 }
+      .s4 { animation-name: sum4 }
+      .s5 { animation-name: sum5 }
+      .s10 { animation-name: sum10 }
+    }
+    @keyframes first  { 0%,12% {opacity:1} 14%,98% {opacity:0} 100% {opacity:1} }
+    @keyframes second { 0%,14%,35%,100% {opacity:0} 16%,33% {opacity:1} }
+    @keyframes third  { 0%,35%,57%,100% {opacity:0} 37%,55% {opacity:1} }
+    @keyframes fourth { 0%,57%,71%,100% {opacity:0} 59%,69% {opacity:1} }
+    @keyframes fifth  { 0%,71%,82%,100% {opacity:0} 73%,80% {opacity:1} }
+    @keyframes last   { 0%,82%,98%,100% {opacity:0} 84%,96% {opacity:1} }
+    @keyframes one    { 0%,87% {opacity:0} 90%,100% {opacity:1} }
+    @keyframes three  { 0%,19% {opacity:0} 20.5%,100% {opacity:1} }
+    @keyframes five   { 0%,24% {opacity:0} 25.5%,100% {opacity:1} }
+    @keyframes seven  { 0%,29% {opacity:0} 30.5%,100% {opacity:1} }
+    @keyframes lit    { 0%,71% {opacity:1} 76%,96% {opacity:.55} 98%,99% {opacity:0} 100% {opacity:1} }
+    @keyframes gaze   { 0%,71%,98%,100% {opacity:0} 75%,96% {opacity:1} }
+    @keyframes shimmer { from {opacity:.4} to {opacity:1} }
+    /* À chaque étage, le masque monte à droite puis couvre le rang vers la gauche. */
+    @keyframes edge2  { 0%,19% {stroke-dashoffset:1} 21%,100% {stroke-dashoffset:0} }
+    @keyframes edge3  { 0%,24% {stroke-dashoffset:1} 26%,100% {stroke-dashoffset:0} }
+    @keyframes edge4  { 0%,29% {stroke-dashoffset:1} 31%,100% {stroke-dashoffset:0} }
+    @keyframes edge5  { 0%,36% {stroke-dashoffset:1} 38%,100% {stroke-dashoffset:0} }
+    @keyframes edge6  { 0%,39% {stroke-dashoffset:1} 41%,100% {stroke-dashoffset:0} }
+    @keyframes edge7  { 0%,42% {stroke-dashoffset:1} 44%,100% {stroke-dashoffset:0} }
+    @keyframes edge8  { 0%,45% {stroke-dashoffset:1} 48%,100% {stroke-dashoffset:0} }
+    @keyframes edge9  { 0%,49% {stroke-dashoffset:1} 52%,100% {stroke-dashoffset:0} }
+    @keyframes edge10 { 0%,53% {stroke-dashoffset:1} 56%,100% {stroke-dashoffset:0} }
+    @keyframes sum1  { 0%,19%,100% {opacity:1} 19.5%,98% {opacity:0} }
+    @keyframes sum2  { 0%,20.5%,24%,100% {opacity:0} 21%,23.5% {opacity:1} }
+    @keyframes sum3  { 0%,25.5%,29%,100% {opacity:0} 26%,28.5% {opacity:1} }
+    @keyframes sum4  { 0%,30.5%,36%,100% {opacity:0} 31%,35.5% {opacity:1} }
+    @keyframes sum5  { 0%,35.5%,56%,100% {opacity:0} 37%,55% {opacity:1} }
+    @keyframes sum10 { 0%,55.5%,72%,100% {opacity:0} 57%,70% {opacity:1} }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#132041"/><stop offset=".46" stop-color="#463b77"/>
+      <stop offset=".73" stop-color="#bb7391"/><stop offset=".91" stop-color="#ffad76"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#0b112b" stop-opacity=".96"/><stop offset=".55" stop-color="#101834" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#181632" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wall" x2=".12" y2="1">
+      <stop stop-color="#333356"/><stop offset="1" stop-color="#171b36"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#ffc16c"/><stop offset=".55" stop-color="#ffdf91"/><stop offset="1" stop-color="#fff5c3"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".36" stop-color="#ffae55" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#ff8350" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffe2b3" stop-opacity=".24"/><stop offset="1" stop-color="#ffc18a" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spark" fill="#ffebbc" d="M0 -7Q.6 -.7 5 0Q.6 .7 0 7Q-.6 .7 -5 0Q-.6 -.7 0 -7"/>
+    <g id="stars" fill="#ffe4c1">
+      <circle cx="7" cy="14" r=".9"/><circle cx="64" cy="58" r="1.1"/><circle cx="143" cy="43" r=".8"/>
+      <circle cx="45" cy="88" r=".8"/><circle cx="118" cy="94" r="1.3"/><circle cx="87" cy="26" r=".7"/>
+      <circle cx="190" cy="68" r="1.2"/><circle cx="210" cy="15" r=".7"/><circle cx="180" cy="25" r=".8"/>
+    </g>
+    <path id="tree" d="M-1 0v-12Q-20-10-15-26Q-22-29-12-43Q-16-49-9-56Q-10-66 0-84Q7-71 8-61Q17-49 12-45Q19-38 15-32Q24-13 2-12V0Z"/>
+    <path id="flue" d="M0 0v-19h-2v-3h18v3h-2V0Z"/>
+    <pattern id="dark" patternUnits="userSpaceOnUse" width="34" height="34">
+      <path fill="#121633" d="M6 4h22v25H6z"/>
+      <path fill="#3c4469" d="M8 6h8v21H8zm10 0h8v21h-8z"/>
+      <path fill="#586083" opacity=".42" d="M8 6h18L8 16z"/>
+      <path fill="#141931" d="M16 5h2v23h-2z"/>
+      <path fill="#666080" d="M5 29h24v1H5z"/>
+      <path fill="#10152e" opacity=".5" d="M5 30h24v2H5z"/>
+    </pattern>
+    <pattern id="bright" patternUnits="userSpaceOnUse" width="34" height="34">
+      <ellipse cx="17" cy="17" rx="17" ry="17" fill="url(#glow)"/>
+      <path fill="url(#glass)" d="M8 6h8v21H8zm10 0h8v21h-8z"/>
+      <path fill="#f69749" opacity=".6" d="M8 6h18L8 13z"/>
+      <path fill="#ffdf9a" d="M5 29h24v1H5z"/>
+    </pattern>
+    <!-- La cellule (0,0) se trouve en bas à gauche. Un seul coin par groupe. -->
+    <mask id="count" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="340">
+      <rect y="306" width="34" height="34" fill="white"/>
+      <g fill="none" stroke="white" stroke-width="34">
+        <path class="edge e2" pathLength="1" d="M51 340V289H0"/>
+        <path class="edge e3" pathLength="1" d="M85 340V255H0"/>
+        <path class="edge e4" pathLength="1" d="M119 340V221H0"/>
+        <path class="edge e5" pathLength="1" d="M153 340V187H0"/>
+        <path class="edge e6" pathLength="1" d="M187 340V153H0"/>
+        <path class="edge e7" pathLength="1" d="M221 340V119H0"/>
+        <path class="edge e8" pathLength="1" d="M255 340V85H0"/>
+        <path class="edge e9" pathLength="1" d="M289 340V51H0"/>
+        <path class="edge e10" pathLength="1" d="M323 340V17H0"/>
+      </g>
+    </mask>
+  </defs>
+
+  <!-- Entre chien et loup -->
+  <rect width="1000" height="500" fill="url(#sky)"/>
+  <g fill="#e69f9d" opacity=".17">
+    <path d="M320 304q61-9 90-6q26-7 54-3q37-10 89-3l47-1v7z"/>
+    <path d="M410 319l114-10h76v3zM855 198l102-16 43-1v4zM927 205l73-10v4z"/>
+    <path d="M271 376l202-25 97-3zM992 328l-120-17 128 8z"/>
+  </g>
+  <path fill="#4a375b" d="M0 450V413H98v-20h64v21h72v-37h25v7h20v-24h42v40h51v-28h29v7h18v-14h26v29h33v-16h38v10h25v-30h80v22h313v-21h40v-13h26v154H0Z"/>
+  <path fill="#302946" d="M0 500V438h201v-17h92v-16h52v10h25v-14h23v-48h5v-6q-5-8 7-14l2-14 2 14q12 6 7 14v6h6v45h8v-28h5v-8q-5-5 5-11l1-11 2 11q9 6 4 11v8h5v40h36v-14h51v18h360v-6h65v-28h36v120Z"/>
+  <g fill="#171a34">
+    <path d="M0 500v-65l87-7 33 11h34v-17l75 4 17 10h34v-23l35-13 40 14v26h50v-12l46-14 52 15v20h91v51Z"/>
+    <use xlink:href="#flue" x="320" y="411"/><use xlink:href="#flue" x="467" y="430"/>
+    <use xlink:href="#tree" transform="translate(525 458) scale(.8 1.3)"/>
+    <use xlink:href="#tree" transform="translate(506 457) scale(.65 .93)"/>
+    <use xlink:href="#tree" transform="translate(987 432) scale(.85 1.43)"/>
+  </g>
+  <path fill="#fcb792" opacity=".8" d="M398 360h3v7h-3zM405 360h3v7h-3zM412 360h3v7h-3zM434 374h3v5h-3zM440 374h3v5h-3z"/>
+  <rect width="588" height="500" fill="url(#shade)"/>
+  <g fill="#ffd7a0" opacity=".62">
+    <path d="M317 421h4v5h-4zM329 421h4v5h-4zM341 421h4v5h-4zM386 411h3v4h-3zM393 411h3v4h-3zM421 411h3v4h-3zM461 397h4v4h-4zM472 397h4v4h-4zM484 405h4v4h-4zM435 434h4v5h-4zM449 434h4v5h-4zM458 434h4v5h-4z"/>
+  </g>
+  <g opacity=".53">
+    <use xlink:href="#stars" x="26" y="-19"/><use xlink:href="#stars" x="315" y="-21"/>
+    <use xlink:href="#stars" x="507" y="6"/><use xlink:href="#stars" x="761" y="10"/>
+    <use xlink:href="#stars" x="368" y="99"/><use xlink:href="#stars" x="874" y="90"/>
+  </g>
+  <use class="star" xlink:href="#spark" x="412" y="100"/>
+  <use class="star late" xlink:href="#spark" x="539" y="160"/>
+  <use class="star" xlink:href="#spark" x="971" y="50"/>
+  <use class="star late" xlink:href="#spark" x="668" y="36"/>
+  <circle cx="493" cy="86" r="93" fill="url(#halo)"/>
+  <path fill="#ffedbf" d="M497 53a32 32 0 1 0 25 48a29 29 0 0 1-25-48Z"/>
+
+  <!-- Toit, antenne et façade -->
+  <g fill="#0b1129">
+    <path d="M553 100l42-26h368v414H553Z"/>
+    <use xlink:href="#flue" x="624" y="76"/><use xlink:href="#flue" x="645" y="76"/>
+    <path d="M737 76V51h-4v-4h84v4h-3v25Zm162 0V58h-2v-3h30v3h-2v18Z"/>
+    <path fill="none" stroke="#131730" stroke-width="2" d="M852 78V13m-13 5 27 3m-33 4 39 5m-38 3 35 5m-26 34 9-27 9 30"/>
+    <path fill="none" stroke="#14182b" stroke-width="1.4" d="M960 101q22 9 52 8"/>
+    <path fill="#1b203d" d="M553 102l42-22v397h-42Z"/>
+    <path fill="url(#wall)" d="M595 78h368v399H595Z"/>
+    <path fill="#61577b" d="M595 74h371v3H595Z"/>
+    <path d="M595 77h371v6H595l-45 23v-6Z"/>
+    <path stroke="#454569" stroke-width="2" d="M601 88v365m353-365v365"/>
+    <path fill="#070e26" d="M548 100l47-24v7l-47 24Z"/>
+    <path fill="#0c122a" d="M560 119l25-11v8l-25 11Zm0 33 25-10v8l-25 10Zm0 34 25-9v8l-25 9Zm0 33 25-8v8l-25 8Zm0 34 25-7v8l-25 7Zm0 33 25-6v8l-25 6Zm0 33 25-5v8l-25 5Zm0 33 25-4v8l-25 4Zm0 33 25-3v8l-25 3Zm0 33 25-2v8l-25 2Z"/>
+    <path fill="#12172d" d="M595 440h368v37H595Z"/>
+  </g>
+  <g transform="translate(609 92)">
+    <rect width="340" height="340" fill="url(#dark)"/>
+    <rect class="lights" width="340" height="340" fill="url(#bright)" mask="url(#count)"/>
+    <g class="focus" transform="translate(119 323)">
+      <circle r="65" fill="url(#glow)"/>
+      <path fill="#ffedac" d="M-9-11H9V10H-9z"/>
+      <path fill="#fffada" d="M-9-11H9L-9-6Z"/>
+      <path fill="#402239" d="M-6 10l1-6Q-5 2-2 1L-3-3Q-3-7 0-7Q4-7 3-2L2 1Q5 2 5 5L6 10Z"/>
+      <path stroke="#fff1bc" fill="none" d="M-12-14H12V13H-12Z"/>
+    </g>
+  </g>
+  <path fill="#080f24" d="M598 450h365v6H598zM663 442h35v15h-35zm204 0h35v15h-35z"/>
+  <path fill="#0a1128" d="M0 478Q112 453 232 464T512 461L798 455Q915 450 1000 463V500H0Z"/>
+  <g fill="#0a1128">
+    <use xlink:href="#tree" transform="translate(555 471) scale(1.45 1.05)"/>
+    <use xlink:href="#tree" transform="translate(584 471) scale(.73 .61)"/>
+    <use xlink:href="#tree" transform="translate(980 470) scale(1.25 1.61)"/>
+    <use xlink:href="#tree" transform="translate(962 470) scale(.81 .90)"/>
+  </g>
+
+  <!-- Le fragment du lien choisit la traduction. Par défaut, le poème est en ukrainien. -->
+  <use xlink:href="#spark" transform="translate(66 75) scale(1.7)"/>
+  <g id="fr" class="poem" xml:lang="fr">
+    <text class="title" x="90" y="82">L’ARITHMÉTIQUE DU SOIR</text>
+    <g class="verse v1">
+      <text x="55" y="210">Dans l’immeuble d’en face,</text>
+      <text x="55" y="258">le soir apprenait à compter.</text>
+    </g>
+    <g class="verse v2">
+      <text x="55" y="162">Il alluma une fenêtre.</text>
+      <text class="line plus3" x="55" y="210">Puis trois de plus.</text>
+      <text class="line plus5" x="55" y="258">Puis cinq.</text>
+      <text class="line plus7" x="55" y="306">Puis sept.</text>
+    </g>
+    <g class="verse v3">
+      <text x="55" y="162">La lumière montait</text>
+      <text x="55" y="210" textLength="452" lengthAdjust="spacingAndGlyphs">et tournait chaque fois à gauche,</text>
+      <text x="55" y="258">comme si elle se souvenait</text>
+      <text x="55" y="306">du chemin qui menait à toi.</text>
+    </g>
+    <g class="verse v4">
+      <text x="55" y="210">Dix rangées de dix.</text>
+      <text x="55" y="258">J’ai compté cent fenêtres.</text>
+    </g>
+    <g class="verse v5">
+      <text x="55" y="234">Tu t’es approchée de la tienne.</text>
+    </g>
+    <g class="verse v6">
+      <text x="55" y="200">J’ai recompté.</text>
+      <text class="line answer" x="55" y="276">Une seule.</text>
+    </g>
+  </g>
+  <g id="en" class="poem" xml:lang="en">
+    <text class="title" x="90" y="82">THE ARITHMETIC OF DUSK</text>
+    <g class="verse v1">
+      <text x="55" y="210">Across the street,</text>
+      <text x="55" y="258">evening was learning to count.</text>
+    </g>
+    <g class="verse v2">
+      <text x="55" y="162">It lit one window.</text>
+      <text class="line plus3" x="55" y="210">Then three more.</text>
+      <text class="line plus5" x="55" y="258">Five more.</text>
+      <text class="line plus7" x="55" y="306">Seven more.</text>
+    </g>
+    <g class="verse v3">
+      <text x="55" y="162">The light climbed,</text>
+      <text x="55" y="210">always turning left,</text>
+      <text x="55" y="258">as if it remembered</text>
+      <text x="55" y="306">the way to you.</text>
+    </g>
+    <g class="verse v4">
+      <text x="55" y="210">Ten rows of ten.</text>
+      <text x="55" y="258">I counted a hundred windows.</text>
+    </g>
+    <g class="verse v5">
+      <text x="55" y="234">You came to yours.</text>
+    </g>
+    <g class="verse v6">
+      <text x="55" y="200">I counted again.</text>
+      <text class="line answer" x="55" y="276">One.</text>
+    </g>
+  </g>
+  <g id="uk" class="poem" xml:lang="uk">
+    <text class="title" x="90" y="82">АРИФМЕТИКА ВЕЧОРА</text>
+    <g class="verse v1">
+      <text x="55" y="210">У будинку навпроти</text>
+      <text x="55" y="258">вечір учився лічити.</text>
+    </g>
+    <g class="verse v2">
+      <text x="55" y="162">Засвітив одне вікно.</text>
+      <text class="line plus3" x="55" y="210">Тоді ще три.</text>
+      <text class="line plus5" x="55" y="258">Ще п’ять.</text>
+      <text class="line plus7" x="55" y="306">Ще сім.</text>
+    </g>
+    <g class="verse v3">
+      <text x="55" y="186">Світло йшло вгору</text>
+      <text x="55" y="234">і щоразу повертало ліворуч,</text>
+      <text x="55" y="282" textLength="452" lengthAdjust="spacingAndGlyphs">наче згадувало дорогу до тебе.</text>
+    </g>
+    <g class="verse v4">
+      <text x="55" y="210">Десять на десять.</text>
+      <text x="55" y="258">Я нарахував сто вікон.</text>
+    </g>
+    <g class="verse v5">
+      <text x="55" y="234">Ти підійшла до свого.</text>
+    </g>
+    <g class="verse v6">
+      <text x="55" y="200">Я полічив знову.</text>
+      <text class="line answer" x="55" y="276">Одне.</text>
+    </g>
+  </g>
+  <g transform="translate(55 371)" class="sum">
+    <text class="value s1">1 × 1 = 1</text>
+    <text class="value s2">1 + 3 = 4</text>
+    <text class="value s3">1 + 3 + 5 = 9</text>
+    <text class="value s4">1 + 3 + 5 + 7 = 16</text>
+    <text class="value s5">1 + 3 + 5 + 7 + …</text>
+    <text class="value s10" textLength="317" lengthAdjust="spacingAndGlyphs">1 + 3 + … + 19 = 100</text>
+  </g>
+</svg>

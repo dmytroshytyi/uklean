@@ -15,33 +15,37 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#libre)
 
-[Apply a rule to a new subject](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#inference). The same person must satisfy every condition on that variable. Each answer lists its supporting clauses.
+[Groups and activities](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#groupes) | [Objects on a tree](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#support) | [Volume of water](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#volume)
+
+Change the numbers, activity or location. The calculation shows what was counted. A suggested answer is checked separately.
+
+[Apply a rule to a new subject](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#inference). The same person must satisfy every condition on that variable. Each answer lists its supporting clauses.
 
 Try “Якщо хтось уважний, то він читає. Олег уважний. Чи читає Олег?” Change only the name in the question to see which conclusion remains open. [Evaluation and limits](docs/mesurer.md).
 
-[Infer an answer](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#discours) from conditions in your text. Remove “Марія читає книжку.” and the answer becomes undetermined. [Track a movement](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#trajet) to distinguish the origin, the destination and the group total.
+[Infer an answer](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#discours) from conditions in your text. Remove “Марія читає книжку.” and the answer becomes undetermined. [Track a movement](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#trajet) to distinguish the origin, the destination and the group total.
 
-[Infer a rule](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#synthese) from examples. When [two rules](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#ambiguite) predict different results, Lean checks both. An [unspecified count](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#contraintes) remains a variable.
+[Infer a rule](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#synthese) from examples. When [two rules](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#ambiguite) predict different results, Lean checks both. An [unspecified count](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#contraintes) remains a variable.
 
-[Connect quantities](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#dependances), [convert invented units](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#conversions) or [score a game](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#points). Move the question, rename the objects or change their relationships in the same text.
+[Connect quantities](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#dependances), [convert invented units](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#conversions) or [score a game](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#points). Move the question, rename the objects or change their relationships in the same text.
 
-[Define a packet](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#paquet). The text defines the fields, their widths and the rules. Change the counter from 9 to 1 to trigger a rejection.
+[Define a packet](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#paquet). The text defines the fields, their widths and the rules. Change the counter from 9 to 1 to trigger a rejection.
 
-[Describe transitions](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#automate). Change the states and events in the text. Lean checks every step in the trace.
+[Describe transitions](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#automate). Change the states and events in the text. Lean checks every step in the trace.
 
-[Build the IPv4 model](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#ipv4) in the same text field. The request “побудувати математичну модель інтернет протоколу версії чотири” produces a [Lean 4 program](lean/IPv4.lean) that validates a datagram and simulates one hop. The TTL falls from 64 to 63. Try “Змоделюй IPv4 з TTL 10” to change the initial value.
+[Build the IPv4 model](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#ipv4) in the same text field. The request “побудувати математичну модель інтернет протоколу версії чотири” produces a [Lean 4 program](lean/IPv4.lean) that validates a datagram and simulates one hop. The TTL falls from 64 to 63. Try “Змоделюй IPv4 з TTL 10” to change the initial value.
 
-[Fragment and reassemble](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#mtu) the 115-byte packet. An MTU of 68 produces two fragments. The [model](docs/atelier.md#construire-un-modèle-de-protocole) checks options and reconstructed data.
+[Fragment and reassemble](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#mtu) the 115-byte packet. An MTU of 68 produces two fragments. The [model](docs/atelier.md#construire-un-modèle-de-protocole) checks options and reconstructed data.
 
-[Try an equation](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#algebre), [a discount](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#remise) or [fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#fractions). For `3(x + 4) = 42`, the reader finds `x = 10`. Lean substitutes 10 for x and checks the equality. Try replacing 42 with 54.
+[Try an equation](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#algebre), [a discount](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#remise) or [fractions](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#fractions). For `3(x + 4) = 42`, the reader finds `x = 10`. Lean substitutes 10 for x and checks the equality. Try replacing 42 with 54.
 
 After the corrections, all [6,301 Kmit Math 5 exercises](docs/kmit.md) matched the reference answers without prepared formulas. These generated variants cover 35 fifth-grade maths skills.
 
-[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
 
-Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#regles).
+Paste any of the 1,319 workbook problems into “Custom text”. The demo now shows a calculation or explains why the question has no unique answer. A problem number identifies any use of a prepared formula. [Try the rules alone](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#regles).
 
 Problem 513 leaves out the lap length. Entering 0.4 km gives 192 ml. [The 22 reviewed cases](docs/cahier.md#coller-une-question) distinguish missing information, contradictions and assumptions in the reference solutions.
 
@@ -65,9 +69,9 @@ Try two consecutive changes in price.
 
 The increase brings the price to 120 hryvnias. The discount applies to that new price. Lean returns **96**.
 
-[Count the ducklings’ calls](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#repetitions). Twenty-three ducklings quack twice each. Lean checks `23 * 2 = 46`. With “загалом 2 рази”, two is the total for the whole group.
+[Count the ducklings’ calls](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#repetitions). Twenty-three ducklings quack twice each. Lean checks `23 * 2 = 46`. With “загалом 2 рази”, two is the total for the whole group.
 
-[Linked quantities](https://rawcdn.githack.com/dmytroshytyi/uklean/baf107ac736a84cf626c15f7bf6b6140e25a6bd3/demo/Atelier.html#reseau) shows how the reader works back through a chain of comparisons. It also tracks transfers between people and checks equations by substitution.
+[Linked quantities](https://rawcdn.githack.com/dmytroshytyi/uklean/efc656f39dc75322fb278ff564b86e7bb0aff158/demo/Atelier.html#reseau) shows how the reader works back through a chain of comparisons. It also tracks transfers between people and checks equations by substitution.
 
 With the workbook removed, [the standalone reader](docs/corpus.md) matched 532 of 1,319 reference answers, up from 421. It also produced one justified alternative and two formulas with a missing quantity. The remaining 784 prompts have no solution in this mode.
 

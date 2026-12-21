@@ -356,7 +356,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     if (!strcmp(texte, "?discours")) return compiler_discours(sortie, ligne, strlen(ligne));
-    if (!strncmp(texte, "?trajet ", 8) || !strncmp(texte, "?synthese ", 10) || !strncmp(texte, "?effectif ", 10))
+    if (!strncmp(texte, "?scene ", 7) || !strncmp(texte, "?trajet ", 8) || !strncmp(texte, "?synthese ", 10) || !strncmp(texte, "?effectif ", 10))
         return emettre_synthese(texte, ligne, sortie);
     if (!strncmp(texte, "?ipv4 ", 6)) return emettre_ipv4(texte, ligne, sortie);
     if (!strncmp(texte, "?etats ", 7) || !strncmp(texte, "?paquet ", 8)) return emettre_protocole(texte, ligne, sortie);

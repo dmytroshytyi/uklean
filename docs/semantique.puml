@@ -79,6 +79,17 @@ instance --> saturation
 saturation --> statut
 deductions --> statut
 statut --> code : vérifier la déduction
+[Question, objet, lieu et activité] as cible
+[Groupes, attributs et sous-ensembles] as inventaire
+[Quantités, unités et capacité] as volumes
+[Somme ou évolution du stock] as bilan
+prose --> cible
+index --> cible
+cible --> inventaire
+cible --> volumes
+inventaire --> bilan
+volumes --> bilan
+bilan --> code : vérifier aussi la réponse proposée
 [Départ et destination] as lieux
 [Transfert et conservation] as mouvement
 prose --> lieux

@@ -52,6 +52,17 @@ with sync_playwright() as moteur:
     for demande, reponse in [("dependances", 24), ("conversions", 140), ("points", 34)]:
         saisir(Path(f"exemples/recits/{demande}.txt").read_text().splitlines()[1], reponse, False)
         assert page.input_value("#exemple") == "libre"
+    for nom, resultat in (("groupes", 3), ("support", 2), ("volume", 1)):
+        saisir(Path(f"exemples/recits/{nom}.txt").read_text().splitlines()[1], resultat, False)
+        assert "namespace Scene" in page.text_content("#code")
+    scene = Path("exemples/recits/groupes.txt").read_text().splitlines()[1]
+    saisir(scene.replace("Три коти", "Чотири коти"), 3, False)
+    assert "solution ≠ 4" in page.text_content("#code")
+    assert "не збігається" in page.inner_text("#modele")
+    saisir(scene.split("?")[0] + "?", 3, False)
+    assert "theorem proposition" not in page.text_content("#code")
+    saisir("У порожню літрову пляшку налили 250 мілілітрів оцту. Скільки ще мілілітрів оцту можна долити до повної пляшки?", 750, False)
+    assert "1000 мл - (" in page.inner_text("#modele")
     saisir("Скільки в кошику з 30 яйцями птахів?", "0\n1", False)
     assert "невідома" in page.inner_text("#formule") and "повний" in page.inner_text("#legende")
     saisir("У кошику тільки 30 яєць. Скільки в ньому птахів?", 0, False)

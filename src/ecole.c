@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
+#include "scene.h"
 #include <string.h>
 #include <wchar.h>
 #include <wctype.h>
@@ -133,7 +134,7 @@ int ecole(const char *texte, size_t taille, Ligne *f)
         memchr(texte,'#',taille)) return 2;
     static int (*const lire[])(const char *,size_t,Ligne *) = {
         proposer_loi, intention_protocole, definitions, conversions, poids,
-        notation, egalites, implicite, mouvements_explicites, divisibilite, dimensions, situations, synthetiser, polarite
+        notation, egalites, verifier_portee, implicite, mouvements_explicites, divisibilite, dimensions, situations, synthetiser, polarite
     };
     for (size_t i = 0; i < sizeof lire / sizeof *lire; ++i) {
         Ligne candidat = {0};

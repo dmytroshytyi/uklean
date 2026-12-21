@@ -64,6 +64,7 @@ def extraire(source):
     empreinte = hashlib.sha256()
     index = {}
     animation = {}
+    instrumentaux = {}
     lemme = None
     with source.open("rb") as flux:
         for ligne in iter(lambda: flux.readline(512), b""):
@@ -103,8 +104,12 @@ def extraire(source):
                     priorite = -1
                 rang, ancien = index.get(cle, (2, None))
                 if priorite < rang:
+                    if usage == "i":
+                        instrumentaux.pop(forme, None)
                     index[cle] = (priorite, lemme)
                 elif priorite == rang and ancien != lemme:
+                    if usage == "i":
+                        instrumentaux.setdefault(forme, {ancien}).add(lemme)
                     index[cle] = (priorite, None)
 
     if empreinte.hexdigest() != EMPREINTE:
@@ -126,17 +131,26 @@ def extraire(source):
     for forme in ambigus:
         index[forme, "u"] = (0, forme)
 
+    # Une quantité et sa question peuvent partager le même génitif
+    # ambigu. Ne conserver que sa forme, sans choisir le sens.
+    for forme in [f for (f, r), (_, l) in index.items() if r == "m" and not l]:
+        index[forme, "c"] = (0, forme)
+
     def priorite_role(ligne):
         forme = ligne.partition(b"\t")[0]
         usage = ligne[-2:-1]
-        if usage in b"jtbdzq":
+        if usage in b"jtbdzqcw":
             return forme, 3, ligne
         rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
         return forme, rang, ligne
 
     lignes = [f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
               for (forme, usage), (_, lemme) in index.items() if lemme]
-    del index, animation, ambigus, noms
+    # À l’instrumental, garder les candidats pour un contrôle par le
+    # lemme fourni par la question. Le tri ci-dessous fixe leur ordre.
+    lignes.extend(f"{forme}\t{lemme}\tw\n".encode("utf-8")
+                  for forme, choix in instrumentaux.items() for lemme in choix)
+    del index, animation, ambigus, noms, instrumentaux
     lignes.sort(key=priorite_role)
     return lignes
 

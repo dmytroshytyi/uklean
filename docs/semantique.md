@@ -129,6 +129,63 @@ Le premier exemple déduit `affirmé` par deux règles écrites dans le texte.
 Retirer la première phrase laisse la question ouverte. Les exemples sont
 modifiables dans le même champ que les calculs, sans modèle de langue externe.
 
+## Trouver ce que demande la question
+
+Le [lecteur de scènes](../src/scene.c) conserve la quantité, le nom,
+le lieu, la propriété et l’activité de chaque groupe. Il utilise VESUM
+pour rapprocher les formes fléchies. La question peut précéder les faits.
+Elle choisit les groupes à compter. Les nombres de la question ne sont
+pas des observations supplémentaires.
+
+| Extrait ukrainien | Lecture retenue | Opération |
+| --- | --- | --- |
+| Один кіт їсть, один кіт спить, один кіт грається. | Trois groupes supposés distincts | `1 + 1 + 1` |
+| Три коти? | Comparaison avec la proposition du lecteur | `solution = 3` |
+| Ялинка прикрашена двома іграшками. | Deux objets sur un support | `[2].sum` |
+| В пусте літрове відро налили літр води. | État initial vide, capacité de 1 000 ml | `(0 + 1000) / 1000` litres |
+
+Pour les chats, le texte décrit trois activités dans une pièce. La lecture
+usuelle suppose trois chats distincts. Elle ne démontre ni la propriété
+des animaux ni leur résidence permanente. Remplacer la suggestion par
+« Чотири коти? » conserve le total et produit `solution ≠ 4`. Une reprise
+comme « той самий кіт » peut rattacher deux activités au même individu.
+
+Le [lecteur de lots](../src/distribution.c) associe chaque quantité à son
+unité. Dans trois lots de quatre cahiers, trois multiplie quatre. Si chaque
+lot perd un cahier, le retrait porte aussi le facteur trois. Pour des objets
+indivisibles, Lean vérifie que le produit du nombre de parts par la part
+obtenue reconstitue le total. Un sous-ensemble décrit par « з них » ne
+s'ajoute pas à l'ensemble dont il provient.
+
+Le [lecteur de volumes](../src/volume.c) travaille en millilitres entiers.
+Le sens d’un transfert dépend de la source et de la destination. La capacité
+borne chaque étape. Un dépassement ou un retrait impossible annule le calcul,
+même si le solde final semble valable. La réponse en litres peut être une
+fraction exacte. Une suite de versements sans état initial ni capacité peut
+être lue en supposant le récipient vide au départ. La page et le code Lean
+signalent cette hypothèse. Une mesure isolée sans état initial ne suffit pas
+pour déterminer le stock restant.
+
+La liste des inclusions lexicales est déclarée dans `sous_classes`.
+Une propriété absente, une reprise équivoque ou une catégorie nouvelle
+peut empêcher la résolution. Un calcul validé par Lean garantit le résultat
+du modèle produit. Le choix du sens reste à contrôler dans le texte.
+
+Pour reproduire les trois lectures avec le compilateur installé et VESUM,
+partir de la racine du dépôt.
+
+```sh
+for nom in groupes support volume
+do
+    sed '1d' "exemples/recits/$nom.txt" | build/uklean semantique --auto > "build/$nom.lean"
+    lean -DwarningAsError=true "build/$nom.lean"
+done
+```
+
+La page autonome propose les mêmes textes dans le champ libre. Les
+[mesures](mesurer.md) distinguent les corrections des essais sur des
+questions encore inédites.
+
 ## Suivre un groupe entre deux lieux
 
 « Кіт стрибнув з даху багатоповерхівки на підлогу. Скільки котів залишилось? »
@@ -258,8 +315,9 @@ une question sans objet identifiable ou deux stocks initiaux pour la même paire
 interrompent la compilation.
 
 La commande `make` construit [l’index des formes](../scripts/noms.py) après
-`make vesum`. Une forme et un rôle grammatical désignent au plus un lemme.
-Les 2 150 195 entrées sont communes au programme natif et au navigateur.
+`make vesum`. Une forme peut garder plusieurs candidats à l’instrumental.
+La question doit départager les candidats pour un décompte par nom.
+Les 2 152 078 entrées sont communes au programme natif et au navigateur.
 Les [équivalents français et anglais](../src/etiquettes.c) servent à proposer
 des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
 Ce lexique indique comment identifier un objet. Les règles de calcul déterminent

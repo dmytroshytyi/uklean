@@ -12,8 +12,8 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 99354035, "build/noms.tsv",
-    "7f7c236709757fa1ee2847c573b2c54c0b28ca23d76d210e784f412141583634"
+    NULL, 99419101, "build/noms.tsv",
+    "2400de97d05ac013adbcf57684adf9d020250f1768e043461e05a6e11fdb9080"
 };
 static Index verbes = {
     NULL, 56230719, "build/lemmes.tsv",
@@ -73,7 +73,7 @@ bool lexique_texte(void)
     return disponible(&noms) && disponible(&verbes);
 }
 
-bool nom_vesum(const char *forme, char role, char lemme[64])
+static bool chercher(const char *forme, char role, char lemme[64], const char *attendu)
 {
     Index *d = role && strchr("vheyk",role) ? &verbes : &noms;
     size_t n = strlen(forme);
@@ -93,7 +93,9 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
     }
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-        if (role ? sep[1]!=role : strchr("iraogujtbdzq",sep[1])!=NULL)
+        if (role ? sep[1]!=role : strchr("iraogujtbdzqcw",sep[1])!=NULL)
+            continue;
+        if (attendu && ((size_t)(sep-mot)!=strlen(attendu) || memcmp(mot,attendu,strlen(attendu))))
             continue;
         if (lemme) {
             size_t k = (size_t)(sep - mot);
@@ -105,4 +107,16 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
         return true;
     }
     return false;
+}
+
+bool nom_vesum(const char *forme, char role, char lemme[64])
+{
+    /* L'ensemble des candidats ne fournit pas de premier choix. */
+    if (role=='w' && lemme) return false;
+    return chercher(forme,role,lemme,NULL);
+}
+
+bool instrumental_possible(const char *forme, const char *lemme)
+{
+    return chercher(forme,'w',NULL,lemme);
 }

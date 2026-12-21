@@ -247,38 +247,9 @@ static bool action(RecitIR *t, EtapeIR *e)
     return ir_mouvement(r,e->agent,e->objet,op,e->valeur);
 }
 
-static bool prix(RecitIR *t, EtapeIR *e)
-{
-    RegistreIR *r=&t->graphe;
-    if (!t->prix) {
-        if (!ir_prendre(t,"ціна вартість")) return false;
-        if (!ir_unite(ir_mot(t)).valeur.d && nom_vesum(ir_mot(t),'g',NULL)) ++t->i;
-        ir_prendre(t,"становить становила була дорівнює");
-        e->action="prix";
-        e->resultat=e->valeur=t->prix_initial=t->prix=ir_mesure(t,true);
-        return t->prix && r->noeuds[t->prix].q.dim.devise;
-    }
-    ir_prendre(t,"ціна ціну вартість її");
-    int signe=ir_prendre(t,"знижка знизили знизилася зменшили зменшилася дешевше впала")?-1:
-              ir_prendre(t,"націнка надбавка податок підвищили підвищилася збільшили збільшилася зросла дорожче")?1:0;
-    if (!signe) return false;
-    ir_prendre(t,"на");
-    RefIR pourcent=ir_lire_nombre(t);
-    if (!pourcent || !ir_prendre(t,"% відсотків відсотки відсоток")) return false;
-    bool initial=ir_prendre(t,"від");
-    if (initial && (!ir_prendre(t,"початкової") || !ir_prendre(t,"ціни вартості"))) return false;
-    RefIR cent=ir_constante(r,rat(100,1));
-    e->facteur=ir_calcul(r,pourcent,'/',cent);
-    e->action=signe>0?"hausse":"baisse";
-    e->valeur=initial?t->prix_initial:t->prix;
-    t->prix=ir_varier(r,t->prix_initial,t->prix,(VariationIR){signe,e->facteur,initial});
-    e->resultat=t->prix;
-    return t->prix!=0;
-}
-
 bool ir_etape(RecitIR *t, EtapeIR *e)
 {
-    if (ir_est(ir_mot(t),"ціна вартість") || t->prix) return prix(t,e);
+    if (ir_est_prix(t)) return ir_prix(t,e);
     if (t->i+1<t->fin && ir_est(t->mots[t->i+1].texte,"та і й")) return ir_repartir(t,e);
     if (!action(t,e)) return false;
     e->resultat=ir_solde(&t->graphe,e->agent,e->objet);
@@ -289,15 +260,7 @@ bool ir_etape(RecitIR *t, EtapeIR *e)
 bool ir_question(RecitIR *t, EtapeIR *e)
 {
     RegistreIR *r=&t->graphe;
-    if (t->prix) {
-        if (!ir_prendre(t,"яка яку")) return false;
-        ir_prendre(t,"кінцева нова остаточна тепер");
-        if (!ir_prendre(t,"ціна вартість")) return false;
-        ir_prendre(t,"тепер зараз");
-        e->action="prixFinal";
-        e->resultat=t->prix;
-        return true;
-    }
+    if (t->prix) return ir_prix_final(t,e);
     if (ir_est(ir_mot(t),"на")) return ir_ecart(t,e);
     if (!ir_prendre(t,"скільки який яка")) return false;
     ir_prendre(t,"буде");

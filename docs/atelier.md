@@ -5,6 +5,13 @@ L’atelier montre comment une saisie devient un programme Lean 4 puis un résul
 On peut modifier les exemples, écrire un nouveau récit de comptage ou comparer
 deux traductions. L’ukrainien reste la langue de référence.
 
+## Choisir un exercice résolu
+
+Ouvrir le [cahier de 1 319 problèmes](cahier.md) dans la liste des exemples.
+La formule reste visible et modifiable. Son interprétation est préparée à
+l’avance. L’atelier peut aussi la proposer sur demande lorsqu’un texte libre
+reprend un énoncé du cahier avec d’autres nombres.
+
 ## Saisir un texte quelconque
 
 Choisir « Texte libre » ou ouvrir `Atelier.html#libre`. Saisir par exemple

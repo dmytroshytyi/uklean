@@ -27,6 +27,15 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Expression arithmétique] as calcul
 [Choix manuel facultatif] as choix
 [Génération du module Lean en C17] as code
+[Choix explicite du cahier] as livre
+[Formule annotée ou modifiée] as equation
+[Paramètres et hypothèses visibles] as nombres
+[Calcul rationnel en C17\nGraphe des opérations] as rat
+livre --> equation
+livre --> nombres
+equation --> rat
+nombres --> rat
+rat --> code
 [Lecture intégrale en C17\nTexte original et segments] as brut
 [Index VESUM\nNoms et verbes] as index
 [Propositions et lemmes\nLectures possibles] as hypotheses

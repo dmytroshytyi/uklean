@@ -1,7 +1,7 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Quels problèmes ukrainiens restent à résoudre ?
 
-L’atelier a traité les 1 319 énoncés du lot `test` de
+Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
 Sur ce lot, 22 calculs rendent le nombre de référence. Les 1 297 autres
 énoncés restent sans solution numérique. La couverture atteint donc **1,67 %**.
@@ -96,7 +96,7 @@ git show 193095dd7489b750579a5e0897fddaf3d1c00c94:demo/Atelier.html > build/avan
 python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/avant.jsonl --page build/avant.html
 ~~~
 
-1. [gsm8k.py](../scripts/gsm8k.py) récupère la [révision figée](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr/tree/bb184cdb7b0d7abc91f544bd37a16cc193327a04). Il vérifie l’empreinte SHA-256, le nombre de questions distinctes et l’entier final de chaque corrigé. INSAIT indique la licence Apache 2.0. Les données restent dans `build/`.
+1. [gsm8k.py](../scripts/gsm8k.py) récupère la [révision figée](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr/tree/bb184cdb7b0d7abc91f544bd37a16cc193327a04). Il vérifie l’empreinte SHA-256, le nombre de questions distinctes et l’entier final de chaque corrigé. INSAIT indique la licence Apache 2.0. Les corrigés restent dans `build/`. La colonne des questions figure aussi dans le cahier.
 2. Chromium ouvre `demo/Atelier.html#libre` localement. Le script bloque les requêtes HTTP et HTTPS, saisit uniquement les questions et lance la compilation. Les identifiants et les corrigés restent hors du navigateur.
 3. Chaque module de calcul passe dans Lean. Une erreur ou une sortie autre qu’un entier unique interrompt le test. Le script compare ensuite cet entier à la référence.
 4. Le journal `build/corpus-uk/resultats.jsonl` contient une ligne par question avec son numéro, le statut, le résultat, la cible, la commande Lean et les indices. Pour tester d’autres données, fournir à `scripts/evaluer.py` un fichier JSONL avec les champs `id`, `question` en ukrainien et `answer` entier, puis le chemin du journal.
@@ -104,5 +104,5 @@ python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/avant.jso
 Pour ajouter une règle, écrire un exemple inédit et un cas voisin qui doit
 échouer. Changer les valeurs ou la question et vérifier comment la formule
 évolue. Exécuter `make atelier-web`, `make test-atelier`, puis `make test-corpus`.
-Conserver les tests synthétiques dans le dépôt et les données externes dans
+Conserver les tests synthétiques dans le dépôt et les corrigés externes dans
 `build/`.

@@ -15,7 +15,11 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/3e08912e48f15e29de852613f98934253c1dcd42/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/15dd557dd49c28ba4aa3ccbfcacc4d7efe5fca1c/demo/Atelier.html#libre)
+
+Choose **Problem workbook** in the second demo. Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+
+Lean checked all 1,319 calculations. Of these, 1,299 match the reference, including problems 513 and 975 where the worked solution supplies a missing quantity. The [20 differences](docs/cahier.md#résultats-et-hypothèses) are documented separately. Free text analysis works independently of these formulas.
 
 Enter or paste Ukrainian text in “Custom text”. The Lean 4 code appears after a short pause. Analysis runs in the browser without a language model. Ordinary prose requires no translations.
 

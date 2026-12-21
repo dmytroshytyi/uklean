@@ -75,6 +75,13 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         figure = ("Скільки кутів в прямокутній квартирі?\n"
                   "Combien de coins dans un rectangle ?\nHow many corners in a rectangle?\n")
         verifier("contour", figure.encode(), b"4\n")
+        exercice = "(a-3-4)*b\nЄ 16 яєць. По 2 гривні.".encode()
+        code = requete("/formule", 200, exercice)
+        assert b"theorem resultat : solution = 18" in code
+        assert requete("/executer-formule", 200, exercice) == b"18\n"
+        assert requete("/executer-formule", 200, b"a/b\n3 4") == b"3/4\n"
+        requete("/formule", 422, b"a/b\n1 0")
+        requete("/formule", 422, b"a #eval 88\n1")
         requete("/executer", 422, figure.replace("corners", "vertices").encode())
 
         # Deux traductions identiques ne peuvent remplacer la question ukrainienne.

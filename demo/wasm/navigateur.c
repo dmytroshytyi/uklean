@@ -52,6 +52,7 @@ int main(int argc, char **argv)
 }
 #else
 #include "scenario.c"
+#include "formule.h"
 #include "numeraux.h"
 #include "prose.h"
 #include "libre.h"
@@ -130,7 +131,9 @@ int generer_source(size_t n, int dernier, int suggestions)
     if (s.entree && s.sortie) {
         /* S'arrêter après la génération et avant toute vérification Lean. */
         index_local.scenario = &s;
-        if (suggestions == 4) {
+        if (suggestions == 5) {
+            code = compiler_formule(s.entree, s.sortie);
+        } else if (suggestions == 4) {
             code = compiler_texte(s.sortie, entree, n);
         } else if (suggestions == 3) {
             Ligne formule;

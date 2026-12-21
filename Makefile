@@ -8,7 +8,8 @@ COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLI
 LDLIBS += -lcrypto
 
 .PHONY: test
-test: dictionnaire $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+test: dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+	$(OUT)/test-formule
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
 	$(OUT)/test-miroir 2>$(OUT)/miroir.log || { cat $(OUT)/miroir.log; exit 1; }
@@ -17,6 +18,9 @@ test: dictionnaire $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/
 
 $(OUT):
 	mkdir -p $@
+
+$(OUT)/test-formule: tests/formule.c src/formule.c src/formule.h | $(OUT)
+	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
 	$(COMPILE)
@@ -48,6 +52,7 @@ $(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
 
 .PHONY: test-lean
 test-lean: $(OUT)/test-preuve
+	lean -DwarningAsError=true tests/Coherence.lean
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
 	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }
 
@@ -123,3 +128,12 @@ test-atelier: dictionnaire build/uklean build/atelier
 test-corpus:
 	python3 scripts/gsm8k.py
 	python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/resultats.jsonl
+
+# Les données du corrigé ne sont lues qu’après le passage dans Lean.
+.PHONY: test-cahier comparer-cahier
+test-cahier:
+	python3 -B scripts/verifier_cahier.py
+
+comparer-cahier: test-cahier
+	python3 scripts/gsm8k.py
+	python3 -B scripts/verifier_cahier.py --comparer

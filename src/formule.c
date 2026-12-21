@@ -1,0 +1,298 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "formule.h"
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Après réduction, les deux composantes tiennent sur 31 bits.
+   La somme de deux produits tient alors sur 63 bits, signe exclu. */
+typedef struct { int64_t n, d; } Fraction;
+
+static Fraction reduire(int64_t n, int64_t d)
+{
+    if (!d) return (Fraction){0};
+    if (d < 0) { n = -n; d = -d; }
+    int64_t a = llabs(n), b = d;
+    while (b) {
+        int64_t reste = a % b;
+        a = b;
+        b = reste;
+    }
+    n /= a;
+    d /= a;
+    if (llabs(n) > INT32_MAX || d > INT32_MAX) return (Fraction){0};
+    return (Fraction){n, d};
+}
+
+static int64_t racine(int64_t n)
+{
+    int64_t a = 0, b = 46341;
+    while (a < b) {
+        int64_t m = (a + b) / 2;
+        if (m*m < n) a = m + 1;
+        else b = m;
+    }
+    return a*a == n ? a : -1;
+}
+
+static Fraction calcul(char op, Fraction x, Fraction y)
+{
+    int64_t a = x.n*y.d, b = y.n*x.d, d = x.d*y.d;
+    switch (op) {
+    case '+': return reduire(a+b, d);
+    case '-': return reduire(a-b, d);
+    case '*': return reduire(x.n*y.n, d);
+    case '/': return reduire(a, b);
+    case 'm': return a < b ? x : y;
+    case 'M': return a > b ? x : y;
+    case 'a': return (Fraction){llabs(x.n), x.d};
+    case 'f': return (Fraction){x.n/x.d - (x.n%x.d < 0), 1};
+    case 'c': return (Fraction){x.n/x.d + (x.n%x.d > 0), 1};
+    case 'r': return (Fraction){(x.n < 0 ? -1 : 1) * ((2*llabs(x.n)+x.d)/(2*x.d)), 1};
+    case 's': {
+        int64_t n = racine(x.n), den = racine(x.d);
+        if (n >= 0 && den > 0) return (Fraction){n, den};
+        break;
+    }
+    case 't': {
+        /* Premier franchissement strict du rapport x par les puissances de y. */
+        if (x.n <= 0 || y.n <= 0 || y.n == y.d) break;
+        Fraction v = {1, 1};
+        for (int i = 0; i <= 64 && v.d; ++i) {
+            int64_t ecart = v.n*x.d - x.n*v.d;
+            if (y.n > y.d ? ecart > 0 : ecart < 0) return (Fraction){i, 1};
+            v = reduire(v.n*y.n, v.d*y.d);
+        }
+        break;
+    }
+    }
+    return (Fraction){0};
+}
+
+enum { NOEUDS = 192, PARAMETRES = 26, LIMITE = 512 };
+typedef struct {
+    char op;
+    unsigned g, d;
+    Fraction valeur;
+    char nom[20];
+} Terme;
+typedef struct {
+    const char *suite;
+    Fraction param[PARAMETRES];
+    unsigned nb, n;
+    Terme t[NOEUDS];
+} Graphe;
+
+/* Le numéro zéro indique une erreur. Deux sous-expressions identiques
+   désignent une seule étape, calculée avant ses utilisateurs. */
+static unsigned ajouter(Graphe *g, char op, unsigned a, unsigned b)
+{
+    for (unsigned i = 1; i <= g->n; ++i) {
+        Terme *t = &g->t[i];
+        if (t->op == op && t->g == a && t->d == b) return i;
+    }
+    if (g->n + 1 >= NOEUDS) return 0;
+    Terme *t = &g->t[++g->n];
+    t->op = op;
+    t->g = a;
+    t->d = b;
+    if (op == '#') {
+        t->valeur = (Fraction){a, 1};
+        snprintf(t->nom, sizeof t->nom, "%u", a);
+    } else if (op == '$') {
+        if (a >= g->nb) return 0;
+        t->valeur = g->param[a];
+        t->nom[0] = (char)('a' + a);
+    } else {
+        if (!a || (!b && strchr("+-*/mMt", op))) return 0;
+        t->valeur = calcul(op, g->t[a].valeur, g->t[b].valeur);
+        snprintf(t->nom, sizeof t->nom, "etape%u", g->n);
+    }
+    return t->valeur.d ? g->n : 0;
+}
+
+static bool chiffre(char c) { return c >= '0' && c <= '9'; }
+static bool entier(const char **p, int64_t *n)
+{
+    while (chiffre(**p)) {
+        *n = *n * 10 + (**p - '0');
+        ++*p;
+        if (*n > INT32_MAX) return false;
+    }
+    return true;
+}
+
+/* Convention du corpus. Dans les énoncés, 12,000 désigne douze mille.
+   Une fraction comme 3/4 fournit deux paramètres indépendants. */
+static bool parametres(Graphe *g, const char *p)
+{
+    while (*p) {
+        if (!chiffre(*p)) { ++p; continue; }
+        int64_t n = 0, d = 1;
+        if (g->nb >= PARAMETRES || !entier(&p, &n)) return false;
+        if ((*p == '.' || *p == ',') && chiffre(p[1])) {
+            char signe = *p++;
+            const char *debut = p;
+            if (!entier(&p, &n) || p - debut > 9) return false;
+            if (signe != ',' || p - debut != 3)
+                for (const char *q = debut; q < p; ++q) d *= 10;
+        }
+        g->param[g->nb++] = reduire(n, d);
+    }
+    return true;
+}
+
+static char voir(Graphe *g)
+{
+    g->suite += strspn(g->suite, " \t");
+    return *g->suite;
+}
+
+static bool prendre(Graphe *g, char c)
+{
+    if (voir(g) != c) return false;
+    ++g->suite;
+    return true;
+}
+
+static unsigned expression(Graphe *g, unsigned profondeur);
+
+static unsigned terme(Graphe *g, unsigned profondeur)
+{
+    if (profondeur >= 32) return 0;
+    char c = voir(g);
+    if (prendre(g, '(')) {
+        unsigned a = expression(g, profondeur+1);
+        return prendre(g, ')') ? a : 0;
+    }
+    if (prendre(g, '-')) {
+        unsigned zero = ajouter(g, '#', 0, 0);
+        unsigned a = terme(g, profondeur+1);
+        return ajouter(g, '-', zero, a);
+    }
+    if (chiffre(c)) {
+        int64_t n = 0;
+        return entier(&g->suite, &n) ? ajouter(g, '#', (unsigned)n, 0) : 0;
+    }
+    const char *mot = g->suite;
+    while (*g->suite >= 'a' && *g->suite <= 'z') ++g->suite;
+    size_t n = (size_t)(g->suite - mot);
+    if (n == 1) return ajouter(g, '$', (unsigned)(c-'a'), 0);
+    static const struct { const char *nom; char op; } fonctions[] = {
+        {"min",'m'}, {"max",'M'}, {"abs",'a'}, {"floor",'f'},
+        {"ceil",'c'}, {"round",'r'}, {"sqrt",'s'}, {"duree",'t'}
+    };
+    for (unsigned i = 0; i < sizeof fonctions / sizeof *fonctions; ++i) {
+        if (n != strlen(fonctions[i].nom) || memcmp(mot, fonctions[i].nom, n)) continue;
+        char op = fonctions[i].op;
+        if (!prendre(g, '(')) return 0;
+        unsigned a = expression(g, profondeur+1), b = 0;
+        if (op == 'm' || op == 'M' || op == 't') {
+            if (!prendre(g, ',')) return 0;
+            b = expression(g, profondeur+1);
+        }
+        return prendre(g, ')') ? ajouter(g, op, a, b) : 0;
+    }
+    return 0;
+}
+
+static unsigned produit(Graphe *g, unsigned profondeur)
+{
+    unsigned a = terme(g, profondeur);
+    while (a && (voir(g) == '*' || voir(g) == '/')) {
+        char op = *g->suite++;
+        unsigned b = terme(g, profondeur);
+        a = ajouter(g, op, a, b);
+    }
+    return a;
+}
+
+static unsigned expression(Graphe *g, unsigned profondeur)
+{
+    unsigned a = produit(g, profondeur);
+    while (a && (voir(g) == '+' || voir(g) == '-')) {
+        char op = *g->suite++;
+        unsigned b = produit(g, profondeur);
+        a = ajouter(g, op, a, b);
+    }
+    return a;
+}
+
+static void ecrire_nombre(FILE *f, Fraction x)
+{
+    fprintf(f, "%lld", (long long)x.n);
+    if (x.d != 1) fprintf(f, " / %lld", (long long)x.d);
+}
+
+/* Lean reçoit exclusivement des nombres et des symboles du compilateur.
+   Chaque diviseur et chaque racine exigent une preuve indépendante. */
+static void ecrire(FILE *f, const Graphe *g, unsigned i)
+{
+    const Terme *t = &g->t[i];
+    if (t->op == '#') return;
+    if (t->op == '$') {
+        fprintf(f, "def %s : Rat := ", t->nom);
+        ecrire_nombre(f, t->valeur);
+        fputc('\n', f);
+        return;
+    }
+    const char *x = g->t[t->g].nom, *y = g->t[t->d].nom;
+    if (t->op == '/')
+        fprintf(f, "theorem diviseur%u : (%s : Rat) ≠ 0 := by decide +kernel\n", i, y);
+    fprintf(f, "def %s : Rat := ", t->nom);
+    switch (t->op) {
+    case 'm': case 'M': fprintf(f, "%s %s %s", t->op == 'm' ? "min" : "max", x, y); break;
+    case 'a': fprintf(f, "if (%s : Rat) < 0 then -(%s : Rat) else %s", x, x, x); break;
+    case 'f': case 'c': fprintf(f, "Rat.%s %s", t->op == 'f' ? "floor" : "ceil", x); break;
+    case 'r':
+        fprintf(f, "if (%s : Rat) < 0 then Rat.ceil (%s - 1/2) else Rat.floor (%s + 1/2)", x, x, x);
+        break;
+    case 's': case 't': ecrire_nombre(f, t->valeur); break;
+    default: fprintf(f, "%s %c %s", x, t->op, y);
+    }
+    fputs("  -- ", f);
+    ecrire_nombre(f, t->valeur);
+    fputc('\n', f);
+    if (t->op == 's')
+        fprintf(f, "theorem racine%u : 0 ≤ %s ∧ %s * %s = %s := by decide +kernel\n",
+                i, t->nom, t->nom, t->nom, x);
+    if (t->op == 't') {
+        Fraction raison = g->t[t->d].valeur;
+        bool hausse = raison.n > raison.d;
+        unsigned k = (unsigned)t->valeur.n;
+        fprintf(f, "theorem seuil%u : 0 < (%s : Rat) ∧ (%s : Rat) %s 1 ∧ (%s : Rat) ^ %u %s %s",
+                i, y, y, hausse ? ">" : "<", y, k, hausse ? ">" : "<", x);
+        if (k) fprintf(f, " ∧ (%s : Rat) ^ %u %s %s", y, k-1, hausse ? "≤" : "≥", x);
+        fputs(" := by decide +kernel\n", f);
+    }
+}
+
+int compiler_formule(FILE *entree, FILE *sortie)
+{
+    char texte[65536];
+    size_t n = fread(texte, 1, sizeof texte, entree);
+    if (ferror(entree)) return 5;
+    if (n == sizeof texte || memchr(texte, 0, n)) return 2;
+    texte[n] = 0;
+    char *ligne = strchr(texte, '\n');
+    if (!ligne || ligne - texte >= LIMITE) return 2;
+    *ligne++ = 0;
+    if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
+    Graphe g = {.suite = texte};
+    if (!parametres(&g, ligne)) return 2;
+    unsigned cible = expression(&g, 0);
+    if (!cible || voir(&g)) return 3;
+    fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
+          "import Std\n\nnamespace Exercice\n"
+          "-- Paramètres numériques dans leur ordre d’apparition.\n", sortie);
+    for (unsigned i = 1; i <= g.n; ++i)
+        if (g.t[i].op == '$') ecrire(sortie, &g, i);
+    fputs("\n-- Opérations en arithmétique rationnelle exacte.\n", sortie);
+    for (unsigned i = 1; i <= g.n; ++i)
+        if (g.t[i].op != '$') ecrire(sortie, &g, i);
+    fprintf(sortie, "\ndef solution : Rat := %s\ntheorem resultat : solution = ", g.t[cible].nom);
+    ecrire_nombre(sortie, g.t[cible].valeur);
+    fputs(" := by decide +kernel\n#eval IO.println (toString solution)\nend Exercice\n", sortie);
+    return ferror(sortie) ? 5 : 0;
+}

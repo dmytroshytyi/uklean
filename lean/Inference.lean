@@ -15,6 +15,7 @@ structure Regle where
 def initiaux : List Fait := []
 def regles : List Regle := []
 def questions : List (Option Fait) := []
+def candidats : List String := []
 def partiel := false
 -- PREUVES
 
@@ -157,11 +158,18 @@ def interroger : Option Fait → String
     if oui && non then "conflit" else if oui then "affirmé" else
     if non then "nié" else "ouvert"
 
+-- Chaque ligne répond à une seule question instanciée. Une question
+-- fermée n'a pas de sujet à ajouter au libellé de la réponse.
+theorem candidatsAlignes : candidats.length = questions.length := by decide +kernel
+
+def reponse (nom : String) (q : Option Fait) : String :=
+  if nom.isEmpty then interroger q else nom ++ " = " ++ interroger q
+
 def statut : String :=
   if partiel then "ouvert" else
   match questions with
   | [] => "description"
-  | qs => String.intercalate " / " (qs.map interroger)
+  | qs => String.intercalate " / " (List.zipWith reponse candidats qs)
 -- FIN
 
 end Discours

@@ -13,16 +13,40 @@ Les formulations de ce guide servent à tester les règles. Les jeux de mesure
 restent séparés de l’atelier. La commande facultative `--cahier` concerne
 uniquement le terminal.
 
-Dans le champ libre, les phrases déclaratives alimentent un graphe. Le statut
-`description` indique l’absence de question. Ajoutez « Чи спить кіт? » pour
-tester la première déclaration. L’aperçu indique « Oui, selon le texte ».
-L’exécution dans Lean doit afficher `affirmé`. Chaque question supplémentaire
-reçoit son propre statut.
+## Interroger les faits du texte
 
-Les liens `#discours` et `#trajet` préremplissent ce même champ. Le premier
-enchaîne deux conditions saisies en ukrainien. Le second suit un groupe
-d’un lieu à un autre. Le [guide sémantique](semantique.md) décrit les
-hypothèses et les limites de ces lectures.
+Les déclarations alimentent un graphe. Le statut `description` indique
+l’absence de question. Pour une interrogation fermée, le moteur recherche
+une justification et la justification contraire. Lean recalcule les
+déductions à partir des propositions reconnues.
+
+Le mot interrogatif « Хто » en début de question ouvre la place du sujet.
+Le moteur essaie les sujets cités hors des questions, dans l’ordre du texte.
+Il réutilise le même prédicat pour chacun. Les conditions écrites dans le
+texte peuvent donner des réponses supplémentaires. Une personne mentionnée
+uniquement dans une autre question ne devient pas candidate.
+
+| Statut | Interprétation dans le modèle |
+| --- | --- |
+| `affirmé` | Le texte permet d’établir le prédicat demandé. |
+| `nié` | Le texte établit son contraire. |
+| `ouvert` | La lecture ou la justification manque. |
+| `conflit` | Les deux affirmations ont un appui. |
+
+Un identifiant alphanumérique commençant par une lettre ou un nom entre
+guillemets peut désigner une entité absente de VESUM. Quand un nom commun
+le précède, sa flexion indique le rôle et l’étiquette conserve l’identité.
+Les noms sont comparés en minuscules. Le lecteur ne tire aucune propriété
+du choix d’un nom. Deux lectures grammaticales concurrentes ne permettent
+pas de remplacer le sujet par une variable.
+
+Le domaine comprend au plus 128 propositions et 128 réponses individuelles.
+Les noms tiennent dans 63 octets UTF-8. Les limites de spécialisation
+interrompent la déduction et rendent le statut `ouvert`. Une réponse décrit
+les sujets du texte, sans établir une liste exhaustive des objets du monde.
+Le [guide sémantique](semantique.md) détaille les autres hypothèses.
+
+## Examiner le vocabulaire
 
 Le bouton « Mots et lemmes seuls » demande explicitement le décompte des
 mots, même si un calcul a été refusé. Voici les lectures pour ce bouton.

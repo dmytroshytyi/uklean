@@ -113,6 +113,13 @@ with sync_playwright() as moteur:
     saisir("Скільки зірок на небі?", "ouvert")
     saisir("Птах летить. Чи летить птах? Чи не летить птах? Чи спить кіт?", "affirmé / nié / ouvert")
     assert "Відповідь не визначено" in page.inner_text("#modele")
+    saisir("Робот RX7 працює. Робот RX8 не працює. Хто працює?",
+           "робот rx7 = affirmé / робот rx8 = nié")
+    assert "робот rx7" in page.inner_text("#formule")
+    assert "робот rx8" in page.inner_text("#modele")
+    assert "undefined" not in page.inner_text("#modele")
+    saisir("«Тиха пристань» спить. Чи спить «Тиха пристань»?", "affirmé")
+    saisir("«Тиха пристань» спить. Чи спить «Сусідня пристань»?", "ouvert")
     regles = Path("exemples/recits/discours.txt").read_text().splitlines()[1]
     saisir(regles, "affirmé")
     saisir(regles.split(". ", 1)[1], "ouvert")

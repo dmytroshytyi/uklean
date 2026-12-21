@@ -82,6 +82,14 @@ static Role complement(Argument *a)
     return INCONNU;
 }
 
+/* Une étiquette explicite ou un identifiant alphanumérique peut nommer
+   une entité inconnue du dictionnaire. Elle ne fournit aucun fait. */
+static bool etiquette(const char *s)
+{
+    if (!strncmp(s,"«",strlen("«"))) return true;
+    return *s && !strchr("0123456789",*s) && strpbrk(s,"0123456789");
+}
+
 static void relever(Argument *a)
 {
     a->role=complement(a);
@@ -90,6 +98,12 @@ static void relever(Argument *a)
         strcpy(a->lemme,a->forme);
         a->role=ALTERNATIVE;
         a->sujet=true;
+        return;
+    }
+    if (etiquette(a->forme)) {
+        strcpy(a->lemme,a->forme);
+        a->role=ALTERNATIVE;
+        a->sujet=a->objet=true;
         return;
     }
     a->prenom=analyser(a->forme,'n',a->lemme);
@@ -221,6 +235,18 @@ static void interpreter(Clause *c, const Mots *p)
         }
         if (a->role==INCONNU && !*a->preposition && analyser(s,'v',a->lemme) &&
             !strcmp(s,a->lemme) && !infinitifs++) a->role=INFINITIF;
+        /* Dans un groupe nommé, le nom donne le cas et l'étiquette
+           distingue deux membres de la même classe. */
+        if (i+1<p->n && i+1!=v && etiquette(p->mot[i+1]) && !etiquette(s) &&
+            (a->sujet || a->objet || a->role==LIEU || a->role==GENITIF)) {
+            const char *id=p->mot[++i];
+            if (strlen(s)+strlen(id)+2>sizeof a->forme) c->incertain=true;
+            else {
+                strcat(a->forme," ");
+                strcat(a->forme,id);
+                strcpy(a->lemme,a->forme);
+            }
+        }
         if (a->role==INCONNU) c->incertain=true;
     }
     if (*prep) c->incertain=true;
@@ -501,6 +527,7 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
     if (m->n && ((question && est(m->mot[0],"чи")) ||
         (emploi==CONDITION && est(m->mot[0],"якщо коли")) ||
         (emploi==CONSEQUENCE && est(m->mot[0],"то тоді")))) ++a;
+    bool recherche=question && emploi==LIBRE && a==0 && m->n>1 && est(m->mot[0],"хто");
     bool tronque=m->incomplet;
     /* Une alternative ne permet pas de retenir une branche comme un fait. */
     for (unsigned i=a;i<m->n;++i)
@@ -543,7 +570,15 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
                 ++extrait.n;
             }
         }
+        /* Interroger la place du sujet avec le même prédicat que dans
+           les faits. Une lecture littérale ne justifie aucune substitution. */
+        if (recherche && a==0) strcpy(extrait.mot[0],"хтось");
         normaliser(c,p,&extrait,&l->variable);
+        if (recherche) {
+            p->recherche=true;
+            if (p->litteral || p->variable || c->incertain || strcmp(p->sujet,"хтось"))
+                p->incertain=true;
+        }
         commun=!c->incertain && c->n && c->args[0].role==SUJET && !*p->classe &&
             (p->variable || !strcmp(c->args[0].forme,p->sujet)) ? c->args[0].forme:NULL;
         if (b==m->n) break;
@@ -602,6 +637,41 @@ static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
     separer(l,m,debut,fin,emploi,question);
 }
 
+/* Les guillemets délimitent un seul nom. Aucun délimiteur Lean, retour
+   de ligne ou morceau de code n'entre dans les chaînes générées. */
+static bool lire_nom(const char *s, size_t n, size_t *i, unsigned *position,
+                     wchar_t fin, char mot[64])
+{
+    unsigned caracteres=0;
+    size_t k=0;
+    mbstate_t entree={0}, sortie={0};
+    while (*i<n) {
+        wchar_t c;
+        size_t lu=mbrtowc(&c,s+*i,n-*i,&entree);
+        if (!lu || lu>n-*i) return false;
+        *i+=lu;
+        ++caracteres;
+        if (c==fin) {
+            if (!k || mot[k-1]==' ') return false;
+            memcpy(mot+k,"»",sizeof "»");
+            *position+=caracteres;
+            return true;
+        }
+        c=(wchar_t)towlower((wint_t)c);
+        if (c==0x2019 || c==0x02bc) c=39;
+        if (!lettre(c) && !(c>='a' && c<='z') && !(c>='0' && c<='9') &&
+            c!='-' && c!='_' && c!=' ') return false;
+        if (c==' ' && (!k || mot[k-1]==' ')) return false;
+        if (!k) { memcpy(mot,"«",strlen("«")); k=strlen("«"); }
+        char octets[16];
+        size_t len=wcrtomb(octets,c,&sortie);
+        if (len>4 || k+len+sizeof "»">64) return false;
+        memcpy(mot+k,octets,len);
+        k+=len;
+    }
+    return false;
+}
+
 /* Les positions sont en caractères Unicode. Le passage original reste
    disponible, même quand aucune analyse grammaticale n'est certaine. */
 static int decouper(const char *s, size_t n, Lecture *l)
@@ -623,6 +693,19 @@ static int decouper(const char *s, size_t n, Lecture *l)
             ++position;
         }
         if (c==0x2019 || c==0x02bc) c=39;
+        if (c && wcschr(L"«\"“",c)) {
+            size_t apres=i;
+            unsigned ouverture=position-1;
+            char nom[64];
+            if (!k && mots.n<MOTS_PHRASE &&
+                lire_nom(s,n,&apres,&position,c==L'«'?L'»':c==L'“'?L'”':c,nom)) {
+                mots.debut[mots.n]=ouverture;
+                strcpy(mots.mot[mots.n++],nom);
+                i=apres;
+                continue;
+            }
+            mots.incomplet=true;
+        }
         if (lettre(c) || (c>='0' && c<='9') || (c>='a' && c<='z')) {
             if (!k) debut_mot=position-1;
             char octets[16];

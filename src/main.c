@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "cahier.h"
+#include "../politique/modele.h"
 #include "dag.h"
 #include "formule.h"
 #include "libre.h"
@@ -206,7 +207,7 @@ static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel, b
     return proposer_calcul(sortie, &e);
 }
 
-static int automatique(FILE *sortie, bool *rationnel, bool cahier)
+static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politique)
 {
     char texte[65536];
     size_t n = fread(texte, 1, sizeof texte, stdin);
@@ -216,6 +217,10 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier)
         return 2;
     }
     texte[n] = 0;
+    if (!strncmp(texte,"Прийняти пакет IPv4,",strlen("Прийняти пакет IPv4,"))) {
+        *politique=true;
+        return compiler_politique(texte,n,"lean",sortie);
+    }
     if (!cahier) return lecture_libre(texte, n, sortie, rationnel, true);
 
     Fiche fiche = {0};
@@ -237,6 +242,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier)
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
+          "  uklean politique lean|traduire < regle.txt\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
@@ -248,8 +254,25 @@ static void usage(FILE *flux)
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
 
+/* La sortie Lean n'est publiée qu'après validation du fichier entier. */
+static int politique_cli(const char *option)
+{
+    char source[2048];
+    size_t n=fread(source,1,sizeof source,stdin);
+    if (ferror(stdin) || !setlocale(LC_CTYPE,"C.UTF-8")) return 5;
+    FILE *f=tmpfile();
+    if (!f) return 5;
+    int code=compiler_politique(source,n,option,f);
+    if (!code && !strcmp(option,"lean")) code=verifier(f);
+    if (!code) code=publier(f);
+    if (fclose(f)) return 5;
+    if (code) fputs("Contrôle de la politique impossible. Vérifier la syntaxe et les bornes.\n",stderr);
+    return code;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc==3 && !strcmp(argv[1],"politique")) return politique_cli(argv[2]);
     Travail t = {0};
     bool trace = false;
     bool dernier = false, auto_traduire = false, cahier = false;
@@ -312,15 +335,18 @@ int main(int argc, char **argv)
         if (!code) code = verifier(t.sortie);
         if (!code) code = publier(t.sortie);
     } else if (recit) {
-        bool rationnel = false;
+        bool rationnel = false, politique = false;
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {
-            code = automatique(texte, &rationnel, cahier);
-            if (!code && fseek(texte, 0, SEEK_SET))
+            code = automatique(texte, &rationnel, cahier, &politique);
+            if (!code && !politique && fseek(texte, 0, SEEK_SET))
                 code = 5;
         }
-        if (!code && rationnel) {
+        if (!code && politique) {
+            code=verifier(texte);
+            if (!code) code=publier(texte);
+        } else if (!code && rationnel) {
             const char *formes[] = {"відсоток", "година"};
             t.dico = vesum_load(t.chemin, formes, 2);
             if (!vesum_valide(t.dico)) code = 5;

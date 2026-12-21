@@ -51,8 +51,23 @@ with sync_playwright() as moteur:
     saisir("Скільки буде 1 + 1 .", 2, False)
     saisir("У Маші 3 яблука, у Василя 5 яблук. Скільки яблук всього?", 8, False)
     saisir("У мене є 4 яблука і ще 6. Скільки яблук?", 10, False)
+    question = "Скільки кутів в прямокутній квартирі?"
+    saisir(question, 4, False)
+    assert page.inner_text("#formule") == "Кути 4"
+    assert "rectangle" in page.input_value("#fr")
+    page.uncheck("#auto")
+    page.locator("#lancer:enabled").wait_for()
+    assert not page.input_value("#fr") and not page.input_value("#en")
+    saisir("Квартира має форму прямокутника. Скільки в ній кутів?", 4, False)
+    saisir(question, 4, False)
+    page.tap("#compiler")
+    page.locator("#lancer:enabled").wait_for()
+    assert page.inner_text("#formule") == "Кути 4"
+    assert "theorem exhaustif" in page.text_content("#code")
+    saisir("Скільки буде 1 + 1?", 2, False)
+    page.check("#auto")
     # Une erreur doit invalider le module précédent, même pendant la frappe.
-    for texte in ("1/0", "3+3=5", "а" * 16001):
+    for texte in ("1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?"):
         page.fill("#uk", texte)
         page.tap("#compiler")
         page.locator("#compiler:enabled").wait_for()

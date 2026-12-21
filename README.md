@@ -15,15 +15,21 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/1236b647c689e2edeed877745d5bdee2369c211b/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/6562d2f3a1aa1bb1cbdcd995e67ede31d7f82121/demo/Atelier.html#libre)
 
 Dans « Texte libre », saisir ou coller un texte ukrainien. Le code Lean 4 apparaît après une courte pause. Le navigateur analyse le texte sans modèle de langue. La prose ordinaire se lit sans traduction.
+
+Saisir une question ou choisir « Géométrie ».
+
+> Скільки кутів в прямокутній квартирі?
+
+Lean énumère les paires d’extrémités des deux axes du rectangle et renvoie **4**. Le modèle exclut les cloisons. Si la forme du logement manque, l’atelier demande de la préciser.
 
 > Кіт спить. Я читаю книжку.
 
 À partir de VESUM, uklean propose deux relations, « кіт — спати » et « я — читати — книжка ». Lean vérifie que le découpage permet de restituer le texte exact et affiche le nombre de mots `5`. La vérité des phrases reste à établir.
 
-Choisir « Analyser le texte » pour lire un passage sans calcul. Exécuter ce module dans Lean Playground transmet tout le texte au service. Pour un texte confidentiel, utiliser `make atelier`.
+Choisir « Mots et lemmes seuls » pour lire un passage sans calcul. Exécuter ce module dans Lean Playground transmet tout le texte au service. Pour un texte confidentiel, utiliser `make atelier`.
 
 Pour essayer un calcul, choisir « Le vent des étoiles ».
 

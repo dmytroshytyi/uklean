@@ -9,7 +9,7 @@ typedef struct { char texte[LONGUEUR]; } Ligne;
 typedef struct {
     Ligne phrases[LANGUES][PHRASES];
     unsigned n;
-    bool calcul, probleme, inventaire;
+    bool calcul, probleme, inventaire, geometrie;
 } Recit;
 typedef struct { char forme[64], lemme[64], traits[96]; } Contrainte;
 

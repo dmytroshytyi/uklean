@@ -22,25 +22,39 @@ module.exports = async function(compiler) {
     return compiler(uk + autres);
   }
 
-  let succes = 0, refus = 0;
-  for (const ligne of fs.readFileSync("tests/prose.tsv", "utf8").trimEnd().split("\n")) {
-    if (ligne.startsWith("#")) continue;
-    const [valeur, texte] = ligne.split("\t");
-    if (valeur === "REFUS") {
-      await assert.rejects(produire(texte), e => e.code === 2 || e.code === 3, texte);
-      ++refus;
-      continue;
+  const entree = "Скільки кутів в прямокутній квартирі?";
+  const temoin = await produire(entree);
+  const local = execFileSync("build/uklean", ["semantique", "--auto"], {input: entree, encoding: "utf8"});
+  assert.equal(temoin, local);
+  assert.match(temoin, /theorem exhaustif/);
+  const controles = await compiler(entree, false, true);
+  // Même nombre de coins, mais ni la même figure ni la même propriété.
+  for (const autre of [controles.replace("rectangle", "carré"),
+                       controles.replace("corners", "vertices")]) {
+    assert.notEqual(autre, controles);
+    await assert.rejects(compiler(entree + "\n" + autre), {code:3});
+  }
+  for (const corpus of ["prose", "geometrie"]) {
+    let succes = 0, refus = 0;
+    for (const ligne of fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n")) {
+      if (ligne.startsWith("#")) continue;
+      const [valeur, texte] = ligne.split("\t");
+      if (valeur === "REFUS") {
+        await assert.rejects(produire(texte), e => e.code === 2 || e.code === 3, texte);
+        ++refus;
+        continue;
+      }
+      const input = await produire(texte);
+      const resultat = execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
+        {input, encoding: "utf8", timeout: 60000});
+      assert.equal(resultat, valeur + "\n", texte);
+      ++succes;
     }
-    const input = await produire(texte);
-    const resultat = execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
-      {input, encoding: "utf8", timeout: 60000});
-    assert.equal(resultat, valeur + "\n", texte);
-    ++succes;
+    console.log(corpus, succes, "résultats Lean et", refus, "refus vérifiés.");
   }
   const exemple = fs.readFileSync("exemples/recits/prose.txt", "utf8").trimEnd().split("\n")[1];
   const natif = execFileSync("build/uklean", ["semantique", "--auto"],
     {input: exemple, encoding: "utf8", timeout: 60000});
   assert.equal(await produire(exemple), natif);
   assert.match(natif, /#eval \(25 \+ 6 : Nat\)/);
-  console.log("Prose ukrainienne, " + succes + " résultats Lean et " + refus + " refus vérifiés.");
 };

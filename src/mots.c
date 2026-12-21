@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "entete.h"
 #include "noms.h"
+#include "geometrie.h"
 #include "semantique.h"
 
 #include <limits.h>
@@ -167,7 +168,7 @@ static void choisir_mode(const char *texte, Recit *r, const Banque *b, const cha
             return;
     }
     static const char *const recits[] = {"засвітив", "кількість", NULL};
-    if (commence(texte, recits))
+    if (commence(texte, recits) && !question_geometrique(texte))
         return;
     /* Les actions de comptage par lots ont leur propre grammaire.
        Pour le reste, la présence de plusieurs phrases distingue le problème
@@ -280,6 +281,12 @@ static int lire_blocs(FILE *entree, Recit *r, bool original, const Banque *b)
         return 2;
     }
     r->n = total / blocs;
+    if (r->calcul && r->n <= 2) {
+        for (unsigned i = 0; i < r->n; ++i)
+            if (question_geometrique(lignes[i].texte))
+                r->geometrie = true;
+        if (r->geometrie) r->calcul = r->probleme = false;
+    }
     if (r->calcul) {
         bool classique = r->probleme;
         /* Une question et les faits peuvent partager une seule phrase. */
@@ -375,6 +382,9 @@ int verifier_mots(const Recit *r, const char *chemin, bool trace,
             continue;
         /* Les noms de l'inventaire sont filtrés ensuite par leur cas et leur
            nombre dans l'index issu de la même version vérifiée de VESUM. */
+        /* L’index géométrique est produit à partir de l’export VESUM vérifié. */
+        if (r->geometrie && (!strcmp(mot, ",") || vocabulaire_geometrique(mot)))
+            continue;
         if (r->inventaire && nom_vesum(mot, 0, NULL))
             continue;
         size_t lectures = morpho_count(dico, mot, NULL, NULL);

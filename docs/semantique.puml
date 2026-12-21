@@ -31,13 +31,19 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Index VESUM\nNoms et verbes] as index
 [Propositions et lemmes\nLectures possibles] as hypotheses
 uk --> brut : choix du lecteur
-prose --> brut : sans calcul reconnu
+prose --> brut : texte descriptif
+[Aucune réponse numérique] as refus
+prose --> refus : question non résolue
 brut --> hypotheses
 index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 uk --> lecture
 lecture --> recit : phrase reconnue
+[Forme, mesure, quantité\nFlexions de VESUM] as forme
+lecture --> forme : géométrie
+forme --> recit
+forme ..> refus : forme imprécise
 lecture --> prose : tournure inconnue
 prose --> calcul : rôles identifiés
 prose ..> choix : sens à préciser
@@ -68,7 +74,7 @@ fr -[hidden]right- dico
 dico -[hidden]right- en
 source --> cf
 source --> ce
-[**Modèle ukrainien**\nExpression, inventaire\nou progression de lots] as modele
+[**Modèle ukrainien**\nExpression, inventaire,\nfigure ou progression de lots] as modele
 source -down-> modele
 cf -[hidden]right- modele
 modele -[hidden]right- ce

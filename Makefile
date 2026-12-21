@@ -61,11 +61,14 @@ build/noms.tsv: scripts/noms.py build/dict_corp_vis.txt | build
 build/lemmes.tsv: scripts/lemmes.py scripts/noms.py scripts/verbes.py build/dict_corp_vis.txt | build
 	python3 -B scripts/lemmes.py
 
+build/geometrie.inc: scripts/geometrie.py scripts/noms.py build/dict_corp_vis.txt | build
+	python3 -B scripts/geometrie.py
+
 FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) | $(OUT) build/noms.tsv build/lemmes.tsv
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

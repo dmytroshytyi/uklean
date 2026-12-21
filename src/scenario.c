@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "calcul.h"
 #include "dag.h"
+#include "geometrie.h"
 #include "inventaire.h"
 #include "probleme.h"
 #include "preuve.h"
@@ -15,6 +16,7 @@ typedef struct {
     Recit recit;
     Traductions lectures;
     Modele modele;
+    Geometrie figures[LANGUES];
     Probleme problemes[LANGUES];
     Inventaire inventaires[LANGUES];
     Expression expressions[LANGUES];
@@ -50,6 +52,11 @@ static const char *const langues[] = {"ukrainien", "français", "anglais"};
 static int traduire_bloc(void *ptr, size_t voie)
 {
     Scenario *s = ptr;
+    if (s->recit.geometrie) {
+        const Ligne *bloc = s->recit.phrases[voie];
+        return voie == UK ? lire_figure(bloc, s->recit.n, &s->figures[UK]) :
+            lire_controle_figure(bloc, s->recit.n, voie, &s->figures[voie]);
+    }
     if (s->recit.calcul || s->recit.probleme) {
         const Ligne *lignes = s->recit.phrases[voie];
         const char *texte = lignes[0].texte;
@@ -86,7 +93,7 @@ int suggerer(FILE *entree, FILE *sortie, bool original)
     int code = lire_original(s->entree, &s->recit);
     if (code)
         return code;
-    if (!s->recit.calcul && !s->recit.probleme) {
+    if (!s->recit.calcul && !s->recit.probleme && !s->recit.geometrie) {
         fputs("Phrase non reconnue dans le vocabulaire de l'atelier.\n", stderr);
         return 2;
     }
@@ -96,6 +103,8 @@ int suggerer(FILE *entree, FILE *sortie, bool original)
     if (original)
         for (unsigned i = 0; i < s->recit.n; ++i)
             fprintf(sortie, "%s\n", s->recit.phrases[UK][i].texte);
+    if (s->recit.geometrie)
+        return proposer_figure(sortie, &s->figures[UK], s->recit.n);
     if (s->recit.inventaire)
         return inventaire_proposer(sortie, &s->inventaires[UK]);
     if (s->recit.probleme)
@@ -106,6 +115,15 @@ int suggerer(FILE *entree, FILE *sortie, bool original)
 static int comparer(void *ptr, size_t voie)
 {
     Scenario *s = ptr;
+    if (s->recit.geometrie) {
+        const Geometrie *a = &s->figures[UK], *b = &s->figures[voie];
+        if (a->forme == b->forme && a->ordre == b->ordre &&
+            a->mesure == b->mesure && a->nombre == b->nombre)
+            return 0;
+        fprintf(stderr, "Désaccord avec l'ukrainien en %s. Vérifier la figure et la mesure.\n",
+                langues[voie]);
+        return 3;
+    }
     if (s->recit.calcul || s->recit.probleme) {
         const Probleme *a = &s->problemes[UK], *b = &s->problemes[voie];
         if ((!s->recit.inventaire || inventaire_accord(&s->inventaires[UK], &s->inventaires[voie])) &&
@@ -183,6 +201,7 @@ static int construire(void *ptr, size_t voie)
     Scenario *s = ptr;
     if (s->recit.calcul || s->recit.probleme)
         return evaluer_calcul(&s->expressions[UK], &s->resultat);
+    if (s->recit.geometrie) return 0;
     Modele *m = &s->modele;
     const Evenement *e = s->lectures.faits[voie];
     unsigned n = s->recit.n;
@@ -250,6 +269,11 @@ static int generer(void *ptr, size_t voie)
 {
     (void)voie;
     Scenario *s = ptr;
+    if (s->recit.geometrie) {
+        int code = prouver_figure(s->sortie, s->figures);
+        if (code == 3) fputs("Géométrie. Mesure non déterminée pour cette figure.\n", stderr);
+        return code;
+    }
     if (s->recit.calcul || s->recit.probleme)
         return produire_calcul(s->sortie, s->expressions, s->resultat,
                                s->recit.probleme ? &s->problemes[UK] : NULL);

@@ -21,3 +21,8 @@ Source de GSM8K en anglais https://github.com/openai/grade-school-math
 Le cahier reprend la colonne des questions dans son ordre initial.
 uklean ajoute la numérotation, les formules, les explications et les
 hypothèses signalées. Les corrigés de référence restent hors du dépôt.
+
+Le fichier exemples/revisions.tsv et la page demo/Diagnostic.html
+identifient 48 adaptations de ces énoncés par uklean. Les textes
+initiaux sont conservés dans le cahier. Deux adaptations reprennent
+des données présentes uniquement dans les solutions publiées.

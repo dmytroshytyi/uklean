@@ -29,6 +29,7 @@ dessiner lecture lecture
 dessiner bilans bilans
 dessiner scolaire scolaire
 dessiner donnees donnees
+dessiner revisions revisions
 dessiner parcours-scolaire parcours-scolaire
 dessiner diagnostic diagnostic
 dessiner verification verification

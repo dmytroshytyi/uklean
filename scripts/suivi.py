@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from reviser import revisions
 from diagnostic import FAMILLES, RAPPORT, charger, familles, journal
 
 PAGE = Path("demo/Diagnostic.html")
@@ -71,6 +72,7 @@ def donnees(texte, bilan):
         if numero in conventions or not motif.strip():
             raise ValueError(f"Vérifier la convention pour {numero}.")
         conventions[numero] = valeur, motif
+    variantes = revisions()
     lignes = []
     for ligne in texte.splitlines():
         if ligne.startswith("#"):
@@ -93,7 +95,12 @@ def donnees(texte, bilan):
         if ((motif and (r[17] not in {"erreur", "refus"} or valeur != r[20]))
                 or (guidage and not motif)):
             raise ValueError(f"Convention incompatible pour {identifiant}.")
-        lignes.append([*r, cas[1], guidage, motif])
+        variante = variantes.pop(int(identifiant), None)
+        if bool(variante) != (r[17] != "exact") or (variante and variante[2] == cas[1]):
+            raise ValueError(f"Vérifier la révision du numéro {identifiant}.")
+        lignes.append([*r, cas[1], guidage, motif, variante])
+    if variantes:
+        raise ValueError("Révision sans fiche de diagnostic.")
     if choix or conventions:
         raise ValueError("Décision ou convention sans fiche de diagnostic.")
     if (len(groupes) != 786 or len({r[14] for r in lignes}) != 40

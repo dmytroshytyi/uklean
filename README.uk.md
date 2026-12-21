@@ -12,7 +12,7 @@
 
 [Читати вірш строфа за строфою й переглянути доведення в Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
 
-uklean відтворює лічбу за дев’ятьма рядками вірша. Образи вечора й світла описано вручну.
+Золота риска позначає рядки, яким відповідає код Lean 4 під малюнком. У `Recit.lean` uklean відтворює лічбу за дев’ятьма рядками вірша. У `Contexte.lean` образи вечора й світла описано вручну.
 
 ## [Відкрити майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 

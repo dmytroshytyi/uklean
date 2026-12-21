@@ -11,10 +11,15 @@ xdg-open build/demo/ArithmetiqueDuSoir.html
 ~~~
 
 Choisir la langue puis « Animation » pour regarder les fenêtres s’allumer.
+Le trait doré marque les vers dont le code Lean 4 apparaît sous la façade.
+Par exemple, « Ще п’ять. » correspond à `ajout 1 2 2 = 5`. Le premier terme
+vaut 1, le pas vaut 2 et le troisième groupe a pour indice 2.
+La même déclaration accompagne les traductions française et anglaise.
+
 L’image [ArithmetiqueDuSoir.svg](../demo/ArithmetiqueDuSoir.svg) accompagne
 la page HTML dans le même dossier. Les trois README utilisent cette même
 animation avec les fragments `#uk`, `#fr` et `#en`. Si le navigateur réduit
-les mouvements, l’image montre le dernier vers.
+les mouvements, l’image montre le dernier vers et sa preuve.
 
 « Suite » et les flèches du clavier permettent de lire les six strophes à son
 rythme. « Poème entier » met les vers en regard des déclarations Lean.
@@ -73,4 +78,6 @@ Une fois Lean et VESUM installés, `make test-poeme` régénère les modules
 `Angle.lean` et `Recit.lean` et vérifie les preuves dans un dossier temporaire.
 Le [script de contrôle](../tests/poeme/verifier.sh) compare aussi les modules
 intégrés au HTML avec leurs sources et les vers de l’animation avec ceux de la
-page dans les trois langues.
+page dans les trois langues. Il compare les douze extraits du SVG et la
+définition de `ajout` aux déclarations d’origine. Lean vérifie ensuite les
+deux modules avec les retours à la ligne et les retraits de l’animation.

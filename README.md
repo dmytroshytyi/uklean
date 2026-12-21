@@ -12,7 +12,7 @@ Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les 
 
 [Lire le poème strophe par strophe et consulter les preuves Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#fr)
 
-uklean reconstitue le décompte à partir de neuf vers. Les images du soir et de la lumière sont annotées à la main.
+Le trait doré indique les vers qui correspondent au code Lean 4 affiché sous la scène. Dans `Recit.lean`, uklean reconstitue le décompte à partir de neuf vers. Dans `Contexte.lean`, les images du soir et de la lumière sont annotées à la main.
 
 ## [Ouvrir l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 

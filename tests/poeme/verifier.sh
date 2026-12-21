@@ -95,6 +95,51 @@ for i, groupes in enumerate(parties):
 # La version animée suit les mêmes six strophes, vers par vers.
 animation = ET.parse("demo/ArithmetiqueDuSoir.svg")
 svg = {"s": "http://www.w3.org/2000/svg"}
+# Comparer les déclarations, y compris les preuves et les chaînes ukrainiennes.
+# Les lignes du SVG sont plus courtes pour rester lisibles sur téléphone.
+scenes = animation.findall("./s:g[@id='lean']/s:g", svg)
+if len(scenes) != len(parties):
+    raise SystemExit("Une scène Lean par strophe est requise.")
+modules = {cle: page.blocs[cle] for cle in ("contexte", "recit")}
+
+
+def mots_lean(code):
+    # Seuls les espaces en dehors des chaînes peuvent varier.
+    return re.findall(r'"[^"]*"|[^"\s]+', code)
+
+
+def verifier_extrait(cle, bloc, nom):
+    lignes = ["".join(t.itertext()) for t in bloc.findall("s:text", svg)]
+    extrait = "\n".join(lignes)
+    motif = r"^(?:def|theorem) " + re.escape(nom) + r" .*(?:\n +.+)*"
+    source = re.search(motif, modules[cle], re.M)
+    if not source or mots_lean(extrait) != mots_lean(source.group()):
+        raise SystemExit(f"Le code animé diffère de {sources[cle]} pour {nom}.")
+    modules[cle] = modules[cle][:source.start()] + extrait + modules[cle][source.end():]
+
+
+for i, (scene, groupes) in enumerate(zip(scenes, parties)):
+    cle = "contexte" if i in (0, 2) else "recit"
+    if scene.findtext("s:text[@class='file']", namespaces=svg) != sources[cle]:
+        raise SystemExit(f"Source Lean incorrecte dans la scène {i + 1}.")
+    if i == 1:
+        definition = scene.find("s:g[@data-definition='ajout']", svg)
+        if definition is None:
+            raise SystemExit("Définition de la progression absente.")
+        verifier_extrait(cle, definition, "ajout")
+    extraits = scene.findall("s:g[@data-lean]", svg)
+    if len(extraits) != len(groupes):
+        raise SystemExit(f"Nombre de correspondances incorrect dans la scène {i + 1}.")
+    for bloc, noms in zip(extraits, groupes):
+        nom = bloc.get("data-lean")
+        if nom not in noms:
+            raise SystemExit(f"Déclaration inattendue dans la scène {i + 1}, {nom}.")
+        verifier_extrait(cle, bloc, nom)
+
+# Soumettre aussi à Lean les retours à la ligne et l’indentation de l’animation.
+for cle, contenu in modules.items():
+    (dossier / ("Film" + sources[cle])).write_text(contenu, encoding="utf-8")
+
 texte = []
 for langue in ("uk", "fr", "en"):
     vers = poemes[langue]["vers"]
@@ -112,4 +157,7 @@ if (dossier / "Angle.lean").read_text(encoding="utf-8").split("\n", 1)[1].strip(
     raise SystemExit("La preuve historique ne contient pas la règle de l’angle.")
 PY
 
+for nom in FilmContexte FilmRecit; do
+    lean -DwarningAsError=true "$tmp/$nom.lean"
+done
 echo "Régression du poème vérifiée dans un répertoire temporaire."

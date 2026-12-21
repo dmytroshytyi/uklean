@@ -12,7 +12,8 @@ header,footer,.boutons,.outils,nav{display:flex;align-items:center;justify-conte
 header{border-bottom:1px solid;padding-bottom:12px}
 header,button,summary,a,footer,figcaption{font:14px/1.4 Arial,sans-serif}
 .outils{gap:22px}
-#film{width:100%;height:auto;margin:22px 0 0}
+#film{width:100%;height:auto;margin:18px auto 0}
+@media screen{#film:not([hidden]){display:block;max-width:max(480px,calc((100svh - 160px) / .74))}}
 #animer{color:#303564;font-weight:bold}
 #animer::before{content:"";display:inline-block;margin-right:.45em;border:.38em solid transparent;border-left:.6em solid currentColor;border-right:0}
 #animer[aria-expanded=true]::before{border:.35em solid currentColor}
@@ -31,8 +32,10 @@ h1{font-size:clamp(34px,4.2vw,53px);letter-spacing:-.042em;font-weight:400;line-
 #vers p:last-child{margin:0}
 #vers em{font-size:1.5em}
 figure{margin:0}
-#nuit{background:linear-gradient(#303354,#10142e);color:#727da1;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:1;padding:8%;font:clamp(17px,2vw,23px)/1 monospace}
+#nuit{position:relative;background:linear-gradient(#303354,#10142e);color:#727da1;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:1;padding:8%;font:clamp(17px,2vw,23px)/1 monospace}
 #nuit span{display:grid;place-items:center}
+#credit{position:absolute;bottom:2.5%;left:0;width:100%;text-align:center;color:#f0e5d7;font:clamp(11px,1.3vw,15px)/1 Arial,sans-serif}
+#credit b{color:#ffda90}
 #nuit .allumee{color:#ffda90;text-shadow:0 0 .45em #ffae55}
 #nuit .regard{color:#c6a782}
 #nuit .toi{color:#fff3bd;text-shadow:0 0 .5em #ffae55;font:italic 1.25em/1 Georgia,serif;text-decoration:underline;text-underline-offset:3px}
@@ -115,12 +118,12 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
 </nav>
 <div class="outils"><button id="animer" aria-controls="film" aria-expanded="false"></button><button id="mode"></button><button id="preuve"></button><button id="workflow" aria-controls="parcours"></button></div>
 </header>
-<img id="film" hidden alt="" width="1000" height="500">
+<img id="film" hidden alt="" width="1000" height="740">
 <div id="livre">
 <section id="lecture">
 <article><h1 id="titre"></h1><div id="vers" aria-live="polite"></div></article>
 <figure>
-<div id="nuit" aria-hidden="true"></div>
+<div id="nuit" aria-hidden="true"><div id="credit"><b>uklean</b>, autor: Dmytro Shytyi</div></div>
 <figcaption><span id="objet"></span><span id="calcul"></span></figcaption>
 </figure>
 </section>
@@ -610,7 +613,7 @@ const declarations=[
  [["mouvement"],["comparaison"]],
  [["dimensions"],["quantite","total"]],
  [["cible_possible"]],
- [["selection"],["decompte","resultat","portee_unique"]]
+ [["selection","decompte"],["resultat","portee_unique"]]
 ];
 function extraire(id,nom){
  const lignes=el(id).textContent.split("\n");
@@ -769,7 +772,7 @@ function projection(visible){
  el("livre").hidden=visible;
  film.hidden=!visible;
  if(visible){
-   film.alt=poemes[langue].titre+" — "+poemes[langue].note;
+   film.alt=poemes[langue].titre+" — "+reperes[langue].titre+" (Lean 4). "+poemes[langue].note;
    film.src="ArithmetiqueDuSoir.svg#"+langue;
  }else film.removeAttribute("src");
 }

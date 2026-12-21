@@ -1,8 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="titre recit">
+     width="1000" height="740" viewBox="0 0 1000 740" role="img" aria-labelledby="titre recit">
   <title id="titre">Арифметика вечора · L’arithmétique du soir · The Arithmetic of Dusk</title>
-  <desc id="recit">Вікна засвічуються групами по 1, 3, 5, …, 19. Усі сто світяться. Погляд вирізняє одне.</desc>
+  <desc id="recit">Вікна засвічуються групами по 1, 3, 5, …, 19. Усі сто світяться. Погляд вирізняє одне. Під кожним уривком вірша з’являється відповідний код Lean 4.</desc>
   <style>
     text { font-family: "Times New Roman", "Liberation Serif", serif; fill: #fff6e2 }
     .title { font: 600 18px Arial, sans-serif; letter-spacing: 3px; fill: #ffda9d }
@@ -14,11 +14,24 @@
     #fr:target ~ #uk, #en:target ~ #uk { display: none }
     .edge { stroke-dasharray: 1; stroke-dashoffset: 0 }
     .lights { opacity: .55 }
-    /* Les six strophes durent 4, 6, 6, 4, 3 et 5 secondes. Sans mouvement,
-       la dernière strophe reste visible avec les cent fenêtres allumées. */
+    #credit { font: 500 30px Arial, sans-serif; fill: #f0e5d7; paint-order: stroke; stroke: #101631; stroke-width: 4; stroke-linejoin: round }
+    #credit tspan { font-weight: bold; fill: #ffda90 }
+    #lean .label { font: bold 27px Arial, sans-serif; letter-spacing: 2px; fill: #ffda9d }
+    #lean .file { font: 26px ui-monospace, monospace; fill: #aec4e4; text-anchor: end }
+    .code text { font: 37px "DejaVu Sans Mono", Consolas, monospace; fill: #eef4ff; white-space: pre }
+    .code .kw { fill: #cab0ff }
+    .code .name { fill: #8bdced }
+    .code .num { fill: #ffda90 }
+    .code .str { fill: #ace4b9 }
+    .code path { stroke: #ffda90; stroke-width: 4; stroke-linecap: round }
+    /* La troisième strophe occupe trois lignes en ukrainien et quatre en traduction. */
+    .long, #fr:target ~ #lean .short, #en:target ~ #lean .short { display: none }
+    #fr:target ~ #lean .long, #en:target ~ #lean .long { display: inline }
+    /* Sans mouvement, conserver le dernier vers et sa preuve. */
+    .recount { opacity: 0 }
     @media (prefers-reduced-motion: no-preference) {
-      .verse, .value, .edge, .lights, .focus, .line, .star {
-        animation: 28s linear infinite;
+      .verse, .value, .edge, .lights, .focus, .line, .code {
+        animation: 44s linear infinite;
       }
       .v1 { animation-name: first }
       .v2 { animation-name: second }
@@ -49,6 +62,16 @@
       .s4 { animation-name: sum4 }
       .s5 { animation-name: sum5 }
       .s10 { animation-name: sum10 }
+      .obs1 { animation-name: obs1 }
+      .obs2 { animation-name: obs2 }
+      .obs3 { animation-name: obs3 }
+      .obs4 { animation-name: seven }
+      .movement { animation-name: movement }
+      .simile { animation-name: simile }
+      .dimensions { animation-name: dimensions }
+      .total { animation-name: total }
+      .recount { animation-name: recount }
+      .result { animation-name: one }
     }
     @keyframes first  { 0%,12% {opacity:1} 14%,98% {opacity:0} 100% {opacity:1} }
     @keyframes second { 0%,14%,35%,100% {opacity:0} 16%,33% {opacity:1} }
@@ -56,10 +79,19 @@
     @keyframes fourth { 0%,57%,71%,100% {opacity:0} 59%,69% {opacity:1} }
     @keyframes fifth  { 0%,71%,82%,100% {opacity:0} 73%,80% {opacity:1} }
     @keyframes last   { 0%,82%,98%,100% {opacity:0} 84%,96% {opacity:1} }
-    @keyframes one    { 0%,87% {opacity:0} 90%,100% {opacity:1} }
+    @keyframes one    { 0%,87% {opacity:0} 88.5%,100% {opacity:1} }
     @keyframes three  { 0%,19% {opacity:0} 20.5%,100% {opacity:1} }
     @keyframes five   { 0%,24% {opacity:0} 25.5%,100% {opacity:1} }
     @keyframes seven  { 0%,29% {opacity:0} 30.5%,100% {opacity:1} }
+    /* Un même groupe associe le repère du vers au fragment de code. */
+    @keyframes obs1 { 0%,18.5% {opacity:1} 19%,100% {opacity:0} }
+    @keyframes obs2 { 0%,19%,24%,100% {opacity:0} 20.5%,23.5% {opacity:1} }
+    @keyframes obs3 { 0%,24%,29%,100% {opacity:0} 25.5%,28.5% {opacity:1} }
+    @keyframes movement { 0%,45% {opacity:1} 46%,100% {opacity:0} }
+    @keyframes simile { 0%,46% {opacity:0} 47%,100% {opacity:1} }
+    @keyframes dimensions { 0%,62% {opacity:1} 63%,100% {opacity:0} }
+    @keyframes total { 0%,63% {opacity:0} 64%,100% {opacity:1} }
+    @keyframes recount { 0%,86.5% {opacity:1} 87%,100% {opacity:0} }
     @keyframes lit    { 0%,71% {opacity:1} 76%,96% {opacity:.55} 98%,99% {opacity:0} 100% {opacity:1} }
     @keyframes gaze   { 0%,71%,98%,100% {opacity:0} 75%,96% {opacity:1} }
     @keyframes shimmer { from {opacity:.4} to {opacity:1} }
@@ -142,6 +174,7 @@
   </defs>
 
   <!-- Entre chien et loup -->
+  <rect width="1000" height="740" fill="#0a1128"/>
   <rect width="1000" height="500" fill="url(#sky)"/>
   <g fill="#e69f9d" opacity=".17">
     <path d="M320 304q61-9 90-6q26-7 54-3q37-10 89-3l47-1v7z"/>
@@ -160,7 +193,7 @@
   <path fill="#fcb792" opacity=".8" d="M398 360h3v7h-3zM405 360h3v7h-3zM412 360h3v7h-3zM434 374h3v5h-3zM440 374h3v5h-3z"/>
   <rect width="588" height="500" fill="url(#shade)"/>
   <g fill="#ffd7a0" opacity=".62">
-    <path d="M317 421h4v5h-4zM329 421h4v5h-4zM341 421h4v5h-4zM386 411h3v4h-3zM393 411h3v4h-3zM421 411h3v4h-3zM461 397h4v4h-4zM472 397h4v4h-4zM484 405h4v4h-4zM435 434h4v5h-4zM449 434h4v5h-4zM458 434h4v5h-4z"/>
+    <path d="M386 411h3v4h-3zM393 411h3v4h-3zM421 411h3v4h-3zM461 397h4v4h-4zM472 397h4v4h-4zM484 405h4v4h-4zM435 434h4v5h-4zM449 434h4v5h-4zM458 434h4v5h-4z"/>
   </g>
   <g opacity=".53">
     <use xlink:href="#stars" x="26" y="-19"/><use xlink:href="#stars" x="315" y="-21"/>
@@ -308,5 +341,104 @@
     <text class="value s4">1 + 3 + 5 + 7 = 16</text>
     <text class="value s5">1 + 3 + 5 + 7 + …</text>
     <text class="value s10" textLength="317" lengthAdjust="spacingAndGlyphs">1 + 3 + … + 19 = 100</text>
+  </g>
+
+  <text id="credit" x="55" y="447"><tspan>uklean</tspan>, autor: Dmytro Shytyi</text>
+
+  <!-- Les douze extraits suivent les correspondances de la page interactive. -->
+  <g id="lean">
+    <path d="M55 476H945" stroke="#455476" stroke-width="1.5"/>
+    <text class="label" x="55" y="516">Lean 4</text>
+    <g class="verse v1">
+      <text class="file" x="945" y="516">Contexte.lean</text>
+      <g class="code" data-lean="ouverture">
+        <path d="M32 184v80"/>
+        <text x="55" y="586"><tspan class="kw">def</tspan> <tspan class="name">ouverture</tspan> : Image :=</text>
+        <text x="55" y="630">  .<tspan class="name">apprendACompter</tspan> .soir</text>
+        <text x="55" y="674">    <tspan class="str">"У будинку навпроти"</tspan></text>
+      </g>
+    </g>
+    <g class="verse v2">
+      <text class="file" x="945" y="516">Recit.lean</text>
+      <g class="code" data-definition="ajout">
+        <text x="55" y="575"><tspan class="kw">def</tspan> <tspan class="name">ajout</tspan> (a d i : Nat) := a + d * i</text>
+      </g>
+      <g class="code obs1" data-lean="observation_1">
+        <path d="M32 136v31"/>
+        <text x="55" y="638"><tspan class="kw">theorem</tspan> <tspan class="name">observation_1</tspan> :</text>
+        <text x="55" y="682">    <tspan class="name">ajout</tspan> <tspan class="num">1</tspan> <tspan class="num">2</tspan> <tspan class="num">0</tspan> = <tspan class="num">1</tspan> := <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan></text>
+      </g>
+      <g class="code obs2" data-lean="observation_2">
+        <path d="M32 184v31"/>
+        <text x="55" y="638"><tspan class="kw">theorem</tspan> <tspan class="name">observation_2</tspan> :</text>
+        <text x="55" y="682">    <tspan class="name">ajout</tspan> <tspan class="num">1</tspan> <tspan class="num">2</tspan> <tspan class="num">1</tspan> = <tspan class="num">3</tspan> := <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan></text>
+      </g>
+      <g class="code obs3" data-lean="observation_3">
+        <path d="M32 232v31"/>
+        <text x="55" y="638"><tspan class="kw">theorem</tspan> <tspan class="name">observation_3</tspan> :</text>
+        <text x="55" y="682">    <tspan class="name">ajout</tspan> <tspan class="num">1</tspan> <tspan class="num">2</tspan> <tspan class="num">2</tspan> = <tspan class="num">5</tspan> := <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan></text>
+      </g>
+      <g class="code obs4" data-lean="observation_4">
+        <path d="M32 280v31"/>
+        <text x="55" y="638"><tspan class="kw">theorem</tspan> <tspan class="name">observation_4</tspan> :</text>
+        <text x="55" y="682">    <tspan class="name">ajout</tspan> <tspan class="num">1</tspan> <tspan class="num">2</tspan> <tspan class="num">3</tspan> = <tspan class="num">7</tspan> := <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan></text>
+      </g>
+    </g>
+    <g class="verse v3">
+      <text class="file" x="945" y="516">Contexte.lean</text>
+      <g class="code movement" data-lean="mouvement">
+        <path class="short" d="M32 160v79"/>
+        <path class="long" d="M32 136v79"/>
+        <text x="55" y="586"><tspan class="kw">def</tspan> <tspan class="name">mouvement</tspan> : Image :=</text>
+        <text x="55" y="630">  .<tspan class="name">aChaqueEtape</tspan> .lumiere</text>
+        <text x="55" y="674">    [.<tspan class="name">monter</tspan>, .<tspan class="name">tournerAGauche</tspan>]</text>
+      </g>
+      <g class="code simile" data-lean="comparaison">
+        <path class="short" d="M32 256v31"/>
+        <path class="long" d="M32 232v79"/>
+        <text x="55" y="586"><tspan class="kw">def</tspan> <tspan class="name">comparaison</tspan> : Image :=</text>
+        <text x="55" y="630">  .<tspan class="name">commeSi</tspan> .lumiere</text>
+        <text x="55" y="674">    <tspan class="str">"згадувало дорогу до тебе"</tspan></text>
+      </g>
+    </g>
+    <g class="verse v4">
+      <text class="file" x="945" y="516">Recit.lean</text>
+      <g class="code dimensions" data-lean="dimensions">
+        <path d="M32 184v31"/>
+        <text x="55" y="606"><tspan class="kw">theorem</tspan> <tspan class="name">dimensions</tspan> :</text>
+        <text x="55" y="650">    <tspan class="num">10</tspan> * <tspan class="num">10</tspan> = <tspan class="num">100</tspan> := <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan></text>
+      </g>
+      <g class="code total" data-lean="total">
+        <path d="M32 232v31"/>
+        <text x="55" y="566"><tspan class="kw">theorem</tspan> <tspan class="name">total</tspan> : <tspan class="name">quantite</tspan> = <tspan class="num">100</tspan> := <tspan class="kw">by</tspan></text>
+        <text x="55" y="610">  <tspan class="kw">unfold</tspan> <tspan class="name">quantite</tspan></text>
+        <text x="55" y="654">  <tspan class="kw">have</tspan> h := <tspan class="name">somme</tspan> <tspan class="num">1</tspan> <tspan class="num">2</tspan> <tspan class="num">10</tspan></text>
+        <text x="55" y="698">  <tspan class="kw">omega</tspan></text>
+      </g>
+    </g>
+    <g class="verse v5">
+      <text class="file" x="945" y="516">Recit.lean</text>
+      <g class="code" data-lean="cible_possible">
+        <path d="M32 208v31"/>
+        <text x="55" y="586"><tspan class="kw">theorem</tspan> <tspan class="name">cible_possible</tspan> :</text>
+        <text x="55" y="630">    Nonempty (Fin <tspan class="num">100</tspan>) :=</text>
+        <text x="55" y="674">  ⟨⟨<tspan class="num">0</tspan>, <tspan class="kw">by</tspan> <tspan class="kw">decide</tspan>⟩⟩</text>
+      </g>
+    </g>
+    <g class="verse v6">
+      <text class="file" x="945" y="516">Recit.lean</text>
+      <g class="code recount" data-lean="decompte">
+        <path d="M32 174v31"/>
+        <text x="55" y="606"><tspan class="kw">def</tspan> <tspan class="name">decompte</tspan> (k : Fin <tspan class="num">100</tspan>) :=</text>
+        <text x="55" y="650">  (<tspan class="name">selection</tspan> k .un).length</text>
+      </g>
+      <g class="code result" data-lean="resultat">
+        <path d="M32 238v43"/>
+        <text x="55" y="566"><tspan class="kw">theorem</tspan> <tspan class="name">resultat</tspan> (k : Fin <tspan class="num">100</tspan>) :</text>
+        <text x="55" y="610">    <tspan class="name">decompte</tspan> k = <tspan class="num">1</tspan> := <tspan class="kw">by</tspan></text>
+        <text x="55" y="654">  <tspan class="kw">unfold</tspan> <tspan class="name">decompte</tspan></text>
+        <text x="55" y="698">  <tspan class="kw">rw</tspan> [<tspan class="name">unique</tspan>]</text>
+      </g>
+    </g>
   </g>
 </svg>

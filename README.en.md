@@ -12,7 +12,7 @@ The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from th
 
 [Read the poem stanza by stanza and explore the Lean 4 proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
 
-uklean reconstructs the count from nine lines of the poem. The imagery of evening and light is annotated by hand.
+The gold line marks the verse that matches the Lean 4 code below the scene. In `Recit.lean`, uklean reconstructs the count from nine lines of the poem. `Contexte.lean` contains the handwritten annotations for the imagery of evening and light.
 
 ## [Open the workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 

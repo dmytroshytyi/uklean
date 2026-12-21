@@ -4,8 +4,8 @@
 
 #include "modele.h"
 
-/* Zéro, une ou deux lectures. Avec deux lectures, a inclut la borne
-   et b l'exclut. Les résultats restent des propositions à relire. */
+/* Zéro, une, deux ou quatre lectures. En cas d'ambiguïté, a inclut
+   les bornes et b les exclut. Les résultats restent des propositions à relire. */
 unsigned proposer(const char *texte, Politique *a, Politique *b);
 
 #endif

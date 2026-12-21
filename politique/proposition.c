@@ -330,11 +330,14 @@ unsigned proposer(const char *texte, Politique *a, Politique *b)
 {
     unsigned n;
     Politique incluse, exclue;
-    if (!analyser(texte,false,&incluse,&n) || n > 1) return 0;
+    if (!analyser(texte,false,&incluse,&n)) return 0;
     if (n && !analyser(texte,true,&exclue,&n)) return 0;
     *a = incluse;
     if (!n || (incluse.ttl_max == exclue.ttl_max &&
                incluse.longueur_max == exclue.longueur_max)) return 1;
     *b = exclue;
-    return 2;
+    /* Les contraintes de TTL et de longueur sont des intersections
+       indépendantes. Les deux extrêmes de chaque axe suffisent. */
+    return incluse.ttl_max != exclue.ttl_max &&
+           incluse.longueur_max != exclue.longueur_max ? 4 : 2;
 }

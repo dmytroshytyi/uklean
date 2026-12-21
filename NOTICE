@@ -13,3 +13,11 @@ https://github.com/brown-uk/dict_uk
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 Les conditions propres aux dépendances figurent dans docs/dependances.md.
+
+Les énoncés du cahier proviennent du jeu GSM8K ukrainien publié par
+INSAIT, sous licence Apache 2.0, à la révision indiquée ci-dessous.
+https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr/tree/bb184cdb7b0d7abc91f544bd37a16cc193327a04
+Source de GSM8K en anglais https://github.com/openai/grade-school-math
+Le cahier reprend la colonne des questions dans son ordre initial.
+uklean ajoute la numérotation, les formules, les explications et les
+hypothèses signalées. Les corrigés de référence restent hors du dépôt.

@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess as sp
 import sys
+import cahier
 
 page = Path("demo/Atelier.html")
 html = page.read_text(encoding="utf-8")
@@ -54,8 +55,10 @@ resultat = injecter(html, "donnees", donnees)
 if sys.argv[1:] == ["--ecrire"]:
     moteur = Path("build/wasm/uklean.js").read_text(encoding="utf-8")
     resultat = injecter(resultat, "moteur", moteur)
+    resultat = injecter(resultat, "exercices", 'const exercicesGzip="' + cahier.compacter() + '";')
 elif sys.argv[1:] or resultat != html:
     raise SystemExit("Recréer les données avec make atelier-web.")
+cahier.verifier(resultat)
 if "// SHA-256 de regles/recits.tsv " + hashlib.sha256(regles).hexdigest() not in resultat:
     raise SystemExit("Recompiler les règles avec make atelier-web.")
 if resultat != html:

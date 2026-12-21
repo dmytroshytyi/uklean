@@ -17,7 +17,7 @@
 #include <unistd.h>
 
 /* Atelier local. Une requête par connexion, un seul calcul à la fois. */
-enum { ENTETES = 8192, RECIT = 65536, MODULE = 524288, PAGE = 2097152 };
+enum { ENTETES = 8192, RECIT = 65536, MODULE = 524288, PAGE = 3145728 };
 static const char calcul[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte\n";
 static const char cible[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte ⟨0, by decide⟩\n";
 
@@ -64,7 +64,7 @@ static void page(int fd)
 
 /* Les flux anonymes Linux évitent de créer des fichiers de récit sur disque.
    Seuls les deux programmes et arguments ci-dessous peuvent être lancés. */
-static int lancer(bool lean, bool libre, const char *entree, char *sortie)
+static int lancer(bool lean, const char *mode, const char *entree, char *sortie)
 {
     int in = memfd_create("entree", MFD_CLOEXEC);
     int out = memfd_create("sortie", MFD_CLOEXEC);
@@ -88,7 +88,7 @@ static int lancer(bool lean, bool libre, const char *entree, char *sortie)
             execlp("lean", "lean", "--stdin", "-j1", "-M1024", "-T2000000",
                    "-DwarningAsError=true", (char *)NULL);
         else
-            execl("./build/uklean", "uklean", libre ? "texte" : "semantique", (char *)NULL);
+            execl("./build/uklean", "uklean", mode, (char *)NULL);
         _exit(5);
     }
     while (waitpid(pid, &statut, 0) < 0)
@@ -109,13 +109,15 @@ fin:
     return code;
 }
 
-/* Une question donne un entier signé. Un récit donne deux effectifs naturels. */
-static bool sortie_valide(const char *s, bool question)
+/* Une formule peut donner une fraction. Un récit donne deux effectifs naturels. */
+static bool sortie_valide(const char *s, bool question, bool rationnel)
 {
     if (question && *s == '-') ++s;
     unsigned lignes = question ? 1 : 2;
     for (unsigned i = 0; i < lignes; ++i) {
         size_t n = strspn(s, "0123456789");
+        if (rationnel && n && s[n] == '/' && s[n+1] >= '1' && s[n+1] <= '9')
+            n += 1 + strspn(s + n + 1, "0123456789");
         if (!n || s[n] != '\n') return false;
         s += n + 1;
     }
@@ -124,10 +126,10 @@ static bool sortie_valide(const char *s, bool question)
 
 /* Seul le compilateur produit le code Lean. Les questions contiennent déjà
    leur évaluation. Pour les récits, ajouter les deux décomptes. */
-static void traiter(int fd, const char *texte, bool executer, bool libre)
+static void traiter(int fd, const char *texte, bool executer, const char *mode)
 {
     static char source[MODULE + sizeof cible], resultat[MODULE + 1];
-    int code = lancer(false, libre, texte, source);
+    int code = lancer(false, mode, texte, source);
     if (code) {
         repondre(fd, code == 5 ? "500 Internal Server Error" : "422 Unprocessable Content",
                  *source ? source : "Compilation interrompue. Vérifier uklean et Lean.\n", false);
@@ -140,7 +142,7 @@ static void traiter(int fd, const char *texte, bool executer, bool libre)
         repondre(fd, "200 OK", source, false);
         return;
     }
-    if (lancer(true, libre, source, resultat) || !sortie_valide(resultat, question)) {
+    if (lancer(true, mode, source, resultat) || !sortie_valide(resultat, question, !strcmp(mode, "formule"))) {
         repondre(fd, "500 Internal Server Error", "Lean n’a pas pu exécuter le module.\n", false);
         return;
     }
@@ -214,7 +216,9 @@ static void servir(int fd)
                    !strcmp(requete, "GET /Atelier.html HTTP/1.1");
     bool executer_texte = !strcmp(requete, "POST /executer-texte HTTP/1.1");
     bool libre = executer_texte || !strcmp(requete, "POST /texte HTTP/1.1");
-    bool executer = executer_texte || !strcmp(requete, "POST /executer HTTP/1.1");
+    bool calculer = !strcmp(requete, "POST /executer-formule HTTP/1.1");
+    bool formule = calculer || !strcmp(requete, "POST /formule HTTP/1.1");
+    bool executer = executer_texte || calculer || !strcmp(requete, "POST /executer HTTP/1.1");
     if (!hote || (strcmp(hote, "127.0.0.1:8765") && strcmp(hote, "localhost:8765")) ||
         (!accueil && !origine) ||
         (origine && (strncmp(origine, "http://", 7) || strcmp(origine + 7, hote)))) {
@@ -226,7 +230,7 @@ static void servir(int fd)
         page(fd);
         return;
     }
-    if (!libre && !executer && strcmp(requete, "POST /compiler HTTP/1.1")) {
+    if (!libre && !formule && !executer && strcmp(requete, "POST /compiler HTTP/1.1")) {
         repondre(fd, "404 Not Found", "Chemin ou méthode inconnu.\n", false);
         return;
     }
@@ -249,7 +253,7 @@ static void servir(int fd)
     }
     if (memchr(corps, 0, n)) goto invalide;
     corps[n] = 0;
-    traiter(fd, corps, executer, libre);
+    traiter(fd, corps, executer, formule ? "formule" : libre ? "texte" : "semantique");
     return;
 invalide:
     repondre(fd, "400 Bad Request", "Requête ou longueur incorrecte.\n", false);

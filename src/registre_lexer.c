@@ -17,6 +17,7 @@ bool ir_tokeniser(RecitIR *t, const char *texte, size_t n)
         if (t->n==IR_MOTS) return false;
         MotIR *m=&t->mots[t->n++];
         m->ancre.debut=(uint16_t)i;
+        m->espace_avant=i && texte[i-1]==' ';
         size_t k=0;
         mbstate_t entree={0}, sortie={0};
         bool nombre=texte[i]>='0' && texte[i]<='9';

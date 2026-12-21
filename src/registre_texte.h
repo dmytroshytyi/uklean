@@ -11,7 +11,7 @@ enum { IR_MOTS=256, IR_NOMS=40, IR_PHRASES=48, IR_PRODUITS=16 };
 typedef struct {
     char texte[64];
     AncreIR ancre;
-    bool majuscule;
+    bool majuscule, espace_avant;
 } MotIR;
 typedef struct {
     AncreIR ancre;

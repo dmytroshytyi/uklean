@@ -42,6 +42,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Lots et arrondis](#lots-et-arrondis) | 27 | 960 |
 | [Registre et propositions](https://github.com/dmytroshytyi/uklean/pull/83) | 2 | 962 |
 | [Relations entre groupes](#relations-entre-groupes) | 24 | 986 |
+| [Fractions et conversions](#fractions-et-conversions) | 21 | 1 007 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -427,3 +428,32 @@ Les [essais](../tests/liens.tsv) changent l'ordre des indices et des
 catégories. Le vocabulaire reste délimité. Par exemple, la question 162
 demande un nombre de poissons. Le corrigé inclut les étoiles de mer.
 Le lecteur laisse cette catégorie en attente d'une précision.
+
+## Fractions et conversions
+
+Le [lecteur de fractions](../src/registre_fractions.c) rattache chaque
+part à une quantité déjà lue. Pour une vente en deux temps, le mot
+« початкової » désigne la surface initiale. « залишку » désigne la surface
+encore disponible. Le graphe conserve les deux valeurs.
+
+Prenons 60 mètres carrés. Après une première vente de la moitié, il reste
+30 mètres carrés. La deuxième vente porte sur un quart.
+
+| Base de la deuxième vente | Surface vendue | Surface restante |
+| --- | ---: | ---: |
+| Surface initiale | 15 | 15 |
+| Surface restante | 7,5 | 22,5 |
+
+Sans précision sur la base, ce lecteur refuse de choisir. Il refuse aussi
+une vente qui dépasse le solde. Les [essais](../tests/fractions_liees.tsv)
+reprennent les deux lectures, le cas ambigu et le dépassement.
+
+Le [relevé](../src/registre_releve.c) regroupe les milliers avant
+de lire les unités. Les écritures `28 000` et `28000` donnent une seule
+quantité. La première conserve les deux positions dans le texte et
+le calcul `28 * 1000 + 0`. Les ventes, les prix relatifs et les distances
+partagent cette lecture.
+
+Lean vérifie les égalités, les bornes et les divisions du graphe.
+Les conventions de mesure, dont les huit pintes par gallon et les seize
+onces par livre dans ces exercices, sont des règles du lecteur.

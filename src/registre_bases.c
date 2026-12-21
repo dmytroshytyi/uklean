@@ -41,21 +41,6 @@ static RefIR proportion(const Releve *r, RefIR partie, RefIR total)
     return ir_controle(g,centieme(r,total,pct,PART),'=',partie)?pct:0;
 }
 
-/* N'accepter les groupes de milliers qu'avec un séparateur blanc,
-   trois chiffres et une seule indication de monnaie. */
-static RefIR montant(const Releve *r, unsigned i, enum Monnaie *devise)
-{
-    if (i+1>=r->n) return 0;
-    const Observation *x=r->faits+i;
-    if (x->fin!=x[1].debut || x->debut+1!=x->fin || x[1].debut+1!=x[1].fin ||
-        !!x->devise==!!x[1].devise || strlen(mot_recit(r->c,x[1].debut))!=3 ||
-        strlen(mot_recit(r->c,x->debut))>3) return 0;
-    enum Monnaie monnaie=x->devise?x->devise:x[1].devise;
-    if (*devise && *devise!=monnaie) return 0;
-    *devise=monnaie;
-    return ir_calcul(&r->c->t.graphe,multiplier_par(r,x->valeur,1000),'+',x[1].valeur);
-}
-
 static RefIR evolution(const Releve *r)
 {
     const Observation *x=r->faits;
@@ -104,48 +89,41 @@ static RefIR ventes(const Releve *r)
 {
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
-    enum Monnaie devise=0;
     RefIR a=x->valeur,b=x[1].valeur,c=x[2].valeur,d=x[3].valeur,e=x[4].valeur;
-    if (r->n==5 && !x->devise && *x->nom && avant_fait(r,1,"кожен кожна кожне") &&
-        taux(x+3) && !taux(x+2)) {
-        if (x[4].devise && avant_fait(r,1,x->nom) && avant_fait(r,4,"податку") && avant_fait(r,4,"ще") &&
-            apres_fait(r,4,"кожного кожної") && demande(r,"заплатить") &&
+    if (r->n==4 && !x->devise && *x->nom && avant_fait(r,1,"кожен кожна кожне") &&
+        x[1].devise && taux(x+2) && effectif(r,a)) {
+        if (x[3].devise==x[1].devise && avant_fait(r,1,x->nom) && avant_fait(r,3,"податку") &&
+            avant_fait(r,3,"ще") && apres_fait(r,3,"кожного кожної") && demande(r,"заплатить") &&
             sujet_repris(r,"він вона") && demande(r,"все")) {
-            RefIR prix=montant(r,1,&devise);
-            if (!prix || x[4].devise!=devise) return 0;
-            RefIR unite=ir_calcul(g,centieme(r,prix,d,HAUSSE),'+',e);
+            RefIR unite=ir_calcul(g,centieme(r,b,c,HAUSSE),'+',d);
             return ir_calcul(g,unite,'*',a);
         }
-        if (taux(x+4) && avant_fait(r,4,x->forme) && avant_fait(r,0,"продав продала") && avant_fait(r,4,"придбання") &&
-            apres_fait(r,4,"комісії") && apres_fait(r,4,"прибутку") &&
+        if (taux(x+3) && avant_fait(r,3,x->forme) && avant_fait(r,0,"продав продала") &&
+            avant_fait(r,3,"придбання") && apres_fait(r,3,"комісії") && apres_fait(r,3,"прибутку") &&
             demande(r,"заробив заробила") && sujet_repris(r,"він вона")) {
-            RefIR prix=montant(r,1,&devise);
-            if (!prix) return 0;
-            RefIR marge=centieme(r,ir_calcul(g,prix,'*',a),d,BAISSE);
-            return centieme(r,marge,e,PART);
+            RefIR marge=centieme(r,ir_calcul(g,b,'*',a),c,BAISSE);
+            return centieme(r,marge,d,PART);
         }
     }
-    if (r->n>=5 && avant_fait(r,0,"бюджет") && avant_fait(r,2,"продається") &&
-        demande(r,"перевищує") && demande(r,"бюджет") && demande(r,"більше")) {
-        RefIR budget=montant(r,0,&devise), prix=montant(r,2,&devise);
-        if (!budget || !prix) return 0;
-        RefIR total=prix;
-        for (unsigned i=4;i<r->n;++i) {
+    if (r->n>=3 && x->devise && x->devise==x[1].devise && avant_fait(r,0,"бюджет") &&
+        avant_fait(r,1,"продається") && demande(r,"перевищує") && demande(r,"бюджет") &&
+        demande(r,"більше")) {
+        RefIR total=b;
+        for (unsigned i=2;i<r->n;++i) {
             if (!taux(x+i) || !apres_fait(r,i,"продажної") || !apres_fait(r,i,"ціни")) return 0;
-            total=ir_calcul(g,total,'+',centieme(r,prix,x[i].valeur,PART));
+            total=ir_calcul(g,total,'+',centieme(r,b,x[i].valeur,PART));
         }
-        return ir_calcul(g,total,'-',budget);
+        return ir_calcul(g,total,'-',a);
     }
-    if (r->n>=5 && avant_fait(r,0,"продав продала") && apres_fait(r,r->n-1,"кредиту") &&
-        demande(r,"чистого") && demande(r,"доходу") && demande(r,"продажу")) {
-        RefIR prix=montant(r,0,&devise), solde=montant(r,r->n-2,&devise);
-        if (!prix || !solde) return 0;
-        RefIR total=prix;
-        for (unsigned i=2;i<r->n-2;++i) {
+    if (r->n>=3 && x->devise && x->devise==x[r->n-1].devise && avant_fait(r,0,"продав продала") &&
+        apres_fait(r,r->n-1,"кредиту") && demande(r,"чистого") && demande(r,"доходу") &&
+        demande(r,"продажу")) {
+        RefIR total=a;
+        for (unsigned i=1;i<r->n-1;++i) {
             if (!taux(x+i) || !apres_fait(r,i,"ціни") || !apres_fait(r,i,"продажу")) return 0;
-            total=ir_calcul(g,total,'-',centieme(r,prix,x[i].valeur,PART));
+            total=ir_calcul(g,total,'-',centieme(r,a,x[i].valeur,PART));
         }
-        return ir_calcul(g,total,'-',solde);
+        return ir_calcul(g,total,'-',x[r->n-1].valeur);
     }
     if (r->n==6 && x[1].devise && x[1].devise==x[3].devise && x[1].devise==x[4].devise &&
         taux(x+5) && avant_fait(r,0,"важить") && avant_fait(r,1,"коштує") &&

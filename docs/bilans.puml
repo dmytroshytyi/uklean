@@ -28,6 +28,7 @@ v --> r
 [Bases des pourcentages] as t2
 [Lots et arrondis] as l2
 [Relations entre groupes] as e2
+[Fractions et conversions] as f2
 r --> t
 r --> b
 r --> p
@@ -44,6 +45,7 @@ r --> p2
 r --> t2
 r --> l2
 r --> e2
+r --> f2
 v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
@@ -62,6 +64,7 @@ p2 --> g
 t2 --> g
 l2 --> g
 e2 --> g
+f2 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

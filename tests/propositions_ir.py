@@ -35,11 +35,14 @@ with tempfile.TemporaryDirectory() as dossier:
             continue
         donnees = json.loads(lancer(texte, "proposer"))
         assert bytes.fromhex(donnees["source"]) == texte
-        for cle in ("etapes", "calculs", "etats"):
+        for cle in ("etapes", "calculs", "etats", "relations"):
             for e in donnees[cle]:
                 assert 0 <= e["debut"] < e["fin"] <= len(texte)
                 texte[e["debut"]:e["fin"]].decode()
         verifier(texte, json.dumps(donnees, indent=1).encode(), True)
+        if donnees["relations"]:
+            donnees["relations"][0]["x"] = 0
+            verifier(texte, json.dumps(donnees).encode())
 
     texte = lignes[0].split(b"\t")[1]
     normal = lancer(texte, "proposer")

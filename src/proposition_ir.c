@@ -92,6 +92,13 @@ static void ecrire_trace(FILE *f, const RecitIR *t, const Coupures *c, const cha
         fprintf(f,"\"agent\":%u,\"objet\":%u,\"version\":%u,\"valeur\":%u}",
                 e->agent,e->objet,e->version,e->valeur);
     }
+    fputs("],\"relations\":[",f);
+    for (unsigned i=0;i<r->nb_relations;++i) {
+        const RelationIR *u=&r->relations[i];
+        ancre_trace(f,i,r->noeuds[u->x].ancre);
+        fprintf(f,"\"a\":%u,\"b\":%u,\"c\":%u,\"d\":%u,\"x\":%u}",
+                u->a,u->b,u->c,u->d,u->x);
+    }
     fprintf(f,"],\"cible\":%u}\n",t->cible);
 }
 

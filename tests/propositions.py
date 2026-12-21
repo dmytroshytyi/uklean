@@ -10,7 +10,7 @@ app = sys.argv[1] if len(sys.argv) > 1 else "build/uklean"
 
 
 def proposer(texte):
-    r = sp.run([sys.executable, "-B", "scripts/proposer.py"], input=texte, text=True,
+    r = sp.run([sys.executable, "-B", "scripts/proposer.py", "--uklean", app], input=texte, text=True,
                capture_output=True, timeout=5, check=True)
     return json.loads(r.stdout)
 
@@ -34,7 +34,19 @@ def controler(texte, proposition, valeur=None):
 questions = {int(i): t for ligne in Path("exemples/cahier.tsv").read_text().splitlines()
              if not ligne.startswith("#") for i, t, *_ in [ligne.split("\t")] if i in ("596", "882")}
 a, b = questions[596], questions[882]
-p, q = proposer(a), proposer(b)
+# Contrat historique conservé pour les anciens fichiers de propositions.
+p = dict(regle="doublePasse", nom="Джеррі", x=5, y=3, calcul="Обчисли 2 * 5 + 3.")
+q = dict(regle="tripleFutur", nom="Мелані", x=10, y=18, calcul="Обчисли (18 - 10) * 2.")
+for texte, valeur in ((a, 13), (b, 16)):
+    trace = proposer(texte)
+    assert trace["version"] == 1 and trace["relations"]
+    controler(texte, trace, valeur)
+for texte, valeur in (("Швидкість 15 км/год Скільки метрів за 2 хвилини?", 500),
+                       ("Ціна 240 грн, Знижка 25%, Яка ціна?", 180)):
+    trace = proposer(texte)
+    assert trace["coupures"]
+    controler(texte, trace, valeur)
+    controler(texte, dict(trace, coupures=[]))
 controler(a, p, 13)
 controler(b, q, 16)
 for texte, valeur in ((a.replace("Джеррі", "Марко").replace("5 років", "12 років"), 27),

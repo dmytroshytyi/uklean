@@ -32,6 +32,7 @@ r --> f
 r --> u
 r --> h
 r --> i
+v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
 b --> g

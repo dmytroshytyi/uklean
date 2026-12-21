@@ -12,7 +12,8 @@ dessiner() {
     shift 2
     java -Djava.awt.headless=true -jar build/uml.jar -charset UTF-8 \
         -tsvg -nometadata -pipe "$@" < "docs/$source.puml" > "$dossier/$cible.svg"
-    sed -i '1i<!-- Author : Dmytro Shytyi , date 20:12:2026 -->' "$dossier/$cible.svg"
+    entete=$(head -n 1 "docs/$source.puml" | cut -c3-)
+    sed -i "1i<!-- $entete -->" "$dossier/$cible.svg"
 }
 
 dessiner architecture architecture
@@ -23,5 +24,6 @@ dessiner calculatrice calculatrice
 dessiner semantique semantique
 dessiner ancrage ancrage
 dessiner lecture lecture
+dessiner bilans bilans
 dessiner verification verification
 cp "$dossier"/*.svg docs/

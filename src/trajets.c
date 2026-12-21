@@ -72,13 +72,6 @@ static bool accord_verbe(const char *s, unsigned n)
                     suffixe(base,"г") || suffixe(base,"з"));
 }
 
-static char accord_nombre(unsigned n)
-{
-    if (n%100>=11 && n%100<=14) return 'm';
-    if (n%10==1) return 's';
-    return n%10>=2 && n%10<=4 ? 'f' : 'm';
-}
-
 /* Avec un collectif, le nom reste au génitif pluriel, même après deux. */
 static unsigned quantite(const char *const *m, unsigned taille, unsigned *n, char *cas)
 {

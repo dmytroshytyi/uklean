@@ -64,7 +64,8 @@ def extraire(source):
     empreinte = hashlib.sha256()
     index = {}
     animation = {}
-    instrumentaux = {}
+    # Conserver les candidats de même rang pour un contrôle en contexte.
+    candidats = {"i": {}, "f": {}}
     lemme = None
     with source.open("rb") as flux:
         for ligne in iter(lambda: flux.readline(512), b""):
@@ -104,12 +105,12 @@ def extraire(source):
                     priorite = -1
                 rang, ancien = index.get(cle, (2, None))
                 if priorite < rang:
-                    if usage == "i":
-                        instrumentaux.pop(forme, None)
+                    if usage in candidats:
+                        candidats[usage].pop(forme, None)
                     index[cle] = (priorite, lemme)
                 elif priorite == rang and ancien != lemme:
-                    if usage == "i":
-                        instrumentaux.setdefault(forme, {ancien}).add(lemme)
+                    if usage in candidats:
+                        candidats[usage].setdefault(forme, {ancien}).add(lemme)
                     index[cle] = (priorite, None)
 
     if empreinte.hexdigest() != EMPREINTE:
@@ -139,18 +140,19 @@ def extraire(source):
     def priorite_role(ligne):
         forme = ligne.partition(b"\t")[0]
         usage = ligne[-2:-1]
-        if usage in b"jtbdzqcw":
+        if usage in b"jtbdzqcwx":
             return forme, 3, ligne
         rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
         return forme, rang, ligne
 
     lignes = [f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
               for (forme, usage), (_, lemme) in index.items() if lemme]
-    # À l’instrumental, garder les candidats pour un contrôle par le
-    # lemme fourni par la question. Le tri ci-dessous fixe leur ordre.
-    lignes.extend(f"{forme}\t{lemme}\tw\n".encode("utf-8")
-                  for forme, choix in instrumentaux.items() for lemme in choix)
-    del index, animation, ambigus, noms, instrumentaux
+    # Ces listes servent à confirmer un lemme lu ailleurs dans la phrase.
+    # Leur ordre de tri ne donne aucune préférence à un candidat.
+    for usage, marque in (("i", "w"), ("f", "x")):
+        lignes.extend(f"{forme}\t{lemme}\t{marque}\n".encode("utf-8")
+                      for forme, choix in candidats[usage].items() for lemme in choix)
+    del index, animation, ambigus, noms, candidats
     lignes.sort(key=priorite_role)
     return lignes
 

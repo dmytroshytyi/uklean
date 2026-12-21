@@ -46,14 +46,37 @@ function* structures(phrases = ["Перша коробка важить 35 кг.
   }
 }
 
+function* ordres(indices) {
+  if (!indices.length) yield [];
+  for (const i of indices)
+    for (const suite of ordres(indices.filter(k=>k!==i))) yield [i,...suite];
+}
+
+// Croiser trois devises et toutes les permutations de deux à quatre
+// achats. Le quatrième pluriel exige un lemme fourni par la question.
+function* paniers() {
+  const offres = ["чотири яблука", "три апельсини", "два банани", "три абрикоси"];
+  const noms = ["яблук", "апельсинів", "бананів", "абрикосів"];
+  const lots = [4,3,2,3], tarifs = [5,10,15,20], quantites = [8,12,6,9];
+  for (let n=2; n<=4; ++n) {
+    const indices = Array.from({length:n}, (_,i)=>i);
+    for (const devise of ["гривень","доларів","євро"]) {
+      const prix = indices.map(i => offres[i]+" коштують "+lots[i]*tarifs[i]+" "+devise);
+      const total = indices.reduce((s,i)=>s+quantites[i]*tarifs[i],0);
+      for (const ordre of ordres(indices)) {
+        const achats = ordre.map(i => quantites[i]+" "+noms[i]);
+        const texte = "На ринку "+prix.join(", а ")+". Скільки заплатить Наталія за "+
+          achats.slice(0,-1).join(", ")+" і "+achats.at(-1)+"?";
+        const fin = noms[ordre.at(-1)];
+        yield [texte, total, [texte.replace(fin,"огірків"), texte.replace(fin,noms[ordre[0]])]];
+      }
+    }
+  }
+}
+
 // La quantité et l'effectif sont annoncés dans deux listes séparées.
 // Permuter uniquement la seconde sans changer l'association au produit.
 function* commandes() {
-  function* ordres(indices) {
-    if (!indices.length) yield [];
-    for (const i of indices)
-      for (const suite of ordres(indices.filter(k=>k!==i))) yield [i,...suite];
-  }
   const produits = ["печива","цукерок","пряників","тістечок"];
   const doses = [5,9,13,16], lots = [6,9,8,7];
   const liste = xs => xs.slice(0,-1).join(", ") + " і " + xs.at(-1);
@@ -146,8 +169,8 @@ module.exports = async function(compiler) {
   }
   assert.equal(groupes, 36);
   console.log(groupes, "questions complémentaires contrôlées dans Lean.");
-  let commandesLues = 0;
-  for (const [texte, total, erreurs] of commandes()) {
+  let commandesLues = 0, associationsRefusees = 0;
+  for (const [texte, total, erreurs] of [...commandes(), ...paniers()]) {
     assert.equal(await compiler(texte, false, 6), "?composition", texte);
     const code = await compiler("?composition\n" + texte, false, 5);
     const nom = "Commande" + commandesLues++;
@@ -156,11 +179,13 @@ module.exports = async function(compiler) {
     if (lot.length === 16) verifier();
     for (const autre of erreurs) {
       assert.notEqual(autre, texte);
+      ++associationsRefusees;
       await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
     }
   }
-  assert.equal(commandesLues, 32);
-  console.log(commandesLues, "commandes vérifiées et 96 associations refusées.");
+  assert.equal(commandesLues, 128);
+  assert.equal(associationsRefusees, 288);
+  console.log(commandesLues, "commandes vérifiées et", associationsRefusees, "associations refusées.");
   for (const [texte, attendu, cycle] of structures()) {
     const relation = await compiler(texte, false, 6);
     const lu = await compiler("?composition\n" + texte, false, 5);

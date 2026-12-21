@@ -344,7 +344,9 @@ int automate_cli(const char *option)
     int code=resultat?decrire_automate(debut,strlen(debut),s):5;
     if (!code) {
         fwrite(automate,1,sizeof automate,s);
-        if (!module)
+        if (module)
+            fputs("\n#eval Protocole.solution\n",s);
+        else
             fputs(c?"\n#eval IO.print Protocole.sourceC\n":"\n#eval IO.println Protocole.documentation\n",s);
         code=module?verifier(s):verifier_vers(s,resultat);
     }

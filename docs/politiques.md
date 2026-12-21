@@ -175,6 +175,42 @@ réciproquement. Il prouve aussi l’accord du modèle numérique avec
 l’automate typé pour toute séquence d’événements. La lecture des noms par
 le frontal C et l’impression du C restent à contrôler séparément.
 
+## Exécuter un protocole de calculatrice
+
+```text
+Змоделюй протокол калькулятор. Початковий стан калькулятору 0. У стані 0 після події 1+1 перейти в стан показу відповіді.
+```
+
+```sh
+f=exemples/recits/calculatrice.txt
+build/uklean semantique --auto < "$f" > build/Calcul.lean
+lean build/Calcul.lean
+build/uklean automate traduire < "$f"
+build/uklean automate lean < "$f" > build/Ecran.lean
+build/uklean automate c < "$f" > build/ecran.c
+lean --run build/Ecran.lean build/ecran.c
+```
+
+![Automate de la calculatrice](calculatrice.svg)
+
+Le nom initial « 0 » correspond au premier état interne. L'événement
+« 1+1 » déclenche l'affichage. Le compilateur donne un exemple d'exécution
+de l'unique règle. Lean vérifie la transition et la valeur 2. Avec « 7+5 »,
+la valeur devient 12 et le numéro de l'état d'affichage reste 2.
+
+Le titre « калькулятор » sélectionne cette grammaire. La déclaration
+initiale accepte « калькулятора » et « калькулятору ». Une expression
+peut employer des entiers, des parenthèses et les quatre opérations.
+Une division doit être exacte. Un résultat intermédiaire hors de la plage
+des entiers signés de 32 bits interrompt la compilation.
+
+La fonction C17 `uklean_calcul(etat, evenement)` renvoie une structure
+contenant l'état suivant et la valeur. Appeler `uklean_calcul(1, 1)`
+pour exécuter l'exemple. Le champ `etat` vaut 0 en cas de rejet. Une
+valeur affichée égale à zéro reste donc distincte d'un rejet.
+L'atelier autonome accepte la même phrase dans le champ libre et le
+fragment d'adresse `#calculatrice` préremplit cet exemple.
+
 ## Documenter un théorème Lean
 
 ```sh

@@ -48,7 +48,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
     -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source,--export=reserver_noms \
     "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c \
     src/geometrie.c src/figure.c src/traduire_figure.c \
-    src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/ages.c src/tarifs.c src/formule.c src/parts.c src/ventes.c \
+    src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/ages.c src/tarifs.c src/ir_rat.c src/formule.c src/parts.c src/ventes.c \
     src/comparaisons.c src/achats.c src/durees.c src/groupes.c src/moyennes.c src/mesures.c \
     src/trajets.c src/scene.c src/distribution.c src/volume.c src/discours.c src/classes.c src/inference.c src/synthese.c src/exemples.c src/induction.c src/faits.c \
     src/definitions.c src/conversions.c src/poids.c \

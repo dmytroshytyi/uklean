@@ -58,3 +58,15 @@ with TemporaryDirectory() as dossier:
         refuser(avant, apres, q)
         promotion = dict(perte, origine="proposition")
         refuser(a, ecrire("substitution", assiste[:i] + [promotion] + assiste[i+1:]), q)
+
+# Vérifier la répartition des gains par famille, y compris les familles
+# dont les résultats n'ont pas changé depuis la première mesure.
+guide = Path("docs/diagnostic.md").read_text(encoding="utf-8").splitlines()
+for code in {r[2][0] for r in releve.values()} | {""}:
+    cas = [r for r in releve.values() if not code or r[2][0] == code]
+    autonome = sum(r[17] == "exact" for r in cas)
+    reste = sum(r[18] != "exact" for r in cas)
+    apporte = len(cas) - autonome - reste
+    debut = f"| {code} | " if code else "| | Total | "
+    fin = f"| {len(cas)} | {autonome} | {apporte} | {reste} |"
+    assert sum(l.startswith(debut) and l.endswith(fin) for l in guide) == 1, code

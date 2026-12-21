@@ -78,7 +78,7 @@ static bool relever(Releve *r)
         if (!strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
             strcmp(mot_recit(c,(int)i-1),",") || strcmp(mot_recit(c,i+1),"її") ||
             strcmp(mot_recit(c,i+2),"частину"))) return false;
-        if (ir_est(s,"скільки наскільки яка якою яку який які яке обчисліть знайдіть розрахуйте визначте")) {
+        if (ir_est(s,"скільки наскільки яка якою яким яку який які яке обчисліть знайдіть розрахуйте визначте")) {
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
@@ -147,5 +147,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (compter_groupes(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return chronologie(&r);
+    if (chronologie(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return prix_unitaires(&r);
 }

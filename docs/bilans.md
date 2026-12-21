@@ -9,7 +9,7 @@ Il sépare les heures écrites avec deux points des quantités à additionner.
 
 ![Du texte au calcul vérifié](bilans.svg)
 
-Le [diagramme UML](bilans.puml) montre les dépendances des neuf lecteurs.
+Le [diagramme UML](bilans.puml) montre les dépendances des dix lecteurs.
 Le code les essaie dans un ordre fixe, de gauche à droite, selon les mots
 rencontrés. Le premier calcul complet fournit le graphe. Un calcul en
 erreur interrompt cette recherche. Lean vérifie les égalités et les
@@ -33,7 +33,8 @@ quatre réponses supplémentaires à chaque étape.
 | [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
 | [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
-| Âges et chronologie | 18 | 800 |
+| [Âges et chronologie](https://github.com/dmytroshytyi/uklean/pull/123) | 18 | 800 |
+| Prix unitaires et frais fixes | 32 | 832 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -236,3 +237,26 @@ chacun des triplés. La somme des cinq âges vaut 68. Retirer les deux
 16 ans. Le registre contrôle que 2 × 16 + 3 × 12 = 68. Les
 [tests](../tests/chronologie.tsv) demandent successivement les deux âges
 et vérifient le refus quand le total devient 69.
+
+## Distinguer le prix unitaire des frais fixes
+
+Le [lecteur de prix](../src/registre_prix.c) rattache chaque quantité à
+un tarif. Si le texte indique le prix d'un lot, le lecteur divise ce prix
+par la taille du lot. Il multiplie le résultat par la quantité achetée.
+Les frais fixes sont ajoutés une seule fois. Un prix et une dépense doivent
+être exprimés dans la même devise. Les calculs gardent les fractions
+exactes sans arrondi implicite.
+
+~~~text
+У магазині чотири яблука коштують 8 гривень, а три апельсини - 9 гривень. Скільки заплатить Олена за 4 апельсини і 5 яблук?
+~~~
+
+Une pomme vaut 8 / 4 = 2 hryvnias et une orange 9 / 3 = 3 hryvnias.
+Les quatre oranges et les cinq pommes coûtent 22 hryvnias. Échanger
+l'ordre des fruits dans la question conserve le même prix.
+
+Si le texte annonce des prix proportionnels, chaque conditionnement connu
+doit donner le même prix unitaire. Les [tests](../tests/prix_unitaires.tsv)
+font varier la taille du dernier lot de crayons. Ils contrôlent aussi les
+refus pour un lot vide, des tarifs incompatibles, une autre devise et des
+produits absents ou répétés.

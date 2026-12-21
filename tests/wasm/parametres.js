@@ -16,10 +16,15 @@ function changer(texte, formule, parametre, delta) {
     assert(!/[0-9]/.test(texte) && formule.startsWith("3*"));
     return [texte.replace(/(?<!\p{L})три(?!\p{L})/u, String(3 + delta)), "a" + formule.slice(1)];
   }
-  assert.match(parametre, /^[a-z]$/);
+  // Deux quantités liées peuvent évoluer du même pas. Par exemple,
+  // ajouter un litre à une boisson augmente aussi le volume final.
+  assert.match(parametre, /^[a-z]+$/);
+  const positions = new Set(parametre);
+  assert.equal(positions.size, parametre.length);
   let i = 0;
   const variante = texte.replace(/[0-9]+/g, n =>
-    String.fromCharCode(97 + i++) === parametre ? String(Number(n) + delta) : n);
+    positions.delete(String.fromCharCode(97 + i++)) ? String(Number(n) + delta) : n);
+  assert.equal(positions.size, 0, "Paramètre absent dans " + texte);
   return [variante, formule];
 }
 
@@ -228,9 +233,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 414);
+  assert.equal(cibles, 425);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 508);
+  assert.equal(ids.size, 523);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

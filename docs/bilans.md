@@ -45,6 +45,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Fractions et conversions](#fractions-et-conversions) | 21 | 1 007 |
 | [Étapes et horaires](#étapes-et-horaires) | 31 | 1 038 |
 | [Parts liées au solde](#parts-liées-au-solde) | 14 | 1 052 |
+| [Comparaison des soldes](#comparaison-des-soldes) | 14 | 1 066 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -559,3 +560,31 @@ distance et les collectes proportionnelles au solde aux lecteurs de
 composition. Une erreur de calcul reste bloquante. Les interprétations
 restent limitées aux formes reconnues. Par exemple, au numéro 178,
 l'allocation destinée aux dépenses de la semaine est versée une fois.
+
+## Comparaison des soldes
+
+Le [lecteur](../src/registre_soldes.c) commence par identifier les deux
+quantités visées. Il calcule ensuite les soldes de chaque groupe et
+applique le sens de la question.
+
+Deux lecteurs de musique ont chacun 80 places. Le premier contient
+20 chansons. Le second en contient trois fois autant. Il reste 60 places
+sur le premier et 20 sur le second. Le second peut donc accueillir
+40 chansons de moins. Si la capacité passe à 50, le second appareil est
+déjà trop rempli. Le calcul échoue avant la comparaison.
+
+| Question | Calcul |
+| --- | --- |
+| Quel est l'écart entre les deux scores ? | Retirer le plus petit du plus grand. |
+| Combien de femelles de plus que de mâles ? | Retirer le nombre de mâles du nombre de femelles. Refuser un résultat négatif. |
+| Combien de chemises sans boutons ? | Retirer du groupe indiqué les chemises avec boutons de ce groupe. |
+
+Les [essais](../tests/soldes.tsv) permutent les observations, changent le
+sujet de la question et dépassent une capacité. Les expressions
+« сьогодні » et « вчора » dans la question excluent un cumul sur deux
+jours. Une négation est acceptée seulement dans le cas précis où le
+second lecteur n'a lu aucune page ce jour-là.
+
+Au numéro 190, les billets sont payés en groupe. Le calcul applique aussi
+au groupe le prix de chaque attraction avant le partage. Lean contrôle
+le calcul sous cette interprétation.

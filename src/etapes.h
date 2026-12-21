@@ -67,4 +67,5 @@ static inline unsigned multiple(const Releve *r, unsigned debut, unsigned fin, c
 
 RefIR agenda(const Releve *r);
 RefIR tarifs_etapes(const Releve *r);
+RefIR comparer_soldes(const Releve *r);
 #endif

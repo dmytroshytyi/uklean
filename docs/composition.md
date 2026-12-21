@@ -102,17 +102,20 @@ incluent des montants insuffisants et des coupures de valeur inconnue.
 node tests/wasm/test.js --page --parametres
 ```
 
-Le [test](../tests/wasm/parametres.js) exerce cinq propriétés distinctes.
+Le [test](../tests/wasm/parametres.js) exerce six propriétés distinctes.
 
-1. Pour 508 calculs, il change une quantité trois fois. Le
+1. Pour 523 calculs, il applique trois variations. Le
    [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
-   la position du groupe de chiffres et le pas. La première lettre correspond au
+   les positions à modifier et le pas. La première lettre correspond au
    premier groupe de chiffres. Une décimale contient deux groupes.
+   Deux lettres font varier deux nombres du même pas. Au numéro 21,
+   ajouter trois litres à la première boisson augmente aussi le volume
+   final de trois litres. Au numéro 898, le stock final suit l'achat.
    Pour un nombre écrit en lettres, le test remplace aussi
    la constante du témoin par le paramètre correspondant. Le lecteur reçoit
    uniquement la question. Un second appel compile la formule du cahier.
-   Lean prouve que les deux réponses sont égales pour les 508 originaux et
-   les 1 524 variantes. On exige quatre réponses distinctes par énoncé.
+   Lean prouve que les deux réponses sont égales pour les 523 originaux et
+   les 1 569 variantes. On exige quatre réponses distinctes par énoncé.
 2. Un générateur indépendant compose des récits de deux à quatre boîtes.
    Chaque nouvelle boîte peut peser sept kilogrammes de plus, sept de moins
    ou deux fois autant que n'importe quelle boîte précédente. Cela donne
@@ -121,10 +124,10 @@ Le [test](../tests/wasm/parametres.js) exerce cinq propriétés distinctes.
    à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
 
 3. Le générateur conserve les nombres et remplace les kilogrammes demandés
-   par des kilomètres dans les 183 récits. Dans 414 autres énoncés,
+   par des kilomètres dans les 183 récits. Dans 425 autres énoncés,
    il remplace la cible après « скільки » par des tracteurs. Quand la
    question introduit son propre prix unitaire, la substitution porte
-   sur la devise. Le lecteur de composition doit refuser les 597 variantes.
+   sur la devise. Le lecteur de composition doit refuser les 608 variantes.
 4. Le test construit 36 questions sur des classes de même effectif.
    Les filles représentent de 0 à 100 % des élèves. À données identiques,
    la question porte tour à tour sur les filles puis sur les garçons.
@@ -133,10 +136,14 @@ Le [test](../tests/wasm/parametres.js) exerce cinq propriétés distinctes.
    de la commande. Lean contrôle les 32 totaux. Pour chaque commande, le
    test crée trois erreurs en répétant un produit, en ajoutant un nom
    inconnu à la place d'un produit ou en remplaçant le sucre par du sel
-   dans une recette. Les 96 lectures doivent échouer.
+   dans une recette. Il contrôle aussi les 96 paniers obtenus en faisant
+   varier la monnaie et l'ordre des achats. Au total, 128 calculs doivent
+   réussir et 288 associations incorrectes doivent échouer.
+6. Sur une à trois étapes, un prix augmente ou diminue de 10 % du prix
+   initial ou du dernier prix. Lean contrôle les 84 suites possibles.
 
 Ces tests mesurent la variation des paramètres et le choix d'un antécédent
-dans une grammaire bornée. Les 1 524 variantes conservent les formulations
+dans une grammaire bornée. Les 1 569 variantes conservent les formulations
 d'un jeu déjà étudié. Elles ne constituent pas une mesure sur un corpus
 indépendant.
 

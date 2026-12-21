@@ -268,6 +268,49 @@ static void ecrire(FILE *f, const Graphe *g, unsigned i)
     }
 }
 
+/* La dernière lettre est une donnée absente. Deux valeurs positives donnent
+   des résultats distincts. Aucune des deux ne devient une valeur par défaut. */
+static int variable(FILE *f, Graphe *g, unsigned cible)
+{
+    Fraction premier = g->t[cible].valeur;
+    for (unsigned i = 1; i <= g->n; ++i) {
+        Terme *t = &g->t[i];
+        if (t->op == '$' && t->g + 1 == g->nb)
+            t->valeur = (Fraction){2, 1};
+        if (t->op == '$' || t->op == '#') continue;
+        if (!strchr("+-*/", t->op)) return 3;
+        t->valeur = calcul(t->op, g->t[t->g].valeur, g->t[t->d].valeur);
+        if (!t->valeur.d) return 3;
+    }
+    Fraction second = g->t[cible].valeur;
+    if (premier.n == second.n && premier.d == second.d) return 3;
+    fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
+          "import Std\n\nnamespace Variable\n"
+          "-- Chaque essai doit aussi avoir tous ses diviseurs non nuls.\n"
+          "def modele (inconnue : Rat) : Rat × Bool :=\n", f);
+    for (unsigned i = 1; i <= g->n; ++i) {
+        Terme *t = &g->t[i];
+        if (t->op == '#') continue;
+        fprintf(f, "  let %s : Rat := ", t->nom);
+        if (t->op != '$')
+            fprintf(f, "%s %c %s", g->t[t->g].nom, t->op, g->t[t->d].nom);
+        else if (t->g + 1 == g->nb)
+            fputs("inconnue", f);
+        else ecrire_nombre(f, t->valeur);
+        fputc('\n', f);
+    }
+    fprintf(f, "  (%s, true", g->t[cible].nom);
+    for (unsigned i = 1; i <= g->n; ++i)
+        if (g->t[i].op == '/')
+            fprintf(f, " && (%s : Rat) != 0", g->t[g->t[i].d].nom);
+    fputs(")\n\ntheorem deuxPossibilites :\n"
+          "    (modele 1).2 ∧ (modele 2).2 ∧ (modele 1).1 ≠ (modele 2).1 := by decide +kernel\n"
+          "-- Les deux lignes sont des témoins, pas une réponse numérique unique.\n"
+          "#eval IO.println (toString (modele 1).1)\n"
+          "#eval IO.println (toString (modele 2).1)\nend Variable\n", f);
+    return ferror(f) ? 5 : 0;
+}
+
 int compiler_formule(FILE *entree, FILE *sortie)
 {
     char texte[65536];
@@ -281,8 +324,18 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     Graphe g = {.suite = texte};
     if (!parametres(&g, ligne)) return 2;
+    bool libre = !strncmp(texte, "?libre ", 7);
+    bool entier_naturel = !strncmp(texte, "?entier ", 8);
+    bool nul = !strncmp(texte, "?nul ", 5);
+    if (libre) {
+        if (g.nb == PARAMETRES) return 2;
+        g.param[g.nb++] = (Fraction){1, 1};
+        g.suite += 7;
+    } else if (entier_naturel) g.suite += 8;
+    else if (nul) g.suite += 5;
     unsigned cible = expression(&g, 0);
     if (!cible || voir(&g)) return 3;
+    if (libre) return variable(sortie, &g, cible);
     fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
           "import Std\n\nnamespace Exercice\n"
           "-- Paramètres numériques dans leur ordre d’apparition.\n", sortie);
@@ -291,6 +344,16 @@ int compiler_formule(FILE *entree, FILE *sortie)
     fputs("\n-- Opérations en arithmétique rationnelle exacte.\n", sortie);
     for (unsigned i = 1; i <= g.n; ++i)
         if (g.t[i].op != '$') ecrire(sortie, &g, i);
+    if (entier_naturel || nul) {
+        Fraction v = g.t[cible].valeur;
+        bool valide = nul ? v.n == 0 : (v.d == 1 && v.n >= 0);
+        fprintf(sortie, "\ndef valeur : Rat := %s\ndef compatible : Bool := %s\n"
+                "theorem controle : compatible = %s := by decide +kernel\n"
+                "#eval compatible\nend Exercice\n", g.t[cible].nom,
+                nul ? "decide (valeur = 0)" : "decide (0 ≤ valeur ∧ valeur.den = 1)",
+                valide ? "true" : "false");
+        return ferror(sortie) ? 5 : 0;
+    }
     fprintf(sortie, "\ndef solution : Rat := %s\ntheorem resultat : solution = ", g.t[cible].nom);
     ecrire_nombre(sortie, g.t[cible].valeur);
     fputs(" := by decide +kernel\n#eval IO.println (toString solution)\nend Exercice\n", sortie);

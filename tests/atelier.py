@@ -80,6 +80,9 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         assert b"theorem resultat : solution = 18" in code
         assert requete("/executer-formule", 200, exercice) == b"18\n"
         assert requete("/executer-formule", 200, b"a/b\n3 4") == b"3/4\n"
+        assert requete("/executer-formule", 200, b"?libre a*b*c\n60 8") == b"480\n960\n"
+        assert requete("/executer-formule", 200, b"?entier a/b\n39 10") == b"false\n"
+        assert requete("/executer-formule", 200, b"?nul a-b\n2 2") == b"true\n"
         requete("/formule", 422, b"a/b\n1 0")
         requete("/formule", 422, b"a #eval 88\n1")
         requete("/executer", 422, figure.replace("corners", "vertices").encode())

@@ -1,0 +1,55 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 21:12:2026
+set -eu
+programme=$1
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+question() {
+    awk -F '\t' -v n="$1" '$1 == n {print $2; exit}' exemples/cahier.tsv
+}
+
+compiler() {
+    "$programme" semantique --auto --cahier > "$tmp/module" 2> "$tmp/log" || {
+        cat "$tmp/log" >&2
+        exit 1
+    }
+}
+
+refuser() {
+    attendu=$1
+    shift
+    code=0
+    "$programme" semantique "$@" > "$tmp/module" 2> "$tmp/log" || code=$?
+    test "$code" = "$attendu"
+    test ! -s "$tmp/module"
+}
+
+# La lecture libre prévaut même si le texte appartient au cahier.
+question 1 | compiler
+grep -q 'Relation entre grandeurs' "$tmp/log"
+grep -q 'theorem resultat : solution = 18 ' "$tmp/module"
+
+# La formule annotée ne s’applique qu’au texte exact, sur demande.
+question 5 | compiler
+grep -q 'Cahier ukrainien, exercice 5\.' "$tmp/log"
+grep -q 'theorem resultat : solution = 20 ' "$tmp/module"
+question 5 | refuser 3 --auto
+question 5 | sed 's/15/16/' | refuser 3 --auto --cahier
+question 5 | refuser 5 --auto --cahier --vesum "$tmp/absent"
+question 5 | refuser 2 --cahier
+
+# L’absence de donnée donne deux témoins. Une contradiction se vérifie dans Lean.
+question 513 | compiler
+grep -q 'Diagnostic du cahier (incomplet)' "$tmp/log"
+grep -q '^theorem deuxPossibilites' "$tmp/module"
+question 291 | compiler
+grep -q 'Diagnostic du cahier (contradictoire)' "$tmp/log"
+grep -q '^theorem controle : compatible = false ' "$tmp/module"
+question 183 | compiler
+grep -q 'decide (valeur = 0)' "$tmp/module"
+question 19 | compiler
+grep -q 'Diagnostic du cahier (corrigé)' "$tmp/log"
+grep -q 'theorem resultat : solution = 42 / 5 ' "$tmp/module"
+printf 'Lectures du cahier et priorité des règles vérifiées.\n'

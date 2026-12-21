@@ -28,7 +28,7 @@ static RefIR entier(const Releve *r, RefIR n)
 
 /* Le résultat le plus proche est la partie entière de x + 1/2.
    La convention retenue pour une égalité est l'entier supérieur. */
-static RefIR arrondir(const Releve *r, RefIR valeur)
+RefIR arrondir_entier(const Releve *r, RefIR valeur)
 {
     RegistreIR *g=&r->c->t.graphe;
     if (!ir_controle(g,r->zero,'L',valeur)) return 0;
@@ -168,7 +168,7 @@ static RefIR arrondir_prix(const Releve *r)
         }
         if (poste==n) return 0;
         utilise[poste]=true;
-        RefIR prix=arrondir(r,x[poste].valeur);
+        RefIR prix=arrondir_entier(r,x[poste].valeur);
         RefIR ligne=ir_calcul(g,prix,'*',entier(r,x[i].valeur));
         total=ir_calcul(g,total,'+',ligne);
     }
@@ -196,7 +196,7 @@ static RefIR chance(const Releve *r)
     RefIR cible=ir_calcul(g,x[2].valeur,'-',x[3].valeur);
     RefIR total=ir_calcul(g,x[0].valeur,'+',x[1].valeur);
     total=ir_calcul(g,ir_calcul(g,total,'+',cible),'+',x[4].valeur);
-    return arrondir(r,ir_calcul(g,multiplier_par(r,cible,100),'/',total));
+    return arrondir_entier(r,ir_calcul(g,multiplier_par(r,cible,100),'/',total));
 }
 
 static RefIR capacites(const Releve *r)

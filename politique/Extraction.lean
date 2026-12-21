@@ -59,6 +59,28 @@ theorem validationCorrecte (a : Array UInt8) :
   · rename_i h
     simp [h]
 
+-- Le filtre de base autorise le bourrage. Le second contrôle impose la
+-- structure d'un fragment, sans lire les options ni la charge utile.
+def fragment (ttl : UInt8) (entete total champ : Nat) : Bool :=
+  let n := total - entete
+  let position := champ % 8192
+  let suite := champ / 8192 % 2 == 1
+  let interdit := champ / 16384 == 1
+  ttl != 0 && entete ≤ total && total ≤ 65535 && champ < 32768 &&
+    position ≤ (65535 - total) / 8 &&
+    (!suite || n % 8 == 0) &&
+    ((!suite && position == 0) || (!interdit && n > 0))
+
+theorem capacite (total position : Nat) (h : total ≤ 65535) :
+    position ≤ (65535 - total) / 8 ↔ total + 8 * position ≤ 65535 := by omega
+
+theorem zoneLisible (ttl : UInt8) (entete total champ taille : Nat)
+    (h : fragment ttl entete total champ = true) (lu : total ≤ taille) :
+    entete ≤ total ∧ entete + (total - entete) ≤ taille ∧
+    total + 8 * (champ % 8192) ≤ 65535 := by
+  simp only [fragment, Bool.and_eq_true, decide_eq_true_eq] at h
+  omega
+
 -- Le harnais reste absent du programme compilé sans UKLEAN_CBMC.
 -- Les vingt premiers octets suffisent même si le datagramme est plus long.
 def harnais (p : Politique) : String :=
@@ -70,10 +92,12 @@ int main(void)
     size_t n;
     __CPROVER_havoc_object(&n);
     assert(!uklean_accepte(NULL, n));
+    assert(!uklean_fragment(NULL, n).valide);
     if (n < 20u) {
         unsigned char court[n ? n : 1u];
         __CPROVER_havoc_object(court);
         assert(!uklean_accepte(court, n));
+        assert(!uklean_fragment(court, n).valide);
         return 0;
     }
     unsigned char b[20];
@@ -86,6 +110,22 @@ int main(void)
   s!"        {p.ttlMin}u <= t && t <= {p.ttlMax}u &&\n" ++
   s!"        {p.longueurMin}u <= total && total <= {p.longueurMax}u;\n" ++
   r#"    assert(uklean_accepte(b, n) == reference);
+    const struct uklean_vue v = uklean_fragment(b, n);
+    const unsigned position = 8u * (256u * (b[6] & 31u) + b[7]);
+    const bool suite = (b[6] & 32u) != 0;
+    const unsigned entete = 4u * (b[0] & 15u);
+    const bool valide = reference && t != 0u && b[6] < 128u &&
+        (unsigned long)total + position <= 65535ul &&
+        (!suite || (total - entete) % 8u == 0u) &&
+        ((!suite && !position) || (b[6] < 64u && total > entete));
+    assert(v.valide == valide);
+    if (v.valide) {
+        assert(v.debut == entete && v.longueur == total - entete);
+        assert(v.position == position && v.suite == suite);
+        assert(v.debut <= n && v.longueur <= n - v.debut);
+    } else {
+        assert(!v.debut && !v.longueur && !v.position && !v.suite);
+    }
     return 0;
 }
 #endif
@@ -135,7 +175,31 @@ bool uklean_accepte(const unsigned char *paquet, size_t taille)
 "# ++
   s!"           dans_intervalle(ttl, {p.ttlMin}u, {p.ttlMax}u) &&\n" ++
   s!"           dans_intervalle(total, {p.longueurMin}u, {p.longueurMax}u);\n" ++
-  "}\n" ++ harnais p
+  r#"}
+
+/* Le contrôle de base justifie les six lectures et les soustractions.
+   La vue emprunte les octets du tampon de l'appelant. */
+struct uklean_vue {
+    unsigned debut, longueur, position;
+    bool suite, valide;
+};
+
+struct uklean_vue uklean_fragment(const unsigned char *paquet, size_t taille)
+{
+    const struct uklean_vue rejet = {0};
+    if (!uklean_accepte(paquet, taille) || !paquet[8]) return rejet;
+    const unsigned entete = 4u * (paquet[0] % 16u);
+    const unsigned total = 256u * paquet[2] + paquet[3];
+    const unsigned champ = 256u * paquet[6] + paquet[7];
+    const unsigned position = champ % 8192u;
+    const bool suite = (champ & 8192u) != 0;
+    const unsigned longueur = total - entete;
+    if (champ >= 32768u || position > (65535u - total) / 8u ||
+        (suite && longueur % 8u) ||
+        ((suite || position) && ((champ & 16384u) || !longueur))) return rejet;
+    return (struct uklean_vue){entete, longueur, 8u * position, suite, true};
+}
+"# ++ harnais p
 
 def sourceExacte (fichier : ByteArray) : Bool :=
   fichier == (sourceC politique).toUTF8

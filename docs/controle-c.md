@@ -22,7 +22,7 @@ Recommencer après chaque modification et vérifier le code de sortie.
 Le générateur et les contrôles ne contiennent aucune boucle en C.
 CBMC explore les entrées symboliques de ces fonctions sur sa cible Linux
 64 bits. La cible de test traite trois règles, un automate et la calculatrice.
-Elle exige aussi le rejet de trois altérations volontaires.
+Elle exige aussi le rejet de quatre altérations volontaires.
 
 - Le filtre lit les octets en place. La taille est libre. Le pointeur nul,
   les petits tampons et les vingt premiers octets d’un paquet plus long
@@ -32,6 +32,27 @@ Elle exige aussi le rejet de trois altérations volontaires.
 - Pour toute paire de deux entiers non signés, le résultat doit correspondre
   au pas de l’automate Lean. Un numéro inconnu impose le rejet. Une seconde
   assertion compare la valeur numérique de l’écran, y compris au rejet.
+
+## Lire un fragment sans copie
+
+Le même fichier exporte `uklean_fragment(paquet, taille)`. Cette fonction
+applique la politique puis contrôle le TTL non nul, le bit réservé,
+les indicateurs DF et MF, la taille et la position. La structure renvoyée
+est nulle au rejet. Toujours lire `valide` avant les autres champs.
+
+| Champ | Sens en cas de succès |
+| --- | --- |
+| `debut` | Début des données dans le tampon fourni, en octets |
+| `longueur` | Octets utiles, sans le bourrage |
+| `position` | Début du fragment dans les données réassemblées, en octets |
+| `suite` | Un autre fragment doit suivre |
+
+La vue reste relative au tampon de l’appelant. Le calcul de la position
+ne forme aucun pointeur en dehors du tampon. Le théorème `zoneLisible`
+borne la fin des données. Dans [Fragments.lean](../tests/Fragments.lean),
+`accordFragment` démontre l’accord avec `IPv4.valide` sous les conditions
+de décodage indiquées, y compris les options valides. CBMC compare
+la vue produite à un second calcul sur les octets et vérifie les accès.
 
 Conserver le contrôle indépendant du fichier par `lean --run` décrit dans
 [le guide des politiques](politiques.md). Modifier simultanément le C et

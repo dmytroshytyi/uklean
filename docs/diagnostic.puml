@@ -6,7 +6,7 @@ skinparam backgroundColor white
 title Examiner un énoncé dans l’atelier
 start
 partition Diagnostic {
-  :Lire les mesures et la catégorie de décision;
+  :Lire les mesures et les conventions vérifiées;
   :Filtrer les fiches;
   :Ouvrir un onglet avec le texte ukrainien seul;
 }
@@ -25,6 +25,9 @@ partition Atelier {
   endif
   :Attendre le lancement du calcul;
   :Reconstruire les relations;
+  if (Profil scolaire activé ?) then (oui)
+    :Chercher une convention et indiquer son effet;
+  endif
   if (Précision nécessaire ?) then (oui)
     :Demander une décision;
     if (Lecture acceptée ?) then (non)

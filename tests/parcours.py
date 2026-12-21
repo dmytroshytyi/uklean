@@ -1,6 +1,7 @@
 # Author : Dmytro Shytyi , date 21:12:2026
 """Tester les provenances du parcours sur un petit journal sans navigateur."""
 from guidage import rapprocher
+from scolaire import parcours
 
 references = [dict(id=i, answer=i) for i in range(1, 6)]
 mesures = [
@@ -44,3 +45,34 @@ refuser(clics={**validations, 3: dict(validations[3], valeur="7")})
 refuser(reserves={1, 5})
 refuser(reserves={4, 5})
 refuser(reserves=set())
+
+# Le profil scolaire ne peut masquer ni une réussite autonome ni
+# une autre lecture déjà chiffrée. Les deux valeurs restent consultables.
+base = [mesures[0], mesures[-1]]
+exercices = [references[0], references[-1]]
+variante = dict(base[1], statut="exact", obtenu=5, origine="scolaire",
+                convention="Retenir la seconde lecture.",
+                lectures={"premiere": "10", "seconde": "5"})
+controle = parcours(exercices, base, [base[0], variante])
+assert [r["origine"] for r in controle] == ["autonome", "scolaire"]
+assert controle[1]["obtenu_sans_clic"] == 10 and controle[1]["valeur"] == "5"
+try:
+    parcours(exercices, base, [dict(base[0], origine="scolaire", convention="Ajout indu."), variante])
+except ValueError:
+    pass
+else:
+    raise AssertionError("Une réussite autonome a reçu une convention.")
+for autre in [
+    dict(variante, origine="proposition"),
+    dict(variante, convention=""),
+    dict(variante, lectures={"premiere": "9", "seconde": "5"}),
+    dict(variante, commande=None),
+    dict(variante, attendu=9),
+    dict(variante, id=1),
+    dict(base[1], obtenu=5),
+]:
+    try:
+        parcours(exercices, base, [base[0], autre])
+    except ValueError:
+        continue
+    raise AssertionError("Une convention incorrecte a été acceptée.")

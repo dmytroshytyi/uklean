@@ -9,6 +9,29 @@ choisir la comparaison et les cas sans égalité avec le corrigé laisse
 8 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
+## Comparer les modes
+
+Le filtre [Accord sous hypothèse](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#scolaire)
+réunit les 32 énoncés pour lesquels une convention change la réponse.
+Chaque fiche précise la règle et le résultat. Essayer le numéro 369.
+Le calcul initial donne 10. Cocher « Autoriser les conventions scolaires »
+fait apparaître les deux valeurs et retient 18 sous hypothèse.
+
+Le filtre [Écart après hypothèses](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#restant)
+isole les 16 cas qui nécessitent encore une intervention du corrigé.
+Les deux variables exigent une donnée absente. Les 14 autres cas ont un
+calcul annoté. Le [rejeu complet](corpus.md#vérifier-les-16-écarts)
+vérifie la provenance de chaque résultat.
+
+La [liste des conventions](conventions.tsv) provient des journaux validés.
+Pour la renouveler après une mesure, lancer ces deux commandes et examiner
+les différences avant de publier le relevé.
+
+~~~sh
+python3 -B tests/scolaire.py --ecrire
+python3 -B scripts/suivi.py --ecrire
+~~~
+
 ## Examiner une décision
 
 Le filtre [Décision attendue](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage)

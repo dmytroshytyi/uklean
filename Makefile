@@ -255,7 +255,7 @@ test-scolaire:
 	python3 -B scripts/gsm8k.py
 	python3 -B scripts/evaluer.py --travailleurs 1 build/corpus-uk/gsm8k.jsonl build/corpus-uk/resultats.jsonl
 	python3 -B scripts/evaluer.py --travailleurs 1 --scolaire build/corpus-uk/gsm8k.jsonl build/corpus-uk/scolaire.jsonl
-	python3 -B tests/scolaire.py
+	python3 -B tests/scolaire.py --complet
 
 # Les données du corrigé ne sont lues qu’après le passage dans Lean.
 .PHONY: test-cahier comparer-cahier

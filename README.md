@@ -29,10 +29,12 @@ autonome, y compris les [deux problèmes de ferme](docs/proposition-ferme.md). A
 le [test guidé](docs/corpus.md#rejouer-les-décisions-documentées)
 en retrouve 1 297. Le [profil scolaire facultatif](docs/corpus.md#activer-les-conventions-scolaires)
 retrouve 1 303 références avec 32 hypothèses explicites, dont
-[six reformulations](docs/bilans.md#conserver-deux-calculs). Les [22 relectures du corrigé](docs/cahier.md)
-restent séparées de ces mesures. La commande
-[`make test-parcours`](docs/corpus.md#contrôler-les-1-319-parcours)
-vérifie la provenance des 1 319 résultats.
+[six reformulations](docs/bilans.md#conserver-deux-calculs).
+Les [16 écarts restants](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#restant)
+demandent deux données absentes et quatorze calculs annotés.
+[`make test-scolaire`](docs/corpus.md#vérifier-les-16-écarts) vérifie la provenance
+des 1 319 résultats. Le [parcours guidé](docs/corpus.md#contrôler-les-1-319-parcours)
+reste disponible pour tester les décisions manuelles.
 
 ## Architecture
 

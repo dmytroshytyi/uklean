@@ -23,6 +23,25 @@ que Petro dort, puis que Maria ne travaille pas. Lean répond `nié`. Si l’on
 retire « Олена читає. », la réponse devient `ouvert`. Les règles seules
 ne permettent plus de conclure.
 
+### Rechercher un argument du verbe
+
+Les [questions sur un rôle](atelier.md#interroger-les-faits-du-texte)
+utilisent le même graphe que les questions fermées. Pour le sujet, le moteur
+essaie chaque entité citée hors des questions. Pour les autres rôles, il
+compare les propositions après avoir retiré le seul argument demandé.
+
+Une déclaration ou la conclusion d’une règle donne un candidat. La simple
+présence du mot dans une question ou une condition ne suffit pas. Le moteur
+instancie la proposition complète, puis Lean recalcule les deux polarités
+à partir des faits et des règles. Une règle dont les conditions manquent
+peut donc donner un candidat de statut `ouvert`.
+
+La recherche d’un complément porte sur une question simple. Deux arguments
+possibles pour le même rôle dans une seule proposition empêchent cette
+lecture. Deux propositions distinctes peuvent fournir deux réponses.
+La borne globale est de 128 réponses par texte. Au-delà, le moteur signale
+une réponse indéterminée.
+
 ### Du texte au graphe
 
 Avec VESUM, le lecteur propose un rôle pour chaque argument du verbe, par

@@ -30,7 +30,15 @@ module.exports = async function(compiler) {
       if (type==="?discours") {
         assert.match(input,/theorem grapheOrdonne/);
         assert.match(input,/theorem clotureExacte/);
-        if (valeur!=="description" && valeur!=="ouvert") assert.match(input,/^-- Appui /m);
+        // Seule une réponse établie, niée ou contradictoire exige un appui.
+        // Contrôler séparément chaque question, y compris les réponses ouvertes.
+        const appuis = new Set(Array.from(input.matchAll(/^-- Appui (\d+) /gm), m => Number(m[1])));
+        const reponses = valeur.split(" / ");
+        for (const [i, reponse] of reponses.entries()) {
+          const statut = reponse.split(" = ").pop();
+          assert.equal(appuis.has(i+1), ["affirmé","nié","conflit"].includes(statut), texte);
+        }
+        assert.ok([...appuis].every(i => i >= 1 && i <= reponses.length), texte);
         assert.doesNotMatch(input,/def nombreMots/);
       } else await assert.rejects(compiler(f+"0\n"+texte,false,5), {code:3});
       ++n;

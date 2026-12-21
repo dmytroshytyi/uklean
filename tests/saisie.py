@@ -118,6 +118,12 @@ with sync_playwright() as moteur:
     assert "робот rx7" in page.inner_text("#formule")
     assert "робот rx8" in page.inner_text("#modele")
     assert "undefined" not in page.inner_text("#modele")
+    saisir("Робот RX7 працює в саду. Де працює робот RX7?", "в саду = affirmé")
+    saisir("Олена дала Марії книжку. Кому Олена дала книжку? Що Олена дала Марії?",
+           "марії = affirmé / книжку = affirmé")
+    assert "марії" in page.inner_text("#formule")
+    assert "книжку" in page.inner_text("#modele")
+    assert "undefined" not in page.inner_text("#modele")
     saisir("«Тиха пристань» спить. Чи спить «Тиха пристань»?", "affirmé")
     saisir("«Тиха пристань» спить. Чи спить «Сусідня пристань»?", "ouvert")
     regles = Path("exemples/recits/discours.txt").read_text().splitlines()[1]

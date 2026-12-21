@@ -3,6 +3,7 @@
 #include "formule.h"
 #include "ipv4.inc"
 #include <string.h>
+#include <stdlib.h>
 #include <wchar.h>
 #include <wctype.h>
 
@@ -204,9 +205,9 @@ int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
 
 /* Le titre est facultatif. Seules les déclarations du texte déterminent
    les objets et les règles. Aucun nom de protocole n'est un identifiant Lean. */
-size_t debut_protocole(const char *texte, size_t taille, bool *calcul)
+size_t debut_protocole(const char *texte, size_t taille, char nom[LONGUEUR])
 {
-    *calcul=false;
+    nom[0]=0;
     size_t i=0;
     while (i<taille && !strchr(".:\n",texte[i])) ++i;
     if (i==taille) return 0;
@@ -214,23 +215,33 @@ size_t debut_protocole(const char *texte, size_t taille, bool *calcul)
     bool question=false;
     if (!preparer(texte,i,titre,&question) || question) return 0;
     const wchar_t *p=titre;
-    if (modele(&p,false)) lire_groupe(&p,L"для");
-    else p=titre;
-    if (!lire_groupe(&p,L"протоколу|протокол|протокола|автомат|автомата")) return 0;
+    if (!modele(&p,false)) {
+        p=titre;
+        lire_groupe(&p,L"будь ласка|прошу");
+        if (!lire_groupe(&p,L"опиши|опишіть|описати|створи|створіть|побудуй|побудуйте|задай|задайте"))
+            p=titre;
+    }
+    lire_groupe(&p,L"для");
+    if (!lire_groupe(&p,L"протоколу|протокол|протокола|автомат|автомата|скінченний автомат|скінченного автомата|машина станів|машину станів")) return 0;
     if (wcslen(p)>64) return 0;
-    *calcul=!wcscmp(p,L"калькулятор") || !wcscmp(p,L"калькулятора") ||
-            !wcscmp(p,L"«калькулятор»") || !wcscmp(p,L"\"калькулятор\"");
-    for (;*p;++p)
-        if (!iswalnum(*p) && !wcschr(L" _-«»'\"",*p)) return 0;
+    for (const wchar_t *q=p;*q;++q)
+        if (!iswalnum(*q) && !wcschr(L" _-«»'\"",*q)) return 0;
+    if (*p==L'«' || *p==L'"') {
+        size_t n=wcslen(p);
+        if (n<3 || p[n-1]!=(*p==L'«' ? L'»' : L'"')) return 0;
+        titre[p-titre+n-1]=0;
+        ++p;
+    }
+    if (wcstombs(nom,p,LONGUEUR)>=LONGUEUR) return 0;
     do ++i; while (i<taille && strchr(" \t\r\n",texte[i]));
     return i==taille ? 0 : i;
 }
 
 static int decrire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
 {
-    bool calcul;
-    size_t d=debut_protocole(texte,taille,&calcul);
-    int code=protocole_etats(texte+d,taille-d,f,sortie,calcul);
+    char titre[LONGUEUR];
+    size_t d=debut_protocole(texte,taille,titre);
+    int code=protocole_etats(texte+d,taille-d,f,sortie,titre);
     if (code==2) code=protocole_paquet(texte+d,taille-d,f,sortie);
     return d && code==2 ? 3 : code;
 }

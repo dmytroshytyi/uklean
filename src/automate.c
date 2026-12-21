@@ -16,7 +16,9 @@ typedef struct {
 typedef struct {
     Jeton mots[JETONS];
     char texte[2*LIGNE], minuscules[2*LIGNE];
-    unsigned n, pos;
+    char groupes[4*LIGNE];
+    const char *titre;
+    unsigned n, pos, utilises;
 } Consigne;
 typedef struct { unsigned source, evenement, but; } Transition;
 typedef struct {
@@ -24,10 +26,8 @@ typedef struct {
     Transition regles[REGLES];
     unsigned scenario[SIGNAUX], parcours[SIGNAUX+1];
     unsigned ne, nv, nr, ns;
-    Expression calcul;
-    int valeur;
-    char expression[128], affichage[80];
-    Jeton touche, ecran;
+    bool calcul[REGLES+1], demonstration;
+    int valeur[REGLES+1];
 } Automate;
 
 static bool espace(wchar_t c)
@@ -37,7 +37,7 @@ static bool espace(wchar_t c)
 
 /* Les noms ne servent jamais d’identifiants Lean. Les guillemets autorisent
    les espaces internes. Les retours de ligne séparent les propositions. */
-static bool decouper(Consigne *c, const char *texte, size_t taille, bool calcul)
+static bool decouper(Consigne *c, const char *texte, size_t taille)
 {
     mbstate_t entree={0}, sortie={0};
     size_t k=0, original=0;
@@ -62,14 +62,18 @@ static bool decouper(Consigne *c, const char *texte, size_t taille, bool calcul)
             guillemet=w==L'«' ? L'»' : w==L'“' ? L'”' : w;
             continue;
         }
-        if (calcul && !guillemet) {
+        if (!guillemet) {
             if (w==L'×') w='*';
             if (w==L'÷') w='/';
             if (w==L'−') w='-';
             /* La notation de flèche ne doit pas réduire deux signes moins. */
-            if (w=='-' && taille && texte[0]=='-') return false;
+            if (w=='-' && taille && texte[0]=='-' && c->n && (taille<2 || texte[1]!='>')) {
+                char debut=c->mots[c->n-1].cle[0];
+                if ((debut>='0' && debut<='9') || debut==')') return false;
+            }
         }
-        bool operateur=calcul && (w=='*' || w=='/' || w=='-');
+        bool operateur=w=='*' || w=='/' || (w=='-' && ouvert && original &&
+            ((c->texte[original-1]>='0' && c->texte[original-1]<='9') || (taille && *texte=='(')));
         bool fleche=wcschr(L"→⇒⟶",w) ||
             ((w=='-' || w=='=') && taille && texte[0]=='>') ||
             (w=='-' && taille>=2 && texte[0]=='-' && texte[1]=='>');
@@ -118,26 +122,29 @@ static bool decouper(Consigne *c, const char *texte, size_t taille, bool calcul)
     return !guillemet && c->n;
 }
 
-static bool prendre(Consigne *c, const char *liste)
+static bool contient(const char *liste, const char *s)
 {
-    if (c->pos==c->n || c->mots[c->pos].cite) return false;
-    const char *s=c->mots[c->pos].cle;
     while (*liste) {
         size_t n=strcspn(liste," ");
-        if (!strncmp(s,liste,n) && !s[n]) {
-            ++c->pos;
-            return true;
-        }
+        if (!strncmp(s,liste,n) && !s[n]) return true;
         liste+=n+(liste[n]!=0);
     }
     return false;
+}
+
+static bool prendre(Consigne *c, const char *liste)
+{
+    if (c->pos==c->n || c->mots[c->pos].cite || !contient(liste,c->mots[c->pos].cle))
+        return false;
+    ++c->pos;
+    return true;
 }
 
 static const Jeton *nom(Consigne *c)
 {
     if (c->pos==c->n) return NULL;
     /* Une négation ou une alternative n'est jamais un événement implicite. */
-    if (prendre(c,"не ні або чи")) return NULL;
+    if (prendre(c,"не ні або чи якщо але та і й то тоді")) return NULL;
     const Jeton *mot=&c->mots[c->pos];
     if (strchr(".,:'-+()[]=",*mot->cle)) return NULL;
     ++c->pos;
@@ -218,12 +225,28 @@ static bool fleche(Consigne *c, Roles *r)
 
 /* Le verbe de perception ou de réception introduit l'événement. Un mot
    isolé dans une condition désigne la situation en cours. */
+static bool verbe(Consigne *c, const char *lemmes)
+{
+    char lu[64];
+    if (c->pos==c->n || c->mots[c->pos].cite ||
+        !nom_vesum(c->mots[c->pos].cle,'v',lu) || !contient(lemmes,lu)) return false;
+    ++c->pos;
+    return true;
+}
+
+static bool deplacement(Consigne *c)
+{
+    return prendre(c,"перехід перейти перейдіть переходимо переходить повертаємося") ||
+           verbe(c,"перейти переходити повернутися перемкнутися перемикатися");
+}
+
 static bool declencheur(Consigne *c)
 {
-    if (prendre(c,"після при")) { prendre(c,"події сигналу"); return true; }
+    if (prendre(c,"після при")) { prendre(c,"події сигналу команди введення отримання"); return true; }
     if (prendre(c,"за")) { prendre(c,"подією сигналом"); return true; }
     if (prendre(c,"на")) { prendre(c,"подію сигнал"); return true; }
-    if (prendre(c,"отримано отримали отримуємо чуємо чує бачимо бачить отримує приймаємо")) {
+    if (prendre(c,"отримано отримали отримуємо чуємо чує бачимо бачить отримує приймаємо введено") ||
+        verbe(c,"отримати отримувати ввести вводити")) {
         prendre(c,"подію");
         return true;
     }
@@ -231,7 +254,116 @@ static bool declencheur(Consigne *c)
         prendre(c,"подія");
         return true;
     }
-    return prendre(c,"подія");
+    return prendre(c,"подія сигнал команда");
+}
+
+/* Le titre sert uniquement à rattacher un nom fléchi au même appareil.
+   Les guillemets préservent les étiquettes littérales. */
+static bool proprietaire(const Consigne *c, unsigned i)
+{
+    if (!*c->titre || c->mots[i].cite) return false;
+    const char *forme=c->mots[i].cle;
+    if (!strcmp(forme,c->titre)) return true;
+    char lemme[64], titre[64];
+    if (!nom_vesum(c->titre,'s',titre) && !nom_vesum(c->titre,'g',titre)) return false;
+    for (const char *r="gds";*r;++r)
+        if (nom_vesum(forme,*r,lemme) && !strcmp(lemme,titre)) return true;
+    return false;
+}
+
+static bool sujet(Consigne *c)
+{
+    unsigned i=c->pos;
+    if (i+1>=c->n || !proprietaire(c,i)) return false;
+    ++c->pos;
+    bool action=deplacement(c) || declencheur(c);
+    c->pos=i;
+    return action;
+}
+
+static bool operation(const char *s)
+{
+    return strpbrk(s,"+*/()") || (strchr(s,'-') && strpbrk(s,"0123456789")) ||
+           strstr(s," плюс ") || strstr(s," мінус ") || strstr(s," помножити на ") ||
+           strstr(s," поділити на ") || strstr(s," розділити на ");
+}
+
+static bool expression(const Jeton *mot, Expression *arbre, int *valeur)
+{
+    Ligne ligne;
+    return !normaliser_calcul(mot->cle,&ligne) &&
+           !analyser_calcul(ligne.texte,UK,arbre) && arbre->n>=3 &&
+           !arbre->affirmation && !evaluer_calcul(arbre,valeur);
+}
+
+/* Une frontière de rôle termine le groupe, même si les rôles sont inversés.
+   La recherche regarde devant sans consommer le prochain marqueur. */
+static bool frontiere(Consigne *c)
+{
+    unsigned i=c->pos;
+    bool fin=prendre(c,", і та й то тоді -> з зі із до у в") ||
+             prendre(c,changement) || deplacement(c) || declencheur(c) || sujet(c);
+    c->pos=i;
+    return fin;
+}
+
+static const char *joindre(Consigne *c, unsigned debut, bool cle, bool compacte)
+{
+    char *resultat=c->groupes+c->utilises;
+    for (unsigned i=debut;i<c->pos;++i) {
+        const Jeton *mot=&c->mots[i];
+        const char *s=cle ? mot->cle : mot->forme;
+        size_t n=strlen(s);
+        if (c->utilises+n+2>sizeof c->groupes) return NULL;
+        if (i>debut && !compacte) c->groupes[c->utilises++]=' ';
+        memcpy(c->groupes+c->utilises,s,n);
+        c->utilises+=(unsigned)n;
+    }
+    c->groupes[c->utilises++]=0;
+    return resultat;
+}
+
+static const Jeton *groupe(Consigne *c, bool signal)
+{
+    if (c->pos==c->n) return NULL;
+    unsigned debut=c->pos;
+    Jeton *premier=&c->mots[debut];
+    if (premier->cite) return nom(c);
+    bool chiffres=true, nombre=false;
+    while (c->pos<c->n) {
+        const char *s=c->mots[c->pos].cle;
+        bool lien=signal && c->pos>debut && !strcmp(s,"на") &&
+            (!strcmp(c->mots[c->pos-1].cle,"помножити") ||
+             !strcmp(c->mots[c->pos-1].cle,"поділити") ||
+             !strcmp(c->mots[c->pos-1].cle,"розділити"));
+        /* Un rôle peut porter une lettre identique à une préposition. */
+        if (!lien && frontiere(c)) {
+            if (c->pos!=debut || !contient("в у з",s)) break;
+            ++c->pos;
+            return premier;
+        }
+        if (c->mots[c->pos].cite || prendre(c,"не ні або чи але якщо коли крім без окрім тільки лише : = [ ]"))
+            return NULL;
+        bool entier=strspn(s,"0123456789")==strlen(s);
+        if (nombre && entier) return NULL;
+        nombre=entier;
+        if (strspn(s,"0123456789()+-*/")!=strlen(s)) chiffres=false;
+        if (!signal && (strpbrk(s,"+*/()") || !strcmp(s,"-"))) return NULL;
+        ++c->pos;
+    }
+    if (debut==c->pos) return NULL;
+    /* Un nom de présentation suivi de son objet exige un génitif.
+       Le dictionnaire fournit le complément, sans liste de résultats. */
+    if (!signal && c->pos>debut+1 && contient("показу відображення виведення",premier->cle)) {
+        const char *objet=c->mots[c->pos-1].cle;
+        if (!nom_vesum(objet,'g',NULL) && !nom_vesum(objet,'m',NULL)) return NULL;
+    }
+    if (debut+1==c->pos) return premier;
+    const char *forme=joindre(c,debut,false,signal && chiffres);
+    const char *cle=joindre(c,debut,true,signal && chiffres);
+    if (!forme || !cle || (!signal && chiffres)) return NULL;
+    *premier=(Jeton){forme,cle,false};
+    return premier;
 }
 
 static bool proposition(Consigne *c, Roles *r)
@@ -244,21 +376,23 @@ static bool proposition(Consigne *c, Roles *r)
             if (condition && !consequence) prendre(c,"і й та");
             if (condition && r->source && r->signal && prendre(c,"то тоді")) consequence=true;
         }
+        /* Le sujet explicite doit désigner le système déclaré. */
+        if (sujet(c)) ++c->pos;
         const Jeton **role;
         bool mouvement=prendre(c,changement);
-        bool transition=!mouvement && prendre(c,"перейти перейдіть переходимо переходить перехід повертаємося");
+        bool transition=!mouvement && deplacement(c);
         if (mouvement || transition) {
             if (verbe) return false;
             verbe=true;
         }
         if (prendre(c,"зі із з")) {
-            prendre(c,"стану");
+            prendre(c,"стану режиму");
             role=&r->source;
         } else if (prendre(c,"у в")) {
-            if (prendre(c,"стані")) role=&r->source;
-            else { prendre(c,"стан"); role=&r->but; }
+            if (prendre(c,"стані режимі")) role=&r->source;
+            else { prendre(c,"стан режим"); role=&r->but; }
         } else if (prendre(c,"до")) {
-            prendre(c,"стану");
+            prendre(c,"стану режиму");
             role=&r->but;
         } else if (mouvement && r->signal && !r->source) {
             role=&r->source;
@@ -268,7 +402,7 @@ static bool proposition(Consigne *c, Roles *r)
         else if (condition && !r->source) role=&r->source;
         else if (c->pos==debut) role=&r->signal;
         else return false;
-        if (*role || !(*role=nom(c))) return false;
+        if (*role || !(*role=groupe(c,role==&r->signal))) return false;
     }
     return verbe || (condition && consequence);
 }
@@ -285,6 +419,11 @@ static bool regle(Consigne *c, Automate *a)
     unsigned e=numero(a->evenements,&a->nv,REGLES,r.signal);
     unsigned t=numero(a->etats,&a->ne,ETATS,r.but);
     if (!s || !e || !t || avancer(a,s,e)) return false;
+    if (!r.signal->cite && operation(r.signal->cle)) {
+        Expression arbre;
+        if (!expression(r.signal,&arbre,&a->valeur[e])) return false;
+        a->calcul[e]=true;
+    }
     a->regles[a->nr++]=(Transition){s,e,t};
     return true;
 }
@@ -294,7 +433,7 @@ static bool scenario(Consigne *c, Automate *a)
     prendre(c,": - =");
     do {
         if (a->ns==SIGNAUX) return false;
-        unsigned e=numero(a->evenements,&a->nv,0,nom(c));
+        unsigned e=numero(a->evenements,&a->nv,0,groupe(c,true));
         if (!e) return false;
         unsigned i=a->ns++;
         a->scenario[i]=e;
@@ -305,11 +444,13 @@ static bool scenario(Consigne *c, Automate *a)
 
 static bool initial(Consigne *c)
 {
-    if (prendre(c,"початковий стартовий")) return prendre(c,"стан");
-    if (!prendre(c,"починаємо почати початок спочатку старт стартуємо спершу")) return false;
-    if (prendre(c,"у в")) prendre(c,"стані");
-    else if (prendre(c,"з зі із")) prendre(c,"стану");
-    else prendre(c,"стан");
+    if (prendre(c,"початковий стартовий вихідний")) return prendre(c,"стан режим");
+    if (prendre(c,"стан режим")) return prendre(c,"початковий стартовий");
+    if (prendre(c,"на")) return prendre(c,"початку старті") && prendre(c,"стан режим");
+    if (!prendre(c,"починаємо почати початок спочатку старт стартуємо спершу розпочинаємо")) return false;
+    if (prendre(c,"у в")) prendre(c,"стані режимі");
+    else if (prendre(c,"з зі із")) prendre(c,"стану режиму");
+    else prendre(c,"стан режим");
     return true;
 }
 
@@ -318,72 +459,6 @@ static bool sequence(Consigne *c)
     prendre(c,"вхідні");
     if (prendre(c,"події сигнали сценарій")) return true;
     return prendre(c,"послідовність список порядок") && prendre(c,"подій сигналів");
-}
-
-/* Le signal garde son écriture. Le même analyseur que pour les questions
-   de calcul impose la priorité des opérations et les bornes numériques. */
-static bool saisir_calcul(Consigne *c, Automate *a)
-{
-    size_t n=0;
-    while (c->pos<c->n) {
-        const Jeton *mot=&c->mots[c->pos];
-        const char *s=mot->cle;
-        size_t k=strlen(s);
-        if (mot->cite || !k || strspn(s,"0123456789()+-*/")!=k) break;
-        if (k>=sizeof a->expression-n) return false;
-        /* Ne pas transformer deux nombres séparés en un seul nombre. */
-        if (n && strchr("0123456789",a->expression[n-1]) && strchr("0123456789",*s))
-            return false;
-        memcpy(a->expression+n,s,k);
-        n+=k;
-        ++c->pos;
-    }
-    Ligne ligne;
-    if (!n || normaliser_calcul(a->expression,&ligne) ||
-        analyser_calcul(ligne.texte,UK,&a->calcul) || a->calcul.n<3 ||
-        evaluer_calcul(&a->calcul,&a->valeur)) return false;
-    a->touche=(Jeton){a->expression,a->expression,true};
-    return true;
-}
-
-/* Une règle de calcul donne un exemple exécutable. Son état initial nommé
-   « 0 » est le constructeur s1. Le code interne 0 reste réservé au rejet. */
-static bool calculatrice(Consigne *c, Automate *a)
-{
-    c->pos=0;
-    if (!initial(c)) return false;
-    prendre(c,"калькулятора калькулятору");
-    prendre(c,": - =");
-    const Jeton *depart=nom(c);
-    if (!depart || !prendre(c,".") || !prendre(c,"у в") || !prendre(c,"стані")) return false;
-    const Jeton *source=nom(c);
-    if (!source || strcmp(depart->cle,source->cle) || !declencheur(c) ||
-        !saisir_calcul(c,a)) return false;
-    prendre(c,",");
-    if (!prendre(c,"перейти перейдіть переходимо переходить")) return false;
-    if (prendre(c,"до")) {
-        if (!prendre(c,"стану")) return false;
-    } else if (!prendre(c,"в у") || !prendre(c,"стан")) return false;
-    if (!prendre(c,"показу відображення")) return false;
-    const char *verbe=c->mots[c->pos-1].cle;
-    if (!prendre(c,"відповіді результату")) return false;
-    const char *objet=c->mots[c->pos-1].cle;
-    prendre(c,".");
-    if (c->pos!=c->n) return false;
-
-    snprintf(a->affichage,sizeof a->affichage,"%s %s",verbe,objet);
-    if (!strcmp(depart->cle,a->affichage)) return false;
-    a->ecran=(Jeton){a->affichage,a->affichage,true};
-    a->etats[1]=depart;
-    a->etats[2]=&a->ecran;
-    a->evenements[1]=&a->touche;
-    a->regles[0]=(Transition){1,1,2};
-    a->ne=2;
-    a->nv=a->nr=a->ns=1;
-    a->scenario[0]=1;
-    a->parcours[0]=1;
-    a->parcours[1]=avancer(a,1,1);
-    return true;
 }
 
 /* Repérer le départ, les règles et la séquence avant la résolution des noms.
@@ -404,8 +479,9 @@ static bool analyser(Consigne *c, Automate *a)
         c->pos=debut;
         if (!relation && initial(c)) {
             if (a->parcours[0]) return false;
-            prendre(c,": - =");
-            a->parcours[0]=numero(a->etats,&a->ne,ETATS,nom(c));
+            if (c->pos+1<c->n && proprietaire(c,c->pos)) ++c->pos;
+            prendre(c,": - = це дорівнює");
+            a->parcours[0]=numero(a->etats,&a->ne,ETATS,groupe(c,false));
             if (!a->parcours[0] || c->pos!=i) return false;
         } else if (!relation && c->pos==debut && sequence(c)) {
             if (suite.fin) return false;
@@ -422,7 +498,16 @@ static bool analyser(Consigne *c, Automate *a)
         c->n=regles[i].fin;
         if (!regle(c,a)) return false;
     }
-    if (!suite.fin) return true;
+    if (!suite.fin) {
+        /* Montrer le calcul seulement quand la trace est univoque. */
+        if (a->nr==1 && a->calcul[a->regles[0].evenement]) {
+            if (a->regles[0].source!=a->parcours[0]) return false;
+            a->demonstration=true;
+            a->scenario[a->ns++]=a->regles[0].evenement;
+            a->parcours[1]=a->regles[0].but;
+        }
+        return true;
+    }
     c->pos=suite.debut;
     c->n=suite.fin;
     return scenario(c,a);
@@ -463,7 +548,7 @@ static int emettre(const Automate *a, FILE *f, bool extraire)
           "def numero : Option Etat → Nat\n"
           "  | none => 0\n",f);
     for (unsigned i=1;i<=a->ne;++i) fprintf(f,"  | some .s%u => %u\n",i,i);
-    if (a->calcul.n)
+    if (a->demonstration)
         fputs("\n-- Exemple d'exécution de l'unique règle de calcul.\n",f);
     fputs("\ndef scenario : List Evenement := [",f);
     for (unsigned i=0;i<a->ns;++i) fprintf(f,"%s.e%u",i?", ":"",a->scenario[i]);
@@ -472,23 +557,42 @@ static int emettre(const Automate *a, FILE *f, bool extraire)
           "theorem traceVerifiee : parcours = [",f);
     for (unsigned i=0;i<=a->ns;++i) fprintf(f,"%s%u",i?", ":"",a->parcours[i]);
     fputs("] := by decide +kernel\n\n",f);
-    if (a->calcul.n) {
-        produire_calcul_uk(f,&a->calcul,a->valeur);
-        fputs("\n-- La valeur dépend de la transition vers l'état d'affichage.\n"
-              "def afficher (s : Etat) (e : Evenement) : Option Int :=\n"
-              "  match transition s e with\n"
-              "  | some .s2 => some (Calcul.ukrainien : Int)\n"
-              "  | _ => none\n\n"
-              "def valeurAffichee := afficher .s1 .e1\n"
-              "theorem transitionVerifiee : transition .s1 .e1 = some .s2 := rfl\n"
-              "theorem rejetAffichage : afficher .s2 .e1 = none := rfl\n",f);
+    bool calcul=false;
+    for (unsigned i=1;i<=a->nv;++i) {
+        if (!a->calcul[i]) continue;
+        Expression arbre;
+        int valeur;
+        if (!expression(a->evenements[i],&arbre,&valeur) || valeur!=a->valeur[i]) return 3;
+        fprintf(f,"namespace Signal%u\n",i);
+        produire_calcul_uk(f,&arbre,valeur);
+        fprintf(f,"end Signal%u\n",i);
+        calcul=true;
+    }
+    if (calcul) {
+        fputs("\ndef resultatSignal : Evenement → Option Int\n",f);
+        for (unsigned i=1;i<=a->nv;++i) {
+            fprintf(f,"  | .e%u => ",i);
+            if (a->calcul[i]) fprintf(f,"some (Signal%u.Calcul.ukrainien : Int)\n",i);
+            else fputs("none\n",f);
+        }
+        fputs("def afficher (s : Etat) (e : Evenement) : Option Int :=\n"
+              "  (transition s e).bind (fun _ => resultatSignal e)\n"
+              "theorem rejetAffichage (s : Etat) (e : Evenement) (h : transition s e = none) :\n"
+              "    afficher s e = none := by simp [afficher, h]\n"
+              "def valeurAffichee := scenario.reverse.head?.bind fun e =>\n"
+              "  (jouer (some .s1) scenario.dropLast).bind fun s => afficher s e\n",f);
+    } else if (extraire) {
+        fputs("def afficher (_ : Etat) (_ : Evenement) : Option Int := none\n",f);
+    }
+    unsigned dernier=a->ns ? a->scenario[a->ns-1] : 0;
+    if (a->parcours[a->ns] && a->calcul[dernier]) {
         fprintf(f,"theorem affichageVerifie : valeurAffichee = some (%d : Int) := by decide +kernel\n"
                   "def solution := valeurAffichee.getD 0\n"
-                  "theorem resultat : solution = %d := by decide +kernel\n",a->valeur,a->valeur);
+                  "theorem resultat : solution = %d := by decide +kernel\n",a->valeur[dernier],a->valeur[dernier]);
     } else {
+        if (calcul) fputs("theorem aucunAffichage : valeurAffichee = none := by decide +kernel\n",f);
         fprintf(f,"def solution := numero (jouer (some .s1) scenario)\n"
                   "theorem resultat : solution = %u := by decide +kernel\n",a->parcours[a->ns]);
-        if (extraire) fputs("def valeurAffichee : Option Int := none\n",f);
     }
     if (!extraire) fputs("#eval solution\n\nend Protocole\n",f);
     if (extraire) {
@@ -516,25 +620,21 @@ static int emettre(const Automate *a, FILE *f, bool extraire)
     return ferror(f) ? 5 : 0;
 }
 
-static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool extraire, bool calcul)
+static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool extraire, const char *titre)
 {
     if (!texte || !taille || !formule || taille>=LIGNE) return 2;
-    Consigne c={0};
+    Consigne c={.titre=titre};
     Automate a={0};
-    if (!decouper(&c,texte,taille,calcul)) return calcul ? 3 : 2;
-    if (calcul) {
-        if (!calculatrice(&c,&a)) return 3;
-        snprintf(formule->texte,sizeof formule->texte,"?etats %u %u %u",a.ne,a.nr,a.parcours[a.ns]);
-        return sortie ? emettre(&a,sortie,extraire) : 0;
-    }
+    if (!decouper(&c,texte,taille)) return 2;
     bool fort=false, depart=false, evenements=false;
     for (unsigned i=0;i<c.n && !fort;++i) {
         c.pos=i;
         if (prendre(&c,"->")) fort=true;
-        else if (prendre(&c,"початковий стартовий")) fort=prendre(&c,"стан");
-        else if (prendre(&c,"у в")) fort=prendre(&c,"стані");
+        else if (prendre(&c,"початковий стартовий вихідний")) fort=prendre(&c,"стан режим");
+        else if (prendre(&c,"стан режим")) fort=prendre(&c,"початковий стартовий");
+        else if (prendre(&c,"у в")) fort=prendre(&c,"стані режимі");
         else if (prendre(&c,"з зі із")) fort=prendre(&c,"стану");
-        else if (prendre(&c,"початок починаємо почати спочатку спершу старт стартуємо")) depart=true;
+        else if (prendre(&c,"початок починаємо почати спочатку спершу старт стартуємо розпочинаємо")) depart=true;
         else if (prendre(&c,"події подій")) evenements=true;
     }
     if (!fort && !depart) return 2;
@@ -543,15 +643,15 @@ static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE
     return sortie ? emettre(&a,sortie,extraire) : 0;
 }
 
-int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool calcul)
+int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, const char *titre)
 {
-    return compiler_etats(texte,taille,formule,sortie,false,calcul);
+    return compiler_etats(texte,taille,formule,sortie,false,titre);
 }
 
 int decrire_automate(const char *texte, size_t taille, FILE *sortie)
 {
     Ligne formule;
-    bool calcul;
-    size_t debut=debut_protocole(texte,taille,&calcul);
-    return compiler_etats(texte+debut,taille-debut,&formule,sortie,true,calcul);
+    char titre[LONGUEUR];
+    size_t debut=debut_protocole(texte,taille,titre);
+    return compiler_etats(texte+debut,taille-debut,&formule,sortie,true,titre);
 }

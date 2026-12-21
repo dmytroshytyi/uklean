@@ -3,17 +3,29 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor white
-skinparam arrowColor black
-skinparam stateBackgroundColor white
-skinparam stateBorderColor black
 skinparam defaultFontName DejaVu Sans
-title Calculatrice à une transition
-state "Départ nommé 0" as Depart
-state "Affichage du résultat" as Affichage
-state "Rejet" as Rejet
-[*] --> Depart
-Depart --> Affichage : 1+1 / afficher 2
-Depart --> Rejet : autre événement
-Affichage --> Rejet : tout événement
-Rejet --> Rejet : tout événement
+title Analyse des transitions
+start
+:Découper le texte en propositions;
+fork
+  :Identifier le départ;
+fork again
+  :Relever la source, le signal\net la destination de chaque règle;
+  if (Signal arithmétique ?) then (oui)
+    :Analyser les opérations;
+  else (non)
+    :Garder le nom du signal;
+  endif
+fork again
+  :Lire la séquence éventuelle;
+end fork
+:Résoudre les noms et vérifier les rôles;
+if (Règles complètes et uniques ?) then (oui)
+  :Calculer la trace;
+  :Vérifier le modèle dans Lean;
+  :Produire le code C17 à la demande;
+else (non)
+  :Demander une précision;
+endif
+stop
 @enduml

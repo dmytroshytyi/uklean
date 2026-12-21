@@ -175,6 +175,30 @@ réciproquement. Il prouve aussi l’accord du modèle numérique avec
 l’automate typé pour toute séquence d’événements. La lecture des noms par
 le frontal C et l’impression du C restent à contrôler séparément.
 
+## Décrire un automate par ses rôles
+
+![Du texte aux transitions](calculatrice.svg)
+
+Le titre est facultatif. Il sert à reconnaître le nom de la machine, y
+compris au génitif ou au datif quand VESUM fournit le lemme. Le lecteur
+cherche le départ, puis trois rôles par règle. Il rassemble les mots
+qui désignent la source, le signal et la destination. On peut déplacer
+ces groupes et la déclaration initiale. Un groupe peut comporter plusieurs
+mots. Mettre entre guillemets un nom qui contient une préposition ou
+un autre mot de liaison.
+
+Pour chaque signal arithmétique, le compilateur réutilise la grammaire de
+calcul. Une opération avec des nombres écrits en lettres est également
+possible. Le calcul est associé au signal, indépendamment du nom du protocole.
+Lean vérifie la trace et le résultat de la dernière transition. Si plusieurs
+règles existent, fournir une séquence pour les exécuter. Sans séquence, la
+machine reste au départ. Seule une règle arithmétique unique depuis le départ
+donne lieu à une exécution illustrative.
+
+La machine admet 64 règles, 128 événements dans la séquence et moins de
+4 096 octets en entrée. Une négation, un choix entre deux destinations ou un
+doublon pour un même couple source et signal interrompt la lecture.
+
 ## Exécuter un protocole de calculatrice
 
 ```text
@@ -191,15 +215,12 @@ build/uklean automate c < "$f" > build/ecran.c
 lean --run build/Ecran.lean build/ecran.c
 ```
 
-![Automate de la calculatrice](calculatrice.svg)
-
 Le nom initial « 0 » correspond au premier état interne. L'événement
 « 1+1 » déclenche l'affichage. Le compilateur donne un exemple d'exécution
 de l'unique règle. Lean vérifie la transition et la valeur 2. Avec « 7+5 »,
 la valeur devient 12 et le numéro de l'état d'affichage reste 2.
 
-Le titre « калькулятор » sélectionne cette grammaire. La déclaration
-initiale accepte « калькулятора » et « калькулятору ». Une expression
+La déclaration initiale accepte « калькулятора » et « калькулятору ». Une expression
 peut employer des entiers, des parenthèses et les quatre opérations.
 Une division doit être exacte. Un résultat intermédiaire hors de la plage
 des entiers signés de 32 bits interrompt la compilation.
@@ -207,7 +228,9 @@ des entiers signés de 32 bits interrompt la compilation.
 La fonction C17 `uklean_calcul(etat, evenement)` renvoie une structure
 contenant l'état suivant et la valeur. Appeler `uklean_calcul(1, 1)`
 pour exécuter l'exemple. Le champ `etat` vaut 0 en cas de rejet. Une
-valeur affichée égale à zéro reste donc distincte d'un rejet.
+valeur affichée égale à zéro reste donc distincte d'un rejet. Une transition
+sans expression change uniquement l’état et renvoie aussi 0 dans le champ
+numérique. Le type du signal détermine si ce champ a un sens.
 L’atelier autonome ouvre toujours un champ vide. Saisir le texte à vérifier.
 
 ## Documenter un théorème Lean

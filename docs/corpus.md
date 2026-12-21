@@ -3,8 +3,11 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **1 262 réponses de référence sur 1 319** (95,68 %). Le proposeur facultatif porte ce nombre à **1 264** (95,83 %).
+Il retrouve **1 264 réponses de référence sur 1 319** (95,83 %). Le proposeur facultatif porte ce nombre à **1 266** (95,98 %).
 Il donne aussi huit valeurs différentes et deux formules à une inconnue.
+Le décompte compare les résultats numériques. Il comprend les estimations
+175 et 1013 et la correction de l’unité en 1287. Les
+[précisions de lecture](bilans.md#précisions-de-lecture) signalent ces conventions.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -57,8 +60,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 1262 | 8 | 2 | 43 | 4 |
-| Lecteur puis proposition après refus | 1264 | 8 | 2 | 41 | 4 |
+| Lecteur autonome | 1264 | 8 | 2 | 42 | 3 |
+| Lecteur puis proposition après refus | 1266 | 8 | 2 | 40 | 3 |
 
 Le lecteur autonome déduit les âges des lignes 596 et 882, soit 13 et 16.
 Après refus, les lignes 340 et 1318 sur les [effectifs et les proportions](proposition-ferme.md)
@@ -70,16 +73,16 @@ du jeu connu.
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 1262 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 1264 |
 | Autre nombre | 43 | 0 | 0 | 1 | 8 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 43 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 4 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 42 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 3 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
-les conditions reconnues. Les 4 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 43 refus, il reste 47 problèmes sans
+les conditions reconnues. Les 3 modules de ce type ne comptent pas comme
+solutions numériques. Avec les 42 refus, il reste 45 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
@@ -208,10 +211,10 @@ vient de la modifier ?
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
 | Au moins quatre calculs annotés | 493 | 472 | 21 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 479 | 28 | Relier la cadence à la durée |
+| Temps ou durée | 507 | 480 | 27 | Relier la cadence à la durée |
 | Comparaison | 454 | 434 | 20 | Identifier le terme de référence |
 | Prix ou monnaie | 423 | 404 | 19 | Suivre les achats et les ventes |
-| Fraction | 233 | 221 | 12 | Distinguer le tout du reste |
+| Fraction | 233 | 222 | 11 | Distinguer le tout du reste |
 | Pourcentage | 184 | 176 | 8 | Appliquer les taux dans l’ordre |
 | Écriture décimale | 131 | 125 | 6 | Garder la valeur exacte et son unité |
 

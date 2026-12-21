@@ -99,6 +99,21 @@ static bool rendre_monnaie(Composition *c)
     }
     bool dollars=contient(c,c->question,t->n,"доларів доларах долари");
     bool cents=contient(c,c->question,t->n,"центів центах центи");
+    /* Une lettre en trop peut transformer « en cents » en « dans les
+       centres ». La réparation exige des pièces de valeur explicite, un
+       titulaire déjà nommé et une question sans complément de lieu. */
+    unsigned q=c->question;
+    if (contient(c,q,t->n,"центрах")) {
+        if (dollars || cents || depense || q+7!=t->n ||
+            strcmp(mot_recit(c,q+1),"грошей") || !ir_est(mot_recit(c,q+2),"у в") ||
+            strcmp(mot_recit(c,q+3),"центрах") || strcmp(mot_recit(c,q+4),"має") ||
+            !t->mots[q+5].majuscule || !contient(c,0,q,mot_recit(c,q+5)) ||
+            contient(c,0,q,"центрах центр центри центрі центру") ||
+            !contient(c,0,q,"монети монет") ||
+            !contient(c,0,q,"п'ятицентові п'ятицентових десятицентові десятицентових")) return false;
+        cents=true;
+        c->precision=CENTS_RECTIFIES;
+    }
     if (dollars==cents || contient(c,c->question,t->n,"монет купити придбати більше менше")) return false;
     t->cible=dollars?ir_calcul(g,solde,'/',entier(t,c->question,100)):solde;
     return !g->erreur;

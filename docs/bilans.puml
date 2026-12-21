@@ -103,7 +103,12 @@ s2 --> g
 m3 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
+[Précisions de lecture] as info
+q2 --> info
+m3 --> info
+l --> info
 [Réponse] as a
+info --> a
 k --> a
 package "Mesure de couverture" {
   [Corrigé] as c

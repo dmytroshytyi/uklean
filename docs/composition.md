@@ -104,7 +104,7 @@ node tests/wasm/test.js --page --parametres
 
 Le [test](../tests/wasm/parametres.js) exerce six propriétés distinctes.
 
-1. Pour 704 calculs, il applique trois variations. Le
+1. Pour 705 calculs, il applique trois variations. Le
    [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
    les positions à modifier et le pas. La première lettre correspond au
    premier groupe de chiffres. Une décimale contient deux groupes.
@@ -114,8 +114,8 @@ Le [test](../tests/wasm/parametres.js) exerce six propriétés distinctes.
    Pour un nombre écrit en lettres, le test remplace aussi
    la constante du témoin par le paramètre correspondant. Le lecteur reçoit
    uniquement la question. Un second appel compile la formule du cahier.
-   Lean prouve que les deux réponses sont égales pour les 704 originaux et
-   les 2 112 variantes. On exige quatre réponses distinctes par énoncé.
+   Lean prouve que les deux réponses sont égales pour les 705 originaux et
+   les 2 115 variantes. On exige quatre réponses distinctes par énoncé.
 2. Un générateur indépendant compose des récits de deux à quatre boîtes.
    Chaque nouvelle boîte peut peser sept kilogrammes de plus, sept de moins
    ou deux fois autant que n'importe quelle boîte précédente. Cela donne
@@ -124,7 +124,7 @@ Le [test](../tests/wasm/parametres.js) exerce six propriétés distinctes.
    à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
 
 3. Le générateur conserve les nombres et remplace les kilogrammes demandés
-   par des kilomètres dans les 183 récits. Dans 571 autres énoncés,
+   par des kilomètres dans les 183 récits. Dans 572 autres énoncés,
    il remplace la cible après « скільки » par des tracteurs. Quand la
    question introduit son propre prix unitaire, la substitution porte
    sur la devise. Le lecteur de composition doit refuser les 749 variantes.
@@ -143,7 +143,7 @@ Le [test](../tests/wasm/parametres.js) exerce six propriétés distinctes.
    initial ou du dernier prix. Lean contrôle les 84 suites possibles.
 
 Ces tests mesurent la variation des paramètres et le choix d'un antécédent
-dans une grammaire bornée. Les 2 112 variantes conservent les formulations
+dans une grammaire bornée. Les 2 115 variantes conservent les formulations
 d'un jeu déjà étudié. Elles ne constituent pas une mesure sur un corpus
 indépendant.
 

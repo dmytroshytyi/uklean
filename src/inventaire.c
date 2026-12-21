@@ -40,13 +40,6 @@ static bool attribuer(char champ[64], const char *mot)
     return true;
 }
 
-static char accord_nombre(unsigned n)
-{
-    if (n % 100 >= 11 && n % 100 <= 14) return 'm';
-    if (n % 10 == 1) return 's';
-    return n % 10 >= 2 && n % 10 <= 4 ? 'f' : 'm';
-}
-
 static char action(const char *mot, unsigned l)
 {
     static const char *const plus[] = {

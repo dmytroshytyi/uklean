@@ -3,6 +3,7 @@
 #define UKLEAN_NOMS_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /* Vérifier les deux index avant de proposer des lectures verbales. */
 bool lexique_texte(void);
@@ -18,6 +19,11 @@ bool lexique_texte(void);
    l'accusatif des noms communs ou des prénoms. j est un adjectif ou participe
    au nominatif, t une forme verbale impersonnelle en -но ou -то, b un adverbe. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
+
+/* Accord du nom après un cardinal. Le rôle x conserve les candidats
+   du pluriel ambigu. Un lemme unique de l'autre groupe doit les départager. */
+char accord_nombre(uint64_t n);
+bool meme_article(const char *offre, uint64_t lot, const char *demande, uint64_t quantite);
 
 /* Un mot peut avoir plusieurs lectures. Les deux index sont parcourus
    sans priorité entre catégories. Un lemme vide indique un cas ambigu. */

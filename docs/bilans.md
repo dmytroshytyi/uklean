@@ -34,7 +34,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
 | [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
 | [Âges et chronologie](https://github.com/dmytroshytyi/uklean/pull/123) | 18 | 800 |
-| Prix unitaires et frais fixes | 32 | 832 |
+| [Prix unitaires et frais fixes](https://github.com/dmytroshytyi/uklean/pull/124) | 32 | 832 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -260,3 +260,22 @@ doit donner le même prix unitaire. Les [tests](../tests/prix_unitaires.tsv)
 font varier la taille du dernier lot de crayons. Ils contrôlent aussi les
 refus pour un lot vide, des tarifs incompatibles, une autre devise et des
 produits absents ou répétés.
+
+## Relier deux formes du même article
+
+~~~text
+На ринку три абрикоси коштують 15 гривень, а два банани коштують 10 гривень. Скільки заплатить Ірина за 6 абрикосів і 2 банани?
+~~~
+
+Après « три », VESUM donne deux lemmes possibles pour « абрикоси ».
+Après 6, « абрикосів » désigne seulement le lemme « абрикос ».
+Le lecteur peut donc relier la demande au premier tarif. Le montant vaut
+6 × (15 / 3) + 2 × (10 / 2) = 40 hryvnias.
+
+Le [contrôle de l’accord](../src/noms.c) fonctionne dans les deux sens.
+Si les deux formes sont ambiguës, le lecteur refuse le calcul.
+Il refuse aussi un tarif qui conviendrait à plusieurs articles demandés.
+Les [essais générés](../tests/wasm/parametres.js) permutent les articles
+de deux à quatre achats dans trois devises. Lean contrôle les 96 montants.
+Le lecteur refuse les 192 variantes qui répètent ou remplacent un article.
+Ces essais sont distincts des 1 319 exercices.

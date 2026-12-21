@@ -12,8 +12,8 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 99419101, "build/noms.tsv",
-    "2400de97d05ac013adbcf57684adf9d020250f1768e043461e05a6e11fdb9080"
+    NULL, 99465841, "build/noms.tsv",
+    "126a3dc8a71c5a2f0adfb329e1fdddf1ad948bcf6de1c5e4649bc8d1a560fff7"
 };
 static Index verbes = {
     NULL, 56230719, "build/lemmes.tsv",
@@ -105,7 +105,7 @@ unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
             char role = sep[1];
             /* Les propriétés du lemme et les marques de conjugaison
                répètent une entrée déjà présente dans le même index. */
-            if (strchr("aoeyk", role)) continue;
+            if (strchr("aoeykx", role)) continue;
             char categorie = strchr("vhjb", role) ? role : role == 't' ? 'v' : 'n';
             size_t k = strchr("huc", role) ? 0 : (size_t)(sep - mot);
             if (k >= sizeof liste[0].lemme) continue;
@@ -132,7 +132,7 @@ static bool chercher(const char *forme, char role, char lemme[64], const char *a
         return false;
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-        if (role ? sep[1]!=role : strchr("iraogujtbdzqcw",sep[1])!=NULL)
+        if (role ? sep[1]!=role : strchr("iraogujtbdzqcwx",sep[1])!=NULL)
             continue;
         if (attendu && ((size_t)(sep-mot)!=strlen(attendu) || memcmp(mot,attendu,strlen(attendu))))
             continue;
@@ -151,11 +151,30 @@ static bool chercher(const char *forme, char role, char lemme[64], const char *a
 bool nom_vesum(const char *forme, char role, char lemme[64])
 {
     /* L'ensemble des candidats ne fournit pas de premier choix. */
-    if (role=='w' && lemme) return false;
+    if ((role=='w' || role=='x') && lemme) return false;
     return chercher(forme,role,lemme,NULL);
 }
 
 bool instrumental_possible(const char *forme, const char *lemme)
 {
     return chercher(forme,'w',NULL,lemme);
+}
+
+char accord_nombre(uint64_t n)
+{
+    if (n % 100 >= 11 && n % 100 <= 14) return 'm';
+    if (n % 10 == 1) return 's';
+    return n % 10 >= 2 && n % 10 <= 4 ? 'f' : 'm';
+}
+
+bool meme_article(const char *offre, uint64_t lot, const char *demande, uint64_t quantite)
+{
+    char a[64], b[64];
+    char gauche = accord_nombre(lot), droite = accord_nombre(quantite);
+    bool connu = nom_vesum(offre, gauche, a);
+    bool attendu = nom_vesum(demande, droite, b);
+    if (connu && attendu) return !strcmp(a, b);
+    if (connu && droite == 'f') return chercher(demande, 'x', NULL, a);
+    if (attendu && gauche == 'f') return chercher(offre, 'x', NULL, b);
+    return false;
 }

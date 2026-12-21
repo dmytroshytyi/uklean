@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "releve.h"
+#include "noms.h"
 #include <string.h>
 
 /* La devise appartient au prix. Le texte peut l'indiquer avant le
@@ -71,17 +72,24 @@ static RefIR commande(const Releve *r)
     for (unsigned i=0;i<n;++i) {
         if (!x[i].devise || x[n+i].devise || x[i].debut>=r->question || x[n+i].debut<r->question)
             return 0;
-        unsigned article=n;
-        RefIR taille=0;
-        for (unsigned j=0;j<n;++j) {
-            RefIR q=effectif(r,i,x[n+j].nom);
-            if (!q) continue;
-            if (article!=n || utilise[j]) return 0;
-            article=j;
-            taille=q;
+        unsigned debut=i?x[i-1].fin:0;
+        unsigned article=n, effectif_lot=0;
+        for (unsigned k=debut;k+1<x[i].debut;++k) {
+            unsigned nombre=cardinal(mot_recit(r->c,k));
+            if (!nombre) continue;
+            const char *forme=mot_recit(r->c,k+1);
+            for (unsigned j=0;j<n;++j) {
+                Rat q=g->noeuds[x[n+j].valeur].q.valeur;
+                if (q.n<0 || q.d!=1) return 0;
+                if (!meme_article(forme,nombre,x[n+j].forme,(uint64_t)q.n)) continue;
+                if (article!=n || utilise[j]) return 0;
+                article=j;
+                effectif_lot=nombre;
+            }
         }
         if (article==n) return 0;
         utilise[article]=true;
+        RefIR taille=ir_constante(g,rat(effectif_lot,1));
         RefIR unitaire=quotient(r,x[i].valeur,taille,false);
         RefIR montant=ir_calcul(g,x[n+article].valeur,'*',unitaire);
         total=ir_calcul(g,total,'+',montant);

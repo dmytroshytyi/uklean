@@ -182,6 +182,30 @@ Si une donnée manque, préciser le récit. Si le texte reste difficile à analy
 la rubrique « Formulation libre et choix de l’opération » permet aussi de définir
 une expression à la main. Cette option est distincte de la lecture automatique.
 
+## Relier des quantités et des unités
+
+Dans « Texte libre », saisir les phrases ci-dessous. Le moteur construit une
+formule à partir des nombres et de leurs rôles. Ces calculs passent directement
+par les rationnels de Lean. Ils ne demandent ni traduction ni formule du cahier.
+
+| Texte à essayer | Calcul | Résultat exact |
+| --- | --- | --- |
+| Знайди 3/4 від 60. | `60 * (3 / 4)` | 45 |
+| Зошит коштує 9 грн. Знижка 30%. Скільки заплачу? | `9 * (1 - 30 / 100)` | 63/10 |
+| Ціна 100 грн. Її підвищили на 20%, потім знизили на 20%. Яка тепер ціна? | `100 * 1,2 * 0,8` | 96 |
+| Майстриня бере 5 євро за годину. Вона працює 3 години на день протягом 4 днів. Скільки євро вона заробить? | `5 * 3 * 4` | 60 |
+
+Le [lecteur des parts](../src/parts.c) distingue le tout de ce qui reste.
+Une hausse de 20 % porte 100 à 120. La baisse suivante retire 20 % de 120,
+soit 24. Les deux opérations donnent donc 96.
+
+Le [lecteur des cadences](../src/ventes.c) relie les unités. Dans le dernier
+exemple, des euros par heure multipliés par des heures par jour donnent des
+euros par jour. Multiplier par le nombre de jours fournit le revenu demandé.
+Si les deux lecteurs proposent des formules différentes, le calcul s’arrête.
+Les [tests de fractions](../tests/parts.tsv) et de [ventes](../tests/ventes.tsv)
+donnent aussi des exemples de refus.
+
 ## Utiliser le terminal
 
 Après la préparation de Lean et de VESUM, exécuter les commandes suivantes.

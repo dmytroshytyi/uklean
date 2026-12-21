@@ -15,9 +15,9 @@ Les premiers exemples portent sur les entiers naturels. Ils combinent l’additi
 1. uklean prend en charge la partie arithmétique.
 2. La preuve par récurrence et l’interprétation formelle du dernier vers ont été ajoutées à la main pour cette démonstration.
 
-### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/15dd557dd49c28ba4aa3ccbfcacc4d7efe5fca1c/demo/Atelier.html#libre)
+### 2. [Démonstration interactive](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#libre)
 
-Choisir **« Cahier de problèmes »** dans la deuxième démonstration. Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
+[Ouvrir le cahier de problèmes](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#cahier/1). Chacun des [1 319 exercices possède une formule préparée](docs/cahier.md). Dans le premier exercice, remplacer 16 œufs par 21 fait passer la recette de 18 à 28. Les nombres, la formule et les hypothèses complémentaires sont modifiables.
 
 Lean a vérifié les 1 319 calculs. 1 299 résultats concordent avec la référence. Les exercices 513 et 975 utilisent chacun une donnée explicite du corrigé. Les [20 écarts](docs/cahier.md#résultats-et-hypothèses) sont détaillés séparément. Le mode « Texte libre » fonctionne indépendamment de ces formules.
 
@@ -35,7 +35,13 @@ Essayer de changer uniquement la question.
 
 La question porte sur les livres ajoutés. La réponse vaut `3`. Avec « Скільки книг стало? », la question porte sur le total. Lean calcule `4 + 3` et renvoie `7`. L’atelier accepte aussi des problèmes d’âge, d’achat, de remise et de proportion.
 
-Sur [1 319 problèmes en ukrainien](docs/corpus.md), 22 résultats correspondent à la référence et 1 297 énoncés restent sans solution numérique. Le rapport détaille les difficultés et permet de refaire le test.
+Essayer deux changements de prix successifs.
+
+> Ціна 100 грн. Її підвищили на 20%, потім знизили на 20%. Яка тепер ціна?
+
+La hausse porte le prix à 120 hryvnias. La remise s’applique à ces 120 hryvnias. Lean renvoie **96**.
+
+Sans accès aux formules du cahier, [le mode « Texte libre »](docs/corpus.md) a obtenu 82 réponses exactes sur 1 319, contre 22 auparavant. Il reste 1 237 énoncés sans réponse numérique dans ce mode. Coller un énoncé du cahier fait apparaître un bouton qui ouvre sa formule préparée.
 
 > Кіт спить. Я читаю книжку.
 

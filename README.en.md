@@ -15,9 +15,9 @@ The first examples use natural numbers. They combine addition, six comparison re
 1. uklean handles the arithmetic.
 2. The proof by induction and the formal interpretation of the final line were added manually for this demonstration.
 
-### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/15dd557dd49c28ba4aa3ccbfcacc4d7efe5fca1c/demo/Atelier.html#libre)
+### 2. [Interactive demo](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#libre)
 
-Choose **Problem workbook** in the second demo. Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
+[Open the problem workbook](https://rawcdn.githack.com/dmytroshytyi/uklean/b1301b8f43c260dace569d247da530aba1cdfacb/demo/Atelier.html#cahier/1). Each of the [1,319 exercises has a prepared formula](docs/cahier.md). In problem 1, change the number of eggs from 16 to 21. Revenue rises from 18 to 28. You can edit the numbers, formula and extra assumptions.
 
 Lean checked all 1,319 calculations. Of these, 1,299 match the reference, including problems 513 and 975 where the worked solution supplies a missing quantity. The [20 differences](docs/cahier.md#résultats-et-hypothèses) are documented separately. Free text analysis works independently of these formulas.
 
@@ -35,7 +35,13 @@ Try changing just the question.
 
 The question asks how many books were added. The answer is `3`. Change it to “Скільки книг стало?” to ask for the new total. Lean evaluates `4 + 3` and returns `7`. You can also try problems about ages, purchases, discounts and proportions.
 
-In a [diagnostic run on 1,319 Ukrainian problems](docs/corpus.md), 22 results matched the reference answers and 1,297 problems received no numerical solution. The report lists the remaining gaps and explains how to repeat the test.
+Try two consecutive changes in price.
+
+> Ціна 100 грн. Її підвищили на 20%, потім знизили на 20%. Яка тепер ціна?
+
+The increase brings the price to 120 hryvnias. The discount applies to that new price. Lean returns **96**.
+
+With the workbook removed, [Custom text](docs/corpus.md) matched 82 of the 1,319 reference answers, up from 22. It produced no numerical answer for 1,237 problems. In the interactive demo, pasting any workbook question also reveals a button to open its prepared solution.
 
 > Кіт спить. Я читаю книжку.
 

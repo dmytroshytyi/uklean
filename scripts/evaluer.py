@@ -1,6 +1,7 @@
 # Author : Dmytro Shytyi , date 21:12:2026
 """Rejouer les questions dans la page autonome. Vérifier les réponses avec Lean."""
 import argparse
+from fractions import Fraction
 from collections import Counter
 import json
 import os
@@ -30,9 +31,10 @@ def indices(texte):
 def executer_lean(code):
     p = subprocess.run(["lean", "--stdin", "-j1", "-M1024", "-T2000000", "-DwarningAsError=true"],
                        input=code, text=True, capture_output=True, timeout=60)
-    if p.returncode or not re.fullmatch(r"-?\d+\n?", p.stdout):
+    if p.returncode or not re.fullmatch(r"-?\d+(?:/[1-9]\d*)?\n?", p.stdout):
         raise RuntimeError("Module sans résultat unique. " + (p.stdout + p.stderr)[:200])
-    return int(p.stdout)
+    valeur = Fraction(p.stdout.strip())
+    return int(valeur) if valeur.denominator == 1 else str(valeur)
 
 
 def evaluer(page, cas):
@@ -81,7 +83,16 @@ def main():
         navigateur = moteur.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = navigateur.new_page()
         page.route(re.compile("^https?://"), lambda route: route.abort())
-        page.goto(opts.page.resolve().as_uri() + "#libre")
+        # Retirer physiquement les exercices annotés du document avant son chargement.
+        contenu = opts.page.read_text(encoding="utf-8")
+        contenu = re.sub(r'const exercicesGzip="[^"]*";', 'const exercicesGzip="";', contenu)
+        if "const exercicesGzip=" in contenu and 'const exercicesGzip="";' not in contenu:
+            raise RuntimeError("Impossible de retirer le cahier.")
+        page.goto("about:blank#libre")
+        page.set_content(contenu)
+        page.evaluate("""() => {
+            if (typeof proposerCahier === "function") proposerCahier = async () => {};
+        }""")
         for i in range(0, len(cas), 50):
             for r in evaluer(page, cas[i:i + 50]):
                 journal.write(json.dumps(r) + "\n")

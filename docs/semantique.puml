@@ -31,6 +31,12 @@ title uklean   /   De la phrase ukrainienne à la preuve
 [Formule annotée ou modifiée] as equation
 [Paramètres et hypothèses visibles] as nombres
 [Calcul rationnel en C17\nGraphe des opérations] as rat
+[Parts, restes et variations] as parts
+[Cadences, durées et ventes] as ventes
+prose --> parts
+prose --> ventes
+parts --> rat
+ventes --> rat
 livre --> equation
 livre --> nombres
 equation --> rat

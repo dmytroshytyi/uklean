@@ -143,7 +143,7 @@ static const Noeud graphe[] = {
 
 /* Le mode automatique conserve le refus d'une incohérence. Seul un échec
    de reconnaissance autorise une lecture par rôles de la prose originale. */
-static int automatique(FILE *sortie)
+static int automatique(FILE *sortie, bool *rationnel)
 {
     char texte[65536];
     size_t n = fread(texte, 1, sizeof texte, stdin);
@@ -172,6 +172,14 @@ static int automatique(FILE *sortie)
     /* Le seul commentaire accepté est l’en-tête du projet. */
     if (memchr(debut, '#', longueur)) return 2;
     code = extraire_prose(debut, longueur, &formule);
+    if (code == 2 || code == 3) {
+        int autre = grandeurs(debut, longueur, &formule);
+        if (autre) return autre == 2 ? code : autre;
+        *rationnel = true;
+        fprintf(stderr, "Relation entre grandeurs. Formule retenue %s.\n", formule.texte);
+        fprintf(sortie, "%s\n", formule.texte);
+        return fwrite(debut, 1, longueur, sortie) == longueur ? 0 : 5;
+    }
     if (code) return code;
     fprintf(stderr, "Lecture automatique de la prose. Expression retenue %s.\n", formule.texte);
     Expression e;
@@ -251,14 +259,22 @@ int main(int argc, char **argv)
         if (!code) code = verifier(t.sortie);
         if (!code) code = publier(t.sortie);
     } else if (recit) {
+        bool rationnel = false;
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {
-            code = automatique(texte);
+            code = automatique(texte, &rationnel);
             if (!code && fseek(texte, 0, SEEK_SET))
                 code = 5;
         }
-        if (!code)
+        if (!code && rationnel) {
+            const char *formes[] = {"відсоток", "година"};
+            t.dico = vesum_load(t.chemin, formes, 2);
+            if (!vesum_valide(t.dico)) code = 5;
+            if (!code) code = compiler_formule(texte, t.sortie);
+            if (!code) code = verifier(t.sortie);
+            if (!code) code = publier(t.sortie);
+        } else if (!code)
             code = semantique(texte, t.sortie, regles ? regles : "regles/recits.tsv",
                               t.chemin, dernier, trace);
         if (auto_traduire && texte && fclose(texte))

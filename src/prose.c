@@ -630,6 +630,9 @@ static bool compatible(const Texte *t, const Lecture *r)
     unsigned comparaisons = 0;
     for (unsigned i = 0; i < t->n; ++i) {
         const char *s = mot(t, i);
+        /* Une durée et un débit ne s'additionnent pas comme deux stocks. */
+        if (r->n >= 2 && est(s, "на за") &&
+            est(mot(t,i+1), "годину день тиждень хвилину місяць рік")) return false;
         if (est(s, "удвічі вдвічі утричі втричі двічі тричі удвоє вдвоє втроє утроє "
                    "відсоток відсотка відсотків відсотки відсотку процент процентів "
                    "дюжина дюжини дюжин півтора півтори половини третина третини чверть "
@@ -771,4 +774,18 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
     }
     free(t);
     return code;
+}
+
+/* Deux familles de règles indépendantes. Ne jamais trancher une égalité
+   de candidatures en choisissant la première formule venue. */
+int grandeurs(const char *texte, size_t taille, Ligne *formule)
+{
+    if (!texte || !taille || memchr(texte, 0, taille) || memchr(texte, '#', taille)) return 2;
+    Ligne prix = {0}, fraction = {0};
+    bool a = ventes(texte, taille, &prix) == 0;
+    bool b = parts(texte, taille, &fraction) == 0;
+    if (!a && !b) return 2;
+    if (a && b && strcmp(prix.texte, fraction.texte)) return 3;
+    *formule = a ? prix : fraction;
+    return 0;
 }

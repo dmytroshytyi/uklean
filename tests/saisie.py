@@ -55,6 +55,9 @@ with sync_playwright() as moteur:
     saisir(question, 4, False)
     assert page.inner_text("#formule") == "Кути 4"
     assert "rectangle" in page.input_value("#fr")
+    saisir("Ціна 100 грн. Її підвищили на 20%, потім знизили на 20%. Яка тепер ціна?", 96, False)
+    saisir("Зошит коштує 9 грн. Знижка 30%. Скільки заплачу?", "63/10", False)
+    saisir("Майстриня бере 5 євро за годину. Вона працює 3 години на день протягом 4 днів. Скільки євро вона заробить?", 60, False)
     page.uncheck("#auto")
     page.locator("#lancer:enabled").wait_for()
     assert not page.input_value("#fr") and not page.input_value("#en")

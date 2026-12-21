@@ -34,6 +34,16 @@ def modules():
               }
               return lot;
             }""", debut))
+        # Une question collée doit proposer son propre exercice sans le sélectionner.
+        page.select_option("#exemple", "libre")
+        page.evaluate("""async questions => {
+          for (const [i, texte] of questions.entries()) {
+            el("uk").value = texte;
+            await proposerCahier();
+            if (correspondance !== i+1 || el("feuilleter").hidden || exercice)
+              throw Error("Renvoi incorrect pour la question " + (i+1));
+          }
+        }""", [texte for texte, _, _ in codes])
         navigateur.close()
     return codes
 

@@ -135,9 +135,10 @@ int generer_source(size_t n, int dernier, int suggestions)
             code = compiler_formule(s.entree, s.sortie);
         } else if (suggestions == 4) {
             code = compiler_texte(s.sortie, entree, n);
-        } else if (suggestions == 3) {
+        } else if (suggestions == 3 || suggestions == 6) {
             Ligne formule;
-            code = extraire_prose(entree, n, &formule);
+            code = suggestions == 6 ? grandeurs(entree, n, &formule)
+                                    : extraire_prose(entree, n, &formule);
             if (!code)
                 fputs(formule.texte, s.sortie);
         } else if (suggestions == 2)

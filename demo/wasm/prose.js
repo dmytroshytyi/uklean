@@ -14,7 +14,14 @@ module.exports = async function(compiler) {
       autres = await compiler(uk, false, true);
     } catch (e) {
       if (e.code !== 2) throw e;
-      const calcul = await compiler(texte, false, 3);
+      let calcul;
+      try {
+        calcul = await compiler(texte, false, 3);
+      } catch (inconnue) {
+        if (![2, 3].includes(inconnue.code)) throw inconnue;
+        const relation = await compiler(texte, false, 6);
+        return compiler(relation + "\n" + texte, false, 5);
+      }
       assert.match(calcul, /^[0-9 +*/()-]+$/);
       uk = "Обчисли " + calcul + ".\n";
       autres = await compiler(uk, false, true);
@@ -34,7 +41,7 @@ module.exports = async function(compiler) {
     assert.notEqual(autre, controles);
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
-  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions"]) {
+  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes"]) {
     let succes = 0, refus = 0;
     for (const ligne of fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n")) {
       if (ligne.startsWith("#")) continue;

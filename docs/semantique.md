@@ -408,7 +408,8 @@ saisies manuellement restent soumises au contrôle trilingue initial.
 4. Relire le calcul avec l’analyseur arithmétique. Le compilateur produit les deux traductions de cette expression puis les obligations Lean. Le texte libre ne peut jamais fournir de code à exécuter.
 
 La construction [verbes.py](../scripts/verbes.py) extrait de VESUM 6.8.6
-2 785 formes verbales et 8 031 formes de prénoms au datif. La commande
+2 785 formes verbales, 8 031 datifs de prénom à lecture unique et
+173 lectures pour 86 datifs partagés entre plusieurs prénoms. La commande
 `python3 -B scripts/verbes.py --verifier` compare les tables locales à leur
 source. Les entrées restent sous la licence du [dictionnaire](vesum.md).
 Les fonctions du programme C17 sont identiques dans le terminal et dans le
@@ -444,6 +445,14 @@ Le module [Don](../lean/Don.lean) sépare deux vérifications.
    `Don.solde` déduit le signe des rôles et écarte un retrait excessif.
 2. `resultat` vérifie la valeur numérique de l’expression générée.
 
+Un datif peut désigner deux prénoms. Dans « Марко віддав Марині 6 яблук »,
+« Марині » peut renvoyer à Марина ou à Мариня. Le journal rapproche cette
+forme des comptes déjà ouverts. Un seul compte compatible permet de choisir
+son titulaire. Deux comptes compatibles entraînent une demande de précision.
+Si tous les candidats sont externes, le journal garde la forme de surface.
+Le théorème `alternatives` vérifie alors que chaque candidat donne le même
+solde au titulaire interrogé.
+
 Le compilateur ajoute une preuve de présence pour le nom du donneur et
 la quantité quand ils figurent explicitement sous leur forme normalisée.
 Le théorème `conservation` vaut pour toute paire de soldes réalisables.
@@ -456,7 +465,9 @@ Les récits à plusieurs comptes ou mouvements gardent leur calcul par étapes.
 
 Les [tests](../tests/wasm/don.js) permutent les quatre groupes du don dans
 les deux sens. Ils changent aussi le signe et la réponse simultanément.
-L’égalité arithmétique reste vraie, mais `lecture` échoue.
+L’égalité arithmétique reste vraie, mais `lecture` échoue. Un autre test
+croise 16 prénoms, les deux titulaires possibles et deux ordres. Il compare
+les rôles et les nombres de 960 modules générés dans WebAssembly.
 Voir les [exemples](../tests/transferts.tsv) et la [source UML](don.puml).
 
 ## Identifier la grandeur demandée

@@ -417,7 +417,11 @@ La page affiche les deux rôles et la forme au datif. Dans « Олені від�
 le même mot en minuscule désigne les animaux comptés. Le dictionnaire
 fournit les deux sens. La construction de la phrase permet de choisir.
 
-Le stock initial d’Оксана reste inconnu. Demander son solde ou le total
+Quand plusieurs prénoms restent possibles pour un tiers, l’atelier les
+affiche séparés par une barre oblique. Lean vérifie que chacun donne le
+même solde à la personne interrogée.
+
+Dans le tableau, le stock initial d’Оксана reste inconnu. Demander son solde ou le total
 des deux personnes suspend le calcul. Voir le [contrôle dans Lean](semantique.md#vérifier-le-sens-du-don).
 
 Les [32 reformulations](../tests/paraphrases.tsv) ont été rédigées

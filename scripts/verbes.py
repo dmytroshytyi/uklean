@@ -11,6 +11,7 @@ CIBLE = Path("build/verbes.inc")
 DESTINATAIRES = Path("build/destinataires.inc")
 GENRES = Path("build/genres.inc")
 GENITIFS = Path("build/genitifs.inc")
+DATIFS = Path("build/datifs.inc")
 ENTETE = """/* Author : Dmytro Shytyi , date 21:12:2026 */
 /* Formes extraites de VESUM 6.8.6 par scripts/verbes.py.
    Andriy Rysin, Vasyl Starko et l'équipe BrUK, CC BY-NC-SA 4.0.
@@ -101,11 +102,11 @@ def inscrire_datif(index, lemme, ligne):
     # Une graphie courante prime sur une variante. À rang égal, deux prénoms
     # différents empêchent de désigner un destinataire unique.
     priorite = 1 if VARIANTES.intersection(traits) else 0
-    rang, ancien = index.get(forme, (2, None))
+    rang, noms = index.get(forme, (2, None))
     if priorite < rang:
-        index[forme] = (priorite, lemme)
-    elif priorite == rang and ancien != lemme:
-        index[forme] = (priorite, None)
+        index[forme] = (priorite, {lemme})
+    elif priorite == rang:
+        noms.add(lemme)
 
 
 def extraire():
@@ -167,14 +168,17 @@ def extraire():
             lemme = next(iter(analyses))[1] if len(analyses) == 1 else ""
             lignes.append(f"""{{"{mot}", '{signe}', "{lemme}"}},\n""")
     prenoms = [f'{{"{mot}", "{lemme}"}},\n'
-               for mot, (_, lemme) in sorted(datifs.items()) if lemme]
+               for mot, (_, noms) in sorted(datifs.items()) if len(noms) == 1 for lemme in noms]
+    # Les prénoms de même datif restent disponibles pour le journal.
+    homonymes = [f'{{"{mot}", "{lemme}"}},\n'
+                 for mot, (_, noms) in sorted(datifs.items()) if len(noms) > 1 for lemme in sorted(noms)]
     # Le contexte peut départager deux prénoms de même génitif.
     ambigus = [f'{{"{mot}", "{lemme}"}},\n'
                for mot, noms in sorted(genitifs.items()) if len(noms) > 1 for lemme in sorted(noms)]
     # Conserver les deux lectures d'un prénom masculin et féminin.
     accords = [f"""{{"{mot}", '{next(iter(valeurs)) if len(valeurs) == 1 else 'b'}'}},\n"""
                for mot, valeurs in sorted(genres.items()) if len(valeurs) == 1 or valeurs == {'m', 'f'}]
-    return lignes, prenoms, ambigus, accords
+    return lignes, prenoms, ambigus, accords, homonymes
 
 
 def main():
@@ -182,8 +186,9 @@ def main():
     options.add_argument("--verifier", action="store_true", help="Comparer sans écrire.")
     args = options.parse_args()
     try:
-        verbes, prenoms, ambigus, accords = extraire()
-        for cible, lignes in ((CIBLE, verbes), (DESTINATAIRES, prenoms), (GENITIFS, ambigus), (GENRES, accords)):
+        verbes, prenoms, ambigus, accords, homonymes = extraire()
+        for cible, lignes in ((CIBLE, verbes), (DESTINATAIRES, prenoms),
+                              (GENITIFS, ambigus), (GENRES, accords), (DATIFS, homonymes)):
             contenu = (ENTETE + "".join(lignes)).encode("utf-8")
             if not cible.exists() or cible.read_bytes() != contenu:
                 if args.verifier:

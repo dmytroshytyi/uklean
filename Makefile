@@ -143,7 +143,7 @@ build/lemmes.tsv: scripts/lemmes.py scripts/noms.py scripts/verbes.py build/dict
 build/geometrie.inc: scripts/geometrie.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/geometrie.py
 
-FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc build/genres.inc
+FORMES = build/verbes.inc build/destinataires.inc build/datifs.inc build/genitifs.inc build/genres.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 

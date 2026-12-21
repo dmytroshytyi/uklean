@@ -164,6 +164,33 @@ static Compte *compte(Journal *j, int qui, const char *quoi)
     return NULL;
 }
 
+/* Un même datif peut appartenir à plusieurs prénoms. Un seul titulaire
+   déjà cité peut le préciser. Sans titulaire, garder la forme de surface
+   et vérifier le solde pour chaque candidat. Deux comptes possibles
+   exigent une précision. La chaîne vide signale ce dernier cas. */
+static const struct { const char *forme, *nom; } homonymes[] = {
+#include "datifs.inc"
+};
+
+static const char *datif_contextuel(const Journal *j, const char *s)
+{
+    const char *unique=destinataire(s);
+    if (unique || !j->comptes_n) return unique;
+    const char *choix=NULL;
+    bool connu=false;
+    for (size_t i=0;i<sizeof homonymes/sizeof *homonymes;++i) {
+        if (strcmp(s,homonymes[i].forme)) continue;
+        connu=true;
+        const char *nom=homonymes[i].nom;
+        for (int k=0;k<j->comptes_n;++k)
+            if (!strcmp(nom,j->noms[j->comptes[k].qui])) {
+                if (choix && strcmp(nom,choix)) return "";
+                choix=nom;
+            }
+    }
+    return choix ? choix : connu ? s : NULL;
+}
+
 static bool mouvement(Journal *j, int qui, const char *quoi, char op, int v, const char *ref)
 {
     Compte *c=compte(j,qui,quoi);
@@ -259,17 +286,24 @@ static bool evenement(Journal *j, int debut, int fin, bool suite)
             impersonnel=est(s,"дали подарували передали віддали надіслали");
             continue;
         }
-        const char *datif=destinataire(s);
+        const char *datif=j->majuscule[i] ? datif_contextuel(j,s) : destinataire(s);
+        if (datif && !*datif) {
+            j->incoherent=true;
+            return false;
+        }
         /* Après un nombre, « олені » peut être le pluriel de « олень ».
            L'accord et la minuscule distinguent cet objet du prénom. */
         if (datif && valeur>=0 && !*quoi && !j->majuscule[i] &&
             nom_vesum(s,accord_nombre((unsigned)valeur),quoi)) continue;
-        /* Un prénom invariable peut aussi être le sujet. Un autre datif
-           sans lecture au nominatif impose alors la répartition des rôles. */
+        /* Le titulaire d'un stock est sujet. Dans un don, la présence
+           d'un autre datif univoque départage un prénom invariable. */
         if (datif && sujet<0 && nom_vesum(s,'n',NULL)) {
-            if (cible>=0) datif=NULL;
-            for (int k=i+1;datif && k<fin;++k)
-                if (destinataire(j->mots[k]) && !nom_vesum(j->mots[k],'n',NULL)) datif=NULL;
+            if (cible>=0 || op=='=') datif=NULL;
+            for (int k=i+1;datif && k<fin;++k) {
+                const char *autre=j->mots[k];
+                if (verbe(autre)=='=' ||
+                    (datif_contextuel(j,autre) && !nom_vesum(autre,'n',NULL))) datif=NULL;
+            }
         }
         char proche[64];
         bool parent=nom_vesum(s,'l',proche) && famille(proche);
@@ -454,8 +488,11 @@ static int preuve_don(const Journal *j, FILE *sortie)
     const char *champs[]={titulaire,donneur,beneficiaire,cible,c->objet,j->article,j->datif};
     for (size_t i=0;i<sizeof champs/sizeof *champs;++i)
         if (!*champs[i] || strpbrk(champs[i],"\"\\\r\n")) return 3;
-    const char *lemme=destinataire(j->datif);
+    const char *lemme=datif_contextuel(j,j->datif);
     if (!lemme || strcmp(lemme,beneficiaire)) return 3;
+    /* La forme de surface est conservée telle quelle pour un tiers
+       dont aucun des prénoms possibles ne possède de compte. */
+    bool alternatives=lemme==j->datif;
     if (fwrite(modele,1,sizeof modele,sortie)!=sizeof modele) return 5;
     fputs("\nnamespace Transfert\ndef mots : List String := [",sortie);
     bool nom_explicite=false, chiffres=false;
@@ -468,6 +505,16 @@ static int preuve_don(const Journal *j, FILE *sortie)
         fprintf(sortie,"%s\"%s\"",i==j->debut_don?"":", ",mot);
     }
     fputs("]\n",sortie);
+    if (alternatives) {
+        fputs("def candidats : List String := [",sortie);
+        const char *sep="";
+        for (size_t i=0;i<sizeof homonymes/sizeof *homonymes;++i)
+            if (!strcmp(j->datif,homonymes[i].forme)) {
+                fprintf(sortie,"%s\"%s\"",sep,homonymes[i].nom);
+                sep=", ";
+            }
+        fputs("]\n",sortie);
+    }
     fprintf(sortie,"def datif : String × String := (\"%s\", \"%s\")\n"
             "def titulaire := \"%s\"\n"
             "def passage : Don.Passage := ⟨\"%s\", \"%s\", \"%s\", %d⟩\n"
@@ -476,14 +523,19 @@ static int preuve_don(const Journal *j, FILE *sortie)
             "%s%s"
             "theorem lecture : datif.1 ∈ mots ∧ datif.2 = passage.destinataire ∧\n"
             "    cible = titulaire ∧\n"
-            "    Don.solde passage cible \"%s\" %d = some ukrainien := by decide +kernel\n"
-            "theorem resultat : ukrainien = %d := by decide +kernel\n"
-            "#eval ukrainien\nend Transfert\n",
+            "    Don.solde passage cible \"%s\" %d = some ukrainien := by decide +kernel\n",
             j->datif,lemme,titulaire,donneur,beneficiaire,j->article,j->quantite,
             cible,j->initial,j->signe,j->quantite,
             nom_explicite ? "theorem sujet : passage.donneur ∈ mots := by decide +kernel\n" : "",
             chiffres ? "theorem nombre : toString passage.quantite ∈ mots := by decide +kernel\n" : "",
-            c->objet,j->initial,c->solde);
+            c->objet,j->initial);
+    if (alternatives)
+        fprintf(sortie,"theorem alternatives : candidats ≠ [] ∧\n"
+                "    (candidats.all fun nom => Don.solde { passage with destinataire := nom }\n"
+                "      cible \"%s\" %d == some ukrainien) = true := by decide +kernel\n",
+                c->objet,j->initial);
+    fprintf(sortie,"theorem resultat : ukrainien = %d := by decide +kernel\n"
+            "#eval ukrainien\nend Transfert\n",c->solde);
     return ferror(sortie)?5:0;
 }
 
@@ -496,7 +548,7 @@ static bool don_incomplet(const Journal *j, int debut)
     for (int i=debut;i<j->n && !est(j->mots[i],". скільки");++i) {
         const char *s=j->mots[i];
         if (verbe(s)=='>') transfert=true;
-        if (destinataire(s)) datif=true;
+        if (datif_contextuel(j,s)) datif=true;
     }
     return transfert && datif;
 }

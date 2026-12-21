@@ -40,6 +40,9 @@ with sync_playwright() as moteur:
     compte = page.inner_text("#modele")
     assert "12 + 5 = 17" in compte and "Олені" in compte
     assert "Оксана" in compte.splitlines()[0] and "Олена" in compte.splitlines()[1]
+    saisir("У Марка було 23 яблука. Марині віддав Марко 6 яблук. Скільки яблук тепер має Марко?", 17, False)
+    assert "Марина / Мариня" in page.inner_text("#modele")
+    assert "theorem alternatives" in page.text_content("#code")
     saisir(panier, 15, False)
     saisir("Двадцять три каченя крякнули  2 рази. Скільки звуків було?", 46, False)
     assert "23*2" in page.inner_text("#modele").replace(" ", "")

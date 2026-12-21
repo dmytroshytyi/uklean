@@ -52,9 +52,15 @@ bool question_geometrique(const char *texte)
     if (strlen(texte) >= sizeof copie.texte) return false;
     strcpy(copie.texte, texte);
     char *suite = NULL;
+    const char *avant = "", *precedent = "";
     for (char *mot = strtok_r(copie.texte, " ", &suite); mot; mot = strtok_r(NULL, " ", &suite)) {
         const Entree *e = chercher(mot);
-        if (e && e->role == PROPRIETE) return true;
+        /* « В один бік » exprime la direction d'un trajet. Les autres
+           propriétés géométriques de la phrase gardent leur priorité. */
+        bool trajet = !strcmp(mot,"бік") && !strcmp(precedent,"один") && parmi(avant,"в у");
+        if (!trajet && e && e->role == PROPRIETE) return true;
+        avant = precedent;
+        precedent = mot;
     }
     return false;
 }

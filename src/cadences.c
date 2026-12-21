@@ -246,7 +246,9 @@ static bool trajets(Rythme *r, Ligne *f)
     if (n==3 && !a->par && a->unite>=NOM && b->unite==a->unite && c->unite==a->unite &&
         b->par && c->par==b->par && duree && dans(r,0,r->n,"половина половину") &&
         dans(r,0,r->n,"інша другу іншу друга")) {
-        snprintf(f->texte,sizeof f->texte,"%s*(1/%s+1/%s)/2",a->v,b->v,c->v);
+        /* Même écriture que la somme des deux parts dans repartition.c.
+           Le rapprochement des lecteurs compare les expressions exactes. */
+        snprintf(f->texte,sizeof f->texte,"%s*((1/2)/%s+(1/2)/%s)",a->v,b->v,c->v);
         return true;
     }
     if (n==3 && b->unite>=NOM && b->par && c->unite==b->par) {

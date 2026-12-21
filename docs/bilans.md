@@ -37,6 +37,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Prix unitaires et frais fixes](https://github.com/dmytroshytyi/uklean/pull/124) | 32 | 832 |
 | [Équations à une inconnue](#retrouver-une-inconnue) | 28 | 860 |
 | [Suites et seuils](#suites-et-seuils) | 18 | 878 |
+| [Cadences composées](#cadences-composées) | 27 | 905 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -332,3 +333,25 @@ facturée en supplément. Un forfait associe les quantités par nom d'objet.
 Une catégorie inconnue ou répétée dans la commande bloque le calcul.
 Les [essais](../tests/suites.tsv) couvrent entre autres le seuil déjà
 franchi, l'égalité, la diminution et les changements de question.
+
+## Cadences composées
+
+Le [lecteur](../src/registre_rythme.c) décompose le récit en périodes.
+Pour chaque période, il relève le débit, l'unité de temps, la durée et
+le sens de la variation. Une hausse de 5 degrés par heure pendant
+3 heures ajoute 15 degrés. Une baisse de 2 degrés toutes les 10 minutes
+pendant 30 minutes retire 6 degrés. Le bilan est de 9 degrés de plus.
+
+Une durée inconnue se déduit de la même équation. Pour collecter
+800 гривень à raison de 200 гривень en 2 heures, le débit vaut
+100 гривень par heure. La question sur la durée totale donne 8 heures.
+La question sur la durée restante donne 6 heures. Les [tests](../tests/rythmes.tsv)
+vérifient les deux lectures, le cas où l'objectif est atteint, les monnaies
+incompatibles et la division par zéro.
+
+Le lecteur vérifie aussi le nombre de jours annoncé, les sous-groupes
+et les unités des différentes étapes. Pour les deux moitiés d'avril,
+juin, septembre ou novembre, il compte 15 jours chacune. Pour un trajet
+domicile-travail du lundi au vendredi avec une distance aller simple,
+il compte un aller et un retour par jour. Ces conventions limitent
+la portée de la lecture.

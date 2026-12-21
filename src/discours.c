@@ -11,11 +11,11 @@
 /* Chaque argument conserve sa forme pour ne pas assimiler deux nombres,
    deux temps ou deux prépositions au seul motif que le lemme coïncide. */
 
-typedef enum { SUJET, OBJET, LIEU, GENITIF, INSTRUMENT, ALTERNATIVE, INCONNU } Role;
+typedef enum { SUJET, OBJET, LIEU, GENITIF, INSTRUMENT, DATIF, CIRCONSTANCE, INFINITIF, ALTERNATIVE, INCONNU } Role;
 typedef struct {
     char forme[64], lemme[64], preposition[16];
     Role role;
-    bool sujet, objet;
+    bool sujet, objet, prenom;
 } Argument;
 
 typedef struct {
@@ -71,10 +71,13 @@ static Role complement(Argument *a)
     const char *p=a->preposition;
     if (est(p,"у в на при по") &&
         (analyser(a->forme,'l',a->lemme) || analyser(a->forme,'r',a->lemme))) return LIEU;
-    if (est(p,"із з зі до від для без біля після") && analyser(a->forme,'g',a->lemme))
+    if (est(p,"із з зі до від для без біля після") &&
+        (analyser(a->forme,'g',a->lemme) || analyser(a->forme,'m',a->lemme)))
         return GENITIF;
     if ((!*p || est(p,"із з зі над під перед між за")) && analyser(a->forme,'i',a->lemme))
         return INSTRUMENT;
+    if (est(p,"у в на за під про через") && analyser(a->forme,'z',a->lemme))
+        return LIEU;
     return INCONNU;
 }
 
@@ -88,17 +91,19 @@ static void relever(Argument *a)
         a->sujet=true;
         return;
     }
-    if (analyser(a->forme,'n',a->lemme)) {
-        a->sujet=true;
-        a->objet=nom_vesum(a->forme,'p',NULL);
-    } else if (analyser(a->forme,'s',a->lemme)) {
-        a->sujet=!strcmp(a->forme,a->lemme);
-        a->objet=!a->sujet || !nom_vesum(a->lemme,'a',NULL);
-    } else if (analyser(a->forme,'f',a->lemme)) {
-        a->sujet=true;
-        a->objet=!nom_vesum(a->lemme,'a',NULL);
-    } else if (analyser(a->forme,'p',a->lemme) || analyser(a->forme,'g',a->lemme)) {
-        a->objet=nom_vesum(a->lemme,'a',NULL) || nom_vesum(a->lemme,'n',NULL);
+    a->prenom=analyser(a->forme,'n',a->lemme);
+    a->sujet=a->prenom || analyser(a->forme,'q',a->lemme);
+    char objet[64];
+    if (analyser(a->forme,'z',objet)) {
+        /* Un prénom au nominatif peut coïncider avec la flexion d'un
+           autre prénom. Conserver les deux lectures en cas de concurrence. */
+        a->objet=true;
+        if (!a->sujet) strcpy(a->lemme,objet);
+    }
+    if (!a->sujet && !a->objet) {
+        if (analyser(a->forme,'d',a->lemme)) a->role=DATIF;
+        else if (analyser(a->forme,'b',a->lemme)) a->role=CIRCONSTANCE;
+        else if (analyser(a->forme,'g',a->lemme)) a->objet=true;
     }
     if (a->sujet || a->objet) a->role=ALTERNATIVE;
 }
@@ -107,7 +112,26 @@ static void relever(Argument *a)
    direct est admis. Une égalité entre deux lectures reste visible. */
 static void attribuer(Clause *c)
 {
-    unsigned solutions=0, sujet=0;
+    unsigned solutions=0, sujet=0, destinataire=c->n;
+    unsigned places=0;
+    for (unsigned i=0;i<c->n;++i)
+        if (c->args[i].role==ALTERNATIVE) ++places;
+    /* Un troisième argument nominal doit occuper le datif. Sans cette
+       contrainte, « Олені » pourrait aussi désigner plusieurs cerfs. */
+    if (places==3) {
+        for (unsigned i=0;i<c->n;++i) {
+            if (c->args[i].role!=ALTERNATIVE || !nom_vesum(c->args[i].forme,'d',NULL))
+                continue;
+            if (destinataire!=c->n) { c->incertain=true; return; }
+            destinataire=i;
+        }
+        if (destinataire!=c->n) {
+            Argument *a=c->args+destinataire;
+            if (!analyser(a->forme,'d',a->lemme)) { c->incertain=true; return; }
+            a->role=DATIF;
+            a->sujet=a->objet=false;
+        }
+    }
     for (unsigned i=0;i<c->n;++i) {
         if (!c->args[i].sujet) continue;
         unsigned objets=0;
@@ -117,7 +141,16 @@ static void attribuer(Clause *c)
             if (j==i || a->role!=ALTERNATIVE) continue;
             if (!a->objet || ++objets>1) possible=false;
         }
-        if (possible) { ++solutions; sujet=i; }
+        if (possible) {
+            /* Un prénom au nominatif lève la concurrence avec un nom
+               commun inanimé. Ne jamais permuter deux candidats égaux. */
+            if (solutions && c->args[sujet].prenom!=c->args[i].prenom) {
+                if (!c->args[i].prenom) continue;
+                solutions=0;
+            }
+            ++solutions;
+            sujet=i;
+        }
     }
     if (solutions!=1) { c->incertain=true; return; }
     for (unsigned i=0;i<c->n;++i)
@@ -132,44 +165,70 @@ static int ordre(const void *x, const void *y)
     return r?r:strcmp(a->forme,b->forme);
 }
 
+static bool preposition(const char *s)
+{
+    return est(s,"у в на при по із з зі до від для без біля після над під перед між за про через");
+}
+
+/* Parmi les homographes, préférer le verbe qui ne peut pas être un nom.
+   Deux candidats de même rang ne donnent aucun verbe certain. */
+static bool verbal(const char *s, char lemme[64])
+{
+    if (analyser(s,'v',lemme)) return true;
+    /* VESUM donne les mêmes formes à мати et маяти. Conserver la forme
+       commune sans choisir entre les deux sens. */
+    if (!est(s,"має мають")) return false;
+    strcpy(lemme,s);
+    return true;
+}
+
+static unsigned choisir_verbe(const Mots *p)
+{
+    unsigned poids=0, meilleur=p->n;
+    for (unsigned i=0;i<p->n;++i) {
+        const char *s=p->mot[i];
+        char lemme[64];
+        if ((i && preposition(p->mot[i-1])) || !verbal(s,lemme)) continue;
+        unsigned rang=!strcmp(s,lemme) && !est(s,"має мають") ? 1 :
+                      nom_vesum(s,'q',NULL) || nom_vesum(s,'z',NULL) ? 2 : 3;
+        if (rang>poids) { meilleur=i; poids=rang; }
+        else if (rang==poids) meilleur=p->n;
+    }
+    return meilleur;
+}
+
 static void interpreter(Clause *c, const Mots *p)
 {
     const char *prep="";
-    bool negation=false;
-    c->incertain=p->incomplet || (c->question && c->emploi!=LIBRE);
+    unsigned v=choisir_verbe(p);
+    c->incertain=p->incomplet || (c->question && c->emploi!=LIBRE) || v==p->n;
+    if (v<p->n) {
+        strcpy(c->forme,p->mot[v]);
+        verbal(c->forme,c->verbe);
+        c->negatif=v && est(p->mot[v-1],"не");
+    }
+    unsigned infinitifs=0;
     for (unsigned i=0;i<p->n;++i) {
         const char *s=p->mot[i];
-        if (!i && c->question && est(s,"чи")) continue;
-        if (!i && c->emploi==CONDITION && est(s,"якщо")) continue;
-        if (!i && c->emploi==CONSEQUENCE && est(s,"то тоді")) continue;
-        if (est(s,"якщо то тоді")) c->incertain=true;
-        if (est(s,"не") && !negation && !*prep) { negation=true; continue; }
-        if (!*prep && est(s,"у в на при по із з зі до від для без біля після над під перед між за")) {
-            prep=s;
-            if (negation) c->incertain=true;
-            continue;
-        }
-        char lemme[64];
-        if (!*prep && analyser(s,'v',lemme)) {
-            if (*c->verbe) c->incertain=true;
-            else {
-                strcpy(c->verbe,lemme);
-                strcpy(c->forme,s);
-                c->negatif=negation;
-                negation=false;
-                continue;
-            }
-        }
+        if (i==v || (c->negatif && i+1==v)) continue;
+        if (est(s,"якщо то тоді не")) c->incertain=true;
+        if (!*prep && preposition(s)) { prep=s; continue; }
         Argument *a=c->args+c->n++;
         strcpy(a->forme,s);
         strcpy(a->preposition,prep);
         prep="";
         relever(a);
-        if (negation || a->role==INCONNU) c->incertain=true;
+        if (c->negatif && a->role==DATIF && analyser(s,'g',a->lemme)) {
+            a->role=ALTERNATIVE;
+            a->objet=true;
+        }
+        if (a->role==INCONNU && !*a->preposition && analyser(s,'v',a->lemme) &&
+            !strcmp(s,a->lemme) && !infinitifs++) a->role=INFINITIF;
+        if (a->role==INCONNU) c->incertain=true;
     }
-    if (!*c->verbe || negation || *prep) c->incertain=true;
+    if (*prep) c->incertain=true;
     attribuer(c);
-    qsort(c->args,c->n,sizeof *c->args,ordre);
+    if (!c->incertain) qsort(c->args,c->n,sizeof *c->args,ordre);
 }
 
 /* Le dictionnaire donne les lectures possibles. L'identité de la personne,
@@ -200,6 +259,43 @@ static bool nommer(const Mots *m, Clause *c, Proposition *p)
     return true;
 }
 
+/* L'attribut peut précéder ou suivre le groupe nominal. Les participes
+   impersonnels régissent un accusatif. Les adjectifs ont un sujet. */
+static bool qualifier(const Mots *m, Clause *c, Proposition *p)
+{
+    if (m->n<2 || m->n>4 || m->incomplet) return false;
+    unsigned lectures=0;
+    for (unsigned inverse=0;inverse<2;++inverse) {
+        unsigned i=inverse?0:1, j=inverse?m->n-1:0;
+        bool neg=est(m->mot[i],"не");
+        if (neg) ++i;
+        if (i<m->n && est(m->mot[i],"є")) ++i;
+        if (i+1+inverse!=m->n) continue;
+        const char *s=m->mot[j], *a=m->mot[i];
+        char nom[64], qualite[64];
+        bool imp=analyser(a,'t',qualite);
+        if (!imp && !analyser(a,'j',qualite)) continue;
+        if (!imp && est(s,"хтось щось він вона воно")) strcpy(nom,s);
+        else if (!analyser(s,imp?'z':'q',nom) && (imp || !analyser(s,'n',nom))) continue;
+        ++lectures;
+        strcpy(c->verbe,imp?qualite:"бути");
+        strcpy(c->forme,a);
+        c->n=1;
+        c->args[0].role=imp?OBJET:SUJET;
+        strcpy(c->args[0].lemme,nom);
+        strcpy(c->args[0].forme,s);
+        strcpy(p->sujet,s);
+        snprintf(p->predicat,sizeof p->predicat,"%c %s",imp?'T':'A',imp?a:qualite);
+        p->negatif=c->negatif=neg;
+    }
+    if (lectures==1) return true;
+    if (lectures) {
+        *c=(Clause){.debut=c->debut,.fin=c->fin,.question=c->question,.emploi=c->emploi};
+        *p=(Proposition){.phrase=p->phrase,.question=p->question,.emploi=p->emploi};
+    }
+    return false;
+}
+
 /* Deux suites inconnues peuvent désigner le même énoncé littéral. Ne
    permuter aucun de leurs termes et ne leur attribuer aucun sens externe. */
 static void citer_mots(Clause *c, Proposition *p, const Mots *m)
@@ -216,33 +312,96 @@ static void citer_mots(Clause *c, Proposition *p, const Mots *m)
 
 /* Le sujet de « якщо хтось ... » devient une variable. Une occurrence
    pronominale dans la même règle reprend cette variable. */
-static void normaliser(Clause *c, Proposition *p, const Mots *m, bool *variable)
+static void relation(Clause *c, Proposition *p, const Mots *m, bool *variable)
 {
     p->question=c->question;
     p->emploi=c->emploi;
-    if (nommer(m,c,p)) return;
-    interpreter(c,m);
+    bool simple=qualifier(m,c,p) || nommer(m,c,p);
+    if (!simple) interpreter(c,m);
     if (c->incertain) {
+        /* Quand les deux arguments sont ambigus, seul un déplacement du
+           verbe est toléré. L'ordre des noms reste significatif. */
+        const Argument *a=c->args;
+        if (!m->incomplet && *c->forme && c->n==2 && m->n==3u+c->negatif &&
+            a[0].sujet && a[0].objet && a[1].sujet && a[1].objet) {
+            snprintf(p->predicat,sizeof p->predicat,"R %s %s %s",
+                     c->forme,a[0].forme,a[1].forme);
+            p->litteral=true;
+            p->negatif=c->negatif;
+            return;
+        }
         citer_mots(c,p,m);
         p->incertain=!p->litteral;
         return;
     }
+    if (p->variable) return;
     const char *sujet=c->args[0].forme;
     if (c->emploi==CONDITION && est(sujet,"хтось щось")) {
         p->variable=true;
         *variable=true;
     } else if (*variable && est(sujet,"він вона воно той та")) p->variable=true;
+    if (p->variable) *p->sujet=0;
     else strcpy(p->sujet,sujet);
+    if (simple) return;
     char lemme[64];
     bool present=classe_present(c->forme,false,lemme) || classe_present(c->forme,true,lemme);
-    snprintf(p->predicat,sizeof p->predicat,"%c %s",present?'V':'F',present?lemme:c->forme);
+    if (est(c->forme,"має мають") && c->n>1 && c->args[1].role==OBJET)
+        strcpy(p->predicat,"P мати");
+    else snprintf(p->predicat,sizeof p->predicat,"%c %s",present?'V':'F',present?lemme:c->forme);
     p->negatif=c->negatif;
     for (unsigned i=1;i<c->n;++i) {
         const Argument *a=c->args+i;
         size_t k=strlen(p->predicat);
         const char *prep=est(a->preposition,"у в")?"у":a->preposition;
-        int n=snprintf(p->predicat+k,sizeof p->predicat-k," %u %s %s",a->role,prep,a->forme);
+        /* Après négation, un génitif singulier peut remplacer l'accusatif.
+           Conserver la forme plurielle pour ne pas en faire un singulier. */
+        const char *forme=a->forme;
+        char objet[64];
+        if (a->role==OBJET && !nom_vesum(forme,'f',NULL) &&
+            (analyser(forme,'s',objet) || (p->negatif && analyser(forme,'g',objet))))
+            forme=objet;
+        int n=snprintf(p->predicat+k,sizeof p->predicat-k," %u %s %s",a->role,prep,forme);
         if (n<0 || (size_t)n>=sizeof p->predicat-k) { p->incertain=true; return; }
+    }
+}
+
+static void normaliser(Clause *c, Proposition *p, const Mots *m, bool *variable)
+{
+    if (m->incomplet || m->n<3) { relation(c,p,m,variable); return; }
+    bool tous=est(m->mot[0],"усі всі жодні");
+    bool chaque=est(m->mot[0],"кожен кожний кожна кожне жоден жодна жодне жодний");
+    bool aucun=est(m->mot[0],"жодні жоден жодна жодне жодний");
+    bool regle=(tous || chaque) && c->emploi==LIBRE && !c->question;
+    p->emploi=c->emploi;
+    p->question=c->question;
+    if (regle && nommer(m,c,p)) return;
+    unsigned pos=est(m->mot[0],"є")?1:0;
+    bool demonstratif=est(m->mot[pos],"цей ця ці це");
+    char nom[64];
+    if ((!regle && !demonstratif) || !analyser(m->mot[pos+1],'q',nom) ||
+        (regle && !nom_vesum(m->mot[1],tous?'f':'s',NULL))) {
+        relation(c,p,m,variable);
+        return;
+    }
+    Mots reste={.n=m->n-1};
+    for (unsigned i=0;i<reste.n;++i) strcpy(reste.mot[i],m->mot[i+(i>=pos)]);
+    relation(c,p,&reste,variable);
+    /* Le quantificateur porte sur le sujet, jamais sur un objet homonyme. */
+    if (p->incertain || p->litteral || strcmp(p->sujet,m->mot[pos+1]) ||
+        (regle && c->n>1 && !strcmp(c->args[1].forme,m->mot[2]) &&
+         nom_vesum(m->mot[2],'g',NULL)) ||
+        (aucun && !p->negatif) || c->args[0].role!=SUJET) {
+        *p=(Proposition){.phrase=p->phrase,.question=c->question,.emploi=c->emploi};
+        citer_mots(c,p,m);
+        c->incertain=true;
+    } else if (regle) {
+        p->variable=true;
+        *p->sujet=0;
+        snprintf(p->classe,sizeof p->classe,"C %s",nom);
+    } else {
+        /* Le démonstratif fait partie de l'identité de son référent. */
+        if (strlen(m->mot[pos])+strlen(m->mot[pos+1])+2>sizeof p->sujet) p->incertain=true;
+        else { strcpy(p->sujet,m->mot[pos]); strcat(p->sujet," "); strcat(p->sujet,m->mot[pos+1]); }
     }
 }
 
@@ -254,12 +413,38 @@ typedef struct {
 } Lecture;
 
 /* Un groupe nominal ou un complément coordonné ne suffit pas pour créer
-   deux faits. Exiger une lecture verbale de chaque côté de la liaison. */
+   deux faits. Exiger un prédicat de chaque côté de la liaison. */
 static bool predication(const Mots *m, unsigned a, unsigned b)
 {
     for (unsigned i=a;i<b;++i)
-        if (nom_vesum(m->mot[i],'v',NULL) || est(m->mot[i],"— – -")) return true;
+        if (nom_vesum(m->mot[i],'v',NULL) || nom_vesum(m->mot[i],'j',NULL) ||
+            est(m->mot[i],"— – - має мають немає є")) return true;
     return false;
+}
+
+/* Une possession affirmative se distribue sur ses objets coordonnés.
+   Une négation ou un verbe collectif imposerait une autre portée. */
+static bool possession(Lecture *l, const Mots *m, unsigned a, unsigned debut,
+                       unsigned fin, Emploi emploi)
+{
+    if (m->n<a+5 || (m->n-a)%2==0 || !est(m->mot[a+1],"має мають")) return false;
+    for (unsigned i=a+2;i<m->n;++i) {
+        if ((i-a)%2 ? !est(m->mot[i],"і й та") : !nom_vesum(m->mot[i],'z',NULL))
+            return false;
+    }
+    for (unsigned i=a+2;i<m->n;i+=2) {
+        if (l->n==CLAUSES) { l->partiel=true; return true; }
+        Clause *c=l->clauses+l->n;
+        Proposition *p=l->texte+l->n++;
+        *c=(Clause){.debut=debut,.fin=fin,.emploi=emploi};
+        p->phrase=l->phrase;
+        Mots extrait={.n=3};
+        strcpy(extrait.mot[0],m->mot[a]);
+        strcpy(extrait.mot[1],m->mot[a+1]);
+        strcpy(extrait.mot[2],m->mot[i]);
+        normaliser(c,p,&extrait,&l->variable);
+    }
+    return true;
 }
 
 static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
@@ -270,6 +455,9 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         (emploi==CONDITION && est(m->mot[0],"якщо")) ||
         (emploi==CONSEQUENCE && est(m->mot[0],"то тоді")))) ++a;
     bool tronque=m->incomplet;
+    if (!tronque && !question && emploi!=CONSEQUENCE &&
+        possession(l,m,a,debut,fin,emploi)) return;
+    const char *commun=NULL;
     for (unsigned b=a;b<=m->n;++b) {
         if (b!=m->n && (question || emploi==CONSEQUENCE || tronque ||
             !est(m->mot[b],"і й та") || !predication(m,a,b) ||
@@ -284,7 +472,19 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         p->phrase=l->phrase;
         Mots extrait={.n=b-a,.incomplet=tronque};
         memcpy(extrait.mot,m->mot+a,(b-a)*sizeof *m->mot);
+        /* Seul un prédicat isolé peut reprendre le sujet précédent.
+           Un second nom explicite impose sa propre lecture. */
+        if (commun && (extrait.n==1 || (extrait.n==2 && est(extrait.mot[0],"не")))) {
+            const char *mot=extrait.mot[extrait.n-1];
+            if (nom_vesum(mot,'j',NULL) || nom_vesum(mot,'v',NULL)) {
+                memmove(extrait.mot+1,extrait.mot,extrait.n*sizeof *extrait.mot);
+                strcpy(extrait.mot[0],commun);
+                ++extrait.n;
+            }
+        }
         normaliser(c,p,&extrait,&l->variable);
+        commun=!c->incertain && c->n && c->args[0].role==SUJET && !*p->classe ?
+            c->args[0].forme:NULL;
         if (b==m->n) break;
         a=b+1;
         debut=m->debut[a];
@@ -347,7 +547,7 @@ static int decouper(const char *s, size_t n, Lecture *l)
 static void ecrire_clause(FILE *f, const Clause *c)
 {
     static const char *const roles[]={
-        "sujet","objet","lieu","genitif","instrument","sujetOuObjet","inconnu"
+        "sujet","objet","lieu","genitif","instrument","datif","circonstance","infinitif","sujetOuObjet","inconnu"
     };
     static const char *const emplois[]={"libre","condition","consequence"};
     fprintf(f,"  ⟨%u, %u, .%s, %s, %s, %s, ⟨\"%s\", \"%s\", [",
@@ -402,7 +602,7 @@ int discours(FILE *sortie, const char *texte, size_t n)
     fputs("\nnamespace Discours\n\n"
           "-- Les rôles sont des lectures grammaticales proposées par VESUM.\n"
           "inductive Role where\n"
-          "  | sujet | objet | lieu | genitif | instrument | sujetOuObjet | inconnu\n"
+          "  | sujet | objet | lieu | genitif | instrument | datif | circonstance | infinitif | sujetOuObjet | inconnu\n"
           "  deriving DecidableEq, Repr\n\n"
           "structure Argument where\n"
           "  role : Role\n  lemme : String\n  forme : String\n  preposition : String\n"

@@ -7,7 +7,7 @@ const {execFileSync} = require("node:child_process");
 module.exports = async function(compiler) {
   for (const [jeu, type] of [["synthese", "?synthese "], ["effectifs", "?effectif "],
                             ["trajets", "?trajet "], ["discours", "?discours"],
-                            ["classes", "?discours"], ["inference", "?discours"]]) {
+                            ["classes", "?discours"], ["inference", "?discours"], ["predicats", "?discours"]]) {
     const lignes = fs.readFileSync("tests/"+jeu+".tsv", "utf8").trimEnd().split("\n");
     let n=0;
     for (const ligne of lignes) {

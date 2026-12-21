@@ -1,5 +1,5 @@
 # Author : Dmytro Shytyi , date 21:12:2026
-"""Extraire les formes utiles au comptage à partir de VESUM 6.8.6."""
+"""Extraire les formes et leurs rôles à partir de VESUM 6.8.6."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -39,6 +39,27 @@ def role(traits):
     return None
 
 
+def role_phrase(traits, forme):
+    """Séparer le cas syntaxique des rôles de comptage historiques."""
+    nature = traits[0]
+    if nature == "adj":
+        if len(traits) >= 3 and traits[2] == "v_naz" and "prop" not in traits:
+            return "j"
+    elif nature == "adv":
+        return "b"
+    elif nature == "verb":
+        if "impers" in traits and forme.endswith(("но", "то")):
+            return "t"
+    elif nature == "noun" and len(traits) >= 4:
+        propre = "prop" in traits
+        if propre and "fname" not in traits:
+            return None
+        if traits[3] == "v_naz" and not propre:
+            return "q"
+        return {"v_dav": "d", "v_zna": "z"}.get(traits[3])
+    return None
+
+
 def extraire(source):
     empreinte = hashlib.sha256()
     index = {}
@@ -52,36 +73,39 @@ def extraire(source):
             # Seule la ligne sans retrait donne le lemme du groupe.
             if not ligne.startswith(b" "):
                 lemme = normaliser(ligne.split(b" ", 1)[0])
-            if not lemme or b" noun:" not in ligne:
+            if not lemme:
                 continue
             mot, balises = ligne.split(maxsplit=2)[:2]
-            if not balises.startswith(b"noun:"):
+            if not balises.startswith((b"noun:", b"adv", b"adj:", b"verb:")):
+                continue
+            if (balises.startswith(b"adj:") and b":v_naz" not in balises) or (
+                balises.startswith(b"verb:") and b":impers" not in balises
+            ):
                 continue
             traits = balises.decode("utf-8").split(":")
-            # Tenir compte des homonymes, même écartés pour le comptage.
-            # Une classe absente ou contradictoire interdit la déduction.
-            if len(traits) >= 2:
+            # Les homonymes même exclus du comptage interdisent une classe unique.
+            nom = traits[0] == "noun" and len(traits) >= 4
+            if nom:
                 classe = {"anim": 1, "inanim": 2}.get(traits[1], 3)
                 animation[lemme] = animation.get(lemme, 0) | classe
-            if len(traits) < 4 or EXCLUS.intersection(traits):
-                continue
-            usage = role(traits)
-            if not usage:
+            if EXCLUS.intersection(traits):
                 continue
             forme = normaliser(mot)
             if not forme:
                 continue
-
-            # À priorité égale, deux lemmes différents rendent le rôle ambigu.
-            cle = (forme, usage)
-            priorite = 1 if VARIANTES.intersection(traits) else 0
-            if PREFERENCE.get(cle) == lemme:
-                priorite = -1
-            rang, ancien = index.get(cle, (2, None))
-            if priorite < rang:
-                index[cle] = (priorite, lemme)
-            elif priorite == rang and ancien != lemme:
-                index[cle] = (priorite, None)
+            for usage in (role(traits) if nom else None, role_phrase(traits, forme)):
+                if not usage:
+                    continue
+                # À priorité égale, deux lemmes différents rendent le rôle ambigu.
+                cle = (forme, usage)
+                priorite = 1 if VARIANTES.intersection(traits) else 0
+                if PREFERENCE.get(cle) == lemme:
+                    priorite = -1
+                rang, ancien = index.get(cle, (2, None))
+                if priorite < rang:
+                    index[cle] = (priorite, lemme)
+                elif priorite == rang and ancien != lemme:
+                    index[cle] = (priorite, None)
 
     if empreinte.hexdigest() != EMPREINTE:
         raise ValueError("Empreinte de VESUM 6.8.6 incorrecte. Relancer make vesum.")
@@ -89,7 +113,7 @@ def extraire(source):
     # les rôles historiques dans leur ordre, puis les nouveaux cas et enfin
     # les propriétés lexicales. Le tri principal reste celui des formes.
     noms = {lemme for (_, usage), (_, lemme) in index.items()
-            if lemme and usage not in ("p", "n")}
+            if lemme and usage in "sfligrm"}
     for lemme in noms:
         usage = {1: "a", 2: "o"}.get(animation.get(lemme))
         if usage:
@@ -105,11 +129,14 @@ def extraire(source):
     def priorite_role(ligne):
         forme = ligne.partition(b"\t")[0]
         usage = ligne[-2:-1]
+        if usage in b"jtbdzq":
+            return forme, 3, ligne
         rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
         return forme, rang, ligne
 
     lignes = [f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
               for (forme, usage), (_, lemme) in index.items() if lemme]
+    del index, animation, ambigus, noms
     lignes.sort(key=priorite_role)
     return lignes
 

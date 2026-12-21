@@ -17,7 +17,7 @@
 #include <unistd.h>
 
 /* Atelier local. Une requête par connexion, un seul calcul à la fois. */
-enum { ENTETES = 8192, RECIT = 65536, MODULE = 524288, PAGE = 3145728 };
+enum { ENTETES = 8192, RECIT = 65536, MODULE = 524288, PAGE = 4194304 };
 static const char calcul[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte\n";
 static const char cible[] = "\n#eval Deduction.quantite\n#eval Deduction.decompte ⟨0, by decide⟩\n";
 

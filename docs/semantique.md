@@ -118,11 +118,41 @@ des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
 Ce lexique indique comment identifier un objet. Les règles de calcul déterminent
 ensuite ce que l’on peut en déduire.
 
-L’option `--auto` accepte un calcul ou un problème en ukrainien seul. Elle
-prépare les deux autres blocs et les fait relire par le compilateur. Cette
-vérification contrôle la cohérence interne. Seules des traductions fournies
-séparément apportent une lecture indépendante. Les deux modes exigent VESUM.
-Les [exemples de l’atelier](atelier.md) montrent les phrases et leurs résultats.
+L’option `--auto` accepte un calcul ou un problème en ukrainien seul.
+Dans le parcours trilingue, les traductions proposées sont relues par
+le compilateur. Seules des traductions fournies séparément apportent
+une lecture indépendante. Pour les exercices arithmétiques décrits
+ci-dessous, le compilateur construit directement une formule rationnelle.
+Les deux parcours requièrent VESUM.
+
+## Vérifier un exercice
+
+Le [lecteur scolaire](../src/ecole.c) examine les notations usuelles,
+puis essaie les lecteurs spécialisés. Chaque nombre écrit en chiffres
+reçoit un nom court, dans l’ordre du texte. Les vérifications portent sur
+les objets, les unités et l’action demandée. Un calcul sur les valeurs
+reconnues ne prouve pas à lui seul que le texte était sans ambiguïté.
+
+| Lecteur | Rôle | Contrôle |
+| --- | --- | --- |
+| [Notation](../src/ecole.c) | Décimaux, fractions et exposants | Priorité des opérations et diviseurs non nuls |
+| [Équations](../src/egalites.c) | Isoler une occurrence de x | Substitution dans les deux membres |
+| [Divisibilité](../src/divisibilite.c) | PGCD, PPCM, reste, réduction et arrondi | Entiers naturels et second argument positif pour les opérations de divisibilité |
+| [Dimensions](../src/dimensions.c) | Convertir une mesure ou reconstruire une figure | Grandeurs compatibles et racine exacte |
+| [Situations](../src/situations.c) | Relier quantités, prix, vitesses et variations de stock | Cohérence des unités, du verbe et de la question |
+
+Pour `3(x + 4) = 42`, on enlève d’abord la multiplication par trois, puis
+l’addition de quatre. On obtient `x = 42 / 3 - 4 = 10`. Le compilateur garde
+les deux membres initiaux. Dans le [graphe de calcul](../src/formule.c),
+`?egal` introduit l’expression de la solution puis les deux membres séparés
+par le caractère `;`. Lean vérifie que remplacer x par 10 donne bien
+`3 * (10 + 4) = 42`. Cette vérification atteste la solution proposée.
+Elle ne démontre pas l’unicité générale des solutions d’une équation.
+
+Pour les calculs écrits en notation décimale, `?decimal` conserve le sens
+de la virgule, même dans `0,008`. Le cahier GSM8K garde sa convention
+pour le séparateur des milliers. Le [bilan des tests](kmit.md) précise
+les résultats et le protocole.
 
 ## Déduire une expression à partir de la prose
 

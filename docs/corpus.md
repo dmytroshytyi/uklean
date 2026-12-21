@@ -9,8 +9,9 @@ Le mode combiné s’appuie sur le [cahier](cahier.md#coller-une-question)
 pour les énoncés identiques. Ce recours est désactivé dans toute cette mesure.
 
 Nous avons consulté les échecs pour écrire les règles, puis rejoué le même lot.
-Ce diagnostic sert à choisir les prochains travaux. Une évaluation de la
-généralisation demandera un autre lot tenu à l’écart du développement.
+Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
+de 6 301 exercices](kmit.md) mesure séparément les variantes générées
+à partir de constructions scolaires.
 
 ## Ce qui a changé
 

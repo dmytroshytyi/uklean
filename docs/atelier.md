@@ -96,6 +96,29 @@ et retrouver la valeur dans « All Messages ». Le bouton local affiche la sorti
 de Lean directement dans la page. Pour essayer un refus, remplacer le résultat
 de la dernière phrase par « трьом ». Le compilateur signale que l’égalité est fausse.
 
+## Essayer les exercices scolaires
+
+Choisir « Équation », « Fractions » ou « Remise ». Chaque exemple peut
+être modifié. Une modification masque immédiatement le résultat enregistré
+pendant la construction de la page. Pour le retrouver, rétablir l’exemple.
+
+| Saisie | Calcul | Sortie Lean |
+| --- | --- | ---: |
+| Розв’яжи рівняння: 3(x + 4) = 42 | `42 / 3 - 4` | 10 |
+| Обчисли: 1,25 + 3/4 | `5/4 + 3/4` | 2 |
+| Знижка 20% становить 16 грн. Скільки гривень заплатили після знижки? | `16 * 100 / 20 - 16` | 64 |
+
+Dans l’équation, remplacer 42 par 54. On trouve 14. La preuve
+`substitution` contrôle les deux membres avec cette nouvelle valeur.
+Dans une équation, une seule occurrence de x est admise. Une division
+par zéro interrompt le calcul. Voir les [règles de lecture](semantique.md#vérifier-un-exercice)
+et [les 6 301 exercices évalués](kmit.md).
+
+~~~sh
+build/uklean semantique --auto < exemples/recits/algebre.txt > build/Algebre.lean
+lean build/Algebre.lean
+~~~
+
 ## Résoudre un problème en plusieurs phrases
 
 Saisir le paragraphe suivant en une fois. Les retours à la ligne sont facultatifs.

@@ -14,10 +14,11 @@ exemples = {}
 journaux = {}
 if sp.check_output(["lean", "-g"], text=True).strip() != "6be762c4573d467cf3159beda61a8e74cc269a36":
     raise SystemExit("Lean 4.37.1 requis.")
-for nom in ("poeme", "calcul", "geometrie", "prose", "partage", "pommes", "livres", "lots"):
+automatiques = ("geometrie", "prose", "algebre", "fractions", "remise")
+for nom in ("poeme", "calcul", "partage", "pommes", "livres", "lots", *automatiques):
     lignes = Path(f"exemples/recits/{nom}.txt").read_text(encoding="utf-8").splitlines()[1:]
     commande = ["build/uklean", "semantique"]
-    if nom in ("prose", "geometrie"):
+    if nom in automatiques:
         commande.append("--auto")
     source = sp.check_output(commande, text=True,
                              input="\n".join(lignes) + "\n", timeout=60)
@@ -27,7 +28,7 @@ for nom in ("poeme", "calcul", "geometrie", "prose", "partage", "pommes", "livre
     sortie = sp.check_output(["lean", "--stdin", "-DwarningAsError=true"],
                              text=True, input=source, timeout=40)
     journaux[hashlib.sha256(source.encode()).hexdigest()] = sortie.strip()
-    if nom in ("prose", "geometrie"):
+    if nom in automatiques:
         exemples[nom] = ["\n".join(lignes), "", ""]
         continue
     n = len(lignes) // 3

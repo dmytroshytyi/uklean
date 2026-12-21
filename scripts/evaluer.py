@@ -1,6 +1,7 @@
 # Author : Dmytro Shytyi , date 21:12:2026
 """Rejouer les questions dans la page autonome. Vérifier les réponses avec Lean."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from collections import Counter
 import json
@@ -28,7 +29,7 @@ def indices(texte):
     return [k for k, motif in INDICES.items() if re.search(motif, texte.lower())]
 
 
-def evaluer(page, cas):
+def evaluer(page, cas, pool):
     # Le navigateur ne reçoit ni les solutions ni les identifiants.
     # Une restitution de texte et un refus ne sont pas des réponses numériques.
     reponses = page.evaluate("""async questions => {
@@ -46,7 +47,8 @@ def evaluer(page, cas):
     }""", [x["question"] for x in cas])
     calculs = [(x["id"], "règles", r["code"]) for x, r in zip(cas, reponses, strict=True)
                if r["nature"] == "calcul"]
-    controles = {r["id"]: r for r in verifier(calculs)} if calculs else {}
+    lots = [calculs[i:i+32] for i in range(0, len(calculs), 32)]
+    controles = {r["id"]: r for lot in pool.map(lambda bloc: list(verifier(bloc)), lots) for r in lot}
     for entree, sortie in zip(cas, reponses, strict=True):
         valeur = None
         nature = sortie["nature"]
@@ -68,6 +70,7 @@ def main():
     parser.add_argument("corpus", type=Path)
     parser.add_argument("journal", type=Path)
     parser.add_argument("--page", type=Path, default=Path("demo/Atelier.html"))
+    parser.add_argument("--strict", action="store_true", help="Exiger chaque résultat de référence.")
     opts = parser.parse_args()
     cas = [json.loads(l) for l in opts.corpus.read_text(encoding="utf-8").splitlines()]
     if not cas or len({x["id"] for x in cas}) != len(cas):
@@ -77,7 +80,8 @@ def main():
     bilan = Counter()
     groupes = {k: Counter() for k in INDICES}
     annotations = Counter()
-    with sync_playwright() as moteur, opts.journal.open("w", encoding="utf-8") as journal:
+    with (sync_playwright() as moteur, opts.journal.open("w", encoding="utf-8") as journal,
+          ThreadPoolExecutor(max_workers=4) as pool):
         navigateur = moteur.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = navigateur.new_page()
         page.route(re.compile("^https?://"), lambda route: route.abort())
@@ -91,8 +95,8 @@ def main():
         page.evaluate("""() => {
             if (typeof proposerCahier === "function") proposerCahier = async () => {};
         }""")
-        for i in range(0, len(cas), 50):
-            for r in evaluer(page, cas[i:i + 50]):
+        for i in range(0, len(cas), 128):
+            for r in evaluer(page, cas[i:i + 128], pool):
                 journal.write(json.dumps(r) + "\n")
                 bilan[r["statut"]] += 1
                 if r["annotations"] is not None and r["annotations"] >= 4:
@@ -106,6 +110,8 @@ def main():
         print(nom, sum(groupe.values()), dict(groupe))
     if annotations:
         print("Au moins quatre calculs annotés", sum(annotations.values()), dict(annotations))
+    if opts.strict and bilan["exact"] != len(cas):
+        raise SystemExit("Examiner les écarts dans " + str(opts.journal))
 
 
 if __name__ == "__main__":

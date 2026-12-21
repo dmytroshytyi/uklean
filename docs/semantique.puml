@@ -65,7 +65,22 @@ brut --> hypotheses
 index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
-uk --> lecture
+[Lecture des exercices en C17] as ecole
+[Grandeurs, conversions et angles] as dimensions
+[Fractions, exposants et divisibilité] as entiers
+[Équation à une inconnue] as egalite
+[Substitution dans les deux membres] as controle
+uk --> ecole : saisie libre
+ecole --> dimensions
+ecole --> entiers
+ecole --> egalite
+dimensions --> rat
+entiers --> rat
+egalite --> rat : isoler x
+egalite --> controle : conserver les deux membres
+controle --> code
+ecole --> lecture : autre construction
+uk --> lecture : texte trilingue
 lecture --> recit : phrase reconnue
 [Forme, mesure, quantité\nFlexions de VESUM] as forme
 lecture --> forme : géométrie
@@ -117,7 +132,7 @@ modele -[hidden]right- ce
 cf --> code
 modele -down-> code
 ce --> code
-[**Lean 4**\nCalcul ou restitution du texte\net contrôle du nombre de mots] as lean
+[**Lean 4**\nPreuve, résultat ou diagnostic\nRestitution sur demande] as lean
 code -down-> lean
 [Publication du module vérifié] as sortie
 lean -down-> sortie

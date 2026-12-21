@@ -40,6 +40,19 @@ static Fraction calcul(char op, Fraction x, Fraction y)
 {
     int64_t a = x.n*y.d, b = y.n*x.d, d = x.d*y.d;
     switch (op) {
+    case 'x': return x;
+    case 'g': case 'l': case 'v': case 'd': {
+        if (x.d != 1 || y.d != 1 || x.n < 0 || y.n <= 0) break;
+        if (op == 'v') return (Fraction){x.n % y.n, 1};
+        if (op == 'd') return (Fraction){x.n % y.n == 0, 1};
+        int64_t u = x.n, v = y.n;
+        while (v) {
+            int64_t reste = u % v;
+            u = v;
+            v = reste;
+        }
+        return reduire(op == 'g' ? u : x.n / u * y.n, 1);
+    }
     case '+': return reduire(a+b, d);
     case '-': return reduire(a-b, d);
     case '*': return reduire(x.n*y.n, d);
@@ -80,7 +93,7 @@ typedef struct {
 typedef struct {
     const char *suite;
     Fraction param[PARAMETRES];
-    unsigned nb, n;
+    unsigned nb, n, solution, occurrences;
     Terme t[NOEUDS];
 } Graphe;
 
@@ -105,9 +118,10 @@ static unsigned ajouter(Graphe *g, char op, unsigned a, unsigned b)
         t->valeur = g->param[a];
         t->nom[0] = (char)('a' + a);
     } else {
-        if (!a || (!b && strchr("+-*/mMt", op))) return 0;
+        if (!a || (!b && strchr("+-*/mMtglvd", op))) return 0;
         t->valeur = calcul(op, g->t[a].valeur, g->t[b].valeur);
-        snprintf(t->nom, sizeof t->nom, "etape%u", g->n);
+        if (op == 'x') strcpy(t->nom, "x");
+        else snprintf(t->nom, sizeof t->nom, "etape%u", g->n);
     }
     return t->valeur.d ? g->n : 0;
 }
@@ -125,7 +139,7 @@ static bool entier(const char **p, int64_t *n)
 
 /* Convention du corpus. Dans les énoncés, 12,000 désigne douze mille.
    Une fraction comme 3/4 fournit deux paramètres indépendants. */
-static bool parametres(Graphe *g, const char *p)
+static bool parametres(Graphe *g, const char *p, bool decimal)
 {
     while (*p) {
         if (!chiffre(*p)) { ++p; continue; }
@@ -135,7 +149,7 @@ static bool parametres(Graphe *g, const char *p)
             char signe = *p++;
             const char *debut = p;
             if (!entier(&p, &n) || p - debut > 9) return false;
-            if (signe != ',' || p - debut != 3)
+            if (decimal || signe != ',' || p - debut != 3)
                 for (const char *q = debut; q < p; ++q) d *= 10;
         }
         g->param[g->nb++] = reduire(n, d);
@@ -178,17 +192,22 @@ static unsigned terme(Graphe *g, unsigned profondeur)
     const char *mot = g->suite;
     while (*g->suite >= 'a' && *g->suite <= 'z') ++g->suite;
     size_t n = (size_t)(g->suite - mot);
+    if (n == 1 && c == 'x' && g->solution) {
+        ++g->occurrences;
+        return ajouter(g, 'x', g->solution, 0);
+    }
     if (n == 1) return ajouter(g, '$', (unsigned)(c-'a'), 0);
     static const struct { const char *nom; char op; } fonctions[] = {
         {"min",'m'}, {"max",'M'}, {"abs",'a'}, {"floor",'f'},
-        {"ceil",'c'}, {"round",'r'}, {"sqrt",'s'}, {"duree",'t'}
+        {"ceil",'c'}, {"round",'r'}, {"sqrt",'s'}, {"duree",'t'},
+        {"pgcd",'g'}, {"ppcm",'l'}, {"reste",'v'}, {"divise",'d'}
     };
     for (unsigned i = 0; i < sizeof fonctions / sizeof *fonctions; ++i) {
         if (n != strlen(fonctions[i].nom) || memcmp(mot, fonctions[i].nom, n)) continue;
         char op = fonctions[i].op;
         if (!prendre(g, '(')) return 0;
         unsigned a = expression(g, profondeur+1), b = 0;
-        if (op == 'm' || op == 'M' || op == 't') {
+        if (strchr("mMtglvd", op)) {
             if (!prendre(g, ',')) return 0;
             b = expression(g, profondeur+1);
         }
@@ -238,10 +257,23 @@ static void ecrire(FILE *f, const Graphe *g, unsigned i)
         return;
     }
     const char *x = g->t[t->g].nom, *y = g->t[t->d].nom;
+    if (strchr("glvd", t->op))
+        fprintf(f, "theorem naturels%u : 0 ≤ (%s : Rat) ∧ (%s : Rat).den = 1 ∧ "
+                   "0 < (%s : Rat) ∧ (%s : Rat).den = 1 := by decide +kernel\n", i, x, x, y, y);
     if (t->op == '/')
         fprintf(f, "theorem diviseur%u : (%s : Rat) ≠ 0 := by decide +kernel\n", i, y);
     fprintf(f, "def %s : Rat := ", t->nom);
     switch (t->op) {
+    case 'x': fprintf(f, "%s", x); break;
+    case 'g': case 'l':
+        fprintf(f, "Nat.%s (%s : Rat).num.natAbs (%s : Rat).num.natAbs",
+                t->op == 'g' ? "gcd" : "lcm", x, y);
+        break;
+    case 'v': case 'd':
+        if (t->op == 'd') fputs("if ", f);
+        fprintf(f, "(%s : Rat).num.natAbs %% (%s : Rat).num.natAbs", x, y);
+        if (t->op == 'd') fputs(" = 0 then 1 else 0", f);
+        break;
     case 'm': case 'M': fprintf(f, "%s %s %s", t->op == 'm' ? "min" : "max", x, y); break;
     case 'a': fprintf(f, "if (%s : Rat) < 0 then -(%s : Rat) else %s", x, x, x); break;
     case 'f': case 'c': fprintf(f, "Rat.%s %s", t->op == 'f' ? "floor" : "ceil", x); break;
@@ -323,17 +355,35 @@ int compiler_formule(FILE *entree, FILE *sortie)
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     Graphe g = {.suite = texte};
-    if (!parametres(&g, ligne)) return 2;
+    bool decimal = !strncmp(texte, "?decimal ", 9);
+    if (!parametres(&g, ligne, decimal)) return 2;
+    if (decimal) g.suite += 9;
     bool libre = !strncmp(texte, "?libre ", 7);
     bool entier_naturel = !strncmp(texte, "?entier ", 8);
     bool nul = !strncmp(texte, "?nul ", 5);
-    if (libre) {
+    bool egalite = !strncmp(texte, "?egal ", 6);
+    if (egalite) {
+        /* La lettre x est réservée à l'inconnue dans les deux membres. */
+        if (g.nb > 'x'-'a') return 2;
+        g.suite += 6;
+    } else if (libre) {
         if (g.nb == PARAMETRES) return 2;
         g.param[g.nb++] = (Fraction){1, 1};
         g.suite += 7;
     } else if (entier_naturel) g.suite += 8;
     else if (nul) g.suite += 5;
     unsigned cible = expression(&g, 0);
+    unsigned gauche = 0, droite = 0;
+    if (egalite) {
+        g.solution = cible;
+        if (!cible || !prendre(&g, ';')) return 3;
+        gauche = expression(&g, 0);
+        if (!gauche || !prendre(&g, ';')) return 3;
+        droite = expression(&g, 0);
+        if (!droite || g.occurrences != 1 ||
+            g.t[gauche].valeur.n != g.t[droite].valeur.n ||
+            g.t[gauche].valeur.d != g.t[droite].valeur.d) return 3;
+    }
     if (!cible || voir(&g)) return 3;
     if (libre) return variable(sortie, &g, cible);
     fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
@@ -344,6 +394,10 @@ int compiler_formule(FILE *entree, FILE *sortie)
     fputs("\n-- Opérations en arithmétique rationnelle exacte.\n", sortie);
     for (unsigned i = 1; i <= g.n; ++i)
         if (g.t[i].op != '$') ecrire(sortie, &g, i);
+    if (egalite)
+        fprintf(sortie, "\n-- Remplacer x dans les deux membres de l'équation.\n"
+                "theorem substitution : (%s : Rat) = (%s : Rat) := by decide +kernel\n",
+                g.t[gauche].nom, g.t[droite].nom);
     if (entier_naturel || nul) {
         Fraction v = g.t[cible].valeur;
         bool valide = nul ? v.n == 0 : (v.d == 1 && v.n >= 0);

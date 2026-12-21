@@ -146,25 +146,44 @@ static const Noeud graphe[] = {
    de reconnaissance autorise une lecture par rôles de la prose originale. */
 static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel)
 {
-    FILE *source = fmemopen(texte, n, "r");
+    char *debut = texte;
+    if (*debut == '#') {
+        char *fin = memchr(texte, '\n', n);
+        if (!fin) {
+            fputs("Énoncé manquant après l’en-tête.\n", stderr);
+            return 2;
+        }
+        *fin = 0;
+        if (fin > texte && fin[-1] == '\r') fin[-1] = 0;
+        if (!entete_datee(texte)) {
+            fputs("En-tête invalide.\n", stderr);
+            return 2;
+        }
+        debut = fin + 1;
+    }
+    size_t longueur = n - (size_t)(debut - texte);
+    /* Le seul commentaire accepté est l’en-tête du projet. */
+    if (!longueur || memchr(debut, '#', longueur)) {
+        fputs("Énoncé vide ou caractère # interdit.\n", stderr);
+        return 2;
+    }
+    Ligne formule;
+    int scolaire = ecole(debut, longueur, &formule);
+    if (!scolaire) {
+        *rationnel = true;
+        fprintf(stderr, "Relation entre grandeurs. Formule retenue %s.\n", formule.texte);
+        return fprintf(sortie,"%s\n%s",formule.texte,debut) < 0 ? 5 : 0;
+    }
+    if (scolaire != 2) {
+        fputs("Les grandeurs de l’exercice sont incompatibles.\n", stderr);
+        return scolaire;
+    }
+    FILE *source = fmemopen(debut, longueur, "r");
     if (!source) return 5;
     int code = suggerer(source, sortie, true);
     if (fclose(source)) return 5;
     if (code != 2) return code;
 
-    Ligne formule;
-    char *debut = texte;
-    if (*debut == '#') {
-        char *fin = memchr(texte, '\n', n);
-        if (!fin) return 2;
-        *fin = 0;
-        if (fin > texte && fin[-1] == '\r') fin[-1] = 0;
-        if (!entete_datee(texte)) return 2;
-        debut = fin + 1;
-    }
-    size_t longueur = n - (size_t)(debut - texte);
-    /* Le seul commentaire accepté est l’en-tête du projet. */
-    if (memchr(debut, '#', longueur)) return 2;
     code = extraire_prose(debut, longueur, &formule);
     if (code == 2 || code == 3) {
         int autre = grandeurs(debut, longueur, &formule);
@@ -301,6 +320,8 @@ int main(int argc, char **argv)
             t.dico = vesum_load(t.chemin, formes, 2);
             if (!vesum_valide(t.dico)) code = 5;
             if (!code) code = compiler_formule(texte, t.sortie);
+            if (code == 2 || code == 3)
+                fputs("Vérifier la formule, les données et les diviseurs.\n", stderr);
             if (!code) code = verifier(t.sortie);
             if (!code) code = publier(t.sortie);
         } else if (!code)

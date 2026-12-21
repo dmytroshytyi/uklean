@@ -85,14 +85,18 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-static bool relever(Releve *r, bool etapes)
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS } Lecture;
+
+static bool relever(Releve *r, Lecture lecture)
 {
+    bool etapes=lecture!=LECTURE_SIMPLE;
     Composition *c=r->c;
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
     bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте визначте");
-    if (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
-        contient(c,0,t->n-1,"? ! + − = ні приблизно десь майже можливо")) return false;
+    if (contient(c,0,t->n,"! + − = ні десь майже можливо")) return false;
+    if (lecture!=AVEC_PRECISIONS && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
+        contient(c,0,t->n-1,"? приблизно"))) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
         const char *s=mot_recit(c,i);
@@ -120,7 +124,8 @@ static bool relever(Releve *r, bool etapes)
             continue;
         }
         const char *avant=mot_recit(c,(int)i-1);
-        if (ir_est(avant,": /") || (i && !strcmp(avant,"-") &&
+        bool liste=lecture==AVEC_PRECISIONS && i>=2 && !strcmp(mot_recit(c,i-2),"іграшки");
+        if (ir_est(avant,liste?"/":": /") || (i && !strcmp(avant,"-") &&
             t->mots[i-1].ancre.fin==t->mots[i].ancre.debut)) return false;
         if (!strcmp(mot_recit(c,i+1),"-") && ir_est(mot_recit(c,i+2),"й го му") &&
             ir_est(mot_recit(c,i+3),"день дня року")) { i+=2; continue; }
@@ -163,7 +168,7 @@ static bool lecture_simple(Composition *c)
     c->t.graphe=(RegistreIR){0};
     c->t.fin=c->t.n;
     c->t.cible=0;
-    if (!relever(&r,false)) return false;
+    if (!relever(&r,LECTURE_SIMPLE)) return false;
     if (!r.n) return suivre_suite(&r);
     if (contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина") &&
         !contient(c,0,c->t.n,"щодня щоденно")) return composer_lots(&r);
@@ -214,14 +219,19 @@ bool relire_grandeurs(Composition *c)
     if (contient(c,0,c->t.n,"#")) {
         Releve choix={.c=c};
         c->t.fin=c->t.n;
-        return relever(&choix,true) && ventiler(&choix);
+        return relever(&choix,AVEC_ETAPES) && ventiler(&choix);
     }
     if (lecture_simple(c)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     Releve r={.c=c};
     c->t.graphe=(RegistreIR){0};
     c->t.fin=c->t.n;
-    if (!relever(&r,true)) return false;
+    if (!relever(&r,AVEC_ETAPES)) {
+        if (c->t.graphe.erreur) return false;
+        c->t.graphe=(RegistreIR){0};
+        Releve suite={.c=c};
+        return relever(&suite,AVEC_PRECISIONS) && lire_precisions(&suite);
+    }
     if (r.nb_instants==3) return lire_reliquats(&r);
     if (lire_etapes(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
@@ -232,7 +242,9 @@ bool relire_grandeurs(Composition *c)
     if (lire_reliquats(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (convertir_mesures(&r)) return true;
-    return !c->t.graphe.erreur && !c->t.cible && ventiler(&r);
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    if (ventiler(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && lire_precisions(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */
@@ -245,7 +257,7 @@ int preciser_base(const char *texte, size_t n, const char *choix, FILE *sortie)
     if (!c) return 5;
     Releve r={.c=c};
     RefIR solde=0, initiale=0;
-    if (ir_tokeniser(&c->t,texte,n) && relever(&r,false))
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,LECTURE_SIMPLE))
         initiale=vente_terrain(&r,&solde);
     int code=2;
     if (initiale && solde && !c->t.graphe.erreur) {

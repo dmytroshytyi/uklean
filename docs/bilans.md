@@ -51,6 +51,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Répartitions proportionnelles](#répartitions-proportionnelles) | 50 | 1 204 |
 | [Conversions de mesures](#conversions-de-mesures) | 13 | 1 217 |
 | [Ventilation des quantités](#ventilation-des-quantités) | 26 | 1 243 |
+| [Portée de la question](#portée-de-la-question) | 12 | 1 255 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -743,3 +744,32 @@ Les conventions suivantes précisent les limites de ces lectures.
 - Pour la question 1191, les livraisons sont disponibles le jour de la
   commande. La preuve porte sur le solde de chaque fin de journée.
 - La question 1252 indique que la dernière face se termine avec la précédente.
+
+## Portée de la question
+
+Le [lecteur](../src/registre_portee.c) sépare une consigne finale,
+une précision sur le calendrier et une deuxième question. Chaque
+lecture vérifie sa propre ponctuation. Une parenthèse inconnue ne peut
+pas être supprimée pour obtenir un résultat.
+
+Pour la question 1017, chaque hausse annuelle porte sur le prix
+initial. Avec un prix de 102 et un taux de 5 % pendant trois ans,
+les trois hausses valent chacune 5,10. Le prix final vaut 117,30.
+La demande explicite d'arrondi donne 117. À égale distance de deux
+entiers, la convention est de choisir le plus grand.
+
+Pour la question 611, le tarif par mètre reste commun aux deux rues.
+Le lecteur calcule les deux coûts puis répond à la dernière question,
+qui porte sur leur différence. Dans la question 1097, la période
+inclut les deux dates. Le rappel sur la durée du mois est vérifié.
+
+Les mots qui expriment une approximation ont une portée précise.
+Pour le cas 1196, l'heure permet de retrouver le groupe cité. Les
+effectifs sont entiers. Pour le cas 1216, la question porte explicitement
+sur l'erreur d'une estimation. Le taux de remplissage sert à construire
+cette estimation. La quantité observée intervient seulement dans le
+calcul de l'écart absolu.
+
+Les [essais](../tests/portee.tsv) contrôlent les changements de consigne,
+d'unité et de date. Ils vérifient aussi le recouvrement de deux groupes,
+les durées positives du relais et les sous-totaux du calendrier.

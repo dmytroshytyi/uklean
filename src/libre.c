@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "libre.h"
+#include "discours.h"
 #include "noms.h"
 #include "texte.h"
 #include <string.h>
@@ -172,12 +173,27 @@ static void lexique(FILE *f, const char *s, size_t n)
     if (total) fputs("\nend Lexique\n", f);
 }
 
-int compiler_texte(FILE *sortie, const char *texte, size_t taille)
+static int compiler(FILE *sortie, const char *texte, size_t taille, bool compter)
 {
     if (!lexique_texte()) return 5;
-    int code = produire_texte(sortie, texte, taille);
+    int code = produire_texte(sortie, texte, taille, compter);
     if (code) return code;
     lectures(sortie, texte, taille);
     lexique(sortie, texte, taille);
+    if (!compter) {
+        code = discours(sortie, texte, taille);
+        if (code) return code;
+        fputs("\n#eval do\n  if Discours.statut != Discours.statutPropose then\n    throw (IO.userError \"Désaccord sur la déduction.\")\n  IO.println Discours.statut\n", sortie);
+    }
     return ferror(sortie) ? 5 : 0;
+}
+
+int compiler_texte(FILE *sortie, const char *texte, size_t taille)
+{
+    return compiler(sortie, texte, taille, true);
+}
+
+int compiler_discours(FILE *sortie, const char *texte, size_t taille)
+{
+    return compiler(sortie, texte, taille, false);
 }

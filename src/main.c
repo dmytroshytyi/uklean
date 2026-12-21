@@ -144,7 +144,7 @@ static const Noeud graphe[] = {
 
 /* Le mode automatique conserve le refus d'une incohérence. Seul un échec
    de reconnaissance autorise une lecture par rôles de la prose originale. */
-static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel)
+static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel, bool discours)
 {
     char *debut = texte;
     if (*debut == '#') {
@@ -171,7 +171,8 @@ static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel)
     int scolaire = ecole(debut, longueur, &formule);
     if (!scolaire) {
         *rationnel = true;
-        fprintf(stderr, "Relation entre grandeurs. Formule retenue %s.\n", formule.texte);
+        if (strcmp(formule.texte, "?discours"))
+            fprintf(stderr, "Relation entre grandeurs. Formule retenue %s.\n", formule.texte);
         return fprintf(sortie,"%s\n%s",formule.texte,debut) < 0 ? 5 : 0;
     }
     if (scolaire != 2) {
@@ -187,6 +188,10 @@ static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel)
     code = extraire_prose(debut, longueur, &formule);
     if (code == 2 || code == 3) {
         int autre = grandeurs(debut, longueur, &formule);
+        if (autre == 2 && code == 2 && discours) {
+            *rationnel = true;
+            return fprintf(sortie, "?discours\n%s", debut) < 0 ? 5 : 0;
+        }
         if (autre) return autre == 2 ? code : autre;
         *rationnel = true;
         fprintf(stderr, "Relation entre grandeurs. Formule retenue %s.\n", formule.texte);
@@ -211,7 +216,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier)
         return 2;
     }
     texte[n] = 0;
-    if (!cahier) return lecture_libre(texte, n, sortie, rationnel);
+    if (!cahier) return lecture_libre(texte, n, sortie, rationnel, true);
 
     Fiche fiche = {0};
     int code = consulter_cahier(texte, &fiche);
@@ -219,7 +224,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier)
     /* Les cas revus demandent un contrôle explicite avant tout calcul.
        Pour les autres, la lecture indépendante reste prioritaire. */
     if (!fiche.revue) {
-        code = lecture_libre(texte, n, sortie, rationnel);
+        code = lecture_libre(texte, n, sortie, rationnel, !fiche.numero[0]);
         if (!fiche.numero[0] || (code != 2 && code != 3)) return code;
         if (ferror(sortie) || ftell(sortie) != 0) return 5;
     }

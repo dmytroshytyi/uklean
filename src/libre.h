@@ -7,4 +7,6 @@
 /* Conserver l'original puis proposer des prédicats sans postuler leur vérité. */
 int compiler_texte(FILE *sortie, const char *texte, size_t taille);
 
+int compiler_discours(FILE *sortie, const char *texte, size_t taille);
+
 #endif

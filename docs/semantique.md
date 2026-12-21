@@ -5,6 +5,99 @@ Dans « Ще п’ять. » et « Ще сім. », le nombre change. Un rédact
 
 Le mode `semantique` traite les questions arithmétiques, les problèmes en plusieurs phrases et les récits de comptage. Le fichier [recits.tsv](../regles/recits.tsv) donne le sens des actions et les exemples. Le programme C17 construit les patrons, vérifie les trois lectures et prépare les preuves. Lean 4 vérifie le module avant sa publication.
 
+## Interroger le texte avec ses propres règles
+
+Le lecteur de discours reconnaît les déclarations, les questions et les règles
+ukrainiennes de la forme « Якщо A, то B ». Chaque règle relie une condition
+à une conséquence. Les deux peuvent contenir une négation.
+
+```text
+Якщо Олена читає, то Петро спить.
+Якщо Петро спить, то Марія не працює.
+Олена читає.
+Чи працює Марія?
+```
+
+La troisième phrase satisfait la première condition. Le lecteur en déduit
+que Petro dort, puis que Maria ne travaille pas. Lean répond `nié`. Si l’on
+retire « Олена читає. », la réponse devient `ouvert`. Les règles seules
+ne permettent plus de conclure.
+
+### Du texte au graphe
+
+Avec VESUM, le lecteur propose un rôle pour chaque argument du verbe, par
+exemple sujet, objet ou lieu. Il conserve les formes des mots et les
+prépositions. Ainsi « Книгу читає Іван. Чи Іван читає книгу? » donne `affirmé`
+malgré le changement d’ordre. Un changement de temps peut donner `ouvert`.
+
+Dans `Discours`, chaque proposition est un sommet. `extrait` retrouve le passage
+dans `Texte.original`, y compris les mots inconnus. Un lien relie deux mentions
+successives d’un même lemme, la forme de dictionnaire du mot. Lean vérifie avec
+`grapheOrdonne` que chaque lien avance vers un sommet existant. Ce graphe est
+donc sans cycle. Un lien lexical seul ne justifie aucune déduction.
+
+### Ce que Lean vérifie
+
+`initiaux` contient les faits explicitement déclarés. `regles` contient les
+conditions et leurs conséquences. À chaque passage, une règle ajoute au plus
+un fait distinct, uniquement si sa condition est établie avec la bonne
+négation. Le nombre de passages est borné par le nombre de règles. Un cycle de
+règles sans fait initial ne produit rien.
+
+Le théorème `deductionsValides` prouve que les conclusions suivent des
+hypothèses retenues. La vérité de ces hypothèses dans le monde reste à
+établir. Le programme C propose un statut pour l’aperçu. Lean recalcule
+`Discours.statut` et signale tout désaccord lors de l’exécution.
+
+| Statut | Lecture |
+| --- | --- |
+| `affirmé` | La proposition demandée est établie. |
+| `nié` | Sa négation est établie. |
+| `conflit` | Les deux sont établies. |
+| `ouvert` | Les informations manquent ou la question est ambiguë. |
+| `description` | Le texte ne pose aucune question. |
+
+Une règle occupe deux propositions. Chaque proposition doit avoir au plus
+16 mots et une lecture unique pour participer au calcul. Les questions reçoivent
+chacune une réponse, dans l’ordre du texte. Au-delà de 64 propositions,
+le statut global reste `ouvert`. Le texte original reste intact.
+
+### Reproduire les deux lectures
+
+```sh
+build/uklean semantique --auto < exemples/recits/discours.txt > build/Regles.lean
+lean build/Regles.lean
+build/uklean semantique --auto < exemples/recits/trajet.txt > build/Trajet.lean
+lean build/Trajet.lean
+```
+
+Le premier exemple déduit `affirmé` par deux règles écrites dans le texte.
+Retirer la première phrase laisse la question ouverte. Les exemples sont
+modifiables dans le même champ que les calculs, sans modèle de langue externe.
+
+## Suivre un groupe entre deux lieux
+
+« Кіт стрибнув з даху багатоповерхівки на підлогу. Скільки котів залишилось? »
+ne précise pas où compter. Le lecteur rattache « багатоповерхівки » au toit.
+Il suit un seul animal, sans affirmer que le toit était vide par ailleurs.
+
+| Portée du calcul | Expression | Valeur |
+| --- | --- | ---: |
+| Membres du groupe encore au départ | `depart` | 0 |
+| Membres du groupe arrivés | `arrivee` | 1 |
+| Ensemble du groupe | `total` | 1 |
+
+La question « Скільки котів залишилося на даху? » sélectionne la première
+ligne. Le verbe, le sujet et les deux lieux sont reconnus par leurs formes
+et leurs rôles. La liste des verbes de mouvement admis figure dans
+[trajets.c](../src/trajets.c). Un effectif initial explicite doit couvrir
+le transfert. Le théorème `conservation` prouve que le déplacement conserve
+l’effectif suivi. Il ne donne aucun renseignement sur la santé des participants.
+
+`make test-discours` permute les groupes de mots, les lieux et les négations
+dans 544 entrées. Il exécute les modules issus du champ libre dans Lean
+et compare leurs résultats aux valeurs calculées par le générateur du test.
+
 ## Vérifier un texte libre
 
 ```sh

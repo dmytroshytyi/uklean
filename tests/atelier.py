@@ -87,6 +87,11 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         assert requete("/executer-formule", 200, b"?libre a*b*c\n60 8") == b"480\n960\n"
         assert requete("/executer-formule", 200, b"?entier a/b\n39 10") == b"false\n"
         assert requete("/executer-formule", 200, b"?nul a-b\n2 2") == b"true\n"
+        trajet = "?trajet 0 0 1 1\nКіт стрибнув з даху на підлогу. Скільки котів залишилось?".encode()
+        assert requete("/executer-formule", 200, trajet) == b"0\n1\n1\n"
+        requete("/formule", 422, trajet.replace(b" 1 1", b" 1 0"))
+        regles = "?discours\nЯкщо Олена читає, то Петро спить. Олена читає. Чи спить Петро?"
+        assert requete("/executer-formule", 200, regles.encode()) == "affirmé\n".encode()
         requete("/formule", 422, b"a/b\n1 0")
         requete("/formule", 422, b"a #eval 88\n1")
         requete("/executer", 422, figure.replace("corners", "vertices").encode())

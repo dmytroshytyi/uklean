@@ -20,9 +20,15 @@ de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 | Nombre égal à la référence | 2 | 22 | 82 | 421 | 532 |
 | Autre nombre | 43 | 0 | 0 | 1 | 1 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 783 |
-| Analyse des mots seule | 445 | 1 | 1 | 1 | 1 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 726 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 58 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
+
+Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
+les conditions reconnues. Les 58 modules de ce type ne comptent pas comme
+solutions numériques. Avec les 726 refus, il reste 784 problèmes sans
+solution numérique dans cette mesure. Les tests de permutation de phrases
+mesurent séparément la stabilité du raisonnement.
 
 Le lecteur conserve les 421 réponses de l’étape 42 et en ajoute 111. À la ligne 455, deux
 personnes mangent **chacune** quatre pommes par jour pendant trente jours.

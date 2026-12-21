@@ -58,9 +58,20 @@ rat --> code
 [Index VESUM\nNoms et verbes] as index
 [Propositions et lemmes\nLectures possibles] as hypotheses
 uk --> brut : choix du lecteur
-prose --> brut : texte descriptif
-[Aucune réponse numérique] as refus
-prose --> refus : question non résolue
+prose --> brut : texte ou question ouverte
+[Propositions, rôles et polarité] as clauses
+[Déduction par les règles du texte] as deductions
+[Réponse, conflit ou inconnue] as statut
+brut --> clauses
+index --> clauses
+clauses --> deductions
+deductions --> statut
+statut --> code : vérifier la déduction
+[Départ et destination] as lieux
+[Transfert et conservation] as mouvement
+prose --> lieux
+lieux --> mouvement
+mouvement --> code : portée du décompte
 brut --> hypotheses
 index --> hypotheses
 brut --> code : texte échappé
@@ -68,13 +79,13 @@ hypotheses --> code
 [Lecture de la demande en C17] as ecole
 [Observations et variables] as faits
 [Recherche de programmes par coût] as induction
-[Contraintes sur les effectifs] as modele
+[Contraintes sur les effectifs] as effectif
 [Une solution ou deux témoins] as temoins
 ecole --> faits
 faits --> induction : exemples alignés
-faits --> modele : objets liés
+faits --> effectif : objets liés
 induction --> temoins : prédictions
-modele --> temoins : valeurs possibles
+effectif --> temoins : valeurs possibles
 temoins --> code : prouver les conditions
 [Définitions et dépendances] as definitions
 [Rapports entre unités] as rapports

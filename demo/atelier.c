@@ -114,9 +114,18 @@ static bool sortie_valide(const char *s, bool question, bool rationnel, const ch
 {
     if (rationnel && strstr(source, "\n#eval compatible\n"))
         return !strcmp(s, "true\n") || !strcmp(s, "false\n");
+    if (rationnel && strstr(source, "\n  IO.println Discours.statut\n"))
+    {
+        const char *p = strstr(source, "\n-- Statut proposé ");
+        if (!p) return false;
+        p += strlen("\n-- Statut proposé ");
+        size_t n = strcspn(p, "\n");
+        return n && strlen(s)==n+1 && s[n]=='\n' && !memcmp(s,p,n);
+    }
     bool variable = rationnel && (strstr(source, "\nnamespace Variable\n") ||
                                   strstr(source, "\n#eval proposition2\n"));
     unsigned lignes = question && !variable ? 1 : 2;
+    if (rationnel && strstr(source, "\n#eval depart\n#eval arrivee\n#eval total\n")) lignes = 3;
     for (unsigned i = 0; i < lignes; ++i) {
         if (question && *s == '-') ++s;
         size_t n = strspn(s, "0123456789");

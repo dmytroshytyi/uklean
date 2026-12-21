@@ -218,6 +218,13 @@ static bool pluriel(const char *s, char lemme[64])
 
 static int question(const Texte *t, Lecture *r)
 {
+    /* Une question de polarité sans quantité appartient au discours.
+       La présence de « не » seule ne suffit pas à rejeter la phrase. */
+    unsigned valeur;
+    bool mesure = false;
+    for (unsigned i = 0; i < t->n && !mesure; ++i)
+        mesure = quantite(t, i, &valeur) != 0;
+    if (!mesure) return 2;
     r->question = t->n;
     for (unsigned i = 0; i < t->n; ++i) {
         const char *s = mot(t, i);

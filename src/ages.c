@@ -78,7 +78,7 @@ static bool instant(Suite *s, int *t)
 
 /* Les prénoms étrangers peuvent manquer dans VESUM. Accepter une flexion
    régulière seulement si elle désigne un unique participant déjà identifié. */
-static bool meme_racine(const char *a, const char *b)
+bool meme_racine_age(const char *a, const char *b)
 {
     size_t n = 0;
     while (a[n] && a[n] == b[n]) ++n;
@@ -156,7 +156,7 @@ static int personne(Suite *s, ProblemeAge *p, int autre)
     int choix = -1;
     for (int i = 0; i < p->n; ++i) {
         if (!strcmp(nom, p->noms[i])) return i;
-        if (meme_racine(nom, p->noms[i])) {
+        if (meme_racine_age(nom, p->noms[i])) {
             if (choix >= 0) return -1;
             choix = i;
         }

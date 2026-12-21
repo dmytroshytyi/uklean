@@ -6,7 +6,7 @@ ou ouvrir le [fichier local](../demo/Diagnostic.html) dans un navigateur.
 La recherche accepte un numéro, un mot ukrainien, une partie du commentaire
 ou un emplacement dans le code. Les filtres se combinent. Par exemple,
 choisir la comparaison et les cas sans égalité avec le corrigé laisse
-80 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
+79 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
 Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
@@ -40,12 +40,12 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 249 réponses, puis le proposeur en ajoute quatre.
-   Les 533 cas restants comprennent 481 refus, 43 textes sans calcul,
+   autonome gagne 267 réponses, puis le proposeur en ajoute quatre.
+   Les 515 cas restants comprennent 465 refus, 41 textes sans calcul,
    deux inconnues et sept autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-Les trois premières familles parmi ces 533 cas sont la comparaison (80),
+Les trois premières familles parmi ces 515 cas sont la comparaison (79),
 la cadence (61) et le pourcentage (57). Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.

@@ -6,6 +6,7 @@
 
 /* Résoudre les rôles propres au domaine avant le lecteur général. */
 const char *destinataire(const char *s);
+bool meme_racine_age(const char *a, const char *b);
 int ages(const char *texte, size_t taille, Ligne *formule);
 int tarifs(const char *texte, size_t taille, Ligne *formule);
 

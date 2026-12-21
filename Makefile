@@ -83,7 +83,12 @@ FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
+build/politique.inc: politique/Certificat.lean scripts/politique.py | build
+	python3 -B scripts/politique.py
+
+POLITIQUE = politique/modele.c politique/modele.h
+
+$(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification
@@ -182,3 +187,7 @@ test-scenes:
 	python3 -B tests/scenes.py --strict --lean --jeu temoin56 demo/Atelier.html
 	python3 -B tests/scenes.py --strict --lean --jeu controle56 demo/Atelier.html
 	python3 -B tests/variantes_scenes.py --lean demo/Atelier.html
+
+.PHONY: test-politique
+test-politique: build/uklean
+	python3 -B tests/politique.py

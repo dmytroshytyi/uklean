@@ -21,7 +21,11 @@ typedef struct {
     AncreIR ancre;
 } EtatIR;
 typedef struct { RefIR gauche, droite; char relation; } ControleIR;
+/* Relation a*x + b = c*x + d. Les deux coefficients sont sans unité. */
+typedef struct { RefIR a, b, c, d, x; } RelationIR;
 typedef struct {
+    RelationIR relations[IR_CONTROLES];
+    unsigned nb_relations;
     CalculIR noeuds[IR_MAX+1];
     EtatIR etats[IR_ETATS+1];
     ControleIR controles[IR_CONTROLES];
@@ -34,6 +38,7 @@ RefIR ir_nombre(RegistreIR *r, Grandeur q);
 RefIR ir_constante(RegistreIR *r, Rat x);
 RefIR ir_calcul(RegistreIR *r, RefIR a, char op, RefIR b);
 bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b);
+RefIR ir_resoudre(RegistreIR *r, RefIR a, RefIR b, RefIR c, RefIR d);
 RefIR ir_solde(const RegistreIR *r, unsigned agent, unsigned objet);
 bool ir_mouvement(RegistreIR *r, unsigned agent, unsigned objet, char op, RefIR valeur);
 bool ir_transferer(RegistreIR *r, unsigned de, unsigned vers, unsigned objet, RefIR montant);

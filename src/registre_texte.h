@@ -47,6 +47,7 @@ unsigned ir_nom(RecitIR *t, const char *nom);
 unsigned ir_agent(RecitIR *t, char cas);
 unsigned ir_objet(RecitIR *t);
 RefIR ir_mesure(RecitIR *t, bool nombre);
+bool ir_age(RecitIR *t, EtapeIR *e, bool dernier);
 bool ir_etape(RecitIR *t, EtapeIR *e);
 bool ir_question(RecitIR *t, EtapeIR *e);
 bool ir_lecture(RecitIR *t, const char *texte, size_t n);

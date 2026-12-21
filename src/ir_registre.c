@@ -43,6 +43,24 @@ bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b)
     return true;
 }
 
+RefIR ir_resoudre(RegistreIR *r, RefIR a, RefIR b, RefIR c, RefIR d)
+{
+    if (!a || a>r->n || !b || b>r->n || !c || c>r->n || !d || d>r->n ||
+        r->nb_relations==IR_CONTROLES || !ir_meme_dim(r->noeuds[a].q.dim,(Dim){0}) ||
+        !ir_meme_dim(r->noeuds[c].q.dim,(Dim){0})) return refuser(r);
+    RefIR pente=ir_calcul(r,a,'-',c);
+    RefIR ecart=ir_calcul(r,d,'-',b);
+    RefIR x=ir_calcul(r,ecart,'/',pente);
+    if (!x) return 0;
+    RefIR ax=ir_calcul(r,a,'*',x);
+    RefIR cx=ir_calcul(r,c,'*',x);
+    RefIR gauche=ir_calcul(r,ax,'+',b);
+    RefIR droite=ir_calcul(r,cx,'+',d);
+    if (!ir_controle(r,gauche,'=',droite)) return 0;
+    r->relations[r->nb_relations++]=(RelationIR){a,b,c,d,x};
+    return x;
+}
+
 static unsigned precedent(const RegistreIR *r, unsigned agent, unsigned objet)
 {
     for (unsigned i=r->nb_etats;i;--i)
@@ -116,6 +134,22 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
         const ControleIR *c=r->controles+i;
         fprintf(f,"theorem controle%u : q%u %s q%u := by decide +kernel\n",i+1,c->gauche,
                 c->relation=='L'?"≤":c->relation=='<'?"<":"=",c->droite);
+    }
+    if (r->nb_relations) fputs(
+          "theorem racineUnique (a b c d x y : Rat) (h : a ≠ c)\n"
+          "    (hx : a*x + b = c*x + d) (hy : a*y + b = c*y + d) : x = y := by\n"
+          "  have produit : (a-c)*(x-y) = 0 := by grind\n"
+          "  have nonnul : a-c ≠ 0 := by grind\n"
+          "  have nul := (Rat.mul_eq_zero.mp produit).resolve_left nonnul\n"
+          "  grind\n",f);
+    for (unsigned i=0;i<r->nb_relations;++i) {
+        const RelationIR *u=&r->relations[i];
+        fprintf(f,"def relation%u (x : Rat) : Prop := q%u*x + q%u = q%u*x + q%u\n",
+                i,u->a,u->b,u->c,u->d);
+        fprintf(f,"theorem resolution%u : relation%u q%u ∧ ∀ y, relation%u y → y = q%u := by\n"
+                "  have h : relation%u q%u := by unfold relation%u; decide +kernel\n"
+                "  exact ⟨h, fun y hy => racineUnique q%u q%u q%u q%u y q%u (by decide +kernel) hy h⟩\n",
+                i,i,u->x,i,u->x,i,u->x,i,u->a,u->b,u->c,u->d,u->x);
     }
     fprintf(f,"def modele (x : Rat) : Prop := x = q%u\ndef solution : Rat := ",cible);
     litteral(f,r->noeuds[cible].q.valeur);

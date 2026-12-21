@@ -1,0 +1,31 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Vérifier la répartition des animaux
+start
+:Lire les espèces, le total et la cible;
+if (Nombre de pattes donné ?) then (oui)
+  :Calculer les effectifs par différence;
+else (non)
+  :Partager le total selon le rapport;
+endif
+if (Effectifs entiers et cohérents ?) then (oui)
+  if (Proposition externe ?) then (oui)
+    :Lire la consigne fournie;
+  else (non)
+    :Construire la consigne depuis le modèle;
+  endif
+  :Émettre le module Lean;
+  fork
+    :Restituer et comparer les octets\nde la question et de la consigne;
+  fork again
+    :Vérifier les deux équations;
+  end fork
+  :Démontrer que la réponse est unique;
+else (non)
+  :Refuser la lecture;
+endif
+stop
+@enduml

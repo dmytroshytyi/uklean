@@ -1,5 +1,37 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
-# Vérifier une reformulation externe
+# Compter deux espèces à la ferme
+
+Le lecteur autonome reconnaît une question sur deux espèces. Il prend
+le nombre total d’animaux, puis utilise le nombre de pattes ou le rapport
+entre les deux effectifs. Il retrouve le nombre demandé dans la question.
+
+## Lire la question seule
+
+~~~sh
+echo 'На фермі є 20 тварин, всі або корови, або кури. Вони мають у цілому 70 ніг. Скільки з цих тварин є коровами?' > build/question.txt
+build/uklean semantique --auto < build/question.txt > build/Ferme.lean
+lean -DwarningAsError=true build/Ferme.lean
+~~~
+
+Le résultat vaut 15. Si les 20 animaux avaient deux pattes chacun,
+on compterait 40 pattes. Chaque vache en ajoute deux. Les 30 pattes
+supplémentaires correspondent donc à 15 vaches.
+
+L’[atelier](../demo/Atelier.html) utilise le même [lecteur C17](../src/ferme.c)
+compilé en WebAssembly. Le marqueur `?ferme` indique quel lecteur relancer.
+Il ne contient aucun nombre. Le lecteur relit l’énoncé et construit une
+consigne contrôlée. La page affiche le résultat calculé et produit le code
+Lean. La vérification a lieu à l’exécution du module dans Lean.
+
+![Vérification du modèle](ferme.svg)
+
+Le [diagramme UML](ferme.puml) montre les deux contrôles nécessaires
+à la preuve. Lean reconstruit la question et la consigne depuis le même
+modèle puis compare les octets UTF-8. Il vérifie les effectifs et démontre
+l’unicité de la réponse dans ce modèle. La grammaire fixe les espaces,
+la ponctuation et la casse. Une fin de ligne LF ou CRLF est facultative.
+
+## Vérifier une reformulation externe
 
 Le proposeur reçoit seulement la question. Un autre programme peut fournir
 le même format de texte contrôlé. Le vérificateur reçoit séparément
@@ -35,7 +67,12 @@ de 4 096 octets, sans la fin de ligne facultative LF ou CRLF.
 les espèces, l’ordre, la proportion et la cible. Une cible différente est
 refusée même quand les deux groupes ont exactement le même effectif.
 
-L’évaluation avec `--propositions` essaie ce lecteur après un refus des
-autres lecteurs. Les cas 340 et 1318 ont servi à choisir ces constructions.
-Leur réussite mesure la couverture de ce cahier. Elle ne constitue pas
-une mesure de généralisation à des questions inédites.
+Les [essais du navigateur](../tests/wasm/ferme.js) changent les
+effectifs, inversent les deux espèces, puis changent la grandeur
+demandée. Ils vérifient 28 modèles dans Lean et contrôlent 14 refus.
+Un autre essai modifie le premier octet dans le module. Lean refuse
+le certificat.
+
+Les exercices 340 et 1318 ont servi à choisir les deux constructions.
+Ils sont désormais résolus en lecture autonome. L’option `--propositions`
+reste disponible pour essayer une reformulation après un refus.

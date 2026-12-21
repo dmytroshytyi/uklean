@@ -21,7 +21,7 @@ la personne qui lit le texte.
 Avant cette série, le lecteur autonome résolvait 570 des 1 319 questions.
 Le [rejeu des deux modes](corpus.md) conserve chaque réponse exacte
 de la version précédente. Les deux problèmes d’âge du proposeur passent dans le registre à l’étape 962.
-Le proposeur apporte ensuite deux réponses supplémentaires.
+Le modèle de la ferme passe à son tour dans le lecteur autonome à l’étape 1 271.
 
 | Modification | Gain autonome | Total autonome |
 | --- | ---: | ---: |
@@ -55,6 +55,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Échelles et capacités](#échelles-et-capacités) | 7 | 1 262 |
 | [Précisions de lecture](#précisions-de-lecture) | 2 | 1 264 |
 | [Repères de calcul](#repères-de-calcul) | 5 | 1 269 |
+| [Deux espèces à la ferme](proposition-ferme.md) | 2 | 1 271 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.

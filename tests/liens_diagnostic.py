@@ -54,6 +54,25 @@ with sync_playwright() as outil:
         assert cible.evaluate("document.getElementById('initiale').getBoundingClientRect().top < innerHeight")
         cible.close()
 
+    # Les deux questions de la ferme suivent le même lien. La réponse
+    # doit venir du compilateur local, sans proposition et sans clic de choix.
+    for numero, valeur in [(340, "160"), (1318, "5")]:
+        page.fill("#recherche", str(numero))
+        with contexte.expect_page() as ouverture:
+            page.click("article a[href^='Atelier.html']")
+        cible = ouverture.value
+        cible.click("#importer")
+        cible.click("#compiler")
+        cible.wait_for_selector("#lancer:enabled")
+        assert cible.evaluate("relationLue") == "?ferme"
+        assert not cible.is_visible("#initiale")
+        assert "theorem reponseUnique" in cible.inner_text("#code")
+        for langue, terme in [("uk", "птах"), ("fr", "oiseau"), ("en", "bird")]:
+            cible.click(f'[data-lang="{langue}"]')
+            assert terme in cible.inner_text("#legende")
+            assert cible.inner_text("#formule").split()[-1] == valeur
+        cible.close()
+
     for fragment in ("", "#libre", "#texte=%zz", "#texte=%00", "#texte=a%0Ab", "#texte=" + "a"*16001):
         cible = contexte.new_page()
         # Chaque ouverture doit être une nouvelle navigation.

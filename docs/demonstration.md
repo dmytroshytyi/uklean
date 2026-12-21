@@ -1,7 +1,15 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
-# Ouvrir un atelier vide
+# L’arithmétique du soir et l’atelier
 
-La commande `make demonstration` prépare une page autonome.
+La commande `make demonstration` prépare deux pages autonomes.
+
+## Lire le poème
+
+Ouvrir `build/demo/ArithmetiqueDuSoir.html`. Les flèches permettent de lire les six étapes. Le bouton de preuve donne accès aux fichiers Lean. Le calcul du récit provient du compilateur. La récurrence et le choix du sens du dernier vers ont été formalisés à la main. La commande `make test-poeme` vérifie les fichiers intégrés à la page.
+
+## Ouvrir un atelier vide
+
+L’atelier est une page indépendante.
 Elle fonctionne hors ligne et demande uniquement Python 3, Make et un navigateur
 si le dépôt est déjà présent. Elle ne charge aucun texte initial et n’intègre
 aucune réponse de référence.

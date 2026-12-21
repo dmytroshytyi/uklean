@@ -118,6 +118,32 @@ quand la preuve les distingue. Le profil ne lit ni le cahier ni le fichier
 des décisions. Le [rejeu guidé](#rejouer-les-décisions-documentées) reste
 un contrôle indépendant des boutons.
 
+### Vérifier les 16 écarts
+
+La dernière étape de `make test-scolaire` produit le journal
+`build/corpus-uk/parcours-scolaire.jsonl`. Il conserve le calcul initial
+et indique une seule provenance par exercice. Le [diagramme UML](parcours-scolaire.svg)
+et son [source](parcours-scolaire.puml) décrivent les contrôles.
+
+| Provenance | Nombre | Total cumulé |
+| --- | ---: | ---: |
+| Lecture autonome | 1 271 | 1 271 |
+| Convention ou reformulation explicite | 32 | 1 303 |
+| Donnée du corrigé saisie dans la formule | 2 | 1 305 |
+| Calcul annoté du corrigé | 14 | 1 319 |
+
+Le [diagnostic des 16 écarts](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#restant)
+sépare les deux dernières lignes. Au numéro 513, la longueur d’un tour
+manque. Avec 0,25 km par tour, 8 tours à 60 ml par kilomètre donnent
+120 ml. Au numéro 975, le salaire horaire de 5 dollars vient du corrigé.
+Ces deux valeurs sont fournies seulement après les deux mesures.
+
+Le numéro 455 indique que deux personnes mangent chacune quatre pommes par
+jour pendant trente jours. Le calcul donne 240. Le corrigé compte une seule
+pomme par jour pour la seconde personne et obtient 150. Le journal conserve
+les deux valeurs. La vérification arithmétique des 1 319 références ne
+garantit donc pas que chaque réponse découle du texte ukrainien.
+
 ## Rejouer les décisions documentées
 
 Le test reproduit des clics définis dans un [fichier de décisions](../tests/choix.tsv).

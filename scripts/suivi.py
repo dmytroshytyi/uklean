@@ -63,6 +63,14 @@ def donnees(texte, bilan):
                                           "?base oui", "?base non", "?semaines 4", "?semaines 5"}:
             raise ValueError(f"Vérifier la décision pour {numero}.")
         choix[numero] = "confirmation" if mode == "?condition oui" else "choix"
+    conventions = {}
+    for ligne in Path("docs/conventions.tsv").read_text(encoding="utf-8").splitlines():
+        if ligne.startswith("#"):
+            continue
+        numero, valeur, motif = ligne.split("\t")
+        if numero in conventions or not motif.strip():
+            raise ValueError(f"Vérifier la convention pour {numero}.")
+        conventions[numero] = valeur, motif
     lignes = []
     for ligne in texte.splitlines():
         if ligne.startswith("#"):
@@ -81,15 +89,23 @@ def donnees(texte, bilan):
         guidage = choix.pop(identifiant, "")
         if guidage and (r[18] != "refus" or r[13] != "-"):
             raise ValueError(f"Relire le diagnostic avant de proposer un choix pour {identifiant}.")
-        lignes.append([*r, cas[1], guidage])
-    if choix:
-        raise ValueError("Décision sans fiche de diagnostic.")
+        valeur, motif = conventions.pop(identifiant, ("", ""))
+        if ((motif and (r[17] not in {"erreur", "refus"} or valeur != r[20]))
+                or (guidage and not motif)):
+            raise ValueError(f"Convention incompatible pour {identifiant}.")
+        lignes.append([*r, cas[1], guidage, motif])
+    if choix or conventions:
+        raise ValueError("Décision ou convention sans fiche de diagnostic.")
     if (len(groupes) != 786 or len({r[14] for r in lignes}) != 40
             or [int(r[0]) for r in lignes] != sorted(map(int, groupes))):
         raise ValueError("Le périmètre historique du relevé a changé.")
     # Les questions déjà résolues dès le départ ne figurent pas dans le tableau.
-    for indice, nom in [(17, "Lecteur autonome"), (18, "Lecteur puis proposition après refus")]:
-        comptes = Counter(r[indice] for r in lignes)
+    for indice, nom in [(17, "Lecteur autonome"), (18, "Lecteur puis proposition après refus"),
+                        (23, "Profil scolaire")]:
+        if indice == 23:
+            comptes = Counter("exact" if r[23] else r[17] for r in lignes)
+        else:
+            comptes = Counter(r[indice] for r in lignes)
         comptes["exact"] += len(cahier) - len(lignes)
         valeurs = " | ".join(str(comptes[k]) for k in STATUTS)
         if f"| {nom} | {valeurs} |" not in bilan.splitlines():

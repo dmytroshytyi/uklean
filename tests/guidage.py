@@ -106,6 +106,13 @@ def rapprocher(references, mesures, choix, validations, reserves):
 def completer(references, lignes, destination):
     """Charger les annotations seulement pour les questions encore ouvertes."""
     notes = lectures()
+    # Une lecture scolaire déjà vérifiée ne reçoit jamais une seconde réponse.
+    for ligne in lignes:
+        if ligne.get("origine") == "scolaire":
+            notes.pop(str(ligne["id"]), None)
+    restants = {str(l["id"]) for l in lignes if "origine" not in l}
+    if restants != notes.keys():
+        raise ValueError("Les réserves ne correspondent pas aux questions ouvertes.")
     questions = [q["question"] for q in references]
     cahier = charger()
     if questions != [l[1] for l in cahier]:

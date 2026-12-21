@@ -17,7 +17,8 @@ with sync_playwright() as outil:
     assert page.inner_text("#compte") == "1 à 20 sur 26"
     page.click("#apres")
     assert page.inner_text("#compte") == "21 à 26 sur 26"
-    for filtre, n in [("choix", 21), ("confirmation", 5), ("reserve", 22), ("reste", 48), ("", 786)]:
+    for filtre, n in [("choix", 21), ("confirmation", 5), ("reserve", 22), ("reste", 48),
+                      ("scolaire", 32), ("restant", 16), ("", 786)]:
         page.select_option("#etat", filtre)
         assert page.inner_text("#compte") == f"1 à {min(n,20)} sur {n}"
     # Contrôler chaque lien. Le texte du problème est son unique donnée.
@@ -34,6 +35,33 @@ with sync_playwright() as outil:
         page.click("#apres")
     assert total == 786
 
+    for filtre, n in [("scolaire", 32), ("restant", 16)]:
+        page.goto(diagnostic + "#" + filtre)
+        page.reload()
+        assert page.inner_text("#compte") == f"1 à {min(n,20)} sur {n}"
+    assert page.inner_text("#liste").count("Donnée manquante.") == 2
+    assert page.inner_text("#liste").count("Écart persistant.") == 14
+    page.select_option("#etat", "scolaire")
+    page.fill("#recherche", "douzaines de douze")
+    assert page.inner_text("#compte") == "1 à 3 sur 3"
+    page.fill("#recherche", "369")
+    assert "Appliquer le multiplicateur" in page.inner_text("article")
+    with contexte.expect_page() as ouverture:
+        page.click("article a[href^='Atelier.html']")
+    cible = ouverture.value
+    cible.click("#importer")
+    cible.click("#compiler")
+    cible.wait_for_selector("#lancer:enabled")
+    assert cible.inner_text("#formule").split()[-1] == "10"
+    cible.check("#scolaire")
+    cible.wait_for_selector("#lancer:enabled")
+    assert cible.inner_text("#formule").split()[-1] == "18"
+    assert "1) 10 2) 18" in " ".join(cible.inner_text("#explicationCas").split())
+    cible.uncheck("#scolaire")
+    cible.wait_for_selector("#lancer:enabled")
+    assert cible.inner_text("#formule").split()[-1] == "10"
+    cible.close()
+    page.select_option("#etat", "")
     for numero, valeur in [(289, "4"), (61, "17")]:
         page.fill("#recherche", str(numero))
         assert page.inner_text("#compte") == "1 à 1 sur 1"

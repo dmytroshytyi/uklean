@@ -1,0 +1,34 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Vérifier la provenance du résultat scolaire
+start
+:Lire la question ukrainienne seule;
+fork
+  :Calcul ordinaire;
+  :Vérifier le module disponible dans Lean;
+fork again
+  :Calcul avec conventions;
+  :Vérifier le module disponible dans Lean;
+end fork
+:Comparer les deux journaux et la référence;
+if (Résultat ordinaire exact ?) then (oui)
+  :Exiger le même résultat sans hypothèse;
+else (non)
+  if (Accord sous hypothèse ?) then (oui)
+    :Conserver le motif et les lectures;
+  else (non)
+    if (Variable reconnue ?) then (oui)
+      :Saisir la donnée absente fournie par le corrigé;
+    else (non)
+      :Rejouer les deux calculs annotés;
+    endif
+    :Vérifier les modules dans Lean;
+  endif
+endif
+:Exiger une provenance et une valeur par question;
+:Publier le bilan complet;
+stop
+@enduml

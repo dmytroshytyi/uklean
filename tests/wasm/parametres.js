@@ -113,9 +113,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 84);
+  assert.equal(cibles, 104);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 99);
+  assert.equal(ids.size, 129);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

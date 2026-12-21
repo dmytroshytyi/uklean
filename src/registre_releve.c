@@ -53,7 +53,8 @@ static bool relever(Releve *r)
     Composition *c=r->c;
     RecitIR *t=&c->t;
     RegistreIR *g=&t->graphe;
-    if (strcmp(mot_recit(c,t->n-1),"?") ||
+    bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте");
+    if (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? ! + − = ні приблизно десь майже можливо")) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
@@ -62,8 +63,8 @@ static bool relever(Releve *r)
         if (!strcmp(s,"або") && (!ir_est(mot_recit(c,(int)i-2),"годину") ||
             strcmp(mot_recit(c,(int)i-1),",") || strcmp(mot_recit(c,i+1),"її") ||
             strcmp(mot_recit(c,i+2),"частину"))) return false;
-        if (ir_est(s,"скільки наскільки яка якою яку який які яке")) {
-            if (r->question==t->n || ir_est(s,"скільки наскільки") ||
+        if (ir_est(s,"скільки наскільки яка якою яку який які яке обчисліть знайдіть розрахуйте")) {
+            if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
         if (*s<'0' || *s>'9') continue;
@@ -111,9 +112,13 @@ bool relire_grandeurs(Composition *c)
     c->t.cible=0;
     if (!relever(&r)) return false;
     if (contient(c,0,c->t.n,"або")) return capacite_discrete(&r);
+    if (contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте дюжину дюжини дюжин дюжина"))
+        return mesures_composees(&r);
     if (r.n>=2 && bilan_cible(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (appliquer_periode(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return capacite_discrete(&r);
+    if (capacite_discrete(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return mesures_composees(&r);
 }

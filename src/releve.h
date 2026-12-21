@@ -20,6 +20,13 @@ typedef struct {
     RefIR zero, un;
 } Releve;
 
+typedef enum { INCONNUE, SECONDE, MINUTE, HEURE, JOUR, SEMAINE, MOIS, AN } Periode;
+
+unsigned cardinal(const char *s);
+Periode periode(const char *s);
+RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers);
+RefIR jours_du_mois(const Releve *r);
+RefIR horizon(const Releve *r, unsigned debut, unsigned fin, Periode vers);
 bool avant_fait(const Releve *r, unsigned i, const char *mots);
 bool apres_fait(const Releve *r, unsigned i, const char *mots);
 bool demande(const Releve *r, const char *mots);
@@ -27,6 +34,7 @@ bool meme_nom(const char *forme, const char *nom);
 bool demande_nom(const Releve *r, const char *nom);
 bool bilan_cible(const Releve *r);
 bool appliquer_periode(const Releve *r);
+bool mesures_composees(const Releve *r);
 bool capacite_discrete(const Releve *r);
 bool relire_grandeurs(Composition *c);
 #endif

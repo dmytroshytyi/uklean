@@ -77,3 +77,23 @@ unité explicite porte sur le conditionnement mentionné. Les consommateurs
 partagent le même tarif. Les rangées restent séparées et chaque intervalle
 complet accueille un objet. Ces conventions relèvent de la grammaire.
 Lean vérifie le calcul une fois les rôles attribués.
+
+## Convertir une mesure
+
+Une autonomie de 120 kilomètres avec 8 litres donne 210 kilomètres pour
+14 litres. Le [lecteur](../src/registre_mesure.c) exige la même unité de
+volume et une quantité de départ strictement positive. Lean vérifie
+ensuite le produit croisé, soit 210 * 8 = 120 * 14. Les [essais](../tests/mesures_composees.tsv)
+couvrent aussi le cas où le volume est exprimé en gallons.
+
+Les conversions s'appliquent avant la somme. Pour deux tâches de 5 minutes
+et 1,25 heure, la durée totale vaut 5 + 75 = 80 minutes. Une part de cette
+durée utilise donc 80 comme base. Un pourcentage parcouru se calcule sur
+la distance totale. Les arrêts déjà inclus dans la vitesse moyenne ne
+s'ajoutent pas une seconde fois.
+
+Les hypothèses du modèle restent visibles. Le rendement est constant,
+les participants se partagent également le travail, une arrivée occupe
+une place et aucune place ne se libère sans départ indiqué. Pour les
+naissances, seul le groupe initial se reproduit sur la période considérée.
+Le lecteur reconnaît aussi les demandes impératives terminées par un point.

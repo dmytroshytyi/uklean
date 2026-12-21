@@ -9,6 +9,16 @@ choisir la comparaison et les cas sans égalité avec le corrigé laisse
 8 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
+## Comparer les textes
+
+Le filtre [Comparer les énoncés révisés](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#revision)
+ouvre les 48 variantes à côté des textes initiaux. Chaque fiche donne le
+motif de la modification. Les deux liens envoient uniquement le texte
+choisi à l’atelier. Insérer ce texte puis lancer le calcul en laissant
+les conventions scolaires désactivées. Pour le numéro 455, le passage de
+quatre pommes à une pour la voisine change le total de 240 à 150.
+Les [deux mesures](corpus.md#comparer-les-deux-éditions) restent séparées.
+
 ## Comparer les modes
 
 Le filtre [Accord sous hypothèse](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#scolaire)
@@ -157,7 +167,7 @@ du relevé publié. La page ajoute le type de clarification du
 [fichier de test](../tests/choix.tsv) à chaque fiche concernée.
 La commande refuse une décision sans fiche ou portant sur une réponse
 déjà résolue. Le [test du navigateur](../tests/liens_diagnostic.py)
-contrôle les 786 liens et l’insertion manuelle sur un écran de 390 pixels.
+contrôle les 786 liens initiaux, les 48 variantes et l’insertion manuelle sur un écran de 390 pixels.
 Lancer `python3 -B tests/liens_diagnostic.py` après installation des
 [dépendances du navigateur](corpus.md#reproduire-le-diagnostic).
 Pour publier une nouvelle mesure, examiner d'abord chaque réponse

@@ -36,6 +36,12 @@ demandent deux données absentes et quatorze calculs annotés.
 des 1 319 résultats. Le [parcours guidé](docs/corpus.md#contrôler-les-1-319-parcours)
 reste disponible pour tester les décisions manuelles.
 
+Sur une [édition distincte de 1 319 exercices](docs/corpus.md#comparer-les-deux-éditions),
+le lecteur autonome retrouve les 1 319 références numériques. Cette édition
+conserve 1 271 textes et [adapte 48 énoncés](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#revision)
+à partir des solutions publiées. La commande `make test-revisions` vérifie
+ce second lot.
+
 ## Architecture
 
 [Choisir un contrôle et essayer la calculatrice](docs/verification.md) | [Graphe UML des contrôles](docs/verification.svg)

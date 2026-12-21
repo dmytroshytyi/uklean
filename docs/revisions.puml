@@ -1,0 +1,26 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Comparer les deux éditions
+start
+:Vérifier l'empreinte du lot ukrainien;
+fork
+  :Conserver les 1 319 textes initiaux;
+  :Exécuter le lecteur autonome;
+  :Vérifier les calculs dans Lean;
+fork again
+  :Copier le lot et remplacer 48 énoncés;
+  :Vérifier les numéros et les références;
+  :Exécuter le même lecteur autonome;
+  :Vérifier les calculs dans Lean;
+end fork
+:Comparer chaque journal aux mêmes références;
+if (Tous les résultats révisés concordent ?) then (oui)
+  :Publier les deux bilans distincts;
+else (non)
+  :Signaler les écarts et arrêter le test;
+endif
+stop
+@enduml

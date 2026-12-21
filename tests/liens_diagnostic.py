@@ -35,6 +35,36 @@ with sync_playwright() as outil:
         page.click("#apres")
     assert total == 786
 
+    page.goto(diagnostic + "#revision")
+    page.reload()
+    assert page.inner_text("#compte") == "1 à 20 sur 48"
+    total = 0
+    while True:
+        liens = page.locator("article").evaluate_all("""articles => articles.map(a => [
+            a.querySelector('p[lang=uk]').textContent, a.querySelector('details').open,
+            a.querySelector('blockquote').textContent, a.querySelector('details a').href])""")
+        for initial, ouvert, texte, lien in liens:
+            assert ouvert and initial != texte
+            assert lien.split("#")[0] == atelier
+            assert unquote(urlsplit(lien).fragment) == "texte=" + texte
+            total += 1
+        if page.is_disabled("#apres"):
+            break
+        page.click("#apres")
+    assert total == 48
+    page.fill("#recherche", "455")
+    for lien, valeur in [("article > a", "240"), ("details a", "150")]:
+        with contexte.expect_page() as ouverture:
+            page.click(lien)
+        cible = ouverture.value
+        cible.click("#importer")
+        cible.click("#compiler")
+        cible.wait_for_selector("#lancer:enabled")
+        assert not cible.is_checked("#scolaire")
+        assert cible.inner_text("#formule").split()[-1] == valeur
+        cible.close()
+    page.fill("#recherche", "")
+
     for filtre, n in [("scolaire", 32), ("restant", 16)]:
         page.goto(diagnostic + "#" + filtre)
         page.reload()
@@ -121,4 +151,4 @@ with sync_playwright() as outil:
     cible.fill("#uk", "Текст")
     assert not cible.is_visible("#importer") and cible.input_value("#uk") == "Текст"
     navigateur.close()
-print("786 liens, filtres, import manuel et refus vérifiés.")
+print("786 liens initiaux, 48 variantes, filtres, import manuel et refus vérifiés.")

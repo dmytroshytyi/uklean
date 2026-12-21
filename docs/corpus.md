@@ -19,6 +19,10 @@ L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
 
+Une [édition révisée](#comparer-les-deux-éditions) donne **1 319 réponses
+conformes sur 1 319** après adaptation de 48 énoncés. Le résultat autonome
+sur les questions initiales reste de **1 271 sur 1 319**.
+
 Un [bilan séparé](cahier.md#retrouver-la-provenance-de-chaque-résultat)
 reproduit les 1 319 références avec les annotations et les 22 relectures
 du corrigé. Chaque ligne conserve l'origine du résultat.
@@ -27,6 +31,58 @@ Nous avons [examiné chaque échec](diagnostic.md) pour écrire les règles, pui
 Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
 de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 à partir de constructions scolaires.
+
+## Comparer les deux éditions
+
+Le lecteur autonome reçoit uniquement du texte ukrainien. Les références
+numériques et leur ordre sont identiques dans les deux lots.
+
+| Lot | Textes initiaux conservés | Textes adaptés | Réponses conformes |
+| --- | ---: | ---: | ---: |
+| GSM8K ukrainien | 1 319 | 0 | 1 271 |
+| Édition révisée par uklean | 1 271 | 48 | 1 319 |
+
+Le [registre des révisions](../exemples/revisions.tsv) indique la nature,
+le motif et le nouveau texte. Les 48 variantes ont été rédigées après
+lecture des solutions. Elles mesurent la couverture de constructions connues.
+La mesure sur des problèmes inédits reste distincte.
+
+| Nature | Nombre | Exemple |
+| --- | ---: | --- |
+| Hypothèse | 26 | Le numéro 121 donne explicitement le nombre de semaines. |
+| Modification | 20 | Le numéro 676 triple le nombre de chiens. Le texte initial le double. |
+| Donnée du corrigé | 2 | Le numéro 513 fixe le tour à 0,25 km. Le numéro 975 fixe le salaire à cinq dollars par heure. |
+
+Le [numéro 455](../exemples/lectures.tsv) explique la différence entre les
+deux mesures. Deux personnes mangent chacune quatre pommes par jour pendant
+trente jours. Le calcul `(4 + 4) * 30` donne 240. Le corrigé attend 150.
+Dans la variante, la voisine mange une pomme par jour. Le calcul devient
+`(4 + 1) * 30`. Le résultat 150 concerne cette nouvelle question.
+Le [diagnostic](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#revision)
+permet de comparer les textes et de les essayer séparément.
+
+![Contrôle des deux éditions](revisions.svg)
+
+Après [installation des dépendances](#reproduire-le-diagnostic), exécuter
+les deux contrôles depuis la racine du dépôt.
+
+~~~sh
+make test-corpus
+make test-revisions
+~~~
+
+Le [préparateur](../scripts/reviser.py) vérifie le texte initial et crée
+`build/corpus-uk/revise.jsonl`. Il conserve les réponses du fichier
+`gsm8k.jsonl`. Seul le champ `question` peut changer. Le [lecteur C17](../src/registre_donnees.c)
+traite les relations explicites et construit le graphe du calcul. Les autres
+lecteurs restent disponibles. Aucun lecteur ne reçoit le numéro, la solution
+ou le motif de révision.
+
+Le [test](../tests/revisions.py) confronte le journal `resolu.jsonl` aux
+références initiales. Il exige un résultat Lean pour chaque entrée et
+refuse les conventions scolaires et les propositions externes. Le journal
+initial `resultats.jsonl` reste distinct. Lean vérifie le calcul choisi.
+La fidélité d’une adaptation à l’intention de l’auteur demande une relecture.
 
 ## Essayer un proposeur externe
 

@@ -249,6 +249,14 @@ test-corpus:
 	python3 scripts/gsm8k.py
 	python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/resultats.jsonl
 
+# Conserver les énoncés du lot initial et les deux journaux séparément.
+.PHONY: test-revisions
+test-revisions:
+	python3 -B scripts/gsm8k.py
+	python3 -B scripts/reviser.py
+	python3 -B scripts/evaluer.py --strict --travailleurs 1 build/corpus-uk/revise.jsonl build/corpus-uk/resolu.jsonl
+	python3 -B tests/revisions.py --journal build/corpus-uk/resolu.jsonl
+
 # Refaire les deux passages dans des contextes de navigation distincts.
 .PHONY: test-scolaire
 test-scolaire:
@@ -330,6 +338,7 @@ verification: test-seuils
 test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
 	python3 -B tests/diagnostic.py $(OUT)/diagnostic-lecteurs
 	python3 -B tests/suivi.py
+	python3 -B tests/revisions.py
 	python3 -B tests/resolution.py
 	python3 -B tests/parcours.py
 	python3 -B scripts/suivi.py

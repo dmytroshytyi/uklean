@@ -15,10 +15,22 @@ Dans un espace de travail de confiance, avec Lean 4.37.1 sur le chemin de recher
 git submodule status --recursive
 make vesum
 make verification
+make test-atelier
 make sanitizers
 make test-tagtext
 make test-comparaisons
 ~~~
+
+Le compilateur, les essais de formules et le diagnostic partagent les
+objets C de `build/obj`. Les contrôles mémoire utilisent `build/san/obj`.
+Les fichiers `.d` indiquent à Make quels objets reconstruire après
+la modification d'un en-tête. Pour expérimenter avec d'autres options
+de compilation, choisir un répertoire `OUT` distinct.
+
+La commande `make test-atelier` vérifie la page puis lance deux lectures
+indépendantes, les exemples et les variantes numériques. Chaque lecture
+emploie son propre processus Lean. Le contrôle du serveur local commence
+après leur réussite.
 
 Les deux dernières commandes utilisent Python 3. Le [contrôle TagText](dependances.md) exige aussi Java 21. Les essais nécessitent les droits d'utilisation des données. Le script vérifie l'archive téléchargée. Chaque compilation de phrases vérifie aussi l'empreinte de l'export décompressé au cours de la lecture.
 

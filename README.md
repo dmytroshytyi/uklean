@@ -50,6 +50,10 @@ Lean relit les trois phrases ukrainiennes à partir du texte et des formes VESUM
 Il compare cette lecture au certificat C17 avant de valider le solde.
 [Essayer la négation « не »](docs/semantique.md#essai-avec-une-négation).
 
+Pour [contrôler un module reçu](docs/semantique.md#contrôler-un-module-reçu),
+utiliser `build/uklean don verifier certificat.lean < question.txt`.
+Le programme vérifie uniquement la copie reconstruite localement.
+
 ## Premier essai
 
 Sous Linux x86_64, prévoir Git, GNU Make 4.3+, Python 3, un compilateur C17, la locale C.UTF-8, les en-têtes OpenSSL 3 (libssl-dev sous Debian), curl, sha256sum, bzip2, tar et zstd. Le script installe Lean 4.37.1 dans le projet et contrôle son empreinte. Prévoir 6 Go disponibles pour la construction et les dépendances.

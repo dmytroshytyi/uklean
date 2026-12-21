@@ -56,6 +56,11 @@ build/don.inc build/ferme.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
+.PHONY: test-don
+test-don: $(OUT)/uklean
+	sh tests/don.sh $(OUT)/uklean
+verification: test-don
+
 .PHONY: test-ferme
 test-ferme: $(OUT)/uklean
 	sh tests/ferme.sh $(OUT)/uklean

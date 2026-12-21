@@ -3,6 +3,7 @@
 #include "cahier.h"
 #include "../politique/modele.h"
 #include "dag.h"
+#include "don.h"
 #include "../politique/seuils.h"
 #include "formule.h"
 #include "ferme.h"
@@ -305,6 +306,7 @@ static void usage(FILE *flux)
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
           "  --auto complète un calcul ou un problème ukrainien par deux traductions dérivées.\n"
           "  --cahier autorise les lectures annotées pour les énoncés identiques.\n"
+          "  uklean don verifier certificat.lean < question.txt\n"
           "  uklean ferme proposer|auto < question.txt\n"
           "  uklean ferme verifier candidat.txt < question.txt\n"
           "  uklean formule < formule-et-enonce.txt\n"
@@ -327,6 +329,7 @@ int main(int argc, char **argv)
         return comparer_automates(argv[3],argv[4]);
     if (argc==3 && !strcmp(argv[1],"automate")) return automate_cli(argv[2]);
     if (argc>=3 && !strcmp(argv[1],"politique")) return politique_cli(argc-2,argv+2);
+    if (argc==4 && !strcmp(argv[1],"don") && !strcmp(argv[2],"verifier")) return verifier_don(argv[3]);
     if (argc>=3 && !strcmp(argv[1],"ferme")) return ferme_cli(argc-2,argv+2);
     Travail t = {0};
     bool trace = false;

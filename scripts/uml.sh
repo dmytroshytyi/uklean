@@ -24,6 +24,7 @@ dessiner calculatrice calculatrice
 dessiner semantique semantique
 dessiner ancrage ancrage
 dessiner don don
+dessiner controle-don controle-don
 dessiner lecture lecture
 dessiner bilans bilans
 dessiner verification verification

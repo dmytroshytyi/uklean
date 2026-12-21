@@ -1,0 +1,24 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Contrôle d'un certificat reçu
+start
+fork
+  :Lire la question originale;
+  :Reconstruire le module local avec VESUM;
+fork again
+  :Ouvrir le certificat reçu comme données;
+end fork
+if (Fichiers identiques octet par octet ?) then (oui)
+  :Fermer le fichier reçu;
+  :Faire vérifier la copie locale par Lean;
+  if (Noyau satisfait et lecture complète ?) then (oui)
+    :Publier la réponse;
+    stop
+  endif
+endif
+:Refuser sans publier de valeur;
+stop
+@enduml

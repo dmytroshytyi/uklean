@@ -502,6 +502,43 @@ deux ordres, soit 960 cas dans WebAssembly. Ils contrôlent dans Lean les
 mots, le texte, les rôles, les nombres et la question.
 Voir les [exemples](../tests/transferts.tsv) et la [source UML](don.puml).
 
+### Contrôler un module reçu
+
+Un fichier Lean peut contenir des commandes exécutables. Pour vérifier le
+module transmis par une autre personne, conserver séparément la question
+originale et utiliser la même révision de uklean.
+
+~~~sh
+build/uklean don verifier build/Don.lean < build/question.txt
+~~~
+
+Le [contrôle C17](../src/controle_don.c) reconstruit le module à partir de
+la question et des tables locales. Il compare le fichier reçu à cette
+copie octet par octet. Il ferme ensuite le fichier reçu. Seule la copie locale
+peut être transmise à Lean. Le programme attend la fin de la vérification
+avant d’écrire le solde sur la sortie standard.
+
+![Contrôle local d’un certificat reçu](controle-don.svg)
+
+Dans l’essai précédent, `Don.lean` donne 17. Remplacer le fichier par
+`Modifie.lean` entraîne un refus, même si les nombres restent identiques.
+Une autre mise en page ou un commentaire ajouté au module entraîne aussi
+un refus. Pour le texte de la question, un unique saut de ligne final LF
+ou CRLF est facultatif. Les autres espaces et retours à la ligne comptent.
+
+| Code | Signification |
+| --- | --- |
+| 0 | Module identique et résultat vérifié |
+| 2 | Entrée hors format |
+| 3 | Lecture incohérente ou fichier différent |
+| 4 | Lean indisponible ou preuve refusée |
+| 5 | Erreur de lecture ou de ressources |
+
+La commande `make test-don` couvre les modifications du texte, du lexique,
+du vérificateur et du calcul. Elle vérifie aussi qu’une commande ajoutée au
+fichier reçu ne s’exécute pas et qu’un échec de Lean laisse la sortie vide.
+Voir la [source UML](controle-don.puml).
+
 ## Identifier la grandeur demandée
 
 Les [exemples de l’atelier](atelier.md#changer-la-question-en-gardant-les-mêmes-nombres)

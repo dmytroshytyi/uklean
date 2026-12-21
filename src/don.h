@@ -16,4 +16,5 @@ typedef struct {
 } DonPropose;
 
 int proposer_don(const DonPropose *d, const char *texte, size_t taille, FILE *sortie);
+int verifier_don(const char *chemin);
 #endif

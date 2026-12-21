@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "ir_rat.h"
 #include "ir_unites.h"
+#include "ir_registre.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -41,10 +42,27 @@ static void unites(void)
     assert(!ir_operation(x,'+',y).valeur.d);
 }
 
+static void mouvements(void)
+{
+    for (unsigned i=1;i<=2;++i) {
+        RegistreIR r={0};
+        Grandeur x={rat(8,1),ir_dimension(COMPTE_IR,1,0)};
+        RefIR huit=ir_nombre(&r,x);
+        assert(ir_mouvement(&r,1,1,'=',huit) && ir_mouvement(&r,2,1,'=',huit));
+        x.valeur=rat(3,1);
+        assert(ir_transferer(&r,i,3-i,1,ir_nombre(&r,x)));
+        assert(r.noeuds[ir_solde(&r,1,1)].q.valeur.n==(i==1?5:11));
+        assert(r.noeuds[ir_solde(&r,2,1)].q.valeur.n==(i==2?5:11));
+        assert(r.etats[1].valeur==huit && r.etats[4].version==2);
+        assert(!ir_transferer(&r,i,3-i,1,huit) && r.nb_etats==4);
+    }
+}
+
 int main(void)
 {
     rationnels();
     unites();
+    mouvements();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

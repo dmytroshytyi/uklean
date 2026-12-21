@@ -17,8 +17,13 @@ test: test-ir dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morph
 	$(OUT)/test-logique
 
 .PHONY: test-ir
-test-ir: $(OUT)/test-ir
+test-ir: $(OUT)/test-ir $(OUT)/test-ir-lean
 	$(OUT)/test-ir
+	$(OUT)/test-ir-lean > $(OUT)/Registre.lean
+	test "$$(lean -DwarningAsError=true $(OUT)/Registre.lean)" = 118
+
+$(OUT)/test-ir-lean: tests/ir_lean.c $(wildcard src/ir_*.c src/ir_*.h) | $(OUT)
+	$(COMPILE)
 
 $(OUT)/test-ir: tests/ir.c $(wildcard src/ir_*.c src/ir_*.h) | $(OUT)
 	$(COMPILE)

@@ -9,7 +9,7 @@ Il sépare les heures écrites avec deux points des quantités à additionner.
 
 ![Du texte au calcul vérifié](bilans.svg)
 
-Le [diagramme UML](bilans.puml) montre les dépendances des sept lecteurs.
+Le [diagramme UML](bilans.puml) montre les dépendances des huit lecteurs.
 Le code les essaie dans un ordre fixe, de gauche à droite, selon les mots
 rencontrés. Le premier calcul complet fournit le graphe. Un calcul en
 erreur interrompt cette recherche. Lean vérifie les égalités et les
@@ -32,6 +32,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Base des pourcentages](https://github.com/dmytroshytyi/uklean/pull/118) | 23 | 683 |
 | [Comparaisons successives](https://github.com/dmytroshytyi/uklean/pull/119) | 35 | 718 |
 | [Partage des quantités](https://github.com/dmytroshytyi/uklean/pull/120) | 37 | 755 |
+| Produits par groupe | 27 | 782 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -186,3 +187,27 @@ Si les deux plus grands valent deux et trois fois le plus petit,
 les coefficients valent 1, 2 et 3. Le plus petit angle vaut 30 degrés
 et le plus grand 90 degrés. Les tests modifient les coefficients et
 le sens de la question en maintenant la somme des angles.
+
+## Relier les groupes par leur nom
+
+Le [lecteur de groupes](../src/registre_groupes.c) multiplie un effectif
+par la quantité attribuée à chaque membre. Il additionne les produits.
+Si le texte donne aussi un effectif total, il vérifie que les groupes
+le reconstituent. Un stock insuffisant entraîne un refus quand la question
+demande un reste. Si la question demande la quantité à acheter, un stock
+suffisant donne zéro.
+
+~~~text
+Олені потрібно 5 грамів цукру, щоб зробити партію печива, і 9 грамів цукру, щоб зробити партію цукерок. Скільки цукру потрібно, щоб зробити 9 партій цукерок і 6 партій печива?
+~~~
+
+Une fournée de biscuits demande 5 grammes et une fournée de bonbons
+9 grammes. La commande commence par les bonbons. Le nom de chaque produit
+relie la recette à la commande. On obtient 9 × 9 + 6 × 5 = 111 grammes.
+Deux mentions des bonbons dans la commande laisseraient les biscuits
+sans quantité. Le lecteur refuse ce cas.
+
+Les [exemples](../tests/produits.tsv) contrôlent aussi les stocks de roues,
+les groupes d'animaux et la divisibilité par deux pour former des paires.
+Le lecteur exige des noms explicites dans les deux listes. Un synonyme
+inconnu ou un produit implicite peut donc interrompre la lecture.

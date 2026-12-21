@@ -1,12 +1,13 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
-# Quels problèmes ukrainiens restent à résoudre ?
+# Progresser en résolution de problèmes mathématiques en ukrainien
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
 Il retrouve **532 réponses de référence sur 1 319** (40,33 %), contre 421 auparavant.
 Il donne aussi une valeur différente et deux formules à une inconnue.
-Le mode combiné s’appuie sur le [cahier](cahier.md#coller-une-question)
-pour les énoncés identiques. Ce recours est désactivé dans toute cette mesure.
+L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
+permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
+pour un énoncé identique. Elle reste désactivée pendant la mesure.
 
 Nous avons consulté les échecs pour écrire les règles, puis rejoué le même lot.
 Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
@@ -144,29 +145,65 @@ aussi des cadences, des parts et des dépenses sur plusieurs étapes.
 À la ligne 966, elles distinguent les sens de déplacement. À la ligne 1148,
 elles additionnent les durées de trois lots, chacune avec sa cadence.
 
-## Ce qui manque
+## Pistes d’amélioration
 
-Les règles savent maintenant relier une production, des retraits et une
-vente à l’unité. Elles ont encore du mal à suivre plusieurs personnes qui
-changent de rôle ou à réutiliser une quantité calculée plus tôt. Sur les
-493 énoncés dont le corrigé comporte au moins quatre calculs annotés, 130
-reçoivent une réponse exacte.
+Le lecteur relie déjà une production, des retraits et une vente à l’unité.
+Pour progresser, on peut suivre chaque quantité au fil du récit. À qui
+appartient-elle ? Dans quelle unité est-elle exprimée ? Quelle opération
+vient de la modifier ?
 
-| Indice recherché | Énoncés | Nombres exacts | Autres cas | Travail restant |
+| Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés dans le corrigé | 493 | 130 | 363 | Relier plusieurs états et réutiliser un résultat |
-| Temps ou durée | 507 | 202 | 305 | Convertir les unités et répéter une action sur une période |
-| Comparaison | 454 | 126 | 328 | Identifier la base de chaque comparaison et les pronoms |
-| Prix ou monnaie | 423 | 178 | 245 | Relier achats, revente, coût et bénéfice |
-| Fraction | 233 | 91 | 142 | Identifier le tout et calculer une fraction du reste |
-| Pourcentage | 184 | 78 | 106 | Distinguer une remise, une hausse et une succession de taux |
-| Écriture décimale | 131 | 59 | 72 | Conserver les quantités rationnelles et leurs unités |
+| Au moins quatre calculs annotés | 493 | 130 | 363 | Conserver les résultats intermédiaires |
+| Temps ou durée | 507 | 202 | 305 | Relier la cadence à la durée |
+| Comparaison | 454 | 126 | 328 | Identifier le terme de référence |
+| Prix ou monnaie | 423 | 178 | 245 | Suivre les achats et les ventes |
+| Fraction | 233 | 91 | 142 | Distinguer le tout du reste |
+| Pourcentage | 184 | 78 | 106 | Appliquer les taux dans l’ordre |
+| Écriture décimale | 131 | 59 | 72 | Garder la valeur exacte et son unité |
 
 Les lignes se recoupent. Le premier indice compte les annotations
 `<<...>>` présentes dans le corrigé. Les autres utilisent les motifs
 de [evaluer.py](../scripts/evaluer.py) sur la question seule. Ces indices
 servent à retrouver les cas à relire. Ils ne déterminent ni la cause exacte
 du refus ni le nombre minimal d’opérations nécessaires.
+
+### Sept évolutions à tester
+
+Ces pistes décrivent les prochains contrôles à développer. Chacune peut
+être testée en changeant un seul élément du texte.
+
+1. **Suivre les quantités.** Conserver un solde par personne et par objet.
+   Un transfert diminue un solde et augmente l’autre de la même quantité.
+   Inverser les rôles pour vérifier le sens du transfert.
+2. **Relier les unités.** Conserver la quantité produite par unité de temps.
+   Convertir la durée dans cette unité avant de multiplier. Exprimer
+   la même durée en heures puis en minutes doit donner le même résultat.
+3. **Comparer deux quantités.** Conserver la référence, la quantité comparée
+   et leur écart. Vérifier le genre et le nombre des noms auxquels peut
+   renvoyer un pronom. Si deux lectures subsistent, demander une précision.
+4. **Calculer un bénéfice.** Relier chaque vente à son produit, à la quantité
+   vendue et à son coût. Déduire les coûts de la recette. Un changement
+   de vendeur doit modifier le compte de la bonne personne.
+5. **Identifier le tout.** Associer chaque fraction à sa base. Une fraction
+   du reste utilise le dernier solde. Une fraction du total initial
+   conserve la première valeur.
+6. **Composer les taux.** Chaque hausse ou remise s’applique au montant
+   courant, sauf autre base explicite. Une hausse suivie d’une remise
+   de même taux positif laisse un montant inférieur au montant initial
+   lorsque celui-ci est positif et que le taux reste inférieur à 100 %.
+7. **Conserver les décimales.** Lire une écriture décimale comme une
+   fraction exacte associée à son unité. Une conversion suivie de son
+   inverse doit restituer la quantité initiale sans arrondi.
+
+### Vérifier une lecture proposée
+
+Le [proposeur facultatif](#essayer-un-proposeur-externe) fournit des
+données. Le lecteur C17 en contrôle les champs. Pour les deux règles
+d’âge prises en charge, Lean vérifie la restitution de la question et
+l’unicité de la solution du modèle. Pour étendre ce contrôle, modifier
+un nom, une quantité ou une relation dans la proposition en conservant
+le texte d’origine. Le vérificateur doit refuser ce désaccord.
 
 ## Reproduire le diagnostic
 
@@ -192,7 +229,7 @@ python3 scripts/evaluer.py build/corpus-uk/gsm8k.jsonl build/corpus-uk/avant.jso
 ~~~
 
 1. [gsm8k.py](../scripts/gsm8k.py) récupère la [révision figée](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr/tree/bb184cdb7b0d7abc91f544bd37a16cc193327a04). Il vérifie l’empreinte SHA-256, le nombre de questions distinctes et l’entier final de chaque corrigé. INSAIT indique la licence Apache 2.0. Les corrigés restent dans `build/`. La colonne des questions figure aussi dans le cahier.
-2. Le script retire les données du cahier du HTML avant de charger la page dans Chromium en mode libre. Il bloque les requêtes HTTP et HTTPS, saisit uniquement les questions et lance la compilation. Les identifiants et les corrigés restent hors du navigateur.
+2. Le script ouvre l’atelier vide dans Chromium. Pour une ancienne page, il retire au préalable le cahier intégré. Il bloque les requêtes HTTP et HTTPS, saisit uniquement les questions et lance la compilation. Les identifiants et les corrigés restent hors du navigateur.
 3. Chaque module de calcul passe dans Lean. Les modules partagent l’import de Std et ont chacun leur espace de noms. Le script compare les valeurs rationnelles exactes. Il sépare les preuves de non-unicité et les incompatibilités. Une erreur de compilation interrompt le test.
 4. Le journal `build/corpus-uk/resultats.jsonl` contient une ligne par question avec son numéro, le statut, le résultat, la cible, la commande Lean et les indices. Pour tester d’autres données, fournir à `scripts/evaluer.py` un fichier JSONL avec les champs `id`, `question` en ukrainien et `answer` entier, puis le chemin du journal.
 

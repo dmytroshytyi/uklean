@@ -104,7 +104,7 @@ static bool relever(Releve *r, bool etapes)
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
-        if (etapes && ir_est(s,"якій далеко") && ir_est(mot_recit(c,(int)i-1),"на як"))
+        if (etapes && ir_est(s,"якій далеко швидко") && ir_est(mot_recit(c,(int)i-1),"на як"))
             r->question=i;
         if (etapes && i && !strcmp(s,"яка") && !strcmp(mot_recit(c,(int)i-1),",") &&
             ir_est(mot_recit(c,i+1),"різниця буде")) r->question=i;

@@ -6,7 +6,7 @@ ou ouvrir le [fichier local](../demo/Diagnostic.html) dans un navigateur.
 La recherche accepte un numéro, un mot ukrainien, une partie du commentaire
 ou un emplacement dans le code. Les filtres se combinent. Par exemple,
 choisir la comparaison et les cas sans égalité avec le corrigé laisse
-52 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
+38 énoncés. La page fonctionne hors ligne. Seuls les liens vers le code
 source demandent une connexion.
 
 Le [relevé par énoncé](diagnostic.tsv) part du lecteur autonome de
@@ -40,13 +40,13 @@ Le relevé sépare cinq observations.
 5. Les quatre dernières colonnes comparent les deux modes après ajout des
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
-   autonome gagne 519 réponses, puis le proposeur en ajoute 2.
-   Les 265 cas restants comprennent 229 refus, 26 textes sans calcul,
+   autonome gagne 533 réponses, puis le proposeur en ajoute 2.
+   Les 251 cas restants comprennent 216 refus, 25 textes sans calcul,
    deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
 
-La comparaison (52), le partage (22) et les groupes (34) représentent
-108 des 265 cas restants. Les familles se fondent sur le calcul
+La comparaison (38), le partage (22) et les groupes (34) représentent
+94 des 251 cas restants. Les familles se fondent sur le calcul
 à construire. Ainsi, les 98 arrêts sur le signe « - » couvrent aussi bien
 des noms composés que des qualificatifs de mesure et de la ponctuation.
 Les traiter tous comme une soustraction fausserait le calcul.
@@ -57,7 +57,7 @@ corrigé » correspond à la dernière colonne.
 
 | Code | Relation principale | Au départ | Gains autonomes | Gains du proposeur | Restent |
 | --- | --- | ---: | ---: | ---: | ---: |
-| C | Comparaison | 142 | 89 | 1 | 52 |
+| C | Comparaison | 142 | 103 | 1 | 38 |
 | D | Cadence | 88 | 69 | 0 | 19 |
 | P | Pourcentage | 83 | 55 | 0 | 28 |
 | F | Partage | 92 | 70 | 0 | 22 |
@@ -70,7 +70,7 @@ corrigé » correspond à la dernière colonne.
 | X | Progression | 18 | 14 | 0 | 4 |
 | M | Moyenne | 12 | 4 | 0 | 8 |
 | A | Chronologie | 27 | 22 | 0 | 5 |
-| | Total | 786 | 519 | 2 | 265 |
+| | Total | 786 | 533 | 2 | 251 |
 
 Par exemple, la question 455 indique que chaque personne mange quatre pommes
 par jour. Le résultat de 240 pour deux personnes et trente jours est cohérent

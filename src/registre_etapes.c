@@ -256,14 +256,17 @@ static RefIR durees(const Releve *r)
 
 bool lire_etapes(const Releve *r)
 {
-    if (contient(r->c,0,r->c->t.n,"не % дюжину дюжини дюжин")) return false;
+    if (contient(r->c,0,r->c->t.n,"% дюжину дюжини дюжин")) return false;
     unsigned choix=0;
     for (unsigned i=0;i<r->c->t.n;++i) choix+=!strcmp(mot_recit(r->c,i),"або");
     if (choix && (choix!=1 || r->n!=2 || !avant_fait(r,1,"або"))) return false;
     RegistreIR *g=&r->c->t.graphe;
     RefIR valeur=0;
-    if (r->nb_instants) valeur=intervalle(r);
-    else if (!r->centimes) {
+    bool negation=contient(r->c,0,r->c->t.n,"не");
+    if (!choix && !r->centimes) valeur=comparer_soldes(r);
+    if (g->erreur) return false;
+    if (!valeur && !negation && r->nb_instants) valeur=intervalle(r);
+    else if (!valeur && !negation && !r->centimes) {
         valeur=durees(r);
         if (!valeur && !g->erreur) valeur=trajets(r);
         if (!valeur && !g->erreur) valeur=agenda(r);

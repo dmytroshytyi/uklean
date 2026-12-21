@@ -31,6 +31,7 @@ v --> r
 [Fractions et conversions] as f2
 [Étapes et horaires] as t3
 [Parts liées au solde] as f3
+[Comparaison des soldes] as e3
 r --> t
 r --> b
 r --> p
@@ -50,6 +51,7 @@ r --> e2
 r --> f2
 r --> t3
 r --> f3
+r --> e3
 v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
@@ -71,6 +73,7 @@ e2 --> g
 f2 --> g
 t3 --> g
 f3 --> g
+e3 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

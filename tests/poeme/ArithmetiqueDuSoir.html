@@ -644,8 +644,8 @@ const commandes=[
   "sudo apt update\nsudo apt install -y build-essential libssl-dev git ca-certificates curl bzip2 tar zstd coreutils diffutils python3 xdg-utils",
   "git clone https://github.com/dmytroshytyi/uklean.git\ncd uklean\ngit submodule update --init --recursive --single-branch --depth=1 --jobs=4",
   "sh scripts/lean.sh\nexport PATH=\"$PWD/build/lean-4.37.1-linux/bin:$PATH\"\nmake vesum",
-  "make demonstration",
-  "xdg-open build/demo/ArithmetiqueDuSoir.html"
+  "make test-poeme",
+  "xdg-open tests/poeme/ArithmetiqueDuSoir.html"
 ];
 const guides={
  uk:{
@@ -657,7 +657,7 @@ const guides={
     ["Lean 4 і ВЕСУМ","Скрипти перевірять контрольні суми. ВЕСУМ 6.8.6 потрібен для аналізу українського тексту."],
     ["Від тексту до доказу","Компілятор читає Angle.txt і дев’ять речень з poeme.txt кожною мовою. Lean перевіряє докази й ручні анотації. Скрипт звіряє код на сторінці з перевіреними файлами."],
     ["Відкрити сторінку","Після успішної перевірки відкрийте HTML у браузері. Сторінка працює без мережі."] ],
-   sortie:"У каталозі build/demo/ будуть сторінка та чотири файли Lean. Щоб побачити всі пари тексту й формул, виберіть «Весь вірш».",
+   sortie:"У каталозі tests/poeme/ будуть сторінка та чотири файли Lean. Щоб побачити всі пари тексту й формул, виберіть «Весь вірш».",
    suite:"Докладна інструкція французькою",copier:"Скопіювати команди",ok:"Скопійовано",manuel:"Виділіть команди й скопіюйте їх вручну."
  },
  fr:{
@@ -669,7 +669,7 @@ const guides={
     ["Lean 4 et VESUM","Les scripts vérifient les empreintes des archives. VESUM 6.8.6 est requis pour l’analyse de l’ukrainien."],
     ["Du texte à la preuve","Le compilateur lit Angle.txt et les neuf phrases de poeme.txt dans chaque langue. Lean vérifie les preuves et les annotations manuelles. Le script compare le code intégré à la page aux fichiers vérifiés."],
     ["Ouvrir la page","Après vérification, ouvrir le fichier HTML dans un navigateur. Il fonctionne hors ligne."] ],
-   sortie:"Le dossier build/demo/ contient la page et quatre fichiers Lean. Choisir « Poème entier » pour afficher toutes les correspondances.",
+   sortie:"Le dossier tests/poeme/ contient la page et quatre fichiers Lean. Choisir « Poème entier » pour afficher toutes les correspondances.",
    suite:"Guide détaillé",copier:"Copier les commandes",ok:"Commandes copiées",manuel:"Sélectionner les commandes pour les copier manuellement."
  },
  en:{
@@ -681,7 +681,7 @@ const guides={
     ["Lean 4 and VESUM","The scripts verify archive checksums. VESUM 6.8.6 is required to analyse the Ukrainian text."],
     ["From text to proof","The compiler reads Angle.txt and the nine sentences per language in poeme.txt. Lean checks the proofs and manual annotations. The script compares the embedded code with the verified files."],
     ["Open the page","After the checks pass, open the HTML file in a browser. The page works offline."] ],
-   sortie:"The build/demo/ directory contains the page and four Lean files. Choose “Full poem” to see all text and formula pairs.",
+   sortie:"The tests/poeme/ directory contains the page and four Lean files. Choose “Full poem” to see all text and formula pairs.",
    suite:"Detailed guide in French",copier:"Copy commands",ok:"Commands copied",manuel:"Select the commands and copy them manually."
  }
 };

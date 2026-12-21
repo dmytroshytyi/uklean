@@ -9,7 +9,7 @@ test "$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36 || {
     exit 1
 }
 
-tmp=$(mktemp -d build/demonstration.XXXXXXXX)
+tmp=$(mktemp -d build/poeme.XXXXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
@@ -23,7 +23,7 @@ for nom in Angle Recit; do
     }
 done
 
-# Vérifier les copies exactes qui seront distribuées avec la page.
+# Contrôler les copies de référence sans les publier.
 cp tests/poeme/CentFenetres.lean tests/poeme/Contexte.lean tests/poeme/ArithmetiqueDuSoir.html "$tmp/"
 for nom in CentFenetres Contexte; do
     lean -DwarningAsError=true "$tmp/$nom.lean"
@@ -104,9 +104,4 @@ if (dossier / "Angle.lean").read_text(encoding="utf-8").split("\n", 1)[1].strip(
     raise SystemExit("La preuve historique ne contient pas la règle de l’angle.")
 PY
 
-# Publier la page en dernier. Les autres fichiers du dossier restent en place.
-mkdir -p build/demo
-for fichier in Angle.lean Recit.lean CentFenetres.lean Contexte.lean ArithmetiqueDuSoir.html; do
-    mv -T "$tmp/$fichier" "build/demo/$fichier"
-done
-echo "Démonstration vérifiée dans build/demo/ArithmetiqueDuSoir.html"
+echo "Régression du poème vérifiée dans un répertoire temporaire."

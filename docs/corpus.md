@@ -3,7 +3,7 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **532 réponses de référence sur 1 319** (40,33 %), contre 421 auparavant.
+Il retrouve **533 réponses de référence sur 1 319** (40,41 %). Le proposeur facultatif porte ce nombre à **537** (40,71 %).
 Il donne aussi une valeur différente et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
@@ -65,33 +65,33 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 532 | 1 | 2 | 726 | 58 |
-| Lecteur puis proposition après refus | 534 | 1 | 2 | 724 | 58 |
+| Lecteur autonome | 533 | 1 | 2 | 725 | 58 |
+| Lecteur puis proposition après refus | 537 | 1 | 2 | 721 | 58 |
 
-Seules les lignes 596 (13) et 882 (16) changent. Le journal les indique
-par `"origine": "proposition"`. Ces deux familles ont été choisies après
-examen des refus de ce jeu. Le gain de deux réponses mesure la couverture
-de ces exemples connus. Il ne permet pas de prédire le gain sur un autre
-corpus ou avec des reformulations arbitraires.
+Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
+sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
+[effectifs et les proportions](proposition-ferme.md) et donnent 160 et 5.
+Le journal les indique par `"origine": "proposition"`. Ces énoncés ont
+servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 
 ## Ce qui a changé
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 532 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 533 |
 | Autre nombre | 43 | 0 | 0 | 1 | 1 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 726 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 725 |
 | Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 58 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
 les conditions reconnues. Les 58 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 726 refus, il reste 784 problèmes sans
+solutions numériques. Avec les 725 refus, il reste 783 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
-Le lecteur conserve les 421 réponses de l’étape 42 et en ajoute 111. À la ligne 455, deux
+À la ligne 455, deux
 personnes mangent **chacune** quatre pommes par jour pendant trente jours.
 Le lecteur calcule `2 * 4 * 30 = 240`. Le corrigé attribue une pomme par
 jour à la seconde personne et annonce 150. Cet écart reste visible.
@@ -156,7 +156,7 @@ vient de la modifier ?
 | --- | ---: | ---: | ---: | --- |
 | Au moins quatre calculs annotés | 493 | 130 | 363 | Conserver les résultats intermédiaires |
 | Temps ou durée | 507 | 202 | 305 | Relier la cadence à la durée |
-| Comparaison | 454 | 126 | 328 | Identifier le terme de référence |
+| Comparaison | 454 | 127 | 327 | Identifier le terme de référence |
 | Prix ou monnaie | 423 | 178 | 245 | Suivre les achats et les ventes |
 | Fraction | 233 | 91 | 142 | Distinguer le tout du reste |
 | Pourcentage | 184 | 78 | 106 | Appliquer les taux dans l’ordre |

@@ -1,0 +1,41 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam arrowColor black
+skinparam componentBorderColor black
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentBackgroundColor white
+skinparam componentStyle rectangle
+skinparam defaultFontName DejaVu Sans
+title Du texte aux contrôles indépendants
+[Source ukrainienne] as source
+[Proposition facultative] as candidat
+[Formes VESUM] as vesum
+[Lecteurs C17 par domaine] as entree
+[Lectures concurrentes] as doute
+[Choix explicite] as reponse
+[Modèle du domaine] as modele
+[Deux versions] as paire
+[Preuves et témoins Lean] as verification
+[Théorème Lean sur les naturels] as formule
+[Générateur Lean] as generation
+[Relecture en trois langues] as relire
+[Source C17 et assertions] as code
+[Contrôle symbolique CBMC] as cbmc
+source --> entree
+candidat --> entree
+vesum --> entree
+entree --> doute
+doute --> reponse
+reponse --> modele
+entree --> modele
+modele --> paire
+paire --> verification
+modele --> verification
+modele --> generation
+formule --> relire
+generation --> code
+code --> cbmc
+relire --> verification
+@enduml

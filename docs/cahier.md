@@ -152,6 +152,39 @@ ou des prémisses incompatibles.
 | 1043 | 7/2 | 3 | Le corrigé omet le dollar supplémentaire du deuxième gain lors du calcul de la troisième perte. |
 | 1310 | 2180 | 2280 | Les dons valent 430, 750, 300 et 700 dollars. |
 
+## Retrouver la provenance de chaque résultat
+
+Le banc de résolution contrôle chaque référence une fois. Avant le calcul,
+la [liste des cas commentés](../exemples/lectures.tsv) fixe les 22 énoncés
+qui auront deux lectures. Le script ne choisit jamais la formule en fonction
+de sa réponse. Les annotations et les relectures ont été préparées sur le
+jeu connu. La [mesure autonome](corpus.md) les exclut toutes les deux.
+
+| Origine du nombre comparé à la référence | Énoncés |
+| --- | ---: |
+| Règles appliquées au texte seul | 1 007 |
+| Formule fournie par le cahier après une absence de calcul | 290 |
+| Reconstitution explicite du corrigé | 22 |
+| Total des références reproduites | 1 319 |
+
+Le proposeur facultatif est désactivé pour ce contrôle. Le nombre de
+réponses retrouvées sans annotation reste **1 007**.
+
+![Contrôle de la provenance](couverture.svg)
+
+Le [diagramme UML](couverture.puml) suit une question. Le [script](../scripts/resoudre.py)
+conserve tous les modules vérifiés dans le décompte des lectures. Le journal
+`build/corpus-uk/couverture.jsonl` contient une ligne par question.
+Le champ `lecture` conserve le résultat initial. Le champ `rapprochement`
+indique d'où vient le nombre comparé. Le champ `valeur_rapprochee`
+donne ce nombre obtenu dans Lean.
+
+Par exemple, la ligne 513 conserve deux témoins, 480 et 960, pour des
+tours de 1 et 2 kilomètres. La lecture du corrigé suppose 0,25 km et donne
+120. Ce dernier calcul ne détermine pas la longueur d'un tour à partir
+du texte. Une ligne manquante, dupliquée ou déplacée interrompt la
+[vérification](../tests/resolution.py).
+
 ## Reproduire les contrôles
 
 Installer Chromium et Playwright selon les [instructions du corpus](corpus.md#reproduire-le-diagnostic).

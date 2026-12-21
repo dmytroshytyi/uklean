@@ -127,6 +127,8 @@ bool relire_grandeurs(Composition *c)
     c->t.cible=0;
     if (!relever(&r)) return false;
     if (!r.n) return suivre_suite(&r);
+    if (contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина") &&
+        !contient(c,0,c->t.n,"щодня щоденно")) return composer_lots(&r);
     if (contient(c,0,c->t.n,"або")) return capacite_discrete(&r);
     if (contient(c,0,c->t.n,"% відсоток")) {
         if (appliquer_taux(&r)) return true;
@@ -158,5 +160,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (composer_cadences(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return composer_taux(&r);
+    if (composer_taux(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return composer_lots(&r);
 }

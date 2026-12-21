@@ -735,7 +735,7 @@ int achats(const char *texte, size_t taille, Ligne *formule)
 {
     Caisse c={0};
     if (!texte || !formule || !taille || taille>=LIGNE || !decouper(&c,texte,taille) || !relever(&c)) return 2;
-    if (contient(&c,0,c.n,"цілих інші половин* вдвічі утричі подвій* безкоштовн* "
+    if (contient(&c,0,c.n,"округл* цілих інші половин* вдвічі утричі подвій* безкоштовн* "
                          "не ані відсоткова або чи")) return 2;
     return (financement(&c,formule) || amortissement(&c,formule) || comparer(&c,formule) || lots(&c,formule) ||
             lots_identiques(&c,formule) || epargne(&c,formule) || marge(&c,formule) ||

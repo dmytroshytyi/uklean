@@ -37,7 +37,12 @@ RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille)
     return lots(r,besoin,taille,COMPLETS);
 }
 
-static RefIR positif(const Releve *r, RefIR x)
+RefIR lots_necessaires(const Releve *r, RefIR besoin, RefIR taille)
+{
+    return lots(r,besoin,taille,SUFFISANTS);
+}
+
+RefIR reste_positif(const Releve *r, RefIR x)
 {
     RegistreIR *g=&r->c->t.graphe;
     if (!x || g->erreur) return 0;
@@ -249,7 +254,7 @@ static RefIR paquets(const Releve *r)
         RefIR apports=ir_calcul(g,a,'*',b);
         RefIR besoin=ir_calcul(g,apports,'+',c);
         RefIR quantite=lots(r,besoin,d,SUFFISANTS);
-        return positif(r,ir_calcul(g,quantite,'-',x[4].valeur));
+        return reste_positif(r,ir_calcul(g,quantite,'-',x[4].valeur));
     }
     if (r->n==5 && avant_fait(r,1,"групи") && avant_fait(r,1,"по") &&
         avant_fait(r,2,"кожна кожен") && avant_fait(r,2,"важить") &&
@@ -277,7 +282,7 @@ static RefIR depenses(const Releve *r)
         ir_est(x[0].nom,"градус") && meme_nom(x[1].forme,x[0].nom) &&
         meme_nom(x[2].forme,x[0].nom) && meme_nom(x[3].forme,x[0].nom)) {
         RefIR nuit=ir_calcul(g,c,'-',d);
-        RefIR manque=positif(r,ir_calcul(g,a,'-',nuit));
+        RefIR manque=reste_positif(r,ir_calcul(g,a,'-',nuit));
         return lots(r,manque,b,SUFFISANTS);
     }
     if (r->n==4 && ir_est(x[0].nom,"рік") && meme_nom(x[1].forme,x[0].nom) &&
@@ -298,7 +303,7 @@ static RefIR depenses(const Releve *r)
         meme_devise(r,1,2) && meme_devise(r,1,3) && meme_devise(r,1,4)) {
         RefIR prix=ir_calcul(g,a,'*',b);
         RefIR net=ir_calcul(g,ir_calcul(g,prix,'+',c),'-',d);
-        return lots(r,positif(r,net),x[4].valeur,SUFFISANTS);
+        return lots(r,reste_positif(r,net),x[4].valeur,SUFFISANTS);
     }
     if (r->n==5 && apres_fait(r,0,"щотижня") && ir_est(x[1].nom,"тиждень") &&
         avant_fait(r,2,"себе") && avant_fait(r,2,"купив купила") &&

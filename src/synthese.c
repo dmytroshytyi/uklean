@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "scene.h"
 #include "prose.h"
 #include "faits.h"
 #include "trajets.h"
@@ -155,6 +156,8 @@ static int construire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
         return 0;
     }
     if (code!=2) return code;
+    int lecture=scene(texte,taille,f,sortie);
+    if (lecture!=2) return lecture;
     Faits faits={0};
     code=lire_faits(texte,taille,&faits);
     if (code) return code;

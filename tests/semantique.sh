@@ -175,7 +175,8 @@ printf 'Stocks et propriétaires vérifiés.\n'
 grep -Fxq '#eval (25 + 6 : Nat)' "$tmp/module"
 printf '%s\n' 'На склад доставили шість ящиків, по вісім пляшок у кожному. Скільки всього пляшок доставили?' |
     "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
-grep -Fxq '#eval (6 * 8 : Nat)' "$tmp/module"
+grep -Fxq 'def etapes : List (Bool × Nat) := [(false, 6 * 8)]' "$tmp/module"
+test "$(lean --stdin -DwarningAsError=true < "$tmp/module")" = 48
 printf '%s\n' 'У класі 17 учнів. Їх поділили порівну на 3 групи. Скільки учнів у кожній групі?' | refuser 3 --auto
 printf '%s\n' 'У Марка було 6 олівців, а в Інни 2. Марко віддав Інні 3 олівці. Скільки олівців тепер у них обох разом?' |
     "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"

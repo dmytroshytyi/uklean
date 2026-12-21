@@ -87,6 +87,14 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         assert requete("/executer-formule", 200, b"?libre a*b*c\n60 8") == b"480\n960\n"
         assert requete("/executer-formule", 200, b"?entier a/b\n39 10") == b"false\n"
         assert requete("/executer-formule", 200, b"?nul a-b\n2 2") == b"true\n"
+        for nom, formule, attendu in (("groupes", "0 3 1 0 1 3", 3),
+                                        ("support", "1 2 1 0 0 0", 2),
+                                        ("volume", "2 1 1000 1000 0 0", 1)):
+            texte = Path(f"exemples/recits/{nom}.txt").read_text().splitlines()[1]
+            corps = f"?scene {formule}\n{texte}".encode()
+            assert requete("/executer-formule", 200, corps) == f"{attendu}\n".encode()
+            requete("/formule", 422, corps.replace(b" 0\n", b" 1\n") if nom != "groupes"
+                    else corps.replace(b" 1 3\n", b" 1 4\n"))
         trajet = "?trajet 0 0 1 1\nКіт стрибнув з даху на підлогу. Скільки котів залишилось?".encode()
         assert requete("/executer-formule", 200, trajet) == b"0\n1\n1\n"
         requete("/formule", 422, trajet.replace(b" 1 1", b" 1 0"))

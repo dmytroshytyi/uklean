@@ -98,3 +98,78 @@ des descriptions du monde. Acheter un billet rend une présence plausible.
 Cette présence ne découle pas de la seule transaction. Une règle de passage
 demande une hypothèse supplémentaire. Les deux taux de couverture sont
 faibles. Ils interdisent de conclure à une compréhension générale de la prose.
+
+## Quantités, groupes et actions
+
+Le test utilise Chromium et le champ « Власний текст » hors ligne. La copie
+en mémoire ne contient pas le cahier de réponses. La page reçoit uniquement
+la colonne du texte. Le programme de contrôle compare ensuite la valeur
+affichée et la sortie de Lean à la référence du fichier. Une fraction est
+comparée exactement, sans arrondi.
+
+Les jeux ont été écrits pour le projet. Un résultat obtenu après analyse des
+erreurs sert à surveiller les régressions. Il ne mesure plus la capacité de
+répondre à une question inédite.
+
+| Jeu | PR 54 | Premier essai de la version en cours sur le jeu inédit | Après correction |
+| --- | ---: | ---: | ---: |
+| [Développement](../tests/epreuve56.tsv) | 28/75 | Développement | 75/75 |
+| [Première réserve](../tests/reserve56.tsv) | 21/60 | 39/60 | 60/60 |
+| [Opérations combinées](../tests/temoin56.tsv) | 22/45 | 21/45 | 45/45 |
+| [Dernier contrôle](../tests/controle56.tsv) | 12/30 | 22/30 | 30/30 |
+| [Variantes générées](../tests/variantes_scenes.py) | Non mesuré | 165/180 | 180/180 |
+
+Le premier passage du dernier contrôle a donné 18 nombres exacts, 4 cas
+indéterminés reconnus, 6 réponses manquantes et 2 nombres erronés.
+Un total omettait des boutons sans quantité. L’autre omettait des cartes
+déjà présentes sur un tableau. Ces deux erreurs ont motivé le contrôle
+des lots non quantifiés. Les 30 cas sont depuis intégrés aux régressions.
+
+Le jeu combiné comprend des versements successifs sans indication du stock
+initial. Pour ces énoncés, la référence suppose le récipient vide. Les
+résultats qui dépendent de cette convention sont conditionnels. Pour les
+groupes, les activités énumérées sont supposées réparties entre groupes
+distincts en l’absence de reprise.
+
+Les 390 cas de régression attendent 288 valeurs et 102 situations sans
+réponse numérique unique. Pour ces dernières, une réponse ouverte, un refus
+ou deux solutions distinctes sont acceptés. Ce critère vérifie l’absence de
+nombre injustifié. Il ne garantit pas la qualité du diagnostic. La série
+produit 339 modules Lean, dont les 288 réponses numériques. Les autres cas
+sont des refus sans programme.
+
+### Reproduire les mesures
+
+Avec Lean 4.37.1, Python, Playwright et Chromium installés, exécuter les
+commandes suivantes depuis la racine du dépôt. La variable CHROMIUM peut
+indiquer le chemin de l’exécutable local.
+
+```sh
+make test-scenes
+git show 56e291b:demo/Atelier.html > build/reference.html
+python3 -B tests/scenes.py --jeu controle56 --lean build/reference.html demo/Atelier.html
+```
+
+Le contrôle strict échoue en cas d’écart. La commande de comparaison
+accepte aussi une ancienne page et affiche les lignes divergentes.
+Les premières mesures des versions de travail ci-dessus sont historiques.
+Les commandes permettent de comparer les versions conservées par Git.
+
+## Évaluation sur des textes de portée générale
+
+Les mêmes deux corpus NLI ont été relus après intégration du lecteur de
+quantités. Cette épreuve mesure la reconnaissance d’une implication ou
+d’une contradiction. Les activités et les objets d’un problème arithmétique
+représentent une petite partie des relations à reconnaître dans ces corpus.
+
+| Corpus externe | Paires | Accords dont neutres | Oui ou non corrects | Couverture |
+| --- | ---: | ---: | ---: | ---: |
+| Ukrainien semi-naturel | 959 | 287 | 2/2 | 0,209 % |
+| SNLI traduit | 9 842 | 3 190 | 24/25 | 0,254 % |
+
+Sur les 10 801 paires, le lecteur a pris 27 décisions, dont 26 correctes.
+Les autres entrées restent ouvertes ou sont refusées. Ces résultats
+ne justifient aucune promesse de compréhension universelle.
+
+Empreinte SHA-256 de la page évaluée
+`5062ad01447f8e0b51ef75b9ad34ba35a85cf1f992b71e848d2b982e92b6cce9`.

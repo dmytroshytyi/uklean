@@ -359,7 +359,7 @@ static void relation(Clause *c, Proposition *p, const Mots *m, bool *variable)
         const Argument *a=c->args;
         if (!m->incomplet && *c->forme && c->n==2 && m->n==3u+c->negatif &&
             a[0].sujet && a[0].objet && a[1].sujet && a[1].objet) {
-            snprintf(p->predicat,sizeof p->predicat,"R %s %s %s",
+            snprintf(p->predicat,sizeof p->predicat,"R %.63s %.63s %.63s",
                      c->forme,a[0].forme,a[1].forme);
             p->litteral=true;
             p->negatif=c->negatif;

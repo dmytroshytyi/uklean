@@ -14,14 +14,14 @@ exemples = {}
 journaux = {}
 if sp.check_output(["lean", "-g"], text=True).strip() != "6be762c4573d467cf3159beda61a8e74cc269a36":
     raise SystemExit("Lean 4.37.1 requis.")
-automatiques = ("geometrie", "prose", "algebre", "fractions", "remise", "reseau", "repetitions", "ipv4", "mtu", "automate", "paquet", "dependances", "conversions", "points", "synthese", "ambiguite", "contraintes", "trajet", "discours", "inference")
+automatiques = ("geometrie", "prose", "algebre", "fractions", "remise", "reseau", "repetitions", "ipv4", "mtu", "automate", "paquet", "dependances", "conversions", "points", "synthese", "ambiguite", "contraintes", "trajet", "discours", "inference", "groupes", "support", "volume")
 for nom in ("poeme", "calcul", "partage", "pommes", "livres", "lots", *automatiques):
     lignes = Path(f"exemples/recits/{nom}.txt").read_text(encoding="utf-8").splitlines()[1:]
     commande = ["build/uklean", "semantique"]
     if nom in automatiques:
         commande.append("--auto")
     source = sp.check_output(commande, text=True,
-                             input="\n".join(lignes) + ("" if nom in ("discours", "inference") else "\n"), timeout=60)
+                             input="\n".join(lignes) + ("" if nom in ("discours", "inference", "groupes", "support", "volume") else "\n"), timeout=60)
     if "\n#eval " not in source:
         cible = " ⟨0, by decide⟩" if "theorem cible_possible " in source else ""
         source += f"\n#eval Deduction.quantite\n#eval Deduction.decompte{cible}\n"

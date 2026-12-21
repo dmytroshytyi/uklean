@@ -174,3 +174,11 @@ test-discours:
 .PHONY: test-epreuves
 test-epreuves:
 	python3 -B tests/epreuves.py --lean demo/Atelier.html
+
+.PHONY: test-scenes
+test-scenes:
+	python3 -B tests/scenes.py --strict --lean demo/Atelier.html
+	python3 -B tests/scenes.py --strict --lean --jeu reserve56 demo/Atelier.html
+	python3 -B tests/scenes.py --strict --lean --jeu temoin56 demo/Atelier.html
+	python3 -B tests/scenes.py --strict --lean --jeu controle56 demo/Atelier.html
+	python3 -B tests/variantes_scenes.py --lean demo/Atelier.html

@@ -136,6 +136,24 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Compter les actions répétées
+
+Dans « Texte libre », saisir « Двадцять три каченя крякнули  2 рази. Скільки звуків було? ».
+Le lecteur conserve la saisie. Il associe `двадцять три` au groupe et `2 рази`
+au cri de chaque membre. Le calcul affiché est `23 * 2`. Lean vérifie 46.
+La page précise l’hypothèse de répartition.
+
+| Ce qui change | Réponse |
+| --- | ---: |
+| `Кожне з 23 каченят крякнуло двічі.` | 46 sons |
+| `23 каченяти крякнули загалом 2 рази.` | 2 sons en tout |
+| `Скільки разів крякнуло кожне каченя?` après une fréquence individuelle de 2 | 2 fois |
+
+Les [tests](../tests/repetitions.tsv) couvrent aussi les applaudissements,
+les sauts, les signaux et les questions placées avant les faits. Chaque
+action possède des unités admises. Une question portant sur la durée
+d’un cri exige une donnée supplémentaire.
+
 ## Relier les faits
 
 Sélectionner « Quantités liées » ou ouvrir `#reseau`. L’exemple décrit

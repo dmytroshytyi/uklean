@@ -34,6 +34,10 @@ with sync_playwright() as moteur:
     # Le résultat reste identique avant et après le premier texte descriptif.
     panier = "У кошику лежало 18 груш. До сніданку з нього взяли сім груш, а по обіді поклали ще чотири. Скільки груш тепер у кошику?"
     saisir(panier, 15, False)
+    saisir("Двадцять три каченя крякнули  2 рази. Скільки звуків було?", 46, False)
+    assert "23*2" in page.inner_text("#modele").replace(" ", "")
+    assert "кожен" in page.inner_text("#legende")
+    saisir("Двадцять три каченяти крякнули загалом 2 рази. Скільки звуків було?", 2, False)
     original = "Кіт спить. Я читаю книжку."
     saisir(original, 5)
     assert page.locator("#relations tr").count() == 2
@@ -44,7 +48,7 @@ with sync_playwright() as moteur:
     for langue in ("fr", "en", "uk"):
         page.tap(f"[data-lang={langue}]")
         assert page.input_value("#uk") == original
-    for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64"), ("reseau", "19")):
+    for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64"), ("reseau", "19"), ("repetitions", "46")):
         page.select_option("#exemple", nom)
         page.locator("#lancer:enabled").wait_for()
         page.locator("#archive:visible").wait_for()

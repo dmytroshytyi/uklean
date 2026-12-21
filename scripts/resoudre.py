@@ -12,7 +12,7 @@ import subprocess
 from cahier import charger, lectures
 
 
-def produire(questions, notes):
+def produire(questions, notes, *, reserves_seules=False):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as outil:
         navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
@@ -23,6 +23,8 @@ def produire(questions, notes):
         lignes = charger()
         for i, texte in enumerate(questions, 1):
             note = notes.get(str(i))
+            if reserves_seules and not note:
+                continue
             ligne = lignes[i-1]
             code = None
             if not note:
@@ -74,11 +76,13 @@ def verifier(lot):
         raise ValueError("Sortie supplémentaire dans le lot.")
 
 
-def couverture(references, notes, resultats):
+def couverture(references, notes, resultats, *, reserves_seules=False):
     """Vérifier une lecture principale par énoncé et les relectures annoncées."""
     flux = iter(resultats)
     for i, reference in enumerate(references, 1):
         note = notes.get(str(i))
+        if reserves_seules and not note:
+            continue
         lecture = next(flux, None)
         if reference["id"] != i or not lecture or lecture["id"] != i:
             raise ValueError(f"Vérifier la présence et l’ordre de la question {i}.")

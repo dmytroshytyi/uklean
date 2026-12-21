@@ -251,6 +251,13 @@ comparer-cahier: test-cahier
 	python3 scripts/gsm8k.py
 	python3 -B scripts/verifier_cahier.py --comparer
 
+# Les choix simulés et les corrections restent réservés au banc de test.
+.PHONY: test-parcours
+test-parcours: dictionnaire build/uklean
+	python3 -B scripts/gsm8k.py
+	python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/corpus-uk/propositions.jsonl
+	python3 -B tests/guidage.py build/corpus-uk/propositions.jsonl --complet
+
 .PHONY: test-resolution
 test-resolution:
 	python3 scripts/gsm8k.py
@@ -309,5 +316,6 @@ test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
 	python3 -B tests/diagnostic.py $(OUT)/diagnostic-lecteurs
 	python3 -B tests/suivi.py
 	python3 -B tests/resolution.py
+	python3 -B tests/parcours.py
 	python3 -B scripts/suivi.py
 verification: test-diagnostic

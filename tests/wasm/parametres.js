@@ -147,6 +147,29 @@ module.exports = async function(compiler) {
     assert.equal(valeurs.size, 4, "Réponse constante ou dupliquée pour " + id);
   }
   let nb = 0;
+  // Énumérer des suites de une à trois étapes. Le montant initial
+  // rend tous les dixièmes entiers. Chaque étape choisit sa propre base.
+  let tarifs = 0;
+  async function variations(texte, prix, profondeur) {
+    if (profondeur === 3) return;
+    for (const [verbe, signe] of [["зросла",1],["знизилася",-1]]) {
+      for (const [base, montant] of [["початкової",1000],["попередньої",prix]]) {
+        const suivant = prix + signe * montant / 10;
+        const phrase = texte + " Ціна " + verbe + " на 10% від " + base + " ціни.";
+        const question = phrase + " Яка кінцева ціна?";
+        assert.equal(await compiler(question, false, 6), "?composition", question);
+        const calcul = await compiler("?composition\n" + question, false, 5);
+        const nom = "Prix" + tarifs++;
+        lot.push("namespace " + nom + "\n" + sansImport(calcul) +
+          "\nexample : Registre.solution = " + suivant + " := by decide +kernel\nend " + nom + "\n");
+        if (lot.length === 16) verifier();
+        await variations(phrase, suivant, profondeur + 1);
+      }
+    }
+  }
+  await variations("Початкова ціна 1000 гривень.", 1000, 0);
+  assert.equal(tarifs, 4 + 16 + 64);
+  console.log(tarifs, "suites de prix contrôlées dans Lean.");
   // Générer les effectifs avant le texte. Les deux questions ont
   // exactement les mêmes données et des cibles complémentaires.
   let groupes = 0;
@@ -205,9 +228,9 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 305);
+  assert.equal(cibles, 325);
   console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 371);
+  assert.equal(ids.size, 399);
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

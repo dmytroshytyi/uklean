@@ -411,7 +411,7 @@ static bool facture(const Caisse *c, Ligne *f)
     else if (fin>debut && d[debut].nature==TAUX) taux=d+debut++;
     bool baisse=contient(c,0,c->n,"знижк*");
     if (taux && !baisse && !contient(c,0,c->n,"подат* доставк* страхув* надбав* чайов* вища")) return false;
-    if (taux && (taux->centimes>10000 || contient(c,0,c->n,"непродовольч* окрем*"))) return false;
+    if (taux && (taux->centimes>10000 || contient(c,0,c->n,"непродовольч* продовольч* харчов* нехарчов* окрем*"))) return false;
     if (fin<=debut || (fin-debut<3 && !budget && !remise && !taux)) return false;
     Panier p={0};
     if (!remplir(c,debut,fin,&p)) return false;

@@ -38,6 +38,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Équations à une inconnue](#retrouver-une-inconnue) | 28 | 860 |
 | [Suites et seuils](#suites-et-seuils) | 18 | 878 |
 | [Cadences composées](#cadences-composées) | 27 | 905 |
+| [Base des pourcentages](#base-des-pourcentages) | 28 | 933 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -355,3 +356,27 @@ juin, septembre ou novembre, il compte 15 jours chacune. Pour un trajet
 domicile-travail du lundi au vendredi avec une distance aller simple,
 il compte un aller et un retour par jour. Ces conventions limitent
 la portée de la lecture.
+
+## Base des pourcentages
+
+Une hausse de 10 % porte un prix de 200 à 220. Une baisse de 10 % du
+prix initial retire 20 et donne 200. Une baisse de 10 % du prix précédent
+retire 22 et donne 198. Le [lecteur](../src/registre_bases.c) conserve les
+deux prix. Dans une suite de ce type, chaque étape nomme sa base.
+
+Pour un panier soumis à une taxe, le lecteur sépare les articles concernés
+des articles exonérés. Il connaît une liste fermée de produits alimentaires
+et d'objets. Une catégorie inconnue provoque un refus. Pour les prix de vente,
+deux frais sur le même prix gardent la même base. Une commission sur le
+bénéfice utilise le solde après déduction du coût d'achat.
+
+Les lectures suivent les conventions du cahier. En particulier, la ligne
+188 applique un intérêt simple à une dette pour laquelle aucune
+capitalisation n'est indiquée. La ligne 1160 calcule une part conditionnelle
+sur les proportions annoncées. La preuve porte sur ces modèles.
+
+Les [exemples](../tests/bases.tsv) changent la catégorie taxée, le prix
+de référence et la couleur recherchée. Le [générateur](../tests/wasm/parametres.js)
+énumère 84 récits de une à trois étapes. Il choisit le sens et la base à
+chaque étape, puis calcule le prix attendu avant l'appel au lecteur.
+Lean contrôle la valeur extraite du texte.

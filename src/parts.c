@@ -803,6 +803,10 @@ int parts(const char *texte, size_t taille, Ligne *formule)
     Enonce e = {0};
     if (!texte || !formule || !taille || taille >= sizeof e.texte ||
         !separer(&e, texte, taille) || !classifier(&e)) return 2;
+    /* Les étapes qui nomment leur prix de référence sont lues par
+       le registre. Multiplier les facteurs effacerait cette distinction. */
+    if (parmi(&e,0,"початкова") && parmi(&e,1,"ціна") &&
+        contient(&e,2,e.question,"початкової попередньої")) return 2;
     if (e.nb==1 && e.nt==1 && parmi(&e,e.position[0]+1,"дюжини дюжин дюжину") &&
         parmi(&e,e.parts[0].pos-1,"на") && e.parts[0].pos>e.position[0] &&
         parmi(&e,e.parts[0].fin,"більше менше") && contient(&e,e.question,e.n,"всього загалом разом") &&

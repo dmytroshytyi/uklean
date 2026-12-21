@@ -25,6 +25,7 @@ v --> r
 [Équations] as j
 [Suites et seuils] as s1
 [Cadences composées] as p2
+[Bases des pourcentages] as t2
 r --> t
 r --> b
 r --> p
@@ -38,6 +39,7 @@ r --> i
 r --> j
 r --> s1
 r --> p2
+r --> t2
 v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
@@ -53,6 +55,7 @@ i --> g
 j --> g
 s1 --> g
 p2 --> g
+t2 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

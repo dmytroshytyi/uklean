@@ -5,14 +5,21 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-/* Les indices délimitent le mouvement dans la liste complète des mots. */
+/* Les bornes excluent le point final. Les chaînes appartiennent au journal. */
 typedef struct {
-    const char *const *mots;
-    int n, debut, fin;
-    const char *titulaire, *donneur, *datif, *beneficiaire, *objet, *cible;
-    int initial, quantite, resultat;
+    int debut, fin, quantite;
+    const char *donneur, *datif, *beneficiaire;
     char signe;
     bool alternatives;
+} EtapeDon;
+
+typedef struct {
+    const char *const *mots;
+    int n;
+    const EtapeDon *etapes;
+    int nombre;
+    const char *titulaire, *objet, *cible;
+    int initial, resultat;
 } DonPropose;
 
 int proposer_don(const DonPropose *d, const char *texte, size_t taille, FILE *sortie);

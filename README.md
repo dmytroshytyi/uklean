@@ -48,10 +48,11 @@ Le compilateur écrit le module vérifié sur la sortie standard. Un mot hors du
 
 ![Ukrainien de référence et triangulation en français et en anglais](docs/architecture.svg)
 
-Pour [un stock et un don explicite](docs/semantique.md#vérifier-le-sens-du-don),
-Lean relit les trois phrases ukrainiennes à partir du texte et des formes VESUM.
-Il compare cette lecture au certificat C17 avant de valider le solde.
-[Essayer la négation « не »](docs/semantique.md#essai-avec-une-négation).
+Pour [une suite de dons](docs/semantique.md#vérifier-le-sens-du-don),
+Lean relit le texte ukrainien avec les formes VESUM. Il compare chaque don
+au certificat C17 et vérifie tous les soldes. Si Олена possède 12 pommes,
+en reçoit 5 puis en donne 3, son stock passe de 12 à 17 puis à 14.
+[Reproduire le refus de la réponse 20](docs/semantique.md#essai-avec-deux-dons).
 
 Pour [contrôler un module reçu](docs/semantique.md#contrôler-un-module-reçu),
 utiliser `build/uklean don verifier certificat.lean < question.txt`.

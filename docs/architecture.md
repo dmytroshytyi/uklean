@@ -33,10 +33,13 @@ distingue la traduction trilingue, la lecture directe des grandeurs et le
 recours au cahier. En mode direct, l’ukrainien fournit les valeurs et
 les relations. Lean vérifie les opérations et les obligations de preuve.
 
-Pour [un don explicite](semantique.md#vérifier-le-sens-du-don), deux chemins
-du [graphe UML](don.svg) se rejoignent dans Lean. Le journal C17 propose
-les rôles. À partir du texte et des formes VESUM, Lean construit sa propre
-lecture et exige son égalité avec la proposition avant de calculer le solde.
+Pour [une suite de dons explicites](semantique.md#vérifier-le-sens-du-don),
+deux chemins du [graphe UML](don.svg) se rejoignent dans Lean.
+Le [journal C17](../src/transferts.c) conserve les limites de chaque phrase
+et ses rôles. Le [générateur](../src/don.c) écrit les étapes dans cet ordre.
+[Lean](../lean/Don.lean) repart du texte et du lexique VESUM, puis compare
+les deux listes. Un seul nœud applique les transferts de gauche à droite.
+Le nombre de dons ne change pas le graphe des dépendances.
 
 ## Parcours d'une phrase
 

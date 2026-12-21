@@ -148,14 +148,19 @@ def verbe (mot : String) : Bool :=
    "передавала", "подарував", "подарувала", "дарує", "дарував", "дарувала",
    "переслав", "переслала"].contains mot
 
-structure Lecture where
+structure Etape where
   mots : List String
-  titulaire : String
-  initial : Nat
   datif : String × String
   passage : Passage
-  cible : String
   candidats : List String
+  deriving DecidableEq
+
+structure Lecture where
+  titulaire : String
+  initial : Nat
+  objet : String
+  etapes : List Etape
+  cible : String
   deriving DecidableEq
 
 -- Le lot est le seul groupe de plusieurs mots. Les trois autres groupes
@@ -180,27 +185,73 @@ def mouvement (lex : Lexique) (mots : List String) :
   let [(donneur, datif)] := roles | none
   return (donneur, datif, n, objet)
 
-def lire (original : String) (lex : Lexique) : Option Lecture := do
-  let texte := decouper original
-  guard (!texte.contains "не")
-  let recit := if texte.getLast? = some "?" ∨ texte.getLast? = some "." then texte.dropLast else texte
-  let [debut, mots, fin] := recit.splitOn "." | none
-  let (cible, objet) ← question lex fin
-  let (initial, stock) ← possession lex cible debut
+def lireEtape (lex : Lexique) (cible objet : String) (mots : List String) : Option Etape := do
   let (donneur, forme, n, article) ← mouvement lex mots
-  guard (stock = objet ∧ article = objet)
+  guard (article = objet)
   let noms := lemmes lex .datif forme
   let (dest, candidats) := if noms.contains cible then (cible, []) else
     match noms with
     | [nom] => (nom, [])
     | _ => (forme, noms)
-  return ⟨mots, cible, initial, (forme, dest), ⟨donneur, dest, objet, n⟩, cible, candidats⟩
+  return ⟨mots, (forme, dest), ⟨donneur, dest, objet, n⟩, candidats⟩
 
-def evaluer (c : Lecture) : Option Nat := do
-  let n ← solde c.passage c.cible c.passage.objet c.initial
-  guard (c.candidats.all fun nom =>
-    solde { c.passage with destinataire := nom } c.cible c.passage.objet c.initial == some n)
-  return n
+def lire (original : String) (lex : Lexique) : Option Lecture := do
+  let texte := decouper original
+  guard (!texte.contains "не")
+  let recit := if texte.getLast? = some "?" ∨ texte.getLast? = some "." then texte.dropLast else texte
+  let debut :: suite := recit.splitOn "." | none
+  let fin ← suite.getLast?
+  let (cible, objet) ← question lex fin
+  let (initial, stock) ← possession lex cible debut
+  guard (stock = objet ∧ !suite.dropLast.isEmpty)
+  let etapes ← suite.dropLast.mapM (lireEtape lex cible objet)
+  return ⟨cible, initial, objet, etapes, cible⟩
+
+-- Chaque prénom possible doit donner le même solde à cette étape.
+def appliquer (cible objet : String) (avant : Option Nat) (e : Etape) : Option Nat := do
+  let a ← avant
+  let b ← solde e.passage cible objet a
+  guard (e.candidats.all fun nom =>
+    solde { e.passage with destinataire := nom } cible objet a == some b)
+  return b
+
+def evaluer (c : Lecture) : Option Nat :=
+  c.etapes.foldl (appliquer c.cible c.objet) (some c.initial)
+
+-- La trace inclut le stock de départ et tous les soldes successifs.
+def trace (c : Lecture) : List (Option Nat) :=
+  c.etapes.scanl (appliquer c.cible c.objet) (some c.initial)
+
+-- Une preuve de parcours fournit un solde intermédiaire pour chaque don.
+inductive Parcours (cible objet : String) : Nat → List Etape → Nat → Prop where
+  | fin (a) : Parcours cible objet a [] a
+  | pas {a b n e suite} (principal : solde e.passage cible objet a = some b)
+      (autres : ∀ nom ∈ e.candidats,
+        solde { e.passage with destinataire := nom } cible objet a = some b)
+      (reste : Parcours cible objet b suite n) : Parcours cible objet a (e :: suite) n
+
+-- Un crédit ultérieur ne peut pas réparer un retrait impossible.
+theorem refusPersistant (cible objet : String) (es : List Etape) :
+    es.foldl (appliquer cible objet) none = none := by
+  induction es with
+  | nil => rfl
+  | cons _ _ ih => exact ih
+
+theorem parcours {cible objet : String} {es : List Etape} {a n : Nat}
+    (h : es.foldl (appliquer cible objet) (some a) = some n) :
+    Parcours cible objet a es n := by
+  induction es generalizing a with
+  | nil =>
+    have egal : a = n := Option.some.inj h
+    exact egal ▸ Parcours.fin a
+  | cons e suite ih =>
+    rw [List.foldl_cons] at h
+    cases pas : appliquer cible objet (some a) e with
+    | none => rw [pas, refusPersistant] at h; contradiction
+    | some b =>
+      rw [pas] at h
+      simp [appliquer, guard, Option.bind_eq_some_iff] at pas
+      exact .pas pas.1 pas.2 (ih h)
 
 def verifier (original : String) (lex : Lexique) (c : Lecture) : Option Nat :=
   if lire original lex = some c then evaluer c else none
@@ -215,6 +266,13 @@ theorem certifier {original : String} {lex : Lexique} {c : Lecture} {n : Nat}
   · rename_i lecture
     exact ⟨lecture, by rw [lecture]; exact h⟩
   · contradiction
+
+theorem suiteCertifiee {original : String} {lex : Lexique} {c : Lecture} {n : Nat}
+    (h : verifier original lex c = some n) :
+    lire original lex = some c ∧ Parcours c.cible c.objet c.initial c.etapes n := by
+  obtain ⟨lecture, calcul⟩ := certifier h
+  rw [lecture] at calcul
+  exact ⟨lecture, parcours calcul⟩
 
 theorem unique {texte : String} {lex : Lexique} {a b : Lecture} {n m : Nat}
     (ha : verifier texte lex a = some n) (hb : verifier texte lex b = some m) :

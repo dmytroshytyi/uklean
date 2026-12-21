@@ -3,21 +3,22 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor white
-title Certifier un don entre deux personnes
+title Vérifier une suite de dons
 start
 :Conserver le texte ukrainien;
 fork
-  :Le journal C17 propose les rôles,\nles quantités et le calcul;
-  :Former le certificat;
+  :Le journal C17 relève chaque don,\nses rôles et sa quantité;
+  :Proposer la liste ordonnée\net les calculs successifs;
 fork again
-  :Extraire les analyses VESUM\ndes formes présentes;
-  :Lean découpe le texte original;
-  :Lire le stock, le don et la question;
-  :Vérifier le verbe, les cas et les quantités;
+  :Extraire le lexique VESUM du texte;
+  :Lean relit le stock et la question;
+  :Relire chaque phrase intermédiaire\net déterminer les rôles;
 end fork
 if (Lecture complète et identique au certificat ?) then (oui)
-  :Calculer le solde de la personne interrogée;
-  if (Même solde pour chaque lecture admissible ?) then (oui)
+  :Appliquer les dons dans l'ordre avec List.foldl;
+  :Comparer les soldes avec List.scanl;
+  if (Tous les soldes sont possibles et concordent ?) then (oui)
+    :Appliquer la preuve par induction;
     :Le noyau Lean vérifie la réponse;
   else (non)
     :Refuser la réponse;

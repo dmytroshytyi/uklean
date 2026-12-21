@@ -39,14 +39,23 @@ question 5 | sed 's/15/16/' | compiler
 grep -q 'Relation entre grandeurs' "$tmp/log"
 grep -Fq 'def solution : Rat := ((19 : Rat) / 1)' "$tmp/module"
 
-# La formule annotée ne s’applique qu’au texte exact, sur demande.
+# La portion et sa variante se calculent désormais sans annotation.
 question 44 | compiler
-grep -q 'Cahier ukrainien, exercice 44\.' "$tmp/log"
-grep -q 'theorem resultat : solution = 48 ' "$tmp/module"
-question 44 | refuser 3 --auto
-question 44 | sed 's/1800/1850/' | refuser 3 --auto --cahier
-question 44 | refuser 5 --auto --cahier --vesum "$tmp/absent"
-question 44 | refuser 2 --cahier
+grep -q 'Relation entre grandeurs' "$tmp/log"
+grep -Fq 'def solution : Rat := ((48 : Rat) / 1)' "$tmp/module"
+question 44 | sed 's/1800/1850/' | compiler
+grep -q 'Relation entre grandeurs' "$tmp/log"
+grep -Fq 'def solution : Rat := ((36 : Rat) / 1)' "$tmp/module"
+
+# La vente laisse la base de la fraction ouverte. Seul le texte exact
+# peut recevoir la lecture du cahier, sur demande explicite.
+question 1162 | compiler
+grep -q 'Cahier ukrainien, exercice 1162\.' "$tmp/log"
+grep -q 'theorem resultat : solution = 170 ' "$tmp/module"
+question 1162 | refuser 3 --auto
+question 1162 | sed 's/80/88/' | refuser 3 --auto --cahier
+question 1162 | refuser 5 --auto --cahier --vesum "$tmp/absent"
+question 1162 | refuser 2 --cahier
 
 # L’absence de donnée donne deux témoins. Une contradiction se vérifie dans Lean.
 for n in 513 975; do

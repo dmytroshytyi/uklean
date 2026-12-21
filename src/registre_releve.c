@@ -63,6 +63,27 @@ static bool horloge(const Composition *c, unsigned i)
            (strlen(h)==1 || strcmp(h,"24")<0) && strcmp(m,"60")<0;
 }
 
+/* Une espace simple peut séparer des milliers. Conserver les deux
+   positions source et la multiplication dans le graphe du calcul. */
+static RefIR quantite(RecitIR *t)
+{
+    unsigned i=t->i;
+    const char *s=ir_mot(t);
+    RefIR a=ir_lire_nombre(t);
+    if (!a || t->i!=i+1 || t->i>=t->fin || *s=='0' || strlen(s)>3 ||
+        strspn(s,"0123456789")!=strlen(s)) return a;
+    const char *suite=ir_mot(t);
+    if (!t->mots[i+1].espace_avant || t->mots[i].ancre.fin+1!=t->mots[i+1].ancre.debut ||
+        strlen(suite)!=3 || strspn(suite,"0123456789")!=3) return a;
+    if (i+2<t->fin && strspn(t->mots[i+2].texte,"0123456789/")) return 0;
+    RegistreIR *g=&t->graphe;
+    g->ancre=t->mots[i+1].ancre;
+    RefIR b=ir_lire_nombre(t);
+    g->ancre.debut=t->mots[i].ancre.debut;
+    RefIR milliers=ir_calcul(g,a,'*',ir_constante(g,rat(1000,1)));
+    return ir_calcul(g,milliers,'+',b);
+}
+
 static bool relever(Releve *r)
 {
     Composition *c=r->c;
@@ -94,7 +115,7 @@ static bool relever(Releve *r)
         t->i=i;
         g->ancre=t->mots[i].ancre;
         x->debut=i;
-        x->valeur=ir_lire_nombre(t);
+        x->valeur=quantite(t);
         if (!x->valeur || g->erreur) return false;
         x->fin=t->i;
         i=t->i-1;
@@ -164,5 +185,7 @@ bool relire_grandeurs(Composition *c)
     if (c->t.graphe.erreur || c->t.cible) return false;
     if (composer_lots(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return relier_groupes(&r);
+    if (relier_groupes(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return repartir_fractions(&r);
 }

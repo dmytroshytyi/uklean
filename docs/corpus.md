@@ -3,8 +3,8 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **718 réponses de référence sur 1 319** (54,44 %). Le proposeur facultatif porte ce nombre à **722** (54,74 %).
-Il donne aussi six valeurs différentes et deux formules à une inconnue.
+Il retrouve **755 réponses de référence sur 1 319** (57,24 %). Le proposeur facultatif porte ce nombre à **759** (57,54 %).
+Il donne aussi sept valeurs différentes et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -65,8 +65,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 718 | 6 | 2 | 547 | 46 |
-| Lecteur puis proposition après refus | 722 | 6 | 2 | 543 | 46 |
+| Lecteur autonome | 755 | 7 | 2 | 511 | 44 |
+| Lecteur puis proposition après refus | 759 | 7 | 2 | 507 | 44 |
 
 Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
 sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
@@ -78,18 +78,23 @@ servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 718 |
-| Autre nombre | 43 | 0 | 0 | 1 | 6 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 755 |
+| Autre nombre | 43 | 0 | 0 | 1 | 7 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 547 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 46 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 511 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 44 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
-les conditions reconnues. Les 46 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 547 refus, il reste 593 problèmes sans
+les conditions reconnues. Les 44 modules de ce type ne comptent pas comme
+solutions numériques. Avec les 511 refus, il reste 555 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
+
+Au 307, la boulangerie produit 60 pains et en vend les deux tiers le matin.
+Le texte demande de [partager la moitié du reste](bilans.md#partager-un-reste)
+entre l'après-midi et le soir. Cela donne 5 pains par période. Le corrigé
+répartit les 20 pains restants et attend 10.
 
 Les [comparaisons successives](bilans.md#repérer-la-valeur-comparée)
 font apparaître trois désaccords supplémentaires. Le lecteur suit les
@@ -114,7 +119,7 @@ attend deux. La mesure conserve la référence originale.
 
 À la ligne 1310, les dons sont de 750, 430, 700 et 300 dollars.
 Leur somme vaut 2 180. Le corrigé remplace le dernier don par l'écart de
-400 dollars et attend 2 280. Les six écarts avec le corrigé figurent
+400 dollars et attend 2 280. Les sept écarts avec le corrigé figurent
 dans les résultats bruts.
 
 Les lignes 513 et 975 demandent respectivement la longueur du tour et
@@ -205,11 +210,11 @@ vient de la modifier ?
 
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés | 493 | 186 | 307 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 280 | 227 | Relier la cadence à la durée |
-| Comparaison | 454 | 200 | 254 | Identifier le terme de référence |
-| Prix ou monnaie | 423 | 232 | 191 | Suivre les achats et les ventes |
-| Fraction | 233 | 110 | 123 | Distinguer le tout du reste |
+| Au moins quatre calculs annotés | 493 | 198 | 295 | Conserver les résultats intermédiaires |
+| Temps ou durée | 507 | 284 | 223 | Relier la cadence à la durée |
+| Comparaison | 454 | 216 | 238 | Identifier le terme de référence |
+| Prix ou monnaie | 423 | 242 | 181 | Suivre les achats et les ventes |
+| Fraction | 233 | 126 | 107 | Distinguer le tout du reste |
 | Pourcentage | 184 | 106 | 78 | Appliquer les taux dans l’ordre |
 | Écriture décimale | 131 | 72 | 59 | Garder la valeur exacte et son unité |
 

@@ -141,5 +141,7 @@ bool relire_grandeurs(Composition *c)
     }
     if (mesures_composees(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    return comparer_releve(&r);
+    if (comparer_releve(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return partager_releve(&r);
 }

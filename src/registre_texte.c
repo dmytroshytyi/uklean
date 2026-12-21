@@ -6,7 +6,7 @@
 
 /* Exprimer le résultat dans l'unité demandée. La conversion inverse
    doit redonner exactement le montant de départ dans la base canonique. */
-static RefIR convertir(RegistreIR *r, RefIR source, RefIR unite)
+RefIR ir_convertir(RegistreIR *r, RefIR source, RefIR unite)
 {
     if (!source || !unite || !ir_meme_dim(r->noeuds[source].q.dim,r->noeuds[unite].q.dim)) return 0;
     RefIR valeur=ir_calcul(r,source,'/',unite);
@@ -28,7 +28,7 @@ static bool conversion(RecitIR *t, EtapeIR *e)
         e->valeur=ir_mesure(t,true);
     }
     e->action="convertir";
-    e->resultat=convertir(&t->graphe,e->valeur,e->facteur);
+    e->resultat=ir_convertir(&t->graphe,e->valeur,e->facteur);
     return e->resultat!=0;
 }
 
@@ -58,7 +58,7 @@ static bool cadence(RecitIR *t, EtapeIR *e)
         e->action=op=='/'?"duree":"production";
         e->valeur=ir_calcul(r,donnee,op,t->cadence);
         e->facteur=cible;
-        e->resultat=convertir(r,e->valeur,cible);
+        e->resultat=ir_convertir(r,e->valeur,cible);
     }
     return e->resultat!=0;
 }
@@ -68,13 +68,13 @@ static bool borne(const RecitIR *t, unsigned i)
     const char *s=t->mots[i].texte;
     if (ir_est(s,". ; ? !")) return true;
     return !strcmp(s,",") && i+1<t->n &&
-           ir_est(t->mots[i+1].texte,"а але потім далі згодом після");
+           ir_est(t->mots[i+1].texte,"а але потім далі згодом після скільки");
 }
 
 bool ir_lecture(RecitIR *t, const char *texte, size_t n)
 {
     if (!ir_tokeniser(t,texte,n) || !lexique_texte()) return false;
-    bool rythme=false, age=false;
+    bool rythme=false, age=false, travail=false, proportions=false;
     while (t->i<t->n) {
         if (t->nb_etapes==IR_PHRASES || t->cible) return false;
         unsigned a=t->i;
@@ -89,12 +89,18 @@ bool ir_lecture(RecitIR *t, const char *texte, size_t n)
         if (t->nb_etapes) {
             ir_prendre(t,"а але");
             ir_prendre(t,"потім далі згодом");
+            if (!dernier && t->fin<t->n && !strcmp(t->mots[t->fin].texte,",") &&
+                t->fin+1<t->n && !strcmp(t->mots[t->fin+1].texte,"скільки")) ir_prendre(t,"якщо");
         }
         bool ok;
         if (!t->nb_etapes && !dernier)
             for (unsigned j=a;j<t->fin;++j)
                 if (ir_est(t->mots[j].texte,"рік роки років літ")) age=true;
+        if (!t->nb_etapes && !dernier) travail=ir_travail(t);
+        if (!t->nb_etapes && !dernier && !ir_est_prix(t)) proportions=ir_proportions(t);
         if (age) ok=ir_age(t,e,dernier);
+        else if (travail) ok=ir_cadence_agent(t,e,dernier);
+        else if (proportions) ok=ir_proportion(t,e,dernier);
         else if (!t->nb_etapes && dernier) ok=conversion(t,e);
         else if (rythme || (!t->nb_etapes && (ir_est(ir_mot(t),"швидкість продуктивність тариф темп") ||
                      (ir_mot(t)[0]>='0' && ir_mot(t)[0]<='9')))) {

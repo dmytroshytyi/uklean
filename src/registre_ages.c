@@ -31,6 +31,7 @@ static unsigned personne(RecitIR *t)
 static bool sujet(RecitIR *t, unsigned id, char genre)
 {
     char connu=ir_genre(t->noms[id]);
+    if (connu=='b' && genre) connu=genre;
     if (connu && genre && genre!=connu) return false;
     t->mentions[0]=(MentionIR){id,connu?connu:genre,false,SUJET_IR};
     t->nb_mentions=1;

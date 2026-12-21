@@ -31,7 +31,7 @@ static const char *contrats(const Releve *r, RefIR *oui, RefIR *non)
         !avant_fait(r,0,"травні") || !avant_fait(r,0,"найняли") ||
         !avant_fait(r,1,"кожному") || !x[1].devise || !avant_fait(r,2,"годину") ||
         strcmp(x[2].forme,"-") || !avant_fait(r,3,"годинний") ||
-        !avant_fait(r,3,"тиждень") || !avant_fait(r,3,"червні") ||
+        !avant_fait(r,3,"тиждень") || !avant_fait(r,3,r->explicite?"червня":"червні") ||
         x[3].fin!=x[3].debut+3 || strcmp(x[3].nom,"контракт") ||
         !apres_fait(r,3,"закінчилась закінчилися") || !demande(r,"виплатила") ||
         !demande(r,"працівникам") || !demande(r,"грошей") ||
@@ -41,6 +41,12 @@ static const char *contrats(const Releve *r, RefIR *oui, RefIR *non)
     RefIR juin=retirer(r,x->valeur,departs);
     RefIR semaine=ir_calcul(g,x[1].valeur,'*',x[2].valeur);
     RefIR paie=ir_calcul(g,semaine,'*',ir_calcul(g,x->valeur,'+',juin));
+    if (r->explicite) {
+        unsigned semaines=effectif_avant(r,x[3].fin,r->question,"оплачувані оплачуваних");
+        if (!semaines || semaines>5) return NULL;
+        *oui=multiplier_par(r,paie,semaines);
+        return "Durée de paie explicite.";
+    }
     *oui=multiplier_par(r,paie,4);
     *non=multiplier_par(r,paie,5);
     return "Контракти закінчилися на початку червня. Чи рахувати по чотири тижневі виплати за місяць замість п’яти?";
@@ -61,7 +67,7 @@ static const char *calendrier(const Releve *r, RefIR *oui, RefIR *non)
         strcmp(x[3].nom,"калорія") || !avant_fait(r,3,"спалити") ||
         !apres_fait(r,3,"втратити") || effectif_avant(r,x[3].fin,r->question,"фунт")!=1 ||
         !demande(r,"дефіцит") || !demande(r,"калорій") || !demande(r,"щодня") ||
-        contient(r->c,0,r->c->t.n,"високосний звичайний") ||
+        contient(r->c,0,r->c->t.n,r->explicite?"високосний":"високосний звичайний") ||
         !ir_controle(g,x[2].valeur,'=',nombre(r,31))) return NULL;
     unsigned m=0;
     while (m<12 && strcmp(x[1].forme,mois[m])) ++m;
@@ -81,8 +87,8 @@ static const char *cuilleres(const Releve *r, RefIR *oui, RefIR *non)
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
     if (r->n!=2 || x[1].fin>=r->question || x->fin!=x->debut+3 ||
-        !apres_fait(r,0,"рази разів") || !apres_fait(r,0,"менше") ||
-        !apres_fait(r,0,"ложок") || !apres_fait(r,0,"чашок") ||
+        (!r->explicite && (!apres_fait(r,0,"рази разів") || !apres_fait(r,0,"менше"))) ||
+        (!r->explicite && !apres_fait(r,0,"ложок")) || !apres_fait(r,0,"чашок") ||
         !apres_fait(r,0,"подарував подарувала") || strcmp(x[1].nom,"ложка") ||
         !demande(r,"загальну") || !demande(r,"кількість") || !demande(r,"приладів") ||
         !demande(r,"залишилися")) return NULL;
@@ -130,7 +136,7 @@ static const char *billets(const Releve *r, RefIR *oui, RefIR *non)
         !apres_fait(r,0,"другий") || !apres_fait(r,0,"квиток") ||
         !apres_fait(r,0,"ймовірніше") || !cible(r,"ймовірність") ||
         !demande(r,"відсотках") || !demande(r,"обидва") || !demande(r,"виграють") ||
-        contient(r->c,0,r->c->t.n,"незалежні незалежно залежні")) return NULL;
+        contient(r->c,0,r->c->t.n,r->explicite?"залежні":"незалежні незалежно залежні")) return NULL;
     unsigned fois=effectif_avant(r,x->fin,r->question,"рази разів");
     if (fois<2) return NULL;
     RefIR a=x->valeur,b=multiplier_par(r,a,fois),cent=nombre(r,100);
@@ -224,4 +230,28 @@ const char *conventions(const Releve *r, RefIR *oui, RefIR *non, Convention *pro
         return contrats(r,oui,non);
     }
     return relire_portee(r,oui,non,profil);
+}
+
+RefIR convention_explicite(const Releve *r)
+{
+    RefIR a=0,b=0;
+    if (demande(r,"щомісяця") && apres_fait(r,1,"весь") && apres_fait(r,1,"строк") &&
+        demande(r,"рівними") && demande(r,"частинами")) return mensualite(r,&a,&b)?a:0;
+    if (demande(r,"працівникам") && avant_fait(r,3,"початку") &&
+        apres_fait(r,3,"тижні тижнів")) return contrats(r,&a,&b)?a:0;
+    if (demande(r,"дефіцит") && avant_fait(r,3,"звичайний") && avant_fait(r,3,"включно") &&
+        avant_fait(r,3,"січня")) return calendrier(r,&a,&b)?a:0;
+    if (demande(r,"приладів") && avant_fait(r,0,"ложок") && avant_fait(r,0,"становить") &&
+        apres_fait(r,0,"від") && apres_fait(r,0,"кількості") &&
+        !apres_fait(r,0,"менше більше")) return cuilleres(r,&a,&b)?a:0;
+    if (cible(r,"ймовірність") && apres_fait(r,0,"незалежні"))
+        return billets(r,&a,&b)?a:0;
+    if (demande(r,"дерево") && avant_fait(r,0,"немає") && avant_fait(r,0,"урожаю") &&
+        apres_fait(r,5,"ніж") && apres_fait(r,5,"років") &&
+        effectif_avant(r,r->faits[5].fin,r->faits[6].debut,"років")==
+        effectif_avant(r,0,r->faits[0].debut,"років") &&
+        ir_controle(&r->c->t.graphe,r->faits[0].valeur,'=',
+                    nombre(r,effectif_avant(r,0,r->faits[0].debut,"років"))))
+        return recoltes(r,&a,&b)?a:0;
+    return 0;
 }

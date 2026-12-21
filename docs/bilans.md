@@ -1035,3 +1035,18 @@ Dans le terminal, remplacer la première ligne par `?lecture oui` pour
 examiner le premier calcul, ou par `?lecture non` pour le second.
 Les [essais](../tests/relectures.tsv) changent les nombres, le support,
 la personne ou l’unité et vérifient les refus.
+
+## Donner une durée explicite
+
+Pour une cadence hebdomadaire, préciser la durée dans la question permet
+d’éviter une convention sur la longueur du mois.
+
+~~~sh
+printf '%s\n' '?donnees' 'Мігель використовує 2 блоки паперу на тиждень для своїх малюнків. Якщо в одному блоці паперу 30 аркушів, скільки аркушів паперу він використовує за 6 тижнів?' | build/uklean formule
+~~~
+
+Le [lecteur](../src/registre_semaines.c) forme la quantité hebdomadaire
+de 60 feuilles, puis utilise le nombre de semaines du texte, ici six.
+La réponse est 360. L’[architecture](composition.md#prendre-en-compte-une-précision-donnée-par-lauteur)
+conserve la même distinction entre la cadence et l’intervalle pour le
+salaire, les livraisons et le coût de location.

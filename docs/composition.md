@@ -167,3 +167,32 @@ volumes, la perte et la boisson renversée. Il exprime l'eau attendue en
 douzièmes de litre. Lean compare ce nombre entier à douze fois la réponse.
 Les 16 lectures ont chacune un total incompatible à refuser. Huit autres
 questions désignent une troisième boisson absente du mélange.
+
+## Prendre en compte une précision donnée par l’auteur
+
+Le [lecteur C17](../src/registre_donnees.c) traite certaines relations
+dont la base, la durée ou l’unité sont indiquées dans le texte.
+L’atelier l’essaie automatiquement. Dans le terminal, la commande
+`?donnees` permet d’isoler ce lecteur.
+
+~~~sh
+printf '%s\n' '?donnees' '60 учнів мають бути розділені на групи по 6 учнів у кожній. Для проведення заходу потрібно 12 груп. Скільки ще груп потрібно сформувати?' | build/uklean formule
+~~~
+
+Chaque groupe compte six élèves. Les soixante élèves forment donc dix
+groupes. Il reste deux groupes à former pour atteindre douze. Si on lit
+« 6 груп », le nombre six désigne des groupes entiers. Ce lecteur écarte
+alors le calcul précédent.
+
+Le [diagramme UML](donnees.svg) et son [source](donnees.puml) décrivent
+le parcours. Le registre conserve les positions des quantités et les
+contrôles sur chaque opération. Par exemple, un partage de personnes
+doit donner un entier et le prix d’une option incluse ne doit pas être
+ajouté une seconde fois. Le mode explicite fonctionne avec le profil
+scolaire désactivé. Il ne consulte aucun fichier d’exercices.
+
+Les [variantes](../tests/donnees.tsv) modifient les quantités, les unités,
+les noms et la portée des comparaisons. Les [tests](../tests/wasm/donnees.js)
+comparent les modules natifs et WebAssembly, puis la valeur vérifiée
+dans Lean avec celle attendue. La grammaire reste limitée aux constructions
+décrites par les lecteurs. Lean vérifie leurs conséquences arithmétiques.

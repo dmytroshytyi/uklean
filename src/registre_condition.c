@@ -7,7 +7,7 @@ static RefIR reste_du_panier(const Releve *r)
 {
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
-    if (r->n!=4 || r->question!=r->c->t.n ||
+    if (r->n!=4 || (!r->explicite && r->question!=r->c->t.n) ||
         strcmp(mot_recit(r->c,r->question-1),".") ||
         !avant_fait(r,0,"кошику ящику") || !ir_est(x->nom,"апельсин яблуко мандарин") ||
         !avant_fait(r,1,"серед") || !avant_fait(r,1,"яких") ||
@@ -65,7 +65,7 @@ static RefIR tirelire(const Releve *r)
         contient(r->c,0,r->question,"доларів долари долар цент центів серед з них")) return 0;
     for (unsigned i=0;i<4;++i)
         if (!entier(r,x[i].valeur) || x[i].fin!=x[i].debut+1 ||
-            strcmp(mot_recit(r->c,x[i].fin),x[i].forme)) return 0;
+            ((!r->explicite || i==1 || i==2) && strcmp(mot_recit(r->c,x[i].fin),x[i].forme))) return 0;
     RefIR cinq=multiplier_par(r,x[1].valeur,5);
     RefIR dix=multiplier_par(r,x[2].valeur,10);
     RefIR cents=ir_calcul(g,x->valeur,'+',ir_calcul(g,cinq,'+',dix));
@@ -79,7 +79,8 @@ static RefIR alphabet(const Releve *r)
     if (r->n || !contient(t,0,r->question,"алфавіт абетку") ||
         !contient(t,0,r->question,"повністю") || !contient(t,0,r->question,"половину") ||
         !contient(t,0,r->question,"переписує") || !contient(t,0,r->question,"все") ||
-        contient(t,0,r->question,"український українську французький англійський латинський") ||
+        contient(t,0,r->question,"український українську французький англійський") ||
+        (!r->explicite && contient(t,0,r->question,"латинський")) ||
         !cible(r,"літер букв") || !demande(r,"всього") || !demande(r,mot_recit(t,0))) return 0;
     unsigned copies=0,demis=0;
     for (unsigned i=0;i+1<r->question;++i) {
@@ -114,7 +115,7 @@ static RefIR options_vehicule(const Releve *r)
         !avant_fait(r,3,"сидіння") || !avant_fait(r,3,"освітлення") ||
         !demande(r,"загальна") || !demande(r,"вартість") ||
         !demande(r,"вантажівки") || !demande(r,"доларах") ||
-        contient(r->c,x->fin,r->question,"буксирувальний буксирувальним буксирування")) return 0;
+        (!r->explicite && contient(r->c,x->fin,r->question,"буксирувальний буксирувальним буксирування"))) return 0;
     for (unsigned i=0;i<4;++i)
         if (strcmp(x[i].nom,"долар")) return 0;
     unsigned parts=effectif_avant(r,x[1].fin,x[2].debut,"третину третини");
@@ -165,4 +166,22 @@ const char *condition_proposee(const Releve *r, RefIR *resultat, const char **mo
         return "Ціни буксирувального пакета немає. Чи вважати його включеним у початкову ціну?";
     }
     return NULL;
+}
+
+/* Le texte désigne ici les groupes, les valeurs des pièces ou le tarif.
+   Il est inutile de demander au lecteur de confirmer une hypothèse. */
+RefIR condition_explicite(const Releve *r)
+{
+    const Observation *x=r->faits;
+    if (r->n==4 && cible(r,"хороших") && demande_nom(r,x->nom) &&
+        apres_fait(r,3,"групи") && apres_fait(r,3,"не") &&
+        apres_fait(r,3,"перетинаються")) return reste_du_panier(r);
+    if (!r->n && contient(r->c,0,r->question,"латинський")) return alphabet(r);
+    if (r->n==4 && apres_fait(r,0,"одноцентових одноцентові") &&
+        apres_fait(r,3,"однодоларових однодоларові") &&
+        !contient(r->c,0,r->question,"разом всього включно")) return tirelire(r);
+    if (r->n==4 && apres_fait(r,0,"буксирувальний") &&
+        apres_fait(r,0,"включено входить") && apres_fait(r,0,"початкову базову") &&
+        apres_fait(r,0,"ціну")) return options_vehicule(r);
+    return 0;
 }

@@ -9,11 +9,11 @@ static const char *transport(const Releve *r, RefIR *oui, RefIR *non)
     RegistreIR *g=&r->c->t.graphe;
     if (r->n!=3 || x[1].fin>=r->question || x[2].debut<=r->question ||
         !avant_fait(r,0,"кожен") || !avant_fait(r,0,"важить") ||
-        !avant_fait(r,1,"вантажівки") || !avant_fait(r,1,"перевезти") ||
-        !avant_fait(r,1,"вагу") || !ir_est(x->nom,"фунт кілограм грам") ||
+        !avant_fait(r,1,r->explicite?"вантажівка":"вантажівки") || !avant_fait(r,1,"перевезти") ||
+        (!r->explicite && !avant_fait(r,1,"вагу")) || !ir_est(x->nom,"фунт кілограм грам") ||
         strcmp(x->nom,x[1].nom) || !cible(r,"вантажівок") ||
         !demande(r,"перевезти") || !demande(r,"рейс") ||
-        !demande(r,"один") || demande(r,"цілих розділити поділити") ||
+        !demande(r,"один") || demande(r,r->explicite?"цілих":"цілих розділити поділити") ||
         !entier(r,x[2].valeur)) return NULL;
     const char *objet=mot_recit(r->c,(int)x->debut-2);
     if (!meme_nom(x[2].forme,objet) &&
@@ -34,7 +34,7 @@ static const char *trajet(const Releve *r, RefIR *oui, RefIR *non)
         !ir_est(x->nom,"кілометр миля") || strcmp(x->nom,x[1].nom) ||
         periode(x[2].forme)!=JOUR || !demande_nom(r,x->nom) ||
         !demande(r,"ще") || !demande(r,"проїхати") ||
-        contient(r->c,0,r->question,"щодня щоденно кожного разом всього загалом") ||
+        contient(r->c,0,r->question,r->explicite?"разом всього загалом":"щодня щоденно кожного разом всього загалом") ||
         !entier(r,x[2].valeur)) return NULL;
     *non=retirer(r,x->valeur,ir_calcul(g,x[1].valeur,'*',x[2].valeur));
     *oui=retirer(r,x->valeur,x[1].valeur);
@@ -50,7 +50,7 @@ static const char *acheteurs(const Releve *r, RefIR *oui, RefIR *non)
         !avant_fait(r,1,"дня") || !avant_fait(r,2,"більше") ||
         !avant_fait(r,2,"перший") || !avant_fait(r,2,"загальна") ||
         !avant_fait(r,2,"кількість") || !avant_fait(r,2,"покупців") ||
-        !avant_fait(r,2,"третій") || !cible(r,"покупців") ||
+        !avant_fait(r,2,r->explicite?"три":"третій") || !cible(r,"покупців") ||
         !demande(r,"третій") || !demande(r,"день") ||
         !entier(r,x->valeur) || !entier(r,x[1].valeur) || !entier(r,x[2].valeur)) return NULL;
     RefIR deux=ir_calcul(g,x->valeur,'+',x[1].valeur);
@@ -64,7 +64,7 @@ static const char *pages(const Releve *r, RefIR *oui, RefIR *non)
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
     if (r->n!=2 || x->fin>=r->question || x[1].debut<=r->question ||
-        strcmp(x->nom,"сторінка") || strcmp(mot_recit(r->c,x->fin+1),"на") ||
+        strcmp(x->nom,r->explicite?"аркуш":"сторінка") || strcmp(mot_recit(r->c,x->fin+1),"на") ||
         !ir_est(x[1].nom,"дюйм сантиметр") ||
         !meme_nom(mot_recit(r->c,x->fin+2),x[1].nom) ||
         !avant_fait(r,1,"аркуш") || !avant_fait(r,1,"обох") ||
@@ -81,12 +81,12 @@ static const char *flacons(const Releve *r, RefIR *oui, RefIR *non)
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
     if (r->n!=3 || x[2].fin>=r->question || !avant_fait(r,0,"наносить") ||
-        !avant_fait(r,0,"щоразу") || !avant_fait(r,0,"пляшках") ||
+        !avant_fait(r,0,r->explicite?"щогодини":"щоразу") || !avant_fait(r,0,"пляшках") ||
         !avant_fait(r,0,"об'ємом") || strcmp(x->nom,"унція") ||
         periode(x[1].forme)!=HEURE || !avant_fait(r,2,"день") ||
         !avant_fait(r,2,"протягом") || periode(x[2].forme)!=JOUR ||
         !cible(r,"пляшок") || !demande(r,"крему") || !demande(r,"взяти") ||
-        contient(r->c,0,r->question,"щогодини щодня") ||
+        contient(r->c,0,r->question,r->explicite?"щодня":"щогодини щодня") ||
         !entier(r,x[1].valeur) || !entier(r,x[2].valeur) ||
         !ir_controle(g,x[1].valeur,'L',nombre(r,24))) return NULL;
     unsigned dose=effectif_avant(r,0,x->debut,"унцію унції унцій");
@@ -107,10 +107,10 @@ static const char *depreciation(const Releve *r, RefIR *oui, RefIR *non)
         !x->devise || !avant_fait(r,0,"купив купила") ||
         !avant_fait(r,0,"автомобіль") || strcmp(x[1].forme,"році") ||
         !avant_fait(r,2,"ціна") || !avant_fait(r,2,"знижується") ||
-        !avant_fait(r,2,"постійною") || strcmp(x[2].forme,"%") ||
-        !contient(r->c,x[2].fin,r->question,"рік") || strcmp(x[3].forme,"році") ||
+        !avant_fait(r,2,r->explicite?"щороку":"постійною") || strcmp(x[2].forme,"%") ||
+        !contient(r->c,x[2].fin,r->question,r->explicite?"початкової":"рік") || strcmp(x[3].forme,"році") ||
         !cible(r,"ціну") || !demande(r,"автомобіля") ||
-        contient(r->c,0,r->question,"початкової залишкової лінійно") ||
+        contient(r->c,0,r->question,r->explicite?"залишкової":"початкової залишкової лінійно") ||
         !entier(r,x[1].valeur) || !entier(r,x[3].valeur)) return NULL;
     RefIR ans=retirer(r,x[3].valeur,x[1].valeur);
     if (!ans || !ir_controle(g,ans,'L',nombre(r,10))) return NULL;
@@ -133,7 +133,7 @@ static const char *soins(const Releve *r, RefIR *oui, RefIR *non)
         !avant_fait(r,3,"обидва") || !avant_fait(r,3,"додати") ||
         !avant_fait(r,3,"малюнок") || !avant_fait(r,3,"кожному") ||
         !apres_fait(r,3,"ніготь") || !demande(r,"заплатить") ||
-        !demande(r,"цілому") || contient(r->c,0,r->question,"рук ніг руках ногах")) return NULL;
+        !demande(r,"цілому") || contient(r->c,0,r->question,r->explicite?"ніг ногах":"рук ніг руках ногах")) return NULL;
     RefIR prix=centieme(r,ir_calcul(g,x->valeur,'+',x[1].valeur),x[2].valeur,BAISSE);
     *non=ir_calcul(g,prix,'+',multiplier_par(r,x[3].valeur,10));
     *oui=ir_calcul(g,prix,'+',multiplier_par(r,x[3].valeur,20));
@@ -144,16 +144,20 @@ static const char *courses(const Releve *r, RefIR *oui, RefIR *non)
 {
     const Observation *x=r->faits;
     RegistreIR *g=&r->c->t.graphe;
-    if (r->n!=2 || x[1].fin>=r->question || !x->devise || x->devise!=x[1].devise ||
+    if (r->n!=(r->explicite?3u:2u) || x[1].fin>=r->question || !x->devise || x->devise!=x[1].devise ||
         !avant_fait(r,0,"раз") || !avant_fait(r,0,"тиждень") ||
         !avant_fait(r,0,"коштує") || !avant_fait(r,1,"коробку") ||
         !avant_fait(r,1,"витрачає") || !apres_fait(r,1,"чеддер") ||
         !apres_fait(r,1,"вдвічі удвічі") || !apres_fait(r,1,"більше") ||
         !apres_fait(r,1,"сир") || !cible(r,"грошей") || !demande(r,"витрачає") ||
-        !demande(r,"приготування") || !demande(r,"рік") ||
-        effectif_avant(r,r->question,r->c->t.n,"рік роки років")!=1) return NULL;
+        !demande(r,"приготування") || (!r->explicite &&
+        effectif_avant(r,r->question,r->c->t.n,"рік роки років")!=1)) return NULL;
     RefIR fromages=ir_calcul(g,x[1].valeur,'+',multiplier_par(r,x[1].valeur,2));
     RefIR cout=ir_calcul(g,x->valeur,'+',fromages);
+    if (r->explicite) {
+        *oui=ir_calcul(g,cout,'*',x[2].valeur);
+        return "Durée donnée en semaines.";
+    }
     *oui=multiplier_par(r,cout,52);
     *non=multiplier_par(r,cout,53);
     return "Беремо одну коробку й обидва сири щоразу. Чи врахувати 52 приготування за рік замість 53?";
@@ -167,7 +171,7 @@ static const char *traversee(const Releve *r, RefIR *oui, RefIR *non)
         !apres_fait(r,0,"перетнути") || !apres_fait(r,0,"шосе") ||
         !cible(r,"часу") || !demande(r,"швидкістю") || !demande(r,"меншою") ||
         !demande(r,"вдвічі удвічі") || !demande(r,"кенгуру") ||
-        contient(r->c,0,r->c->t.n,"одночасно послідовно разом черзі")) return NULL;
+        contient(r->c,0,r->c->t.n,r->explicite?"одночасно":"одночасно послідовно разом черзі")) return NULL;
     unsigned avant=effectif_avant(r,0,x->debut,"кенгуру");
     unsigned apres=effectif_avant(r,r->question,r->c->t.n,"черепахам");
     if (!avant || !apres) return NULL;
@@ -224,4 +228,33 @@ const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non, Convention *prof
         return traversee(r,oui,non);
     }
     return conventions(r,oui,non,profil);
+}
+
+/* Choisir une relation uniquement sur un indice positif du récit.
+   Chaque lecteur conserve les contrôles de dimensions et de partage. */
+RefIR choix_explicite(const Releve *r)
+{
+    const Observation *x=r->faits;
+    RefIR a=0,b=0;
+    if (cible(r,"вантажівок") && avant_fait(r,1,"кожна") &&
+        demande(r,"можна") && demande(r,"розділити поділити") && demande(r,"частини"))
+        return transport(r,&a,&b)?b:0;
+    if (demande(r,"проїхати") && avant_fait(r,2,"щодня щоденно"))
+        return trajet(r,&a,&b)?b:0;
+    if (cible(r,"покупців") && avant_fait(r,2,"всі усі") && avant_fait(r,2,"дні"))
+        return acheteurs(r,&a,&b)?b:0;
+    if (cible(r,"сторінок") && !strcmp(x->nom,"аркуш"))
+        return pages(r,&a,&b)?b:0;
+    if (cible(r,"пляшок") && avant_fait(r,0,"щогодини"))
+        return flacons(r,&a,&b)?a:0;
+    if (cible(r,"ціну") && avant_fait(r,2,"щороку") && apres_fait(r,2,"початкової"))
+        return depreciation(r,&a,&b)?b:0;
+    if (demande(r,"заплатить") && avant_fait(r,3,"рук руках") && avant_fait(r,3,"десяти"))
+        return soins(r,&a,&b)?b:0;
+    if (cible(r,"часу") && demande(r,"черзі") && demande(r,"групі"))
+        return traversee(r,&a,&b)?a:0;
+    if (r->n==3 && x[2].debut>r->question && periode(x[2].forme)==SEMAINE &&
+        avant_fait(r,0,"одну") && avant_fait(r,0,"коробку") && entier(r,x[2].valeur))
+        return courses(r,&a,&b)?a:0;
+    return 0;
 }

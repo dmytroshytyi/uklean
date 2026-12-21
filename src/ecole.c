@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
+#include "composition.h"
 #include "registre_texte.h"
 #include "scene.h"
 #include <string.h>
@@ -148,13 +149,18 @@ static int registre(const char *texte, size_t taille, Ligne *f)
     return registre_texte(texte,taille,f,NULL);
 }
 
+static int explicite(const char *texte, size_t taille, Ligne *f)
+{
+    return lire_donnees(texte,taille,f,NULL);
+}
+
 int ecole(const char *texte, size_t taille, Ligne *f)
 {
     if (!texte || !f || !taille || taille>=LIGNE || memchr(texte,0,taille) ||
         memchr(texte,'#',taille)) return 2;
     static int (*const lire[])(const char *,size_t,Ligne *) = {
         proposer_loi, intention_protocole, definitions, conversions, poids,
-        notation, egalites, verifier_portee, implicite, mouvements_explicites, divisibilite, dimensions, situations, synthetiser, registre, polarite
+        notation, egalites, verifier_portee, implicite, mouvements_explicites, explicite, divisibilite, dimensions, situations, synthetiser, registre, polarite
     };
     for (size_t i = 0; i < sizeof lire / sizeof *lire; ++i) {
         Ligne candidat = {0};

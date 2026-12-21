@@ -1,0 +1,23 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Calculer à partir des données explicites
+start
+:Lire le texte ukrainien;
+:Relever les nombres, les unités et la question;
+if (Donnée explicite reconnue ?) then (oui)
+  :Construire le graphe du calcul;
+  :Vérifier les contraintes du modèle;
+  if (Calcul valide ?) then (oui)
+    :Émettre le module Lean;
+    :Vérifier les égalités dans Lean;
+  else (non)
+    :Écarter le calcul;
+  endif
+else (non)
+  :Poursuivre la lecture ordinaire;
+endif
+stop
+@enduml

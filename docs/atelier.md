@@ -136,6 +136,34 @@ Lean vérifie que le retrait est possible à la troisième phrase et donne 4.
 Pour faire varier la situation, essayer également « На столі лежало 12 книжок.
 Зі столу взяли 1 книжку. Скільки залишилося? ». Le résultat est 11.
 
+## Relier les faits
+
+Sélectionner « Quantités liées » ou ouvrir `#reseau`. L’exemple décrit
+trois personnes. La dernière phrase fournit la quantité de départ.
+
+| Fait | Relation | Valeur |
+| --- | --- | ---: |
+| У Юрія 7 горіхів. | Youri | 7 |
+| У Оксани вдвічі більше горіхів, ніж у Юрія. | Oksana = 2 × Youri | 14 |
+| У Марти на 5 горіхів більше, ніж у Оксани. | Marta = Oksana + 5 | 19 |
+
+Le lecteur associe une inconnue à chaque personne. Il résout les relations
+ensemble, puis écrit le calcul dans Lean. Il accepte jusqu’à dix personnes
+et dix-huit contraintes. Si deux relations se contredisent, aucune
+quantité unique ne peut en être déduite.
+
+Dans « Яке число слід додати до 17, щоб одержати 31? », la question
+porte sur le terme inconnu. Le lecteur construit `x + 17 = 31`. Lean
+vérifie que `14 + 17 = 31`. Pour un transfert, chaque compte est identifié
+par une personne et un objet. Donner quatre crayons réduit le solde de
+l’un et augmente celui de l’autre. Le nombre total reste le même.
+
+Les [32 reformulations](../tests/paraphrases.tsv) ont été rédigées
+séparément des règles. Au premier passage, 13 réponses sur 28 étaient
+exactes, une était fausse et 14 manquaient. Après examen et correction,
+les 28 résultats sont exacts. Les quatre questions incomplètes restent
+sans réponse numérique. Ce lot est désormais un test de régression.
+
 ## Changer la question en gardant les mêmes nombres
 
 Dans « Texte libre », saisir « Було 4 книги. Додали ще 3 книги. Скільки книг
@@ -346,12 +374,12 @@ Pour publier une nouvelle version après modification des règles ou du code C,
 lancer `make atelier-web`. Cette cible télécharge WASI SDK 35.0 pour Linux
 x86_64 dans le dossier de construction si nécessaire, vérifie l’archive,
 contrôle les analyses dans VESUM, puis compile le module WebAssembly. Elle
-compare les sources produites pour les huit exemples au résultat natif,
+compare les sources produites pour les exemples au résultat natif,
 réexécute les évaluations et met à jour [Atelier.html](../demo/Atelier.html).
 
 Le module embarque les contraintes du projet et deux index extraits de VESUM.
-Le navigateur décompresse les noms au premier appel et les verbes à la première
-lecture du texte intégral avec `DecompressionStream`. Les conditions
+Le navigateur décompresse les noms au premier appel et les verbes dès la première
+lecture qui peut en avoir besoin. Il utilise `DecompressionStream`. Les conditions
 de [VESUM](vesum.md) et les [mentions des bibliothèques liées](../demo/wasm/LICENCES.txt)
 sont fournies avec les sources.
 

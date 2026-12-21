@@ -547,7 +547,10 @@ static bool coherent(const PhraseComparee *p, const Comparaison *g, const Mesure
     if (reconnaitre(g,p,i)>=0) return true;
     for (int j=0;j<n;++j) {
         i=m[j].suivant;
-        if (i>=p->n || i>=m[j].fin || !objet(p->mot[i],autre)) continue;
+        if (i>=p->n || i>=m[j].fin) continue;
+        /* L'unité peut suivre le comparatif, comme dans « на 7 більше груш ». */
+        if ((m[j].op=='+' || m[j].op=='-') && est(p->mot[i],"більше менше")) ++i;
+        if (i>=p->n || p->debut[i] || !objet(p->mot[i],autre)) continue;
         if (strcmp(autre,connu) && reconnaitre(g,p,i)<0) return false;
     }
     i=p->question+1;

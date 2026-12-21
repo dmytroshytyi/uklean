@@ -208,12 +208,12 @@ static bool analyser(Probleme *p, Ligne *ligne)
 
 /* La conversion est un rapport exact. Pour les aires et les volumes
    on élève le rapport, et non la mesure, à la puissance demandée. */
-static bool exprimer(Donnee *d, char nom, Unite cible)
+static bool exprimer(Donnee *d, const char *nom, Unite cible)
 {
     Unite u = d->unite;
     if (u.famille != cible.famille || u.degre != cible.degre) return false;
     if (u.echelle == cible.echelle) {
-        d->terme[0] = nom;
+        snprintf(d->terme,sizeof d->terme,"%.11s",nom);
         return true;
     }
     int haut = u.echelle > cible.echelle ? u.echelle : cible.echelle;
@@ -224,7 +224,16 @@ static bool exprimer(Donnee *d, char nom, Unite cible)
         k *= haut/bas;
         if (k > INT32_MAX) return false;
     }
-    snprintf(d->terme,sizeof d->terme,"(%c%c%d)",nom,u.echelle > cible.echelle ? '*' : '/',(int)k);
+    snprintf(d->terme,sizeof d->terme,"(%.11s%c%d)",nom,u.echelle > cible.echelle ? '*' : '/',(int)k);
+    return true;
+}
+
+/* Les valeurs écrites en lettres et les chiffres emploient la même échelle. */
+bool terme_mesure(const char *nom, const char *origine, const char *but, char terme[32])
+{
+    Donnee d = {.unite=unite(origine)};
+    if (!d.unite.famille || !exprimer(&d,nom,unite(but))) return false;
+    strcpy(terme,d.terme);
     return true;
 }
 
@@ -232,7 +241,7 @@ static int convertir(Probleme *p, Ligne *f)
 {
     f->texte[0] = 0;
     for (int i = 0; i < p->n; ++i) {
-        if (!exprimer(&p->d[i],(char)('a'+i),p->cible)) return 2;
+        if (!exprimer(&p->d[i],(char[]){(char)('a'+i),0},p->cible)) return 2;
         if (i) strcat(f->texte,"+");
         strcat(f->texte,p->d[i].terme);
     }
@@ -287,7 +296,7 @@ static int geometrie(Probleme *p, Ligne *f)
         Donnee *d = &p->d[i];
         if (!d->valeur || (!p->cible.famille && d->unite.echelle != base)) return 2;
         int degre = d->role == AIRE ? 2 : d->role == VOLUME ? 3 : 1;
-        if (!exprimer(d,(char)('a'+i),(Unite){DISTANCE,base,degre})) return 2;
+        if (!exprimer(d,(char[]){(char)('a'+i),0},(Unite){DISTANCE,base,degre})) return 2;
         if (d->role == PERIMETRE) tour = d;
         else if (d->role == AIRE) aire = d;
         else if (d->role == VOLUME) volume = d;

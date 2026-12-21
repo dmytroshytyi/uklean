@@ -31,6 +31,9 @@ with sync_playwright() as moteur:
         assert resultat.strip() == str(attendu), texte
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+    # Le résultat reste identique avant et après le premier texte descriptif.
+    panier = "У кошику лежало 18 груш. До сніданку з нього взяли сім груш, а по обіді поклали ще чотири. Скільки груш тепер у кошику?"
+    saisir(panier, 15, False)
     original = "Кіт спить. Я читаю книжку."
     saisir(original, 5)
     assert page.locator("#relations tr").count() == 2
@@ -41,7 +44,7 @@ with sync_playwright() as moteur:
     for langue in ("fr", "en", "uk"):
         page.tap(f"[data-lang={langue}]")
         assert page.input_value("#uk") == original
-    for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64")):
+    for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64"), ("reseau", "19")):
         page.select_option("#exemple", nom)
         page.locator("#lancer:enabled").wait_for()
         page.locator("#archive:visible").wait_for()
@@ -55,6 +58,7 @@ with sync_playwright() as moteur:
     page.locator("#lancer:enabled").wait_for()
     page.select_option("#exemple", "libre")
     assert page.input_value("#uk") == original
+    saisir(panier, 15, False)
     saisir("Будь який текст", 3)
     saisir("День 2026-12-21.", 1)
     saisir("Привіт, світе!", 2)

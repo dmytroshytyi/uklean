@@ -780,6 +780,24 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
     return code;
 }
 
+typedef int (*Lecteur)(const char *, size_t, Ligne *);
+
+static int confronter(const Lecteur *liste, size_t n, const char *texte,
+                      size_t taille, Ligne *formule)
+{
+    bool trouve = false;
+    for (size_t i = 0; i < n; ++i) {
+        Ligne autre = {0};
+        int code = liste[i](texte, taille, &autre);
+        if (code == 2) continue;
+        if (code) return code;
+        if (trouve && strcmp(formule->texte, autre.texte)) return 3;
+        *formule = autre;
+        trouve = true;
+    }
+    return trouve ? 0 : 2;
+}
+
 /* Les règles spécialisées précèdent les lectures plus générales.
    Des lectures concurrentes à un même niveau imposent un refus. */
 int grandeurs(const char *texte, size_t taille, Ligne *formule)
@@ -791,20 +809,18 @@ int grandeurs(const char *texte, size_t taille, Ligne *formule)
     if (!a && !b) {
         /* Les expressions de prix et les parts ont déjà été analysées.
            Chercher ensuite une relation entre les autres grandeurs. */
-        static int (*const lecteurs[])(const char *, size_t, Ligne *) = {
+        static const Lecteur lecteurs[] = {
             comparaisons, achats, durees, groupes, moyennes, mesures
         };
-        bool trouve = false;
-        for (size_t i = 0; i < sizeof lecteurs / sizeof lecteurs[0]; ++i) {
-            Ligne autre = {0};
-            int code = lecteurs[i](texte, taille, &autre);
-            if (code == 2) continue;
-            if (code) return code;
-            if (trouve && strcmp(formule->texte, autre.texte)) return 3;
-            *formule = autre;
-            trouve = true;
-        }
-        return trouve ? 0 : 2;
+        static const Lecteur relations[] = {
+            reformuler, transferts, repartition, cadences, commerce
+        };
+        int code = confronter(lecteurs, sizeof lecteurs / sizeof *lecteurs, texte, taille, formule);
+        if (code != 2) return code;
+        /* Une comparaison entre personnes conserve toutes ses contraintes. */
+        code = reseau(texte, taille, formule);
+        if (code != 2) return code;
+        return confronter(relations, sizeof relations / sizeof *relations, texte, taille, formule);
     }
     if (a && b && strcmp(prix.texte, fraction.texte)) return 3;
     *formule = a ? prix : fraction;

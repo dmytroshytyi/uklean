@@ -3,7 +3,7 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **421 réponses de référence sur 1 319** (31,92 %), contre 82 auparavant.
+Il retrouve **532 réponses de référence sur 1 319** (40,33 %), contre 421 auparavant.
 Il donne aussi une valeur différente et deux formules à une inconnue.
 Le mode combiné s’appuie sur le [cahier](cahier.md#coller-une-question)
 pour les énoncés identiques. Ce recours est désactivé dans toute cette mesure.
@@ -15,16 +15,16 @@ de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 
 ## Ce qui a changé
 
-| Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | Maintenant |
-| --- | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 |
-| Autre nombre | 43 | 0 | 0 | 1 |
-| Formule avec inconnue | 0 | 0 | 0 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 |
-| Analyse des mots seule | 445 | 1 | 1 | 1 |
-| Total | 1 319 | 1 319 | 1 319 | 1 319 |
+| Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 532 |
+| Autre nombre | 43 | 0 | 0 | 1 | 1 |
+| Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 783 |
+| Analyse des mots seule | 445 | 1 | 1 | 1 | 1 |
+| Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
-Le lecteur retrouve les 82 résultats précédents. À la ligne 455, deux
+Le lecteur conserve les 421 réponses de l’étape 42 et en ajoute 111. À la ligne 455, deux
 personnes mangent **chacune** quatre pommes par jour pendant trente jours.
 Le lecteur calcule `2 * 4 * 30 = 240`. Le corrigé attribue une pomme par
 jour à la seconde personne et annonce 150. Cet écart reste visible.
@@ -70,23 +70,31 @@ La question sur les coins d’un appartement relève de la
 [géométrie](atelier.md#compter-les-coins-dun-appartement).
 Le [jeu de tests géométriques](../tests/geometrie.tsv) la vérifie séparément.
 
+### Relier plusieurs faits
+
+Les [exemples de l’atelier](atelier.md#relier-les-faits) illustrent
+le calcul inverse, les transferts et les comparaisons. Les règles suivent
+aussi des cadences, des parts et des dépenses sur plusieurs étapes.
+À la ligne 966, elles distinguent les sens de déplacement. À la ligne 1148,
+elles additionnent les durées de trois lots, chacune avec sa cadence.
+
 ## Ce qui manque
 
 Les règles savent maintenant relier une production, des retraits et une
 vente à l’unité. Elles ont encore du mal à suivre plusieurs personnes qui
 changent de rôle ou à réutiliser une quantité calculée plus tôt. Sur les
-493 énoncés dont le corrigé comporte au moins quatre calculs annotés, 91
+493 énoncés dont le corrigé comporte au moins quatre calculs annotés, 130
 reçoivent une réponse exacte.
 
 | Indice recherché | Énoncés | Nombres exacts | Autres cas | Travail restant |
 | --- | ---: | ---: | ---: | --- |
-| Au moins quatre calculs annotés dans le corrigé | 493 | 91 | 402 | Relier plusieurs états et réutiliser un résultat |
-| Temps ou durée | 507 | 147 | 360 | Convertir les unités et répéter une action sur une période |
-| Comparaison | 454 | 89 | 365 | Identifier la base de chaque comparaison et les pronoms |
-| Prix ou monnaie | 423 | 154 | 269 | Relier achats, revente, coût et bénéfice |
-| Fraction | 233 | 71 | 162 | Identifier le tout et calculer une fraction du reste |
-| Pourcentage | 184 | 65 | 119 | Distinguer une remise, une hausse et une succession de taux |
-| Écriture décimale | 131 | 46 | 85 | Conserver les quantités rationnelles et leurs unités |
+| Au moins quatre calculs annotés dans le corrigé | 493 | 130 | 363 | Relier plusieurs états et réutiliser un résultat |
+| Temps ou durée | 507 | 202 | 305 | Convertir les unités et répéter une action sur une période |
+| Comparaison | 454 | 126 | 328 | Identifier la base de chaque comparaison et les pronoms |
+| Prix ou monnaie | 423 | 178 | 245 | Relier achats, revente, coût et bénéfice |
+| Fraction | 233 | 91 | 142 | Identifier le tout et calculer une fraction du reste |
+| Pourcentage | 184 | 78 | 106 | Distinguer une remise, une hausse et une succession de taux |
+| Écriture décimale | 131 | 59 | 72 | Conserver les quantités rationnelles et leurs unités |
 
 Les lignes se recoupent. Le premier indice compte les annotations
 `<<...>>` présentes dans le corrigé. Les autres utilisent les motifs

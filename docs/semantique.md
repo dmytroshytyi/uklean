@@ -518,6 +518,14 @@ Le module produit applique ce théorème au récit. La preuve `reponse`
 `12 + 5 - 5` conserve le total de 12 mais remplace le solde de 17 par 7.
 Le contrôle des étapes rejette cette modification.
 
+Le [test de l’atelier](../tests/wasm/don.js) part de 12 pommes. À chaque
+étape, Олена en reçoit 5 ou en donne 3. Le test énumère 1 022 suites
+comportant entre un et neuf dons. Il calcule le solde de référence
+indépendamment du journal C. Il vérifie l’ordre des opérations et le
+solde final des 956 suites admises par le module embarqué. Il contrôle
+aussi les 66 refus pour solde insuffisant. La preuve par induction couvre
+également les listes plus longues.
+
 ### Essai avec une négation
 
 ~~~sh

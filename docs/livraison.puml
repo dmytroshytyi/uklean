@@ -1,0 +1,35 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentBackgroundColor white
+skinparam componentStyle rectangle
+title Publication contrôlée d'un filtre IPv4
+[Consigne ukrainienne] as consigne
+[Décision locale] as recu
+[Relecture du témoin] as choix
+[Règle canonique] as texte
+[Version précédente] as base
+[Comparaison Lean] as delta
+[Refus avec témoin] as stop
+[Octets et analyses VESUM] as vesum
+[Preuve de conservation] as preuve
+[Dossier Lean] as dossier
+[Extraction C17] as code
+[Contrôle CBMC] as controle
+[Filtre publié] as filtre
+consigne --> choix
+recu --> choix
+choix --> texte
+base --> delta
+texte --> delta
+texte --> vesum
+delta --> stop : Ajout
+delta --> preuve : Inclusion
+vesum --> preuve
+preuve --> dossier
+preuve --> code
+code --> controle
+controle --> filtre : Succès
+@enduml

@@ -276,6 +276,7 @@ test-politique: $(OUT)/uklean $(OUT)/test-delta
 .PHONY: test-cbmc
 test-cbmc: $(OUT)/uklean
 	sh tests/cbmc.sh $(OUT)/uklean
+	sh tests/livraison.sh $(OUT)/uklean
 
 .PHONY: test-seuils
 test-seuils: dictionnaire $(OUT)/uklean

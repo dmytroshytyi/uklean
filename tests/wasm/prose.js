@@ -79,7 +79,11 @@ module.exports = async function(compiler) {
         assert.equal(execFileSync("lean", ["--stdin", "-DwarningAsError=true"], {input:code, encoding:"utf8"}).trim(), "0\n1");
         continue;
       }
-      lot.push({code: await produire(texte), valeur, texte});
+      try {
+        lot.push({code: await produire(texte), valeur, texte});
+      } catch (erreur) {
+        throw new Error(corpus + " | " + texte, {cause:erreur});
+      }
       // Les récits de transfert embarquent aussi leur grammaire Lean.
       if (lot.length === (corpus === "transferts" ? 6 : 24)) verifier();
       ++succes;

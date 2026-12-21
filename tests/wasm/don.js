@@ -209,7 +209,8 @@ module.exports = async function(compiler) {
   // Dans une énumération, seul le premier groupe rappelle l'objet.
   const liste = "У Тараса є 120 яблук. Він віддає 25 яблук Алісі, 30 Бонні та 12 Нікі. Скільки яблук залишилося у Тараса?";
   const paire = "У Марії було 52 груші. Вона дарує 4 груші Алісі та 12 Нікі. Скільки груш залишилося у Марії?";
-  for (const [texte,calcul,solde] of [[liste,"a-b-c-d",53],[paire,"a-b-c",36]]) {
+  const famille = "У Марти було 36 фішок. Вона віддала 5 фішок Олегу, 4 фішки Івану та три фішки сестрі. Скільки фішок у Марти залишилося?";
+  for (const [texte,calcul,solde] of [[liste,"a-b-c-d",53],[paire,"a-b-c",36],[famille,"a-b-c-3",24]]) {
     assert.equal(await compiler(texte, false, 7), calcul);
     const module = await compiler(calcul+"\n"+texte, false, 5);
     assert.equal(execFileSync("lean", lean, {input:module, encoding:"utf8"}), solde+"\n");
@@ -220,6 +221,8 @@ module.exports = async function(compiler) {
     await assert.rejects(compiler("?don\n"+texte, false, 5), {code:3});
   }
   for (const faute of [liste.replace("30 Бонні","130 Бонні"), liste.replace("12 Нікі","12"),
+       famille.replace("три фішки","три фішок"), famille.replace("сестрі","сестра"),
+       famille.replace("віддала","віддав"), famille.replace("4 фішки","4 груші"),
        liste.replace("25 яблук","25 груш"), liste.replace("залишилося у Тараса","залишилося у Бонні")])
     await assert.rejects(compiler(faute, false, 7), {code:3}, faute);
   // Le prénom invariable ne doit pas bloquer le lecteur des dons en chaîne.

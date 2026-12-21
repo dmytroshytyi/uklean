@@ -154,6 +154,11 @@ unsigned ir_objet(RecitIR *t)
 RefIR ir_mesure(RecitIR *t, bool avec_nombre)
 {
     unsigned debut=t->i;
+    if (avec_nombre && ir_est(ir_mot(t),"$ € ₴")) {
+        RefIR monnaie=ir_mesure(t,false);
+        RefIR prix=ir_lire_nombre(t);
+        return monnaie && prix?ir_calcul(&t->graphe,prix,'*',monnaie):0;
+    }
     RefIR v=avec_nombre?ir_lire_nombre(t):0;
     if (avec_nombre && !v) return 0;
     Grandeur unite=ir_unite(ir_mot(t));

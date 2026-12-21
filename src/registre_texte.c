@@ -6,7 +6,7 @@
 
 /* Exprimer le résultat dans l'unité demandée. La conversion inverse
    doit redonner exactement le montant de départ dans la base canonique. */
-static RefIR convertir(RegistreIR *r, RefIR source, RefIR unite)
+RefIR ir_convertir(RegistreIR *r, RefIR source, RefIR unite)
 {
     if (!source || !unite || !ir_meme_dim(r->noeuds[source].q.dim,r->noeuds[unite].q.dim)) return 0;
     RefIR valeur=ir_calcul(r,source,'/',unite);
@@ -28,7 +28,7 @@ static bool conversion(RecitIR *t, EtapeIR *e)
         e->valeur=ir_mesure(t,true);
     }
     e->action="convertir";
-    e->resultat=convertir(&t->graphe,e->valeur,e->facteur);
+    e->resultat=ir_convertir(&t->graphe,e->valeur,e->facteur);
     return e->resultat!=0;
 }
 
@@ -58,7 +58,7 @@ static bool cadence(RecitIR *t, EtapeIR *e)
         e->action=op=='/'?"duree":"production";
         e->valeur=ir_calcul(r,donnee,op,t->cadence);
         e->facteur=cible;
-        e->resultat=convertir(r,e->valeur,cible);
+        e->resultat=ir_convertir(r,e->valeur,cible);
     }
     return e->resultat!=0;
 }

@@ -107,7 +107,27 @@ static bool modele(const wchar_t **p, bool question)
     return lire_groupe(p,L"модель");
 }
 
-int intention_ipv4(const char *texte, size_t taille, Ligne *formule)
+typedef struct {
+    unsigned ttl, mtu;
+} ScenarioIP;
+
+static bool parametre(const wchar_t **suite, unsigned min, unsigned max, unsigned *n)
+{
+    const wchar_t *p=*suite;
+    lire_groupe(&p,L"=|дорівнює");
+    if (*p<L'1' || *p>L'9') return false;
+    unsigned valeur=0;
+    while (*p>=L'0' && *p<=L'9') {
+        valeur=valeur*10+(unsigned)(*p++-L'0');
+        if (valeur>max) return false;
+    }
+    if (valeur<min || (*p && *p!=L' ')) return false;
+    *suite=p+(*p!=0);
+    *n=valeur;
+    return true;
+}
+
+static int lire_ipv4(const char *texte, size_t taille, Ligne *formule, ScenarioIP *s)
 {
     wchar_t ligne[LONGUEUR];
     bool question=false;
@@ -118,23 +138,50 @@ int intention_ipv4(const char *texte, size_t taille, Ligne *formule)
     if (!protocole(&p)) return 3;
     lire_groupe(&p,L"(ipv4)");
     lire_groupe(&p,L"у lean 4|в lean 4|на lean 4|у lean4|в lean4|на lean4");
-    unsigned ttl=64;
-    if (lire_groupe(&p,L"з ttl|із ttl|де ttl|ttl")) {
-        lire_groupe(&p,L"=|дорівнює");
-        if (*p<L'1' || *p>L'9') return 3;
-        ttl=0;
-        while (*p>=L'0' && *p<=L'9') {
-            ttl=ttl*10+(unsigned)(*p++-L'0');
-            if (ttl>255) return 3;
-        }
-        if (*p && *p!=L' ') return 3;
-        if (*p) ++p;
+    bool vu_ttl=false;
+    *s=(ScenarioIP){.ttl=64};
+    while (*p) {
+        if (lire_groupe(&p,L"з ttl|із ttl|де ttl|ttl")) {
+            if (vu_ttl || !parametre(&p,1,255,&s->ttl)) return 3;
+            vu_ttl=true;
+        } else if (lire_groupe(&p,L"з mtu|із mtu|де mtu|для mtu|mtu")) {
+            if (s->mtu || !parametre(&p,68,65535,&s->mtu)) return 3;
+            lire_groupe(&p,L"байтів|байти|байт|октетів|б");
+        } else break;
+        if (lire_groupe(&p,L"і|та|й") && !*p) return 3;
     }
     lire_groupe(&p,L"будь ласка");
     /* Ne jamais ignorer une restriction ou une seconde commande. */
     if (*p) return 3;
-    snprintf(formule->texte,sizeof formule->texte,"?ipv4 %u",ttl);
+    if (s->mtu) snprintf(formule->texte,sizeof formule->texte,"?ipv4 %u %u",s->ttl,s->mtu);
+    else snprintf(formule->texte,sizeof formule->texte,"?ipv4 %u",s->ttl);
     return 0;
+}
+
+int intention_ipv4(const char *texte, size_t taille, Ligne *formule)
+{
+    ScenarioIP s;
+    return lire_ipv4(texte,taille,formule,&s);
+}
+
+/* Vérifier aussi la reconstruction du paquet, après le passage sur un
+   lien dont la MTU limite la taille de chaque fragment. */
+static int emettre_mtu(FILE *sortie, const ScenarioIP *s)
+{
+    unsigned capacite=((s->mtu-20)/8)*8;
+    unsigned n=s->mtu>=115 ? 1 : (95+capacite-1)/capacite;
+    fprintf(sortie,
+        "-- Scénario de fragmentation avec 95 octets de données.\n"
+        "def depart : Datagramme := { exemple with entete := { exemple.entete with ttl := %u, df := false } }\n"
+        "def morceaux := encoder depart >>= transmettreMTU %u\n"
+        "def nombre := morceaux.map List.length\n",s->ttl,s->mtu);
+    if (s->ttl==1)
+        fputs("theorem expirationMTU : morceaux = none := by decide +kernel\n",sortie);
+    else
+        fprintf(sortie,"theorem nombreFragments : nombre = some %u := by decide +kernel\n"
+            "theorem intact : (morceaux >>= reassemblerOctets) = (saut depart >>= encoder) := by decide +kernel\n",n);
+    fputs("#eval nombre.getD 0\n\nend IPv4\n",sortie);
+    return ferror(sortie) ? 5 : 0;
 }
 
 /* Le navigateur et le terminal partagent la même source contrôlée.
@@ -142,10 +189,11 @@ int intention_ipv4(const char *texte, size_t taille, Ligne *formule)
 int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
 {
     Ligne lecture;
-    if (intention_ipv4(texte,strlen(texte),&lecture) || strcmp(lecture.texte,formule)) return 3;
-    unsigned ttl=0;
-    for (const char *p=lecture.texte+6; *p; ++p) ttl=10*ttl+(unsigned)(*p-'0');
+    ScenarioIP s;
+    if (lire_ipv4(texte,strlen(texte),&lecture,&s) || strcmp(lecture.texte,formule)) return 3;
+    unsigned ttl=s.ttl;
     if (fwrite(ipv4,1,sizeof ipv4,sortie)!=sizeof ipv4) return 5;
+    if (s.mtu) return emettre_mtu(sortie,&s);
     fprintf(sortie,"def demonstration := essai %u\n"
                    "theorem resultat : demonstration = ",ttl);
     if (ttl==1) fputs("none",sortie);

@@ -53,3 +53,6 @@ REFUS	Змоделюй IPv4 з TTL -1.
 REFUS	Змоделюй IPv4 з TTL 4.5.
 REFUS	Змоделюй IPv4 з TTL 1 та TTL 9.
 REFUS	Змоделюй IPv4 з TTL 4. #eval 88
+REFUS	Змоделюй IPv4 з MTU 67.
+REFUS	Змоделюй IPv4 з MTU 65536.
+REFUS	Змоделюй IPv4 з MTU 123 і MTU 100.

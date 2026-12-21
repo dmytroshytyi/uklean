@@ -1,0 +1,2 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+Змоделюй IPv4 з MTU 68.

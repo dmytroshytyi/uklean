@@ -164,6 +164,27 @@ int main(void) {
 }
 """)
     compiler(d, etats("c"), etats("lean"), test, [])
+    # Le numéro d'état reste 2 alors que la réponse varie avec l'événement.
+    automate = Path("exemples/recits/calculatrice.txt").read_text()
+    assert lean(produire("auto", automate)).strip() == "2"
+    assert "Afficher le résultat 2." in etats("traduire")
+    automate = automate.replace("1+1", "7+5")
+    preuve = etats("lean")
+    assert lean(preuve).strip() == "12"
+    lean(preuve.replace("valeurAffichee = some (12", "valeurAffichee = some (13"), False)
+    test.write_text("""#include <assert.h>
+#include <limits.h>
+struct uklean_ecran { unsigned etat; long long valeur; };
+struct uklean_ecran uklean_calcul(unsigned, unsigned);
+int main(void) {
+    struct uklean_ecran ok = uklean_calcul(1,1);
+    assert(ok.etat == 2 && ok.valeur == 12);
+    assert(uklean_calcul(2,1).etat == 0);
+    assert(uklean_calcul(1,UINT_MAX).etat == 0);
+    assert(uklean_calcul(0,1).etat == 0);
+}
+""")
+    compiler(d, etats("c"), preuve, test, [])
     # Le type d’un automate à un seul état a un constructeur unique.
     simple = "Початковий стан А. А + рух → А."
     r = run([app, "automate", "c"], input=simple, text=True, capture_output=True, timeout=60)

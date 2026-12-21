@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
+#include "calcul.h"
 #include "noms.h"
 #include <limits.h>
 #include <string.h>
@@ -23,6 +24,10 @@ typedef struct {
     Transition regles[REGLES];
     unsigned scenario[SIGNAUX], parcours[SIGNAUX+1];
     unsigned ne, nv, nr, ns;
+    Expression calcul;
+    int valeur;
+    char expression[128], affichage[80];
+    Jeton touche, ecran;
 } Automate;
 
 static bool espace(wchar_t c)
@@ -32,7 +37,7 @@ static bool espace(wchar_t c)
 
 /* Les noms ne servent jamais d’identifiants Lean. Les guillemets autorisent
    les espaces internes. Les retours de ligne séparent les propositions. */
-static bool decouper(Consigne *c, const char *texte, size_t taille)
+static bool decouper(Consigne *c, const char *texte, size_t taille, bool calcul)
 {
     mbstate_t entree={0}, sortie={0};
     size_t k=0, original=0;
@@ -57,11 +62,19 @@ static bool decouper(Consigne *c, const char *texte, size_t taille)
             guillemet=w==L'«' ? L'»' : w==L'“' ? L'”' : w;
             continue;
         }
+        if (calcul && !guillemet) {
+            if (w==L'×') w='*';
+            if (w==L'÷') w='/';
+            if (w==L'−') w='-';
+            /* La notation de flèche ne doit pas réduire deux signes moins. */
+            if (w=='-' && taille && texte[0]=='-') return false;
+        }
+        bool operateur=calcul && (w=='*' || w=='/' || w=='-');
         bool fleche=wcschr(L"→⇒⟶",w) ||
             ((w=='-' || w=='=') && taille && texte[0]=='>') ||
             (w=='-' && taille>=2 && texte[0]=='-' && texte[1]=='>');
         bool tiret=w=='-' && (!ouvert || (taille && (*texte=='-' || *texte=='[')));
-        if (!guillemet && (espace(w) || fleche || tiret || wcschr(L".,;:—–+()[]=",w))) {
+        if (!guillemet && (espace(w) || fleche || tiret || operateur || wcschr(L".,;:—–+()[]=",w))) {
             if (ouvert) {
                 c->texte[original++]=c->minuscules[k++]=0;
                 ouvert=false;
@@ -76,7 +89,7 @@ static bool decouper(Consigne *c, const char *texte, size_t taille)
             const char *s=".";
             if (fleche) s="->";
             else if (tiret || wcschr(L"—–",w)) s="-";
-            else if (wcschr(L",:+()[]=",w)) {
+            else if (operateur || wcschr(L",:+()[]=",w)) {
                 c->texte[original++]=(char)w;
                 c->texte[original++]=0;
                 s=c->texte+original-2;
@@ -307,6 +320,72 @@ static bool sequence(Consigne *c)
     return prendre(c,"послідовність список порядок") && prendre(c,"подій сигналів");
 }
 
+/* Le signal garde son écriture. Le même analyseur que pour les questions
+   de calcul impose la priorité des opérations et les bornes numériques. */
+static bool saisir_calcul(Consigne *c, Automate *a)
+{
+    size_t n=0;
+    while (c->pos<c->n) {
+        const Jeton *mot=&c->mots[c->pos];
+        const char *s=mot->cle;
+        size_t k=strlen(s);
+        if (mot->cite || !k || strspn(s,"0123456789()+-*/")!=k) break;
+        if (k>=sizeof a->expression-n) return false;
+        /* Ne pas transformer deux nombres séparés en un seul nombre. */
+        if (n && strchr("0123456789",a->expression[n-1]) && strchr("0123456789",*s))
+            return false;
+        memcpy(a->expression+n,s,k);
+        n+=k;
+        ++c->pos;
+    }
+    Ligne ligne;
+    if (!n || normaliser_calcul(a->expression,&ligne) ||
+        analyser_calcul(ligne.texte,UK,&a->calcul) || a->calcul.n<3 ||
+        evaluer_calcul(&a->calcul,&a->valeur)) return false;
+    a->touche=(Jeton){a->expression,a->expression,true};
+    return true;
+}
+
+/* Une règle de calcul donne un exemple exécutable. Son état initial nommé
+   « 0 » est le constructeur s1. Le code interne 0 reste réservé au rejet. */
+static bool calculatrice(Consigne *c, Automate *a)
+{
+    c->pos=0;
+    if (!initial(c)) return false;
+    prendre(c,"калькулятора калькулятору");
+    prendre(c,": - =");
+    const Jeton *depart=nom(c);
+    if (!depart || !prendre(c,".") || !prendre(c,"у в") || !prendre(c,"стані")) return false;
+    const Jeton *source=nom(c);
+    if (!source || strcmp(depart->cle,source->cle) || !declencheur(c) ||
+        !saisir_calcul(c,a)) return false;
+    prendre(c,",");
+    if (!prendre(c,"перейти перейдіть переходимо переходить")) return false;
+    if (prendre(c,"до")) {
+        if (!prendre(c,"стану")) return false;
+    } else if (!prendre(c,"в у") || !prendre(c,"стан")) return false;
+    if (!prendre(c,"показу відображення")) return false;
+    const char *verbe=c->mots[c->pos-1].cle;
+    if (!prendre(c,"відповіді результату")) return false;
+    const char *objet=c->mots[c->pos-1].cle;
+    prendre(c,".");
+    if (c->pos!=c->n) return false;
+
+    snprintf(a->affichage,sizeof a->affichage,"%s %s",verbe,objet);
+    if (!strcmp(depart->cle,a->affichage)) return false;
+    a->ecran=(Jeton){a->affichage,a->affichage,true};
+    a->etats[1]=depart;
+    a->etats[2]=&a->ecran;
+    a->evenements[1]=&a->touche;
+    a->regles[0]=(Transition){1,1,2};
+    a->ne=2;
+    a->nv=a->nr=a->ns=1;
+    a->scenario[0]=1;
+    a->parcours[0]=1;
+    a->parcours[1]=avancer(a,1,1);
+    return true;
+}
+
 /* Repérer le départ, les règles et la séquence avant la résolution des noms.
    Le premier numéro appartient au départ, quel que soit l'ordre du texte. */
 static bool analyser(Consigne *c, Automate *a)
@@ -384,16 +463,34 @@ static int emettre(const Automate *a, FILE *f, bool extraire)
           "def numero : Option Etat → Nat\n"
           "  | none => 0\n",f);
     for (unsigned i=1;i<=a->ne;++i) fprintf(f,"  | some .s%u => %u\n",i,i);
+    if (a->calcul.n)
+        fputs("\n-- Exemple d'exécution de l'unique règle de calcul.\n",f);
     fputs("\ndef scenario : List Evenement := [",f);
     for (unsigned i=0;i<a->ns;++i) fprintf(f,"%s.e%u",i?", ":"",a->scenario[i]);
     fputs("]\n\n-- La trace inclut le départ et chaque étape, y compris les rejets.\n"
           "def parcours := (scenario.scanl avancer (some .s1)).map numero\n"
           "theorem traceVerifiee : parcours = [",f);
     for (unsigned i=0;i<=a->ns;++i) fprintf(f,"%s%u",i?", ":"",a->parcours[i]);
-    fprintf(f,"] := by decide +kernel\n\n"
-              "def solution := numero (jouer (some .s1) scenario)\n"
-              "theorem resultat : solution = %u := by decide +kernel\n"
-              "%s\n",a->parcours[a->ns],extraire?"":"#eval solution\n\nend Protocole");
+    fputs("] := by decide +kernel\n\n",f);
+    if (a->calcul.n) {
+        produire_calcul_uk(f,&a->calcul,a->valeur);
+        fputs("\n-- La valeur dépend de la transition vers l'état d'affichage.\n"
+              "def afficher (s : Etat) (e : Evenement) : Option Int :=\n"
+              "  match transition s e with\n"
+              "  | some .s2 => some (Calcul.ukrainien : Int)\n"
+              "  | _ => none\n\n"
+              "def valeurAffichee := afficher .s1 .e1\n"
+              "theorem transitionVerifiee : transition .s1 .e1 = some .s2 := rfl\n"
+              "theorem rejetAffichage : afficher .s2 .e1 = none := rfl\n",f);
+        fprintf(f,"theorem affichageVerifie : valeurAffichee = some (%d : Int) := by decide +kernel\n"
+                  "def solution := valeurAffichee.getD 0\n"
+                  "theorem resultat : solution = %d := by decide +kernel\n",a->valeur,a->valeur);
+    } else {
+        fprintf(f,"def solution := numero (jouer (some .s1) scenario)\n"
+                  "theorem resultat : solution = %u := by decide +kernel\n",a->parcours[a->ns]);
+        if (extraire) fputs("def valeurAffichee : Option Int := none\n",f);
+    }
+    if (!extraire) fputs("#eval solution\n\nend Protocole\n",f);
     if (extraire) {
         fputs("def signal : Evenement → Nat\n",f);
         for (unsigned i=1;i<=a->nv;++i) fprintf(f,"  | .e%u => %u\n",i,i);
@@ -419,12 +516,17 @@ static int emettre(const Automate *a, FILE *f, bool extraire)
     return ferror(f) ? 5 : 0;
 }
 
-static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool extraire)
+static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool extraire, bool calcul)
 {
     if (!texte || !taille || !formule || taille>=LIGNE) return 2;
     Consigne c={0};
     Automate a={0};
-    if (!decouper(&c,texte,taille)) return 2;
+    if (!decouper(&c,texte,taille,calcul)) return calcul ? 3 : 2;
+    if (calcul) {
+        if (!calculatrice(&c,&a)) return 3;
+        snprintf(formule->texte,sizeof formule->texte,"?etats %u %u %u",a.ne,a.nr,a.parcours[a.ns]);
+        return sortie ? emettre(&a,sortie,extraire) : 0;
+    }
     bool fort=false, depart=false, evenements=false;
     for (unsigned i=0;i<c.n && !fort;++i) {
         c.pos=i;
@@ -441,14 +543,15 @@ static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE
     return sortie ? emettre(&a,sortie,extraire) : 0;
 }
 
-int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie)
+int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool calcul)
 {
-    return compiler_etats(texte,taille,formule,sortie,false);
+    return compiler_etats(texte,taille,formule,sortie,false,calcul);
 }
 
 int decrire_automate(const char *texte, size_t taille, FILE *sortie)
 {
     Ligne formule;
-    size_t debut=debut_protocole(texte,taille);
-    return compiler_etats(texte+debut,taille-debut,&formule,sortie,true);
+    bool calcul;
+    size_t debut=debut_protocole(texte,taille,&calcul);
+    return compiler_etats(texte+debut,taille-debut,&formule,sortie,true,calcul);
 }

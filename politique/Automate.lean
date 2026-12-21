@@ -59,13 +59,23 @@ theorem tableComplete (s : Etat) (e : Evenement) (t : Etat) :
     exact List.mem_flatMap.mpr ⟨s, hs, List.mem_filterMap.mpr ⟨e, he,
       Option.map_eq_some_iff.mpr ⟨t, h, rfl⟩⟩⟩
 
+-- L'état de rejet reste distinct d'un résultat arithmétique nul.
+def ecranC : String :=
+  match valeurAffichee with
+  | none => ""
+  | some v =>
+    "\nstruct uklean_ecran { unsigned etat; long long valeur; };\n" ++
+    "struct uklean_ecran uklean_calcul(unsigned etat, unsigned evenement)\n{\n" ++
+    "    unsigned suivant = uklean_transition(etat, evenement);\n" ++
+    "    return (struct uklean_ecran){suivant, suivant ? " ++ toString v ++ "LL : 0LL};\n}\n"
+
 def sourceC : String :=
   let lignes := transitions.map fun (s,e,t) =>
     s!"    if (etat == {numero (some s)}u && evenement == {signal e}u) return {numero (some t)}u;\n"
   "/* Author : Dmytro Shytyi , date 21:12:2026 */\n" ++
   "/* Etat initial 1. Le rejet 0 est definitif. */\n" ++
   "unsigned uklean_transition(unsigned etat, unsigned evenement)\n{\n" ++
-  String.join lignes ++ "    return 0u;\n}\n"
+  String.join lignes ++ "    return 0u;\n}\n" ++ ecranC
 
 def documentation : String :=
   let depart := nomEtat .s1
@@ -79,10 +89,13 @@ def documentation : String :=
      s!"У стані «{x}» після події «{z}» перейти до стану «{y}».",
      s!"Dans l’état «{x}», passer à l’état «{y}» à la réception de «{z}».",
      s!"In state «{x}», move to state «{y}» on event «{z}»."]
+  let affichage := match valeurAffichee with
+    | none => []
+    | some v => [s!"Показати результат {v}.", s!"Afficher le résultat {v}.", s!"Display the result {v}."]
   let fin := ["Будь-який інший перехід спричиняє остаточне відхилення.",
     "Toute autre transition entraîne un rejet définitif.",
     "Any other transition causes permanent rejection."]
-  String.intercalate "\n" (titres ++ lignes ++ fin)
+  String.intercalate "\n" (titres ++ lignes ++ affichage ++ fin)
 end Protocole
 
 def main (args : List String) : IO Unit := do

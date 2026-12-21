@@ -1,0 +1,19 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam arrowColor black
+skinparam stateBackgroundColor white
+skinparam stateBorderColor black
+skinparam defaultFontName DejaVu Sans
+title Calculatrice à une transition
+state "Départ nommé 0" as Depart
+state "Affichage du résultat" as Affichage
+state "Rejet" as Rejet
+[*] --> Depart
+Depart --> Affichage : 1+1 / afficher 2
+Depart --> Rejet : autre événement
+Affichage --> Rejet : tout événement
+Rejet --> Rejet : tout événement
+@enduml

@@ -204,8 +204,9 @@ int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
 
 /* Le titre est facultatif. Seules les déclarations du texte déterminent
    les objets et les règles. Aucun nom de protocole n'est un identifiant Lean. */
-size_t debut_protocole(const char *texte, size_t taille)
+size_t debut_protocole(const char *texte, size_t taille, bool *calcul)
 {
+    *calcul=false;
     size_t i=0;
     while (i<taille && !strchr(".:\n",texte[i])) ++i;
     if (i==taille) return 0;
@@ -217,6 +218,8 @@ size_t debut_protocole(const char *texte, size_t taille)
     else p=titre;
     if (!lire_groupe(&p,L"протоколу|протокол|протокола|автомат|автомата")) return 0;
     if (wcslen(p)>64) return 0;
+    *calcul=!wcscmp(p,L"калькулятор") || !wcscmp(p,L"калькулятора") ||
+            !wcscmp(p,L"«калькулятор»") || !wcscmp(p,L"\"калькулятор\"");
     for (;*p;++p)
         if (!iswalnum(*p) && !wcschr(L" _-«»'\"",*p)) return 0;
     do ++i; while (i<taille && strchr(" \t\r\n",texte[i]));
@@ -225,8 +228,9 @@ size_t debut_protocole(const char *texte, size_t taille)
 
 static int decrire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
 {
-    size_t d=debut_protocole(texte,taille);
-    int code=protocole_etats(texte+d,taille-d,f,sortie);
+    bool calcul;
+    size_t d=debut_protocole(texte,taille,&calcul);
+    int code=protocole_etats(texte+d,taille-d,f,sortie,calcul);
     if (code==2) code=protocole_paquet(texte+d,taille-d,f,sortie);
     return d && code==2 ? 3 : code;
 }

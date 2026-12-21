@@ -91,6 +91,13 @@ Dans le menu « Macha et Vassyl », la question « У Маші 3 яблука, �
 
 Choisir « Exécuter dans Lean Playground » puis ouvrir « All Messages ». La commande `make atelier` permet une exécution locale. Lean vérifie le calcul. Comparer la formule avec l’énoncé, surtout en présence de traductions automatiques. Si une donnée manque, préciser le récit ou saisir une expression à la main.
 
+## Calculatrice
+
+[Ouvrir la calculatrice](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html#calculatrice).
+L'événement `1+1` fait passer l'automate de l'état nommé `0` à l'affichage du résultat `2`.
+Remplacer `1+1` par `7+5` affiche `12`. Le [guide](docs/politiques.md#exécuter-un-protocole-de-calculatrice)
+décrit la preuve Lean et l'extraction C17.
+
 ## Politiques et documentation vérifiées
 
 [Comparer deux règles IPv4 en ukrainien](docs/politiques.md), préciser une borne ambiguë ou produire un filtre C17. Lean vérifie le premier écart entre les règles. Le [guide](docs/politiques.md#extraire-et-contrôler-un-filtre-c17) précise la portée de la preuve et le contrôle du fichier C. Les automates et un fragment de l’arithmétique de Lean se lisent aussi en ukrainien, en français et en anglais.

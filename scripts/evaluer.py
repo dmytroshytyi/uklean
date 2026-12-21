@@ -30,6 +30,18 @@ def indices(texte):
     return [k for k, motif in INDICES.items() if re.search(motif, texte.lower())]
 
 
+def proposer_ferme(question):
+    # Le programme natif confronte les deux textes au même modèle Lean.
+    r = subprocess.run(["build/uklean", "ferme", "auto"], input=question,
+                       text=True, capture_output=True, timeout=60)
+    if r.returncode in (2, 3):
+        return None
+    r.check_returncode()
+    valeur = subprocess.run(["lean", "--stdin", "-DwarningAsError=true"], input=r.stdout,
+                            text=True, capture_output=True, timeout=60, check=True)
+    return int(valeur.stdout.strip()), "Ferme.resultat"
+
+
 def essayer_proposition(question):
     # Le proposeur reçoit seulement la question. Un rejet conserve le refus
     # initial. Une panne du vérificateur doit interrompre la mesure.
@@ -38,7 +50,7 @@ def essayer_proposition(question):
 
     candidat = proposer(question)
     if not candidat:
-        return None
+        return proposer_ferme(question)
     try:
         module = certifier(question, json.dumps(candidat), "build/uklean")
     except (ValueError, subprocess.CalledProcessError) as e:

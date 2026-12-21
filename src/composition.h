@@ -20,5 +20,6 @@ typedef struct {
 const char *mot_recit(const Composition *c, int i);
 bool contient(const Composition *c, unsigned debut, unsigned fin, const char *choix);
 bool relations_composees(Composition *c);
+bool rapport_parts(Composition *c);
 int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie);
 #endif

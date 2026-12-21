@@ -31,5 +31,25 @@ module.exports = async compiler => {
     await analyser(`${sujet} ${verbe}. Чи ${verbe} ${sujet}?`, "affirmé");
   }
   await analyser("Чи зфцшить «Кришталева долина»?", "ouvert");
+  // Déplacer les trois groupes et changer le sujet sans modifier le prédicat.
+  for (const objet of ["книжку", "газету", "журнал"]) {
+    const sujet = "Олена";
+    for (const mots of [[sujet, "читає", objet], [objet, "читає", sujet], ["читає", sujet, objet]]) {
+      const phrase = mots.join(" ") + ". ";
+      for (const qui of [sujet, "Богдан"]) {
+        const input = phrase + "Що читає " + qui + "?";
+        const source = await compiler("?discours\n" + input, false, 5);
+        const attendu = qui === sujet ? objet + " = affirmé" : "ouvert";
+        assert.equal(source.match(/^-- Statut proposé (.+)$/m)?.[1], attendu, input);
+      }
+    }
+  }
+  // Deux cas possibles et deux lemmes. La question ne choisit pas le sens.
+  for (const mot of ["Що", "Чим"]) {
+    const source = await compiler("?discours\nОлена читає статтю. " + mot + " читає Олена?", false, 5);
+    assert.ok(source.includes('"статтю", "стаття", "n"'));
+    assert.ok(source.includes('"статтю", "стать", "n"'));
+    assert.match(source, /^-- Statut proposé ouvert$/m);
+  }
   console.log("Analyse libre, lectures concurrentes et restitution UTF-8 vérifiées.");
 };

@@ -102,9 +102,9 @@ static int notation(const char *texte, size_t taille, Ligne *f)
    interne à un identifiant ne constitue pas une quantité indépendante. */
 static int polarite(const char *texte, size_t taille, Ligne *f)
 {
-    bool nom=false, question=false, sujet=false;
+    bool nom=false, question=false, role=false;
     bool identifiant=false, declaration=false, contenu=false;
-    wchar_t premier[4]={0};
+    wchar_t premier[5]={0};
     unsigned k=0;
     mbstate_t etat={0};
     for (size_t i=0;i<taille;) {
@@ -118,20 +118,22 @@ static int polarite(const char *texte, size_t taille, Ligne *f)
         } else nom=iswalpha((wint_t)c)!=0;
         if (nom) contenu=true;
         if (wcschr(L".!?？;\n",c)) {
-            if (sujet && (c=='?' || c==L'？')) question=true;
+            if (role && (c=='?' || c==L'？')) question=true;
             if (contenu && !question && c!='?' && c!=L'？') declaration=true;
             contenu=false;
-            sujet=false;
+            role=false;
             k=0;
             continue;
         }
         if (iswspace((wint_t)c)) {
-            if (!k || k==4) continue;
+            if (!k || k==5) continue;
             premier[k]=0;
             if (!wcscmp(premier,L"чи")) question=true;
-            if (!wcscmp(premier,L"хто")) sujet=true;
-            k=4;
-        } else if (k<4) premier[k++]=(wchar_t)towlower((wint_t)c);
+            if (!wcscmp(premier,L"хто") || (declaration &&
+                (!wcscmp(premier,L"що") || !wcscmp(premier,L"де") ||
+                 !wcscmp(premier,L"кому") || !wcscmp(premier,L"чим")))) role=true;
+            k=5;
+        } else if (k<5) premier[k++]=(wchar_t)towlower((wint_t)c);
     }
     /* Une question isolée qui cite une version ou une référence reste
        disponible pour les lecteurs spécialisés et l’analyse libre. */

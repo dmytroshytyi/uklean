@@ -115,7 +115,7 @@ static Fait interroger(Programme *p, const Proposition *ts, unsigned n, const ch
     return oui->alors;
 }
 
-static void traduire(Programme *p, const Proposition *ts, unsigned n)
+static void traduire(Programme *p, const Proposition *ts, unsigned n, const Projections *choix)
 {
     /* Seuls les sujets cités hors des questions sont candidats. Le
        domaine des règles conserve aussi les noms à vérifier explicitement. */
@@ -133,6 +133,22 @@ static void traduire(Programme *p, const Proposition *ts, unsigned n)
             bool lisible=true;
             for (unsigned j=debut;j<=i;++j)
                 if (ts[j].incertain || ts[j].recherche!=recherche) lisible=false;
+            if (ts[debut].complement) {
+                unsigned avant=p->nb_questions;
+                if (lisible && debut==i) {
+                    for (unsigned j=0;j<choix->n;++j) {
+                        const Projection *r=choix->lignes+j;
+                        if (r->question!=i) continue;
+                        if (p->nb_questions==CLAUSES) { p->partiel=true; return; }
+                        unsigned q=p->nb_questions++;
+                        p->premiere[q]=p->derniere[q]=i+1;
+                        p->candidats[q]=r->nom;
+                        p->questions[q]=atomiser(p,ts[i].sujet,ts[r->source].predicat,ts[i].negatif);
+                    }
+                }
+                if (avant!=p->nb_questions) continue;
+                lisible=false;
+            }
             unsigned nombre=recherche ? cites : 1;
             if (!lisible || !nombre) {
                 if (p->nb_questions==CLAUSES) { p->partiel=true; return; }
@@ -266,8 +282,8 @@ static void emettre(FILE *s, const Programme *p)
     for (unsigned i=0;i<p->nb_questions;++i)
         fprintf(s,"%s\"%s\"",i?", ":"",p->candidats[i] ? p->candidats[i] : "");
     fputs("]\n\n",s);
-    /* Au plus 63 octets par sujet, le séparateur et le statut. */
-    char statut[CLAUSES*84+1]={0};
+    /* Au plus 79 octets par réponse, le séparateur et le statut. */
+    char statut[CLAUSES*104+1]={0};
     if (p->partiel) strcpy(statut,"ouvert");
     else if (!p->nb_questions) strcpy(statut,"description");
     else for (unsigned i=0;i<p->nb_questions;++i) {
@@ -285,12 +301,13 @@ static void emettre(FILE *s, const Programme *p)
     fwrite(preuves_inference,1,sizeof preuves_inference,s);
 }
 
-int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel)
+int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel,
+            const Projections *choix)
 {
     Programme *p=calloc(1,sizeof *p);
     if (!p) return 5;
     p->partiel=partiel || n>CLAUSES;
-    if (!p->partiel) traduire(p,texte,n);
+    if (!p->partiel) traduire(p,texte,n,choix);
     if (p->partiel) {
         /* Les bornes de spécialisation peuvent être atteintes même si
            toutes les clauses tenaient en mémoire. Suspendre la réponse. */

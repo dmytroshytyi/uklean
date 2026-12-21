@@ -21,6 +21,7 @@ typedef struct {
 typedef struct {
     unsigned debut, fin, n;
     Emploi emploi;
+    Role cible;
     bool question, negatif, incertain, quantifie;
     char verbe[64], forme[64];
     Argument args[MOTS_PHRASE];
@@ -93,6 +94,13 @@ static bool etiquette(const char *s)
 static void relever(Argument *a)
 {
     a->role=complement(a);
+    /* Sans préposition, deux lemmes peuvent donner respectivement un
+       instrumental et un accusatif. Aucun des deux cas ne s’impose. */
+    if (a->role==INSTRUMENT && !*a->preposition && nom_vesum(a->forme,'z',NULL)) {
+        a->role=INCONNU;
+        *a->lemme=0;
+        return;
+    }
     if (a->role!=INCONNU || *a->preposition) return;
     if (est(a->forme,"я ми ти ви він вона воно вони хтось щось")) {
         strcpy(a->lemme,a->forme);
@@ -377,7 +385,9 @@ static void relation(Clause *c, Proposition *p, const Mots *m, bool *variable)
 {
     p->question=c->question;
     p->emploi=c->emploi;
-    bool simple=qualifier(m,c,p) || nommer(m,c,p);
+    /* Une question à compléter exige le verbe fléchi et ses arguments.
+       Une appartenance de classe ne fournit pas ces informations. */
+    bool simple=(c->cible==SUJET || c->cible==INCONNU) && (qualifier(m,c,p) || nommer(m,c,p));
     if (!simple) interpreter(c,m);
     if (c->incertain) {
         /* Quand les deux arguments sont ambigus, seul un déplacement du
@@ -520,6 +530,17 @@ static bool possession(Lecture *l, const Mots *m, unsigned a, unsigned debut,
     return true;
 }
 
+/* Le mot interrogatif indique la place à remplir. Les autres arguments
+   sont analysés comme dans une déclaration, quel que soit leur ordre. */
+static Role place(const char *mot)
+{
+    if (est(mot,"що")) return OBJET;
+    if (est(mot,"де")) return LIEU;
+    if (est(mot,"кому")) return DATIF;
+    if (est(mot,"чим")) return INSTRUMENT;
+    return INCONNU;
+}
+
 static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
                     Emploi emploi, bool question)
 {
@@ -528,6 +549,8 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         (emploi==CONDITION && est(m->mot[0],"якщо коли")) ||
         (emploi==CONSEQUENCE && est(m->mot[0],"то тоді")))) ++a;
     bool recherche=question && emploi==LIBRE && a==0 && m->n>1 && est(m->mot[0],"хто");
+    Role cible=question && emploi==LIBRE && !a && m->n>=3 ? place(m->mot[0]) : INCONNU;
+    if (cible!=INCONNU) ++a;
     bool tronque=m->incomplet;
     /* Une alternative ne permet pas de retenir une branche comme un fait. */
     for (unsigned i=a;i<m->n;++i)
@@ -573,7 +596,14 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         /* Interroger la place du sujet avec le même prédicat que dans
            les faits. Une lecture littérale ne justifie aucune substitution. */
         if (recherche && a==0) strcpy(extrait.mot[0],"хтось");
+        c->cible=cible;
         normaliser(c,p,&extrait,&l->variable);
+        if (cible!=INCONNU) {
+            p->complement=true;
+            if (p->litteral || p->variable || c->incertain || !c->n ||
+                c->args[0].role!=SUJET || !*p->sujet || b!=m->n)
+                p->incertain=true;
+        }
         if (recherche) {
             p->recherche=true;
             if (p->litteral || p->variable || c->incertain || strcmp(p->sujet,"хтось"))
@@ -797,6 +827,59 @@ static void liens(FILE *f, const Clause *cs, unsigned n)
     }
 }
 
+/* Comparer deux listes déjà triées. La source doit contenir exactement
+   un complément de plus. Ne pas supprimer un autre détail de la phrase. */
+static const Argument *extraire(const Clause *question, const Clause *source)
+{
+    if (source->n!=question->n+1 || source->args[0].role!=SUJET ||
+        strcmp(source->forme,question->forme) || est(source->verbe,"бути")) return NULL;
+    const Argument *trouve=NULL;
+    unsigned j=1;
+    for (unsigned i=1;i<source->n;++i) {
+        const Argument *a=source->args+i;
+        if (a->role==question->cible) {
+            if (trouve) return NULL;
+            trouve=a;
+        } else if (j==question->n || ordre(a,question->args+j++)) return NULL;
+    }
+    if (!trouve || j!=question->n) return NULL;
+    /* Un lieu exige un locatif. Une direction à l’accusatif reste distincte.
+       Les questions « що » et « чим » demandent un référent inanimé. */
+    if (trouve->role==LIEU && !nom_vesum(trouve->forme,'l',NULL) &&
+        !nom_vesum(trouve->forme,'r',NULL)) return NULL;
+    if ((trouve->role==OBJET || trouve->role==INSTRUMENT) &&
+        !nom_vesum(trouve->lemme,'o',NULL)) return NULL;
+    if (trouve->role==INSTRUMENT && *trouve->preposition) return NULL;
+    return trouve;
+}
+
+/* Le choix d'une valeur ne l'établit pas. Le moteur de déduction examine
+   ensuite le fait complet et son contraire pour chaque candidat distinct. */
+static bool projeter(const Lecture *l, Projections *choix)
+{
+    for (unsigned q=0;q<l->n;++q) {
+        const Proposition *demande=l->texte+q;
+        if (!demande->complement || demande->incertain) continue;
+        unsigned debut=choix->n;
+        for (unsigned i=0;i<l->n;++i) {
+            const Proposition *p=l->texte+i;
+            if (p->question || p->incertain || p->litteral || p->emploi==CONDITION ||
+                (!p->variable && strcmp(p->sujet,demande->sujet))) continue;
+            const Argument *a=extraire(l->clauses+q,l->clauses+i);
+            if (!a) continue;
+            unsigned j=debut;
+            while (j<choix->n && strcmp(p->predicat,l->texte[choix->lignes[j].source].predicat)) ++j;
+            if (j<choix->n) continue;
+            if (choix->n==CLAUSES) return false;
+            Projection *r=choix->lignes+choix->n++;
+            r->question=q;
+            r->source=i;
+            snprintf(r->nom,sizeof r->nom,"%s%s%s",a->preposition,*a->preposition?" ":"",a->forme);
+        }
+    }
+    return true;
+}
+
 int discours(FILE *sortie, const char *texte, size_t n)
 {
     if (!sortie || !texte || n>64000) return 2;
@@ -808,7 +891,8 @@ int discours(FILE *sortie, const char *texte, size_t n)
     int code=decouper(texte,n,&lecture);
     if (code) { free(texte_logique); free(cs); return code; }
     unsigned nombre=lecture.n;
-    bool partiel=lecture.partiel;
+    Projections choix={0};
+    bool partiel=lecture.partiel || !projeter(&lecture,&choix);
     fputs("\nnamespace Discours\n\n"
           "-- Les rôles sont des lectures grammaticales proposées par VESUM.\n"
           "inductive Role where\n"
@@ -846,7 +930,7 @@ int discours(FILE *sortie, const char *texte, size_t n)
           "  decide +kernel\n\n",sortie);
     for (unsigned i=0;i<nombre;++i)
         if (texte_logique[i].litteral) fprintf(sortie,"-- Lecture littérale %u\n",i+1);
-    code=inferer(sortie,texte_logique,nombre,partiel);
+    code=inferer(sortie,texte_logique,nombre,partiel,&choix);
     free(texte_logique);
     fputs("\nend Discours\n",sortie);
     return code ? code : ferror(sortie) ? 5 : 0;

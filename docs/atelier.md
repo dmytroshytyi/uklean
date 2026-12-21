@@ -34,6 +34,21 @@ Il réutilise le même prédicat pour chacun. Les conditions écrites dans le
 texte peuvent donner des réponses supplémentaires. Une personne mentionnée
 uniquement dans une autre question ne devient pas candidate.
 
+Une question peut aussi porter sur un complément du verbe.
+
+| Mot initial | Place recherchée | Contrôle |
+| --- | --- | --- |
+| Що | Objet direct | Nom inanimé |
+| Де | Lieu | Cas locatif |
+| Кому | Destinataire | Cas datif |
+| Чим | Instrument | Nom inanimé à l’instrumental sans préposition |
+
+Le moteur compare les rôles après les avoir triés. Il conserve le sujet, la
+forme du verbe et les autres compléments. Un changement d’ordre est donc
+possible. Un changement de personne, de temps ou d’objet peut rendre la
+réponse indéterminée. Chaque réponse garde la forme rencontrée dans le texte.
+Le statut à côté du mot indique ce que le modèle permet de déduire.
+
 | Statut | Interprétation dans le modèle |
 | --- | --- |
 | `affirmé` | Le texte permet d’établir le prédicat demandé. |

@@ -17,6 +17,9 @@ fork again
   :Repérer les propositions et les sujets;
   :Relier les propositions par lemme;
   if (Question reconnue ?) then (oui)
+    if (Rôle à compléter ?) then (oui)
+      :Filtrer les candidats par rôle\net par arguments conservés;
+    endif
     :Rechercher les raisons de répondre\noui et celles de répondre non;
   else (non)
     :Signaler une description\nou une question ouverte;

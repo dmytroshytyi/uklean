@@ -15,9 +15,21 @@ typedef struct {
     char sujet[64], predicat[4096], classe[68];
     unsigned phrase;
     Emploi emploi;
-    bool question, negatif, incertain, variable, litteral, recherche;
+    bool question, negatif, incertain, variable, litteral, recherche, complement;
 } Proposition;
 
-int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel);
+/* Chaque réponse candidate désigne une proposition du texte. */
+typedef struct {
+    unsigned question, source;
+    char nom[80];
+} Projection;
+
+typedef struct {
+    Projection lignes[CLAUSES];
+    unsigned n;
+} Projections;
+
+int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel,
+            const Projections *choix);
 
 #endif

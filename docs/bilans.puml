@@ -41,6 +41,7 @@ v --> r
 [Portée de la question] as q2
 [Périodes à préciser] as s2
 [Échelles et capacités] as m3
+[Repères de calcul] as r2
 r --> t
 r --> b
 r --> p
@@ -69,6 +70,7 @@ r --> v2
 r --> q2
 r --> s2
 r --> m3
+r --> r2
 v2 --> b2
 v --> i : Accord du nom
 [Graphe des opérations] as g
@@ -101,11 +103,13 @@ b2 --> g
 q2 --> g
 s2 --> g
 m3 --> g
+r2 --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Précisions de lecture] as info
 q2 --> info
 m3 --> info
+r2 --> info
 l --> info
 [Réponse] as a
 info --> a

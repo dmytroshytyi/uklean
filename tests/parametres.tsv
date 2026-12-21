@@ -716,3 +716,8 @@
 1111	c	1
 # Estimation de la durée par pièce.
 175	b	1
+# Stock, comparaison avant remise, dénombrement et heure de début.
+341	a	1
+424	b	1
+974	a	1
+1002	e	1

@@ -101,8 +101,21 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
             [DUREE_ESTIMEE]="Durée estimée en minutes.",
             [CHARGE_ESTIMEE]="Charge estimée en pourcentage.",
             [CENTS_RECTIFIES]="Unité interprétée comme « центах » au lieu de « центрах ».",
-            [MILLIERS_USD]="Montants en dollars groupés par milliers."
+            [MILLIERS_USD]="Montants en dollars groupés par milliers.",
+            [EN_MAIN]="Objets encore en main. Les objets rattrapés par le public en sont exclus.",
+            [PRIX_INFERIEUR]="Prix du second article inférieur au premier avant remise. La différence est positive en valeur absolue.",
+            [PRIX_SUPERIEUR]="Prix du second article supérieur au premier avant remise.",
+            [PRIX_EGAL]="Prix identiques avant remise.",
+            [POINTS_DE_PROBABILITE]="Écart en points de pourcentage pour un dé équilibré et des lancers indépendants.",
+            [ETATS_USA]="Modèle de dénombrement avec cinquante États aux États-Unis."
         };
+        if (c->heure) {
+            unsigned h=(unsigned)c->t.graphe.noeuds[c->heure].q.valeur.n;
+            if (fprintf(sortie,"def heure24 : Rat := Registre.q%u\n"
+                        "theorem cadran : heure24 = %u ∧ Registre.solution = %u ∧ "
+                        "heure24 = Registre.solution %s := by decide +kernel\n",
+                        c->heure,h,h%12?h%12:12,h==0?"- 12":h>12?"+ 12":"+ 0")<0) code=5;
+        }
         if (c->precision && fprintf(sortie,"-- Lecture. %s\n",notes[c->precision])<0) code=5;
     }
     free(c);

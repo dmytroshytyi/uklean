@@ -16,7 +16,9 @@ typedef struct {
     RecitIR t;
     TermeRecit termes[TERMES_MAX];
     unsigned n, question;
-    enum { LECTURE_USUELLE, DUREE_ESTIMEE, CHARGE_ESTIMEE, CENTS_RECTIFIES, MILLIERS_USD } precision;
+    enum { LECTURE_USUELLE, DUREE_ESTIMEE, CHARGE_ESTIMEE, CENTS_RECTIFIES, MILLIERS_USD,
+           EN_MAIN, PRIX_INFERIEUR, PRIX_SUPERIEUR, PRIX_EGAL, POINTS_DE_PROBABILITE, ETATS_USA } precision;
+    RefIR heure;
 } Composition;
 
 const char *mot_recit(const Composition *c, int i);

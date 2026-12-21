@@ -54,6 +54,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Portée de la question](#portée-de-la-question) | 12 | 1 255 |
 | [Échelles et capacités](#échelles-et-capacités) | 7 | 1 262 |
 | [Précisions de lecture](#précisions-de-lecture) | 2 | 1 264 |
+| [Repères de calcul](#repères-de-calcul) | 5 | 1 269 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -878,3 +879,23 @@ Les [variantes et refus](../tests/precisions.tsv) font varier le nombre
 de pièces, la durée de préparation, le produit, le lieu et la personne.
 Le [test de la page](../tests/base.py) vérifie que la note disparaît
 quand elle ne s'applique plus.
+
+### Repères de calcul
+
+Le [lecteur](../src/registre_reperes.c) conserve l’unité et la grandeur
+visée. L’atelier affiche les conventions à côté du calcul. Les cinq
+exemples suivants font partie des résultats numériques du tableau.
+
+| Exemple | Calcul | Interprétation |
+| --- | --- | --- |
+| 185 | 100 × (3/6 − 1/4) = 25 | Écart en points de pourcentage. Le dé est supposé équilibré et les lancers indépendants. |
+| 341 | 3 + 4 × 1 − (2 + 1) = 4 | Il reste quatre balles en main. Les deux balles rattrapées et la balle perdue expliquent les trois chutes. |
+| 424 | 28 + 4 = 32 et 28 − 6 + 2 = 24 | Le deuxième article coûtait **8 de moins** avant remise. L’écart absolu correspond au corrigé. Le sens de la question est inversé. |
+| 974 | 50 + (50/2 + 4) = 79 | Le modèle scolaire fixe à 50 le nombre d’États des États-Unis. Il déduit l’autre effectif de la relation donnée. |
+| 1002 | 17 h − 180 minutes = 14 h | La réponse du cahier est 2 sur un cadran de douze heures. La page affiche 14:00 (2 PM). |
+
+Pour le dernier exemple, Lean vérifie aussi la correspondance des deux
+cadrans. Le lecteur exige une heure entière le même jour. Les
+[tests](../tests/reperes.tsv) couvrent midi, minuit, les unités
+incompatibles et les changements de sens. Une égalité numérique avec
+le corrigé ne garantit pas la justesse des hypothèses linguistiques.

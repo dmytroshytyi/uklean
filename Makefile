@@ -58,6 +58,8 @@ $(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
 
 .PHONY: test-lean
 test-lean: $(OUT)/test-preuve
+	lean -DwarningAsError=true -o $(OUT)/Documenter.olean lean/Documenter.lean
+	LEAN_PATH=$(OUT) lean -DwarningAsError=true tests/Documenter.lean
 	cat lean/IPv4.lean tests/IPv4.lean | lean --stdin -DwarningAsError=true > $(OUT)/ipv4.log
 	test "$$(cat $(OUT)/ipv4.log)" = 63
 	lean -DwarningAsError=true tests/Coherence.lean
@@ -83,10 +85,10 @@ FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-build/politique.inc: politique/Certificat.lean scripts/politique.py | build
+build/politique.inc: politique/Certificat.lean politique/Extraction.lean politique/Automate.lean scripts/politique.py | build
 	python3 -B scripts/politique.py
 
-POLITIQUE = politique/modele.c politique/modele.h
+POLITIQUE = $(wildcard politique/*.c politique/*.h)
 
 $(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) build/ipv4.inc build/inference.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
@@ -97,7 +99,7 @@ integration: dictionnaire $(OUT)/uklean
 	LC_ALL=C sh tests/semantique.sh $(OUT)/uklean
 	LC_ALL=C sh tests/recours.sh $(OUT)/uklean
 
-verification: test test-lean integration test-vesum demonstration
+verification: test test-lean integration test-vesum demonstration test-politique
 
 .PHONY: demonstration
 demonstration: dictionnaire $(OUT)/uklean
@@ -189,5 +191,10 @@ test-scenes:
 	python3 -B tests/variantes_scenes.py --lean demo/Atelier.html
 
 .PHONY: test-politique
-test-politique: build/uklean
-	python3 -B tests/politique.py
+$(OUT)/test-delta: tests/delta.c politique/delta.c politique/delta.h politique/modele.h | $(OUT)
+	$(COMPILE)
+
+test-politique: $(OUT)/uklean $(OUT)/test-delta
+	$(OUT)/test-delta
+	python3 -B tests/politique.py $(OUT)/uklean
+	python3 -B tests/propositions.py $(OUT)/uklean

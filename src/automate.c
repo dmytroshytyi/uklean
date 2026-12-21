@@ -30,7 +30,7 @@ static bool espace(wchar_t c)
     return iswspace(c) || c==0xa0 || c==0x202f;
 }
 
-/* Les noms n'entrent jamais dans la syntaxe Lean. Les guillemets autorisent
+/* Les noms ne servent jamais d’identifiants Lean. Les guillemets autorisent
    les espaces internes. Les retours de ligne séparent les propositions. */
 static bool decouper(Consigne *c, const char *texte, size_t taille)
 {
@@ -350,8 +350,8 @@ static bool analyser(Consigne *c, Automate *a)
 }
 
 /* Lean vérifie à la fois le parcours calculé par C et le résultat final.
-   Les constructeurs sont numérotés, les noms restent en commentaire. */
-static int emettre(const Automate *a, FILE *f)
+   Les constructeurs sont numérotés. La documentation conserve les noms. */
+static int emettre(const Automate *a, FILE *f, bool extraire)
 {
     fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
           "import Std\n\nnamespace Protocole\n\n"
@@ -393,11 +393,33 @@ static int emettre(const Automate *a, FILE *f)
     fprintf(f,"] := by decide +kernel\n\n"
               "def solution := numero (jouer (some .s1) scenario)\n"
               "theorem resultat : solution = %u := by decide +kernel\n"
-              "#eval solution\n\nend Protocole\n",a->parcours[a->ns]);
+              "%s\n",a->parcours[a->ns],extraire?"":"#eval solution\n\nend Protocole");
+    if (extraire) {
+        fputs("def signal : Evenement → Nat\n",f);
+        for (unsigned i=1;i<=a->nv;++i) fprintf(f,"  | .e%u => %u\n",i,i);
+        fputs("def decoderEtat : Nat → Option Etat\n",f);
+        for (unsigned i=1;i<=a->ne;++i) fprintf(f,"  | %u => some .s%u\n",i,i);
+        fputs("  | _ => none\ndef decoderSignal : Nat → Option Evenement\n",f);
+        for (unsigned i=1;i<=a->nv;++i) fprintf(f,"  | %u => some .e%u\n",i,i);
+        fputs("  | _ => none\n"
+              "theorem allerRetourEtat (s : Etat) : decoderEtat (numero (some s)) = some s := by cases s <;> rfl\n"
+              "theorem allerRetourSignal (e : Evenement) : decoderSignal (signal e) = some e := by cases e <;> rfl\n"
+              "def etats : List Etat := [",f);
+        for (unsigned i=1;i<=a->ne;++i) fprintf(f,"%s.s%u",i==1?"":",",i);
+        fputs("]\ndef evenements : List Evenement := [",f);
+        for (unsigned i=1;i<=a->nv;++i) fprintf(f,"%s.e%u",i==1?"":",",i);
+        /* Les étiquettes sont bornées par decouper, qui interdit les
+           guillemets internes, les barres obliques inverses et les retours. */
+        fputs("]\ndef nomEtat : Etat → String\n",f);
+        for (unsigned i=1;i<=a->ne;++i) fprintf(f,"  | .s%u => \"%s\"\n",i,a->etats[i]->forme);
+        fputs("def nomSignal : Evenement → String\n",f);
+        for (unsigned i=1;i<=a->nv;++i) fprintf(f,"  | .e%u => \"%s\"\n",i,a->evenements[i]->forme);
+        fputs("end Protocole\n",f);
+    }
     return ferror(f) ? 5 : 0;
 }
 
-int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie)
+static int compiler_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie, bool extraire)
 {
     if (!texte || !taille || !formule || taille>=LIGNE) return 2;
     Consigne c={0};
@@ -416,5 +438,17 @@ int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sort
     if (!fort && !depart) return 2;
     if (!analyser(&c,&a)) return fort || (depart && evenements) ? 3 : 2;
     snprintf(formule->texte,sizeof formule->texte,"?etats %u %u %u",a.ne,a.nr,a.parcours[a.ns]);
-    return sortie ? emettre(&a,sortie) : 0;
+    return sortie ? emettre(&a,sortie,extraire) : 0;
+}
+
+int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie)
+{
+    return compiler_etats(texte,taille,formule,sortie,false);
+}
+
+int decrire_automate(const char *texte, size_t taille, FILE *sortie)
+{
+    Ligne formule;
+    size_t debut=debut_protocole(texte,taille);
+    return compiler_etats(texte+debut,taille-debut,&formule,sortie,true);
 }

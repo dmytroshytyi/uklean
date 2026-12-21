@@ -1,7 +1,12 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "modele.h"
+#include "delta.h"
+#include "proposition.h"
+#include "preuve.h"
+#include "prose.h"
 #include "noms.h"
 #include "politique.inc"
+#include <locale.h>
 #include <string.h>
 
 /* Les littéraux encadrent quatre entiers. Aucun code Lean fourni
@@ -12,12 +17,6 @@ static const char *const mots[][5]={
     {"Accept the IPv4 packet if the TTL is between "," and "," and the length is between "," and "," bytes."},
     {"def politique : Politique := ⟨",", ",", ",", ","⟩"}
 };
-
-bool accepte(const Politique *p, unsigned ttl, unsigned longueur)
-{
-    return ttl>=p->ttl_min && ttl<=p->ttl_max &&
-           longueur>=p->longueur_min && longueur<=p->longueur_max;
-}
 
 static bool lire_borne(const char **texte, unsigned maximum, unsigned *n)
 {
@@ -33,7 +32,7 @@ static bool lire_borne(const char **texte, unsigned maximum, unsigned *n)
     return true;
 }
 
-bool lire_politique(const char *texte, unsigned langue, Politique *p)
+static bool lire_politique(const char *texte, unsigned langue, Politique *p)
 {
     if (langue>3) return false;
     unsigned n[4];
@@ -48,57 +47,309 @@ bool lire_politique(const char *texte, unsigned langue, Politique *p)
     return true;
 }
 
-void exprimer(char texte[256], unsigned langue, const Politique *p)
+static void exprimer(char texte[256], const Politique *p)
 {
-    const char *const *v=mots[langue];
+    const char *const *v=mots[0];
     snprintf(texte,256,"%s%u%s%u%s%u%s%u%s",v[0],p->ttl_min,v[1],p->ttl_max,
              v[2],p->longueur_min,v[3],p->longueur_max,v[4]);
 }
 
-bool lexique_politique(void)
+/* Seuls les lemmes attendus peuvent entrer dans le certificat. */
+static bool extraire_lexique(FILE *sortie)
 {
+    static const char *const formes[]={"прийняти","пакет","довжина","байтів"};
+    static const char *const lemmes[]={"прийняти","пакет","довжина","байт"};
+    const char roles[]="vzqm";
     char l[64];
-    return nom_vesum("прийняти",'v',l) && !strcmp(l,"прийняти") &&
-           nom_vesum("пакет",'z',l) && !strcmp(l,"пакет") &&
-           nom_vesum("довжина",'q',l) && !strcmp(l,"довжина") &&
-           nom_vesum("байтів",'m',l) && !strcmp(l,"байт");
+    fputs("def extrait : List (String × String × String) := [",sortie);
+    for (unsigned i=0;i<4;++i) {
+        if (!nom_vesum(formes[i],roles[i],l) || strcmp(l,lemmes[i])) return false;
+        fprintf(sortie,"%s(\"%s\", \"%s\", \"%c\")",i?", ":"",formes[i],l,roles[i]);
+    }
+    fputs("]\n",sortie);
+    return true;
 }
 
-void ecrire_politique(FILE *sortie, const char *nom, const Politique *p)
+static void ecrire_politique(FILE *sortie, const char *nom, const Politique *p)
 {
     fprintf(sortie,"def %s : Politique := ⟨%u, %u, %u, %u⟩\n",nom,p->ttl_min,p->ttl_max,
             p->longueur_min,p->longueur_max);
 }
 
-void preambule_politique(FILE *sortie)
+static bool preambule_politique(FILE *sortie)
 {
     fwrite(certificat,1,sizeof certificat,sortie);
     fputs("\n\n",sortie);
+    return extraire_lexique(sortie);
 }
 
-int compiler_politique(const char *source, size_t taille, const char *option, FILE *sortie)
+static void octets(FILE *s, const char *nom, const char *ligne)
 {
-    char texte[2048];
-    if (!taille || taille>=sizeof texte || memchr(source,0,taille)) return 2;
-    memcpy(texte,source,taille);
-    if (texte[taille-1]=='\n' && --taille && texte[taille-1]=='\r') --taille;
-    texte[taille]=0;
-    if (!lexique_politique()) return 5;
+    fprintf(s,"def %s : List UInt8 := [",nom);
+    for (size_t i=0;ligne[i];++i)
+        fprintf(s,"%s%u",i?",":"",(unsigned char)ligne[i]);
+    fputs("]\n",s);
+}
+
+static void certifier(FILE *s, const char *nom, const char *ligne, const Politique *p)
+{
+    char source[64];
+    snprintf(source,sizeof source,"source_%s",nom);
+    ecrire_politique(s,nom,p);
+    octets(s,source,ligne);
+    fprintf(s,"theorem lecture_%s : verifier %s %s = true := by decide +kernel\n",nom,source,nom);
+    fprintf(s,"theorem morphologie_%s : verifierLexique %s extrait = true := by decide +kernel\n",nom,source);
+    fprintf(s,"theorem sens_%s (t l : Nat) : analyserAvecLexique %s extrait t l ↔ accepte %s t l :=\n"
+              "  sensCertifie _ _ _ lecture_%s morphologie_%s t l\n",nom,source,nom,nom,nom);
+    fprintf(s,"theorem litteral_%s : Grammaire.lireLean (Grammaire.octets (litteral %s)) = some %s := by decide +kernel\n",
+            nom,nom,nom);
+}
+
+/* Conserver aussi les octets de départ si la ligne n’est pas ukrainienne. */
+static int documenter(FILE *s, const char *texte, bool toutes)
+{
+    unsigned langue=0;
     Politique p;
-    if (!strcmp(option,"traduire")) {
-        unsigned langue=0;
-        while (langue<4 && !lire_politique(texte,langue,&p)) ++langue;
-        if (langue==4) return 2;
-        for (unsigned i=0;i<4;++i) {
-            char phrase[256];
-            exprimer(phrase,i,&p);
-            fprintf(sortie,"%s\n",phrase);
-        }
-        return ferror(sortie)?5:0;
+    while (langue<4 && !lire_politique(texte,langue,&p)) ++langue;
+    if (langue==4 || (!toutes && langue)) return 2;
+    if (!preambule_politique(s)) return 5;
+    char uk[256];
+    if (langue) {
+        exprimer(uk,&p);
+        octets(s,"original",texte);
     }
-    if (strcmp(option,"lean") || !lire_politique(texte,0,&p)) return 2;
-    preambule_politique(sortie);
-    ecrire_politique(sortie,"politique",&p);
-    fputs("#eval ukrainien politique\n#eval francais politique\n#eval anglais politique\n",sortie);
-    return ferror(sortie)?5:0;
+    certifier(s,"politique",langue?uk:texte,&p);
+    if (langue)
+        fprintf(s,"theorem origine : Grammaire.relire %u original = some politique := by decide +kernel\n",langue);
+    return ferror(s)?5:0;
+}
+
+static void afficher(FILE *s)
+{
+    fputs("#eval ukrainien politique\n#eval francais politique\n#eval anglais politique\n",s);
+}
+
+/* Une fin de ligne appartient au transport. Aucune autre normalisation. */
+enum { CAPACITE = 2048 };
+static int copier(char ligne[CAPACITE], const char *source, size_t n)
+{
+    if (!n || n>=CAPACITE || memchr(source,0,n)) return 2;
+    if (source[n-1]=='\n' && --n && source[n-1]=='\r') --n;
+    if (!n) return 2;
+    memcpy(ligne,source,n);
+    ligne[n]=0;
+    return 0;
+}
+
+static int question(FILE *s, const char *x, const char *y);
+
+/* Le mode automatique peut poser une question, mais une proposition
+   du lecteur heuristique ne se substitue jamais à la règle contrôlée. */
+int compiler_politique(const char *source, size_t taille, FILE *sortie)
+{
+    char texte[CAPACITE];
+    int code=copier(texte,source,taille);
+    if (code) return code;
+    code=documenter(sortie,texte,false);
+    if (!code) afficher(sortie);
+    if (code!=2) return code;
+    Politique a,b;
+    unsigned n=proposer(texte,&a,&b);
+    if (n==2) {
+        char x[256], y[256];
+        exprimer(x,&a);
+        exprimer(y,&b);
+        code=question(sortie,x,y);
+        if (!code) code=verifier(sortie);
+        return code?code:3;
+    }
+    if (n==1) fputs("Utiliser politique proposer pour relire la consigne.\n",stderr);
+    return 2;
+}
+
+static int charger(char ligne[CAPACITE], const char *nom)
+{
+    FILE *f=nom?fopen(nom,"rb"):stdin;
+    if (!f) return 5;
+    char source[CAPACITE];
+    size_t n=fread(source,1,sizeof source,f);
+    int code=ferror(f)?5:copier(ligne,source,n);
+    if (nom && fclose(f)) return 5;
+    return code;
+}
+
+static int comparer(FILE *s, const char *x, const char *y)
+{
+    Politique a,b;
+    if (!lire_politique(x,0,&a) || !lire_politique(y,0,&b)) return 2;
+    if (!preambule_politique(s)) return 5;
+    certifier(s,"v1",x,&a);
+    certifier(s,"v2",y,&b);
+    ecrire_delta(s,&a,&b);
+    return ferror(s)?5:0;
+}
+
+/* Deux lectures de « до ». Lean vérifie que le témoin minimal est bien
+   accepté par la première et refusé par la seconde avant de le montrer. */
+static int question(FILE *s, const char *x, const char *y)
+{
+    int code=comparer(s,x,y);
+    if (code) return code;
+    fputs("theorem orientation : Delta.exclusif v1 v2 Delta.temoin.1 Delta.temoin.2 := by\n"
+          "  dsimp only [Delta.exclusif, Delta.temoin, accepte, v1, v2]\n"
+          "  omega\n"
+          "#eval IO.println s!\"Чи прийняти пакет IPv4 з TTL = {Delta.temoin.1} і довжиною {Delta.temoin.2} байт? (так/ні)\"\n",s);
+    return 0;
+}
+
+static int consigne(FILE *s, FILE *resultat, const char *option, const char *texte, const char *arg)
+{
+    Politique a,b;
+    /* Les bornes de la syntaxe canonique sont toujours inclusives. */
+    unsigned n=lire_politique(texte,0,&a)?1:proposer(texte,&a,&b);
+    if (!n) return 2;
+    char x[256], y[256];
+    exprimer(x,&a);
+    if (n==2) exprimer(y,&b);
+    if (!strcmp(option,"proposer") || !strcmp(option,"verifier")) {
+        if (n==2) {
+            int code=question(s,x,y);
+            if (!code) code=verifier(s);
+            return code?code:3;
+        }
+        if (arg && strcmp(arg,x)) return 3;
+        int code=documenter(s,x,false);
+        if (code) return code;
+        fputs("Proposition à relire. La preuve porte sur la phrase contrôlée.\n",stderr);
+        if (arg) {
+            octets(s,"consigneInitiale",texte);
+            afficher(s);
+            return verifier(s);
+        }
+        fputs("#eval IO.println (ukrainien politique)\n",s);
+        return verifier_vers(s,resultat);
+    }
+    if (n!=2) return 2;
+    int code=question(s,x,y);
+    if (code) return code;
+    if (!strcmp(option,"question")) return verifier(s);
+
+    /* Une décision est liée à la consigne exacte, aux deux lectures,
+       à la question et à la réponse. Recalculer avant toute réutilisation. */
+    unsigned t,l;
+    if (!separer_politiques(&a,&b,&t,&l)) return 3;
+    char decision[CAPACITE];
+    int k=snprintf(decision,sizeof decision,"uklean/1\n%s\n%s\n%s\n%u %u\n",texte,x,y,t,l);
+    if (k<0 || (size_t)k>=sizeof decision) return 5;
+    bool rejouer=!strcmp(option,"rejouer");
+    if (rejouer) {
+        if (strncmp(arg,decision,(size_t)k)) return 3;
+        arg+=k;
+    }
+    bool oui=!strcmp(arg,"oui");
+    if (!oui && strcmp(arg,"non")) return 2;
+    octets(s,"consigneInitiale",texte);
+    fprintf(s,"def politique := %s\n"
+              "theorem decision : decide (accepte politique %u %u) = %s := by decide +kernel\n"
+              "theorem temoinEnregistre : Delta.temoin = (%u, %u) := by decide +kernel\n",
+            oui?"v1":"v2",t,l,oui?"true":"false",t,l);
+    if (rejouer) afficher(s);
+    code=verifier(s);
+    if (!code && !rejouer) fprintf(resultat,"%s%s\n",decision,arg);
+    return code;
+}
+
+static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
+{
+    const char *op=argv[0];
+    bool deux=!strcmp(op,"comparer") || !strcmp(op,"verifier");
+    bool choix=!strcmp(op,"choisir"), reprise=!strcmp(op,"rejouer");
+    if (argc!=(choix || reprise?2:1) && !(deux && argc==3)) return 2;
+    char texte[CAPACITE], autre[CAPACITE];
+    int code=charger(texte,argc==3?argv[1]:NULL);
+    if (code) return code;
+    const char *arg=NULL;
+    if (argc==3 || reprise) {
+        code=charger(autre,argv[argc-1]);
+        if (code) return code;
+        arg=autre;
+    } else if (choix) arg=argv[1];
+    else if (deux) {
+        char *sep=strchr(texte,'\n');
+        if (!sep || sep==texte) return 2;
+        if (sep[-1]=='\r') sep[-1]=0;
+        *sep=0;
+        arg=sep+1;
+    }
+    if (!strcmp(op,"comparer")) {
+        code=comparer(s,texte,arg);
+        return code?code:verifier(s);
+    }
+    if (deux || choix || reprise || !strcmp(op,"proposer") || !strcmp(op,"question")) {
+        *module=!choix && strcmp(op,"proposer");
+        return consigne(s,resultat,op,texte,arg);
+    }
+    bool traduire=!strcmp(op,"traduire"), c=!strcmp(op,"c");
+    if (strcmp(op,"lean") && !traduire && !c && strcmp(op,"preuve-c")) return 2;
+    code=documenter(s,texte,true);
+    if (code) return code;
+    *module=!(traduire || c);
+    if (traduire) fputs("#eval IO.println (traductions politique)\n",s);
+    else if (!strcmp(op,"lean")) afficher(s);
+    else {
+        fwrite(extraction,1,sizeof extraction,s);
+        if (c) fputs("\n#eval IO.print (ExtractionC.sourceC politique)\n",s);
+    }
+    return *module?verifier(s):verifier_vers(s,resultat);
+}
+
+int politique_cli(int argc, char **argv)
+{
+    FILE *s=tmpfile();
+    if (!s) return 5;
+    FILE *resultat=tmpfile();
+    bool module=true;
+    int code=resultat?traiter(argc,argv,s,resultat,&module):5;
+    if (!code) code=publier(module?s:resultat);
+    if (resultat && fclose(resultat)) code=5;
+    if (fclose(s)) code=5;
+    if (code==2) fputs("Vérifier la syntaxe, les unités et les bornes de la politique.\n",stderr);
+    if (code==3) fputs("Lecture ambiguë ou proposition incompatible avec la consigne.\n",stderr);
+    if (code==5) fputs("Erreur de ressource ou de configuration.\n",stderr);
+    return code;
+}
+
+int automate_cli(const char *option)
+{
+    bool module=!strcmp(option,"lean"), c=!strcmp(option,"c");
+    if (!module && !c && strcmp(option,"traduire")) return 2;
+    if (!setlocale(LC_CTYPE,"C.UTF-8")) return 5;
+    char texte[LIGNE];
+    size_t n=fread(texte,1,sizeof texte,stdin);
+    if (ferror(stdin)) return 5;
+    if (!n || n==sizeof texte || memchr(texte,0,n)) return 2;
+    texte[n]=0;
+    char *debut=texte;
+    if (*debut=='#') {
+        char *fin=strchr(texte,'\n');
+        if (!fin) return 2;
+        *fin=0;
+        if (fin>texte && fin[-1]=='\r') fin[-1]=0;
+        if (!entete_datee(texte)) return 2;
+        debut=fin+1;
+    }
+    FILE *s=tmpfile();
+    if (!s) return 5;
+    FILE *resultat=tmpfile();
+    int code=resultat?decrire_automate(debut,strlen(debut),s):5;
+    if (!code) {
+        fwrite(automate,1,sizeof automate,s);
+        if (!module)
+            fputs(c?"\n#eval IO.print Protocole.sourceC\n":"\n#eval IO.println Protocole.documentation\n",s);
+        code=module?verifier(s):verifier_vers(s,resultat);
+    }
+    if (!code) code=publier(module?s:resultat);
+    if (resultat && fclose(resultat)) code=5;
+    if (fclose(s)) code=5;
+    return code;
 }

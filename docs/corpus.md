@@ -13,6 +13,57 @@ Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
 de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 à partir de constructions scolaires.
 
+## Essayer un proposeur externe
+
+Après un refus, on peut soumettre une lecture structurée à un second
+contrôle. Cette option est désactivée par défaut. Le proposeur d’exemple
+lit uniquement la question. Il reconnaît deux familles de problèmes d’âge
+et fournit un nom, deux entiers positifs, une règle et une phrase de calcul.
+Le JSON ne contient ni preuve ni code à exécuter.
+
+```sh
+awk -F '\t' '$1 == 596 {print $2}' exemples/cahier.tsv > build/question.txt
+python3 scripts/proposer.py < build/question.txt > build/candidat.json
+python3 scripts/verifier_proposition.py build/question.txt build/candidat.json > build/Age.lean
+lean build/Age.lean
+```
+
+Dans la question 596, l’âge actuel est le double de l’âge d’il y a cinq
+ans. L’âge recherché est celui que la personne aura dans trois ans.
+Un proposeur peut soumettre le fichier suivant.
+
+```json
+{"regle":"doublePasse","nom":"Джеррі","x":5,"y":3,"calcul":"Обчисли 2 * 5 + 3."}
+```
+
+Le vérificateur rejette les clés inconnues ou répétées et limite le nom
+aux lettres ukrainiennes. Il fait compiler la phrase par `semantique --auto`
+sans accès aux formules du cahier. [Lean](../lean/Proposition.lean) vérifie que
+le modèle reconstruit les octets de la question et de la proposition, puis
+prouve l’existence et l’unicité de la réponse. La phrase « Обчисли 10 + 3. »
+donne bien 13, mais sa structure ne correspond pas à la règle. Le contrôle
+la refuse. La deuxième famille, `tripleFutur`, calcule le délai avant que l’âge
+actuel soit triplé, à partir de l’âge prévu dans un nombre d’années donné.
+
+Pour répéter les deux mesures avec les dépendances de `make test-corpus`
+et le compilateur natif construit, lancer les commandes suivantes.
+
+```sh
+make test-corpus
+python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/corpus-uk/propositions.jsonl
+```
+
+| Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lecteur autonome | 532 | 1 | 2 | 726 | 58 |
+| Lecteur puis proposition après refus | 534 | 1 | 2 | 724 | 58 |
+
+Seules les lignes 596 (13) et 882 (16) changent. Le journal les indique
+par `"origine": "proposition"`. Ces deux familles ont été choisies après
+examen des refus de ce jeu. Le gain de deux réponses mesure la couverture
+de ces exemples connus. Il ne permet pas de prédire le gain sur un autre
+corpus ou avec des reformulations arbitraires.
+
 ## Ce qui a changé
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |

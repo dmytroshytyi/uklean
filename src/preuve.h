@@ -6,6 +6,7 @@
 
 int produire(FILE *f, const Regle r[LANGUES], Temoin t);
 int verifier(FILE *f);
+int verifier_vers(FILE *f, FILE *resultat);
 int publier(FILE *f);
 
 #endif

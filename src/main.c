@@ -219,7 +219,7 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politiq
     texte[n] = 0;
     if (!strncmp(texte,"Прийняти пакет IPv4,",strlen("Прийняти пакет IPv4,"))) {
         *politique=true;
-        return compiler_politique(texte,n,"lean",sortie);
+        return compiler_politique(texte,n,sortie);
     }
     if (!cahier) return lecture_libre(texte, n, sortie, rationnel, true);
 
@@ -242,7 +242,13 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politiq
 static void usage(FILE *flux)
 {
     fputs("Usage\n"
-          "  uklean politique lean|traduire < regle.txt\n"
+          "  uklean automate lean|traduire|c < automate.txt\n"
+          "  uklean politique lean|traduire|c|preuve-c < regle.txt\n"
+          "  uklean politique comparer [v1.txt v2.txt]\n"
+          "  uklean politique proposer|question < consigne.txt\n"
+          "  uklean politique verifier consigne.txt proposition.txt\n"
+          "  uklean politique choisir oui|non < consigne.txt > decision.txt\n"
+          "  uklean politique rejouer decision.txt < consigne.txt\n"
           "  uklean [--trace] [--vesum fichier] < triplet.txt\n"
           "  VESUM 6.8.6 requis pour les phrases. Chemin par défaut build/dict_corp_vis.txt\n"
           "  uklean semantique [--auto [--cahier]] [--regles fichier.tsv] [--dernier] [--trace] [--vesum fichier] < recit.txt\n"
@@ -254,25 +260,10 @@ static void usage(FILE *flux)
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
 
-/* La sortie Lean n'est publiée qu'après validation du fichier entier. */
-static int politique_cli(const char *option)
-{
-    char source[2048];
-    size_t n=fread(source,1,sizeof source,stdin);
-    if (ferror(stdin) || !setlocale(LC_CTYPE,"C.UTF-8")) return 5;
-    FILE *f=tmpfile();
-    if (!f) return 5;
-    int code=compiler_politique(source,n,option,f);
-    if (!code && !strcmp(option,"lean")) code=verifier(f);
-    if (!code) code=publier(f);
-    if (fclose(f)) return 5;
-    if (code) fputs("Contrôle de la politique impossible. Vérifier la syntaxe et les bornes.\n",stderr);
-    return code;
-}
-
 int main(int argc, char **argv)
 {
-    if (argc==3 && !strcmp(argv[1],"politique")) return politique_cli(argv[2]);
+    if (argc==3 && !strcmp(argv[1],"automate")) return automate_cli(argv[2]);
+    if (argc>=3 && !strcmp(argv[1],"politique")) return politique_cli(argc-2,argv+2);
     Travail t = {0};
     bool trace = false;
     bool dernier = false, auto_traduire = false, cahier = false;

@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 from resoudre import verifier
 
 from playwright.sync_api import sync_playwright
@@ -29,7 +30,27 @@ def indices(texte):
     return [k for k, motif in INDICES.items() if re.search(motif, texte.lower())]
 
 
-def evaluer(page, cas, pool):
+def essayer_proposition(question):
+    # Le proposeur reçoit seulement la question. Un rejet conserve le refus
+    # initial. Une panne du vérificateur doit interrompre la mesure.
+    from proposer import proposer
+    from verifier_proposition import verifier as certifier
+
+    candidat = proposer(question)
+    if not candidat:
+        return None
+    try:
+        module = certifier(question, json.dumps(candidat), "build/uklean")
+    except (ValueError, subprocess.CalledProcessError) as e:
+        if isinstance(e, subprocess.CalledProcessError) and e.returncode not in (1, 2, 3):
+            raise
+        return None
+    resultat = subprocess.run(["lean", "--stdin", "-DwarningAsError=true"], input=module,
+                              text=True, capture_output=True, timeout=60, check=True)
+    return int(resultat.stdout.strip()), candidat["calcul"]
+
+
+def evaluer(page, cas, pool, propositions=False):
     # Le navigateur ne reçoit ni les solutions ni les identifiants.
     # Une restitution de texte et un refus ne sont pas des réponses numériques.
     reponses = page.evaluate("""async questions => {
@@ -60,9 +81,19 @@ def evaluer(page, cas, pool):
                 valeur = int(v) if v.denominator == 1 else str(v)
                 nature = "exact" if valeur == entree["answer"] else "erreur"
         commande = next((l for l in sortie["code"].splitlines() if l.startswith("#eval ")), None)
-        yield dict(id=entree["id"], statut=nature, obtenu=valeur, attendu=entree["answer"],
-                   commande=commande, indices=indices(entree["question"]),
-                   annotations=entree.get("annotations"))
+        origine = None
+        if propositions and nature == "refus":
+            lecture = essayer_proposition(entree["question"])
+            if lecture:
+                valeur, commande = lecture
+                origine = "proposition"
+                nature = "exact" if valeur == entree["answer"] else "erreur"
+        ligne = dict(id=entree["id"], statut=nature, obtenu=valeur, attendu=entree["answer"],
+                     commande=commande, indices=indices(entree["question"]),
+                     annotations=entree.get("annotations"))
+        if origine:
+            ligne["origine"] = origine
+        yield ligne
 
 
 def main():
@@ -71,6 +102,8 @@ def main():
     parser.add_argument("journal", type=Path)
     parser.add_argument("--page", type=Path, default=Path("demo/Atelier.html"))
     parser.add_argument("--strict", action="store_true", help="Exiger chaque résultat de référence.")
+    parser.add_argument("--propositions", action="store_true",
+                        help="Essayer le proposeur externe après un refus du lecteur autonome.")
     opts = parser.parse_args()
     cas = [json.loads(l) for l in opts.corpus.read_text(encoding="utf-8").splitlines()]
     if not cas or len({x["id"] for x in cas}) != len(cas):
@@ -96,7 +129,7 @@ def main():
             if (typeof proposerCahier === "function") proposerCahier = async () => {};
         }""")
         for i in range(0, len(cas), 128):
-            for r in evaluer(page, cas[i:i + 128], pool):
+            for r in evaluer(page, cas[i:i + 128], pool, opts.propositions):
                 journal.write(json.dumps(r) + "\n")
                 bilan[r["statut"]] += 1
                 if r["annotations"] is not None and r["annotations"] >= 4:

@@ -91,6 +91,10 @@ Choose “Masha and Vasyl” in the menu to try “У Маші 3 яблука, �
 
 Select “Run in Lean Playground” and open “All Messages”. Run `make atelier` to execute Lean locally. Lean checks the calculation. Compare the formula with the original wording, especially when using automatic translations. If information is missing, clarify the wording or enter the expression manually.
 
+## Checked policies and documentation
+
+[Compare two Ukrainian IPv4 policies](docs/politiques.md), ask a yes/no question about a disputed bound, or generate a C17 filter. Lean checks the smallest distinguishing input. The [guide](docs/politiques.md#extraire-et-contrôler-un-filtre-c17) explains what the model proves and how to check the emitted source. State machines and a fragment of Lean arithmetic also have Ukrainian, French and English renderings.
+
 ## Architecture
 
 The Ukrainian statement determines the rule to be proved. The C17 compiler uses VESUM to analyse the words and a controlled grammar to interpret the sentence. It then looks for a witness, a set of values that satisfies all the hypotheses.

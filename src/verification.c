@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 /* Lean et l'appelant lisent successivement les mêmes octets. */
-int verifier(FILE *f)
+int verifier_vers(FILE *f, FILE *resultat)
 {
     if (ferror(f) || fflush(f))
         return 5;
@@ -17,7 +17,8 @@ int verifier(FILE *f)
     if (pid < 0)
         return 5;
     if (!pid) {
-        if (dup2(fileno(f), STDIN_FILENO) < 0 || dup2(STDERR_FILENO, STDOUT_FILENO) < 0)
+        if (dup2(fileno(f), STDIN_FILENO) < 0 ||
+            dup2(fileno(resultat), STDOUT_FILENO) < 0)
             _exit(126);
         if (fileno(f) > STDERR_FILENO)
             close(fileno(f));
@@ -43,6 +44,11 @@ int verifier(FILE *f)
     else
         fputs("Vérification Lean refusée ou interrompue.\n", stderr);
     return 4;
+}
+
+int verifier(FILE *f)
+{
+    return verifier_vers(f, stderr);
 }
 
 int publier(FILE *f)

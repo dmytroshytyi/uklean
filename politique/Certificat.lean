@@ -104,3 +104,56 @@ theorem certificatUnique (source : List UInt8) (p q : Politique)
   have a := (certificatLectures source p hp).2.1
   have b := (certificatLectures source q hq).2.1
   exact Option.some.inj (a.symm.trans b)
+
+-- Projection des quatre entrées de VESUM nécessaires à la grammaire.
+-- La provenance de cet extrait relève de la construction du dictionnaire.
+def lexiqueAttendu : List (String × String × String) :=
+  [("прийняти", "прийняти", "v"), ("пакет", "пакет", "z"),
+   ("довжина", "довжина", "q"), ("байтів", "байт", "m")]
+
+-- Séparer les mots directement sur le code ASCII de l’espace.
+private def separer : List UInt8 → List (List UInt8)
+  | [] => [[]]
+  | c :: suite =>
+    let reste := separer suite
+    if c == 32 then [] :: reste else (c :: reste.headD []) :: reste.tail
+
+open Grammaire in
+def verifierLexique (source : List UInt8) (lexique : List (String × String × String)) : Bool :=
+  let mots := separer source
+  lexique == lexiqueAttendu &&
+    mots[0]? == some (octets "Прийняти") && mots[1]? == some (octets "пакет") &&
+    mots[10]? == some (octets "довжина") && mots[15]? == some (octets "байтів.")
+
+def litteral (p : Politique) : String :=
+  s!"def politique : Politique := ⟨{p.ttlMin}, {p.ttlMax}, {p.longueurMin}, {p.longueurMax}⟩"
+
+namespace Grammaire
+
+def lireLean (source : List UInt8) : Option Politique :=
+  lire source "def politique : Politique := ⟨" ", " ", " ", " "⟩"
+
+-- Le choix du lecteur n'autorise jamais à exécuter un texte fourni.
+def relire (langue : Nat) (source : List UInt8) : Option Politique :=
+  match langue with
+  | 0 => lireUkrainien source
+  | 1 => lireFrancais source
+  | 2 => lireAnglais source
+  | 3 => lireLean source
+  | _ => none
+
+end Grammaire
+
+-- Relier les deux contrôles à la proposition qui gouverne le filtre.
+def analyserAvecLexique (source : List UInt8) (lexique : List (String × String × String))
+    (t l : Nat) : Prop :=
+  verifierLexique source lexique = true ∧
+  ∃ p, Grammaire.lireUkrainien source = some p ∧ accepte p t l
+
+theorem sensCertifie (source : List UInt8) (p : Politique) (lexique : List (String × String × String))
+    (h : verifier source p = true) (hlex : verifierLexique source lexique = true) (t l : Nat) :
+    analyserAvecLexique source lexique t l ↔ accepte p t l := by
+  simp [analyserAvecLexique, hlex, (certificatLectures source p h).2.1]
+
+def traductions (p : Politique) : String :=
+  String.intercalate "\n" [ukrainien p, francais p, anglais p, litteral p]

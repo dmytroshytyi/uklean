@@ -91,6 +91,10 @@ Dans le menu « Macha et Vassyl », la question « У Маші 3 яблука, �
 
 Choisir « Exécuter dans Lean Playground » puis ouvrir « All Messages ». La commande `make atelier` permet une exécution locale. Lean vérifie le calcul. Comparer la formule avec l’énoncé, surtout en présence de traductions automatiques. Si une donnée manque, préciser le récit ou saisir une expression à la main.
 
+## Politiques et documentation vérifiées
+
+[Comparer deux règles IPv4 en ukrainien](docs/politiques.md), préciser une borne ambiguë ou produire un filtre C17. Lean vérifie le premier écart entre les règles. Le [guide](docs/politiques.md#extraire-et-contrôler-un-filtre-c17) précise la portée de la preuve et le contrôle du fichier C. Les automates et un fragment de l’arithmétique de Lean se lisent aussi en ukrainien, en français et en anglais.
+
 ## Architecture
 
 L’énoncé ukrainien définit la règle à démontrer. Le compilateur C17 s’appuie sur VESUM pour analyser les mots et sur une grammaire contrôlée pour interpréter la phrase. Il recherche ensuite un témoin, c’est-à-dire un exemple de valeurs qui satisfont toutes les hypothèses.

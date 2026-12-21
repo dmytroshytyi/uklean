@@ -41,9 +41,13 @@ Le relevé sépare cinq observations.
    [règles de composition](composition.md) et des [bilans](bilans.md). Le résultat numérique provient
    du second mode. La référence du corpus reste inchangée. Le lecteur
    autonome gagne 736 réponses, puis le proposeur en ajoute 2.
-   Les 48 cas restants comprennent 36 refus, 2 textes sans calcul,
-   deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
+   Les 48 cas restants comprennent 38 refus, deux inconnues et huit autres valeurs. Le [bilan](corpus.md) présente
    aussi les 533 réponses déjà exactes.
+
+Le [rejeu des décisions](corpus.md#rejouer-les-décisions-documentées)
+distingue 21 choix entre deux lectures et 5 hypothèses à confirmer
+parmi les 38 refus. Les 12 autres refus, les deux inconnues et les
+huit résultats différents forment les 22 cas commentés dans le cahier.
 
 Les cadences (10), les arrondis (4) et les comparaisons (8) représentent
 22 des 48 cas restants. Les familles se fondent sur le calcul

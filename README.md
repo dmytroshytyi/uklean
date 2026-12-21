@@ -24,6 +24,12 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 
 [Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md) | [Quantités et preuves de calcul](docs/bilans.md)
 
+Sur les 1 319 exercices, le lecteur retrouve 1 269 références de manière
+autonome. Le proposeur en ajoute deux. Avec 26 décisions explicites,
+le [test guidé](docs/corpus.md#rejouer-les-décisions-documentées)
+en retrouve 1 297. Les [22 relectures du corrigé](docs/cahier.md)
+restent séparées de ces mesures.
+
 ## Architecture
 
 [Choisir un contrôle et essayer la calculatrice](docs/verification.md) | [Graphe UML des contrôles](docs/verification.svg)

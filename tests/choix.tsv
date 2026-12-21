@@ -1,0 +1,28 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+# Exercice	Commande du test	Convention de lecture
+61	?condition oui	Chercher les fruits restants et supposer les groupes disjoints.
+121	?semaines 4	Compter quatre semaines.
+145	?condition oui	Identifier les deux personnes et inclure les clients potentiels.
+214	?lecture non	Prendre le total cumulé des trois jours.
+257	?condition oui	Compter séparément les pièces d’un cent et les billets d’un dollar.
+289	?lecture non	Accepter la division des charges.
+305	?semaines 4	Compter quatre semaines.
+381	?lecture oui	Appliquer le taux à toute la durée du prêt.
+410	?lecture oui	Compter quatre paies par mois avec les départs au début de juin.
+511	?lecture oui	Compter une année ordinaire et inclure le jour final.
+547	?condition oui	Utiliser un alphabet de 26 lettres.
+573	?semaines 4	Compter quatre semaines.
+641	?condition oui	Inclure le remorquage dans le prix de base.
+836	?lecture oui	Compter des traversées successives.
+952	?lecture non	Lire la densité en feuilles recto verso.
+955	?lecture oui	Rapporter les cuillères aux tasses par le coefficient donné.
+978	?lecture oui	Compter une application par heure pour cet exercice.
+1004	?semaines 4	Compter quatre semaines.
+1049	?lecture non	Déduire une fraction du prix initial chaque année.
+1051	?lecture non	Appliquer la distance indiquée à chaque journée.
+1153	?lecture oui	Supposer les gains indépendants.
+1162	?base non	Calculer la deuxième vente sur la surface restante.
+1167	?lecture oui	Rapporter les récoltes à la première.
+1227	?lecture non	Décorer seulement les ongles des mains.
+1239	?lecture oui	Compter 52 préparations.
+1242	?lecture non	Remplacer les dizaines par des douzaines.

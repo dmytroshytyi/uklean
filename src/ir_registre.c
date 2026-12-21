@@ -242,3 +242,23 @@ bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix,
             choix==a?premier:second);
     return !ferror(f);
 }
+
+/* Le candidat ne devient une solution qu'après accord explicite.
+   La preuve porte sur les calculs faits sous la convention indiquée. */
+bool ir_condition(FILE *f, const RegistreIR *r, RefIR candidat, const char *question, bool accepte)
+{
+    if (!f || r->erreur || !candidat || candidat>r->n || !question) return false;
+    graphe(f,r);
+    fprintf(f,"-- Question. %s\ndef candidat : Rat := q%u\ntheorem proposition : candidat = ",
+            question,candidat);
+    litteral(f,r->noeuds[candidat].q.valeur);
+    fputs(" := by decide +kernel\n",f);
+    if (!accepte) {
+        fputs("#eval IO.println (toString candidat)\nend Registre\n",f);
+        return !ferror(f);
+    }
+    fputs("-- Hypothèse acceptée explicitement.\n",f);
+    if (!conclure(f,r,candidat)) return false;
+    fputs("theorem lecture : Registre.solution = Registre.candidat := by decide +kernel\n",f);
+    return !ferror(f);
+}

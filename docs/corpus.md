@@ -11,6 +11,8 @@ Le décompte compare les résultats numériques. Il comprend les estimations
 Les [repères de calcul](bilans.md#repères-de-calcul) détaillent le dé
 équilibré, les balles tenues en main, le sens de l’écart de prix,
 le dénombrement des États et le cadran de douze heures.
+Le [rejeu guidé](#rejouer-les-décisions-documentées) atteint 1 297 références
+avec le proposeur et 26 décisions documentées.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
@@ -63,8 +65,8 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 1269 | 8 | 2 | 38 | 2 |
-| Lecteur puis proposition après refus | 1271 | 8 | 2 | 36 | 2 |
+| Lecteur autonome | 1269 | 8 | 2 | 40 | 0 |
+| Lecteur puis proposition après refus | 1271 | 8 | 2 | 38 | 0 |
 
 La question 214 attend désormais un [choix explicite](bilans.md#choisir-une-hypothèse-de-calcul)
 entre 500 acheteurs pour le troisième jour et 250 pour ce jour si le
@@ -80,6 +82,33 @@ donnent 160 et 5. Le journal les indique par `"origine": "proposition"`.
 Ces énoncés ont servi à choisir les familles. Ce gain mesure la couverture
 du jeu connu.
 
+## Rejouer les décisions documentées
+
+Le test reproduit des clics définis dans un [fichier de décisions](../tests/choix.tsv).
+Ce fichier contient des modes de lecture et les conventions choisies
+pour le jeu connu. Il reste séparé du compilateur et de la page.
+
+| Étape | Gain | Total sur 1 319 |
+| --- | ---: | ---: |
+| Texte seul | 1 269 | 1 269 |
+| Proposeur après refus | 2 | 1 271 |
+| [Choix entre deux résultats](bilans.md#choisir-une-hypothèse-de-calcul) | 21 | 1 292 |
+| [Confirmation de données absentes](bilans.md#confirmer-une-donnée-absente) | 5 | 1 297 |
+
+Après la mesure avec le proposeur, lancer le [test dans Chromium](../tests/guidage.py).
+
+~~~sh
+python3 -B tests/guidage.py build/corpus-uk/propositions.jsonl
+~~~
+
+Le test retire les exercices intégrés à la page. Pour chaque décision,
+il vérifie que la page attend un choix, puis clique et envoie le module
+à Lean. Il compare ensuite les résultats au corrigé et contrôle que les
+26 questions étaient bien des refus. Les 22 écarts restants correspondent
+exactement aux [relectures commentées](../exemples/lectures.tsv).
+La reproduction des 1 319 références avec ces relectures relève du
+[bilan annoté](cahier.md#retrouver-la-provenance-de-chaque-résultat).
+
 ## Ce qui a changé
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
@@ -87,14 +116,14 @@ du jeu connu.
 | Nombre égal à la référence | 2 | 22 | 82 | 421 | 1269 |
 | Autre nombre | 43 | 0 | 0 | 1 | 8 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 38 |
-| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 2 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 40 |
+| Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 0 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
-les conditions reconnues. Les 2 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 38 refus, il reste 40 problèmes sans
-solution numérique dans cette mesure. Les tests de permutation de phrases
+les conditions reconnues. Une simple restitution du texte reste exclue
+des solutions numériques. Les lignes 61 et 547 demandent désormais
+une confirmation. Elles figurent dans les 40 refus du lecteur autonome. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
 Au 307, la boulangerie produit 60 pains et en vend les deux tiers le matin.

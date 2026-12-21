@@ -73,6 +73,7 @@ RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille);
 RefIR lots_necessaires(const Releve *r, RefIR besoin, RefIR taille);
 RefIR reste_positif(const Releve *r, RefIR x);
 RefIR quantite_hebdomadaire(const Releve *r);
+const char *condition_proposee(const Releve *r, RefIR *resultat);
 const char *hypotheses(const Releve *r, RefIR *oui, RefIR *non);
 const char *conventions(const Releve *r, RefIR *oui, RefIR *non);
 RefIR vente_terrain(const Releve *r, RefIR *autre);

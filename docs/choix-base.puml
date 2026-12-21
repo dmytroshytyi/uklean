@@ -6,25 +6,37 @@ skinparam backgroundColor white
 title Choisir une hypothèse de calcul
 start
 :Lire les quantités du texte;
-if (Donnée explicite ?) then (oui)
-  :Calculer avec la donnée indiquée;
+if (Données suffisantes ?) then (oui)
+  :Calculer avec les données indiquées;
 else (non)
-  :Construire les deux calculs depuis le texte;
-  :Contrôler les unités et les bornes;
-  if (Deux résultats distincts et admissibles ?) then (oui)
-    if (Serveur local ?) then (oui)
-      :Comparer le module natif au module de la page;
-      :Vérifier les deux résultats avec Lean;
+  if (Deux lectures reconnues ?) then (oui)
+    :Construire les deux calculs;
+    if (Deux résultats admissibles et distincts ?) then (non)
+      :Refuser ce témoin;
+      stop
     endif
-    :Rechercher le choix pour ce texte et ce témoin;
-    if (Choix absent ?) then (oui)
-      :Poser la question en ukrainien;
-      :Enregistrer la réponse dans l'onglet;
+  else (non)
+    if (Une convention vérifiable par le lecteur ?) then (oui)
+      :Calculer une valeur conditionnelle;
+    else (non)
+      :Conserver le diagnostic;
+      stop
     endif
+  endif
+  if (Serveur local ?) then (oui)
+    :Comparer le module natif au module de la page;
+    :Vérifier le calcul avec Lean;
+  endif
+  :Rechercher le choix pour ce texte et ce module;
+  if (Choix absent ?) then (oui)
+    :Poser la question en ukrainien;
+    :Enregistrer la réponse dans l'onglet;
+  endif
+  if (Une lecture a été acceptée ?) then (oui)
     :Recalculer avec la donnée choisie;
     :Relier la solution à cette lecture;
   else (non)
-    :Refuser la clarification;
+    :Laisser le résultat en attente;
     stop
   endif
 endif

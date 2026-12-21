@@ -106,21 +106,12 @@ module.exports = async function(compiler) {
   const cahier = lignes("exemples/cahier.tsv");
   const essais = lignes("tests/parametres.tsv");
   const ids = new Set();
-  // Détecter un doublon avant de compiler le premier lot dans Lean.
+  // Contrôler le contenu du lot avant le premier appel au compilateur.
+  const substitutions = [];
   for (const [id] of essais) {
     assert(!ids.has(id), "Numéro répété dans les paramètres " + id);
     ids.add(id);
-  }
-  let lot = [], n = 0, cibles = 0;
-  const sansImport = s => s.replace("import Std\n","").replace(/^#eval .*$/gm,"");
-  function verifier() {
-    const input = "import Std\n" + lot.join("\n");
-    execFileSync("lean", ["--stdin", "-j1", "-DwarningAsError=true"],
-                 {input, encoding:"utf8", timeout:90000});
-    lot = [];
-  }
-  for (const [id, parametre, pas] of essais) {
-    const [numero, texte, formule] = cahier[Number(id)-1];
+    const [numero, texte] = cahier[Number(id)-1];
     assert.equal(numero, id);
     // Garder tous les nombres, mais demander un objet absent du récit.
     // Si la question introduit elle-même un prix unitaire, remplacer
@@ -131,10 +122,23 @@ module.exports = async function(compiler) {
     const prix = /^([Сс]кільки \p{L}+ по [0-9]+ )долар\p{L}*/u;
     const autre = texte.slice(0, debut) + (prix.test(fin) ? fin.replace(prix, "$1тракторів")
       : fin.replace(/^([Сс]кільки) (?:жовтих |червоних |синіх |чайних |всього )?[\p{L}’']+/u, "$1 тракторів"));
-    if (autre !== texte) {
-      await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
-      ++cibles;
-    }
+    if (autre !== texte) substitutions.push(autre);
+  }
+  assert.equal(ids.size, 705, "Effectif des énoncés du tableau des paramètres");
+  assert.equal(substitutions.length, 572, "Effectif des substitutions de cible");
+  for (const autre of substitutions)
+    await assert.rejects(compiler("?composition\n" + autre, false, 5), {code:2}, autre);
+
+  let lot = [], n = 0;
+  const sansImport = s => s.replace("import Std\n","").replace(/^#eval .*$/gm,"");
+  function verifier() {
+    const input = "import Std\n" + lot.join("\n");
+    execFileSync("lean", ["--stdin", "-j1", "-DwarningAsError=true"],
+                 {input, encoding:"utf8", timeout:90000});
+    lot = [];
+  }
+  for (const [id, parametre, pas] of essais) {
+    const [, texte, formule] = cahier[Number(id)-1];
     const valeurs = new Set();
     for (let k=0; k<=3; ++k) {
       const [question, calcul] = k ? changer(texte, formule, parametre, k*Number(pas)) : [texte, formule];
@@ -236,9 +240,8 @@ module.exports = async function(compiler) {
   }
   if (lot.length) verifier();
   assert.equal(nb, 183);
-  assert.equal(cibles, 566);
-  console.log(cibles, "objets absents et", nb, "unités incompatibles refusés.");
-  assert.equal(ids.size, 698);
+  assert.equal(n, 3 * ids.size);
+  console.log(substitutions.length, "objets absents et", nb, "unités incompatibles refusés.");
   console.log(nb, "graphes calculés et autant de cycles refusés.");
   console.log(ids.size, "énoncés et", n, "variantes numériques contrôlés dans Lean.");
 };

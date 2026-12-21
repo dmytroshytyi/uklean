@@ -114,7 +114,8 @@ static bool sortie_valide(const char *s, bool question, bool rationnel, const ch
 {
     if (rationnel && strstr(source, "\n#eval compatible\n"))
         return !strcmp(s, "true\n") || !strcmp(s, "false\n");
-    bool variable = rationnel && strstr(source, "\nnamespace Variable\n");
+    bool variable = rationnel && (strstr(source, "\nnamespace Variable\n") ||
+                                  strstr(source, "\n#eval proposition2\n"));
     unsigned lignes = question && !variable ? 1 : 2;
     for (unsigned i = 0; i < lignes; ++i) {
         if (question && *s == '-') ++s;

@@ -33,15 +33,16 @@ def role(traits):
             return {"v_naz": "n", "v_rod": "p"}.get(cas)
         return None
     if singulier:
-        return {"v_naz": "s", "v_zna": "s", "v_mis": "l"}.get(cas)
+        return {"v_naz": "s", "v_zna": "s", "v_mis": "l", "v_oru": "i", "v_rod": "g"}.get(cas)
     if traits[2] == "p":
-        return {"v_naz": "f", "v_zna": "f", "v_rod": "m"}.get(cas)
+        return {"v_naz": "f", "v_zna": "f", "v_rod": "m", "v_oru": "i", "v_mis": "r"}.get(cas)
     return None
 
 
 def extraire(source):
     empreinte = hashlib.sha256()
     index = {}
+    animation = {}
     lemme = None
     with source.open("rb") as flux:
         for ligne in iter(lambda: flux.readline(512), b""):
@@ -57,6 +58,11 @@ def extraire(source):
             if not balises.startswith(b"noun:"):
                 continue
             traits = balises.decode("utf-8").split(":")
+            # Tenir compte des homonymes, même écartés pour le comptage.
+            # Une classe absente ou contradictoire interdit la déduction.
+            if len(traits) >= 2:
+                classe = {"anim": 1, "inanim": 2}.get(traits[1], 3)
+                animation[lemme] = animation.get(lemme, 0) | classe
             if len(traits) < 4 or EXCLUS.intersection(traits):
                 continue
             usage = role(traits)
@@ -79,8 +85,33 @@ def extraire(source):
 
     if empreinte.hexdigest() != EMPREINTE:
         raise ValueError("Empreinte de VESUM 6.8.6 incorrecte. Relancer make vesum.")
-    return sorted(f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
-                  for (forme, usage), (_, lemme) in index.items() if lemme)
+    # Le rôle 0 lit la première entrée de chaque forme. Conserver en tête
+    # les rôles historiques dans leur ordre, puis les nouveaux cas et enfin
+    # les propriétés lexicales. Le tri principal reste celui des formes.
+    noms = {lemme for (_, usage), (_, lemme) in index.items()
+            if lemme and usage not in ("p", "n")}
+    for lemme in noms:
+        usage = {1: "a", 2: "o"}.get(animation.get(lemme))
+        if usage:
+            index[lemme, usage] = (0, lemme)
+
+    # Un locatif ambigu peut encore désigner exactement le même lieu
+    # dans deux propositions. Conserver la forme, sans choisir un lemme.
+    ambigus = {forme for (forme, usage), (_, lemme) in index.items()
+               if usage in ("l", "r") and not lemme}
+    for forme in ambigus:
+        index[forme, "u"] = (0, forme)
+
+    def priorite_role(ligne):
+        forme = ligne.partition(b"\t")[0]
+        usage = ligne[-2:-1]
+        rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
+        return forme, rang, ligne
+
+    lignes = [f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
+              for (forme, usage), (_, lemme) in index.items() if lemme]
+    lignes.sort(key=priorite_role)
+    return lignes
 
 
 def main():

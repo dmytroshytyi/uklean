@@ -9,6 +9,9 @@ bool lexique_texte(void);
 
 /* v désigne les verbes. p et n désignent les prénoms au génitif et au nominatif. l désigne le lieu.
    s, f et m distinguent les formes du nom après 1, 2 et 5. */
+/* i indique un instrumental, g un génitif singulier, r un locatif pluriel,
+   u un locatif ambigu conservé tel quel. Les rôles a et o
+   désignent les lemmes exclusivement animés ou inanimés au sens grammatical. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 
 #endif

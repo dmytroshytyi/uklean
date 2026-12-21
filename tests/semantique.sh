@@ -214,3 +214,12 @@ test "$(lean --stdin < "$tmp/module")" = 2
 "$programme" semantique --auto < exemples/recits/paquet.txt > "$tmp/module" 2> "$tmp/log"
 grep -q 'theorem surete' "$tmp/module"
 test "$(lean --stdin < "$tmp/module")" = 8
+"$programme" semantique --auto < exemples/recits/synthese.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem exemple1_3' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = 13
+"$programme" semantique --auto < exemples/recits/ambiguite.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem ambiguite' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = "$(printf '13\n14')"
+"$programme" semantique --auto < exemples/recits/contraintes.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem nonUnicite' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = "$(printf '0\n1')"

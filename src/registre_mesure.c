@@ -15,12 +15,6 @@ static RefIR proportion(const Releve *r, RefIR sortie, RefIR entree, RefIR deman
     return ir_controle(g,retour,'=',produit)?resultat:0;
 }
 
-static RefIR fois(const Releve *r, RefIR valeur, unsigned facteur)
-{
-    RegistreIR *g=&r->c->t.graphe;
-    return ir_calcul(g,valeur,'*',ir_constante(g,rat(facteur,1)));
-}
-
 static bool distance(const Observation *x)
 {
     return ir_est(x->nom,"миля кілометр метр фут ярд") || ir_est(x->forme,"км");
@@ -46,7 +40,7 @@ static RefIR trajet(const Releve *r)
         if (avant_fait(r,0,"швидкістю") && apres_fait(r,0,"годину") &&
             avant_fait(r,1,"половинною") && demande(r,"час") &&
             demande(r,"повільній повільнішій") && demande(r,"тієї") && demande(r,"відстані"))
-            return proportion(r,fois(r,r->un,2),a,b);
+            return proportion(r,multiplier_par(r,r->un,2),a,b);
     }
     if (r->n==2 && ir_est(x[0].nom,"день") && distance(x+1) &&
         avant_fait(r,1,"вдвічі удвічі") && avant_fait(r,1,"більше") &&
@@ -61,7 +55,7 @@ static RefIR trajet(const Releve *r)
         if (!autre) return 0;
         RefIR duree=horizon(r,r->question,r->c->t.n,JOUR);
         if (!duree || !ir_controle(g,duree,'=',a)) return 0;
-        return proportion(r,b,fois(r,r->un,2),a);
+        return proportion(r,b,multiplier_par(r,r->un,2),a);
     }
     if (r->n!=3) return 0;
     if (!strcmp(x[0].forme,"-") && avant_fait(r,0,"зупинки") && avant_fait(r,0,"дві") &&
@@ -84,7 +78,7 @@ static RefIR trajet(const Releve *r)
         apres_fait(r,0,"повільніше") && apres_fait(r,0,"вдвічі удвічі") &&
         demande(r,"часу годин")) {
         RefIR premier=proportion(r,b,a,r->un);
-        RefIR second=proportion(r,c,a,fois(r,r->un,2));
+        RefIR second=proportion(r,c,a,multiplier_par(r,r->un,2));
         return ir_calcul(g,premier,'+',second);
     }
     if (meme_unite(x,x+2) && avant_fait(r,0,"швидкістю") && apres_fait(r,0,"год годину") &&
@@ -93,7 +87,7 @@ static RefIR trajet(const Releve *r)
         RefIR duree=convertir(g,b,JOUR,HEURE);
         RefIR parcouru=ir_calcul(g,a,'*',duree);
         if (!ir_controle(g,parcouru,'L',c)) return 0;
-        return proportion(r,parcouru,c,fois(r,r->un,100));
+        return proportion(r,parcouru,c,multiplier_par(r,r->un,100));
     }
     return 0;
 }
@@ -130,7 +124,7 @@ static RefIR etalon(const Releve *r)
         demande(r,"коштує") && demande(r,"центрах центах") && demande(r,"одне один одну") &&
         demande_nom(r,x[1].nom) && ir_controle(g,d,'=',r->un)) {
         RefIR quantite=ir_calcul(g,b,'*',c);
-        return proportion(r,a,quantite,fois(r,r->un,100));
+        return proportion(r,a,quantite,multiplier_par(r,r->un,100));
     }
     return 0;
 }
@@ -148,7 +142,7 @@ static RefIR effectifs(const Releve *r)
         x[1].debut>r->question && ir_est(x[1].forme,"людям робітникам") &&
         demande(r,"годин") && demande(r,"весь всю цілий цілу")) {
         RefIR travail=convertir(g,a,JOUR,HEURE);
-        return proportion(r,travail,b,fois(r,r->un,2));
+        return proportion(r,travail,b,multiplier_par(r,r->un,2));
     }
     if (r->n==2 && avant_fait(r,0,"у в") && apres_fait(r,0,"кімнаті квартирі") &&
         ir_est(x[0].nom,"сусід сусіда сусідка") && x[1].devise && avant_fait(r,1,"щомісяця") &&
@@ -206,14 +200,14 @@ static RefIR durees_successives(const Releve *r)
     Periode unite=periode(x[0].forme);
     if (r->n==1 && unite && apres_fait(r,0,"вдвічі удвічі") && apres_fait(r,0,"менше") &&
         demande(r,"повертатися повернутися") && demande_nom(r,x[0].nom)) {
-        RefIR retour=proportion(r,a,fois(r,r->un,2),r->un);
+        RefIR retour=proportion(r,a,multiplier_par(r,r->un,2),r->un);
         return ir_calcul(g,a,'+',retour);
     }
     if (r->n==1 && unite==SECONDE && apres_fait(r,0,"вдвічі удвічі") &&
         apres_fait(r,0,"довше") && apres_fait(r,0,"обидва обидві") && apres_fait(r,0,"разом") &&
         demande(r,"трьох") && demande(r,"хвилинах") && demande(r,"тривалість")) {
-        RefIR deux=ir_calcul(g,a,'+',fois(r,a,2));
-        return proportion(r,fois(r,deux,2),convertir(g,r->un,MINUTE,SECONDE),r->un);
+        RefIR deux=ir_calcul(g,a,'+',multiplier_par(r,a,2));
+        return proportion(r,multiplier_par(r,deux,2),convertir(g,r->un,MINUTE,SECONDE),r->un);
     }
     if (r->n==1 && unite==JOUR && avant_fait(r,0,"двічі") && avant_fait(r,0,"щоразу") &&
         avant_fait(r,0,"тричі") && avant_fait(r,0,"день") && demande(r,"використовує витрачає") &&
@@ -221,30 +215,30 @@ static RefIR durees_successives(const Releve *r)
         char objet[64];
         if (!nom_vesum(mot_recit(r->c,r->question+1),'m',objet)) return 0;
         for (unsigned j=0;j<r->question;++j)
-            if (meme_nom(mot_recit(r->c,j),objet)) return fois(r,fois(r,a,2),3);
+            if (meme_nom(mot_recit(r->c,j),objet)) return multiplier_par(r,multiplier_par(r,a,2),3);
     }
     if (r->n!=2) return 0;
     if (unite==MINUTE && periode(x[1].forme)==HEURE && avant_fait(r,0,"четверту") &&
         avant_fait(r,0,"частину") && apres_fait(r,0,"довший довша") &&
         demande(r,"хвилин") && demande(r,"тривав тривала")) {
         RefIR minutes=convertir(g,b,HEURE,MINUTE);
-        return proportion(r,ir_calcul(g,minutes,'+',a),fois(r,r->un,4),r->un);
+        return proportion(r,ir_calcul(g,minutes,'+',a),multiplier_par(r,r->un,4),r->un);
     }
     if (unite==SECONDE && meme_unite(x,x+1) && avant_fait(r,0,"двічі") &&
         avant_fait(r,0,"один") && avant_fait(r,0,"раз") && avant_fait(r,0,"тривалість") &&
-        demande(r,"часу секунд")) return ir_calcul(g,fois(r,a,2),'+',b);
+        demande(r,"часу секунд")) return ir_calcul(g,multiplier_par(r,a,2),'+',b);
     if (unite==MINUTE && avant_fait(r,0,"півгодини") && avant_fait(r,0,"кожні") &&
         ir_est(x[1].nom,"раз") && apres_fait(r,1,"більше") && demande(r,"час")) {
         char objet[64];
         if (!nom_vesum(mot_recit(r->c,r->question+1),'m',objet)) return 0;
         for (unsigned j=0;j<x[0].debut;++j)
-            if (meme_nom(mot_recit(r->c,j),objet)) return proportion(r,a,fois(r,r->un,30),b);
+            if (meme_nom(mot_recit(r->c,j),objet)) return proportion(r,a,multiplier_par(r,r->un,30),b);
     }
     if (ir_est(x[0].forme,"-") && ir_est(mot_recit(r->c,x[0].fin+1),"хвилинний хвилинну") &&
         periode(x[1].forme)==MINUTE && avant_fait(r,0,"вдвічі удвічі") &&
         avant_fait(r,0,"довшим довшою") && avant_fait(r,0,"кінці") &&
         demande(r,"звичайні звичайний") && demande(r,"хвилинах хвилин"))
-        return proportion(r,ir_calcul(g,b,'-',a),fois(r,r->un,2),r->un);
+        return proportion(r,ir_calcul(g,b,'-',a),multiplier_par(r,r->un,2),r->un);
     return 0;
 }
 
@@ -264,7 +258,7 @@ static RefIR depense_periodique(const Releve *r)
             !meme_nom(mot_recit(r->c,x[1].fin+2),objet)) return 0;
         RefIR duree=jours_du_mois(r);
         if (!duree) return 0;
-        RefIR vendus=ir_calcul(g,fois(r,a,12),'*',duree);
+        RefIR vendus=ir_calcul(g,multiplier_par(r,a,12),'*',duree);
         return ir_calcul(g,vendus,'*',b);
     }
     if (r->n==2 && periode(x[0].forme)==AN && avant_fait(r,0,"кожної кожного") &&
@@ -280,7 +274,7 @@ static RefIR depense_periodique(const Releve *r)
             if (ir_est(mot_recit(r->c,j),"відпустки відпусток") && cardinal(mot_recit(r->c,j-1))>1)
                 nombre=cardinal(mot_recit(r->c,j-1));
         }
-        if (mention && nombre) return fois(r,ir_calcul(g,b,'-',a),nombre);
+        if (mention && nombre) return multiplier_par(r,ir_calcul(g,b,'-',a),nombre);
     }
     if (r->n==3 && periode(x[0].forme)==JOUR && x[1].devise && x[1].devise==x[2].devise &&
         avant_fait(r,0,"двічі") && avant_fait(r,0,"день") && avant_fait(r,1,"ранкова вранці") &&
@@ -293,7 +287,7 @@ static RefIR depense_periodique(const Releve *r)
         avant_fait(r,1,"коштує") && apres_fait(r,1,"більше менше") && apres_fait(r,1,"тиждень") &&
         apres_fait(r,2,"день") && apres_fait(r,0,x[2].forme) && demande(r,"коштувало коштує") &&
         demande(r,"все усе") && ir_est(mot_recit(r->c,r->question+1),"все усе")) {
-        RefIR ecart=proportion(r,a,fois(r,r->un,100),b);
+        RefIR ecart=proportion(r,a,multiplier_par(r,r->un,100),b);
         RefIR prix=ir_calcul(g,a,apres_fait(r,1,"більше")?'+':'-',ecart);
         if (!ir_controle(g,r->zero,'L',prix)) return 0;
         RefIR semaine=convertir(g,c,SEMAINE,JOUR);
@@ -307,7 +301,7 @@ static RefIR depense_periodique(const Releve *r)
         demande(r,"платить заплатить") && ir_est(mot_recit(r->c,r->question+1),"він вона")) {
         if (!ir_controle(g,b,'L',convertir(g,r->un,SEMAINE,JOUR))) return 0;
         RefIR jours=ir_calcul(g,b,'*',c);
-        RefIR trajet_annuel=ir_calcul(g,fois(r,a,2),'*',jours);
+        RefIR trajet_annuel=ir_calcul(g,multiplier_par(r,a,2),'*',jours);
         RefIR prix=ir_calcul(g,trajet_annuel,'*',d);
         RefIR bonus=convertir(g,x[4].valeur,AN,MOIS);
         return ir_calcul(g,prix,'+',bonus);
@@ -333,7 +327,7 @@ static RefIR deux_semaines(const Releve *r)
     RefIR semaine=convertir(g,r->un,SEMAINE,JOUR);
     if (!ir_controle(g,ir_calcul(g,actifs,'+',r->un),'=',semaine)) return 0;
     RefIR distance_initiale=ir_calcul(g,debut,'*',x[1].valeur);
-    RefIR autre=proportion(r,distance_initiale,fois(r,r->un,100),x[2].valeur);
+    RefIR autre=proportion(r,distance_initiale,multiplier_par(r,r->un,100),x[2].valeur);
     RefIR premiere=ir_calcul(g,distance_initiale,'+',autre);
     RefIR seconde=ir_calcul(g,x[3].valeur,'*',semaine);
     return ir_calcul(g,premiere,'+',seconde);

@@ -1,0 +1,788 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+# id	statut	familles	école	prose	étape	grandeurs	étapes du registre	arrêt du registre	octet	indices	calcul annoté	opérations requises	réserve
+5	refus	GB	2	3	compatibilité	2	0	première proposition	11	-	3*c-a-b	Soustraire les deux distributions de la ration quotidienne du troupeau.	-
+8	refus	PD	2	3	découpage	2	0	première proposition	32	pourcentage, temps	a*c/100/b+d+a/b	Compter le téléchargement interrompu, le redémarrage puis le téléchargement complet.	-
+9	texte	DX	2	2	question	2	0	première proposition	16	temps	max(0,a*b-min(1/2,max(0,h-d))*e-max(0,h-d-1/2)*g)	Supposer la voiture immobile dans le bouchon et déduire le retour.	-
+17	refus	D	2	3	découpage	2	0	première proposition	7	temps	a+b	Additionner les distances réellement parcourues par chaque train.	-
+19	refus	U	2	3	compatibilité	2	0	première proposition	9	temps	a*b*7/10	Le texte ukrainien demande des dizaines, la référence semble compter des douzaines.	Une dizaine compte 10 œufs. Le corrigé les compte par douzaines de 12.
+20	refus	DE	2	3	découpage	2	0	première proposition	22	temps	(a-c-e)/(a/f-b-d)	Partager la distance restante par le temps encore disponible.	-
+21	refus	FB	2	3	compatibilité	2	0	première proposition	3	fraction	(a-1)*2/3+b*3/5	Retirer le litre renversé avant de compter les fractions d’eau.	-
+22	refus	A	2	3	question	2	0	première proposition	15	temps	c+a-b	Retrancher l’âge du père à la naissance de son âge actuel.	-
+23	refus	VG	2	3	question	2	0	première proposition	24	-	b+c*d	Additionner les ventes des deux groupes acheteurs.	-
+29	refus	B	2	3	découpage	2	0	première proposition	24	-	a-b-c	Retirer la première étape et la dernière du parcours.	-
+30	refus	CV	2	3	compatibilité	2	0	première proposition	0	prix, comparaison	a+2*a+5	Les bottes dépassent de cinq dollars les deux paires cumulées.	-
+31	refus	FA	2	3	quantités	2	0	première proposition	0	temps	c*b/(a+b)+d	Attribuer à Allen sa part du total puis le faire vieillir.	-
+32	refus	MP	2	3	découpage	2	0	première proposition	0	pourcentage, fraction, comparaison	(a+a/2+b+a*(1+c/100))/3	Former les trois estimations puis calculer leur moyenne.	-
+36	refus	PC	2	3	découpage	2	0	première proposition	18	pourcentage, temps, comparaison	c+c*(1+e/100)	Ajouter au premier score le second score majoré.	-
+38	refus	VE	2	3	âges ou tarifs	2	0	première proposition	22	prix	a-(c*d+e)/b	Reconstituer les recettes puis déduire les lots vendus.	-
+39	refus	D	2	3	découpage	2	0	première proposition	20	temps, comparaison	a/(c+(b-1)*c/2)	Diviser la distance parcourue par la durée hebdomadaire cumulée.	-
+40	refus	DC	2	3	question	2	0	première proposition	18	fraction, temps, comparaison	6/3*2*a+6*2/3*(2*a/4)	Déduire les deux vitesses du saut puis pondérer par les durées.	-
+42	refus	C	2	3	question	2	0	première proposition	15	-	3*b-a	Déduire la portée du feu de celle du lancer amplifié.	-
+44	refus	UD	2	3	découpage	2	0	première proposition	13	-	(d-e)/a*b/c	Convertir le budget calorique restant en portions puis en grammes.	-
+45	refus	VG	2	3	découpage	2	0	première proposition	11	décimale, prix	d*c-d/a*b	Retirer des ventes les fournitures nécessaires à chaque livre de cire.	-
+46	refus	DC	2	3	découpage	2	0	première proposition	15	fraction, temps, comparaison	a*(b+3*b*(1+c/d))	Mercredi compte deux fois mardi, puis convertir les articles en heures.	-
+47	refus	EB	2	3	composition	2	0	première proposition	28	-	b+c-a	Additionner les autocollants utilisés et restants puis retrancher le stock initial.	-
+48	refus	CV	2	3	âges ou tarifs	2	0	première proposition	20	pourcentage, prix, comparaison	b+2*(b/c)*c*(1+a/100)	Doubler le nombre de cravates bleues et majorer le prix unitaire.	-
+54	refus	VC	2	3	question	2	0	première proposition	0	prix, temps, comparaison	abs(a*c+b*d-b*e)	Comparer les recettes des deux jours sans présumer leur ordre.	-
+55	refus	CB	2	3	compatibilité	2	0	première proposition	0	comparaison	a+3*a+b	Additionner les chatons adoptés et les deux portées.	-
+58	refus	R	2	3	question	2	0	première proposition	20	comparaison	floor((a-c)/b)	Retirer le poids fixe puis compter les cartons entiers.	-
+60	refus	G	2	3	composition	2	0	première proposition	0	-	a*b+c	Réunir les framboises en grappes et les fruits isolés.	-
+61	texte	BP	2	3	découpage	2	0	première proposition	3	pourcentage	a-b-a*c/100-d	Sans question explicite, supposer les bonnes oranges recherchées et les catégories disjointes.	-
+63	refus	PX	2	3	découpage	2	0	première proposition	9	pourcentage, prix, temps	(b*1000+c)*min(1,max(0,f-d)*e/100)	Lire les milliers séparés et cumuler les droits après le seuil.	-
+64	refus	PV	2	3	découpage	2	0	première proposition	34	pourcentage, fraction, prix, temps, comparaison	6*a+6*a*(1-b/100)	Additionner six mensualités normales et six mensualités réduites.	-
+65	refus	D	2	3	question	2	0	première proposition	24	-	a/b*c	Appliquer le rendement observé à la capacité totale.	-
+67	refus	G	2	3	lots	2	0	première proposition	5	-	4*2*(a+1)	Chaque école envoie deux équipes avec un entraîneur chacune.	-
+69	refus	CG	2	3	compatibilité	2	0	première proposition	3	comparaison	(a+2*a)/b	Diviser l’effectif des élèves par le nombre demandé par enseignant.	-
+70	refus	BD	2	3	composition	2	0	première proposition	26	prix, temps	d-a*b	Retirer les versements hebdomadaires du solde final.	-
+71	refus	GV	2	3	découpage	2	0	première proposition	28	décimale, prix, temps	(5*a+b)*c*d*e	Compter les cours des cinq jours et du samedi puis facturer.	-
+72	refus	C	2	3	compatibilité	2	0	première proposition	3	comparaison	a+2*a	Cumuler les instructions des deux recettes.	-
+74	refus	PV	2	3	découpage	2	0	première proposition	53	pourcentage, prix, temps	5*a*(1+c/100)/b	Appliquer les intérêts une fois puis répartir les cinq achats.	-
+75	refus	RV	2	3	découpage	2	0	première proposition	16	décimale, prix	round(a)*d+round(b)*e+round(c)*f	Arrondir chaque tarif avant de multiplier par les pots vendus.	-
+76	refus	MC	2	3	découpage	2	0	première proposition	26	comparaison	(b+2*b+4*b+8*b)/a	Doubler la surface en descendant chaque niveau puis calculer la moyenne.	-
+77	refus	RD	2	3	question	2	0	première proposition	15	temps	ceil((a*b+c*(365-b))/d)	Supposer une année ordinaire et couvrir les deux régimes alimentaires.	-
+85	refus	E	2	3	compatibilité	2	0	première proposition	19	comparaison	(a+b)/2	Supposer l’absence de match nul et combiner total et écart.	-
+86	refus	AD	2	3	compatibilité	2	0	première proposition	16	temps	(b-a)*4	Compter quatre voyages par année entière écoulée.	-
+87	texte	C	2	3	question	2	0	première proposition	16	temps, comparaison	4+4*3+4*3/2	Tripler la première série puis diviser la deuxième par deux.	-
+88	refus	PD	2	3	découpage	2	0	première proposition	0	pourcentage, prix, temps	12*a*(1+3*b/100)	Appliquer trois augmentations sur le salaire initial après le seuil.	-
+90	refus	R	2	3	découpage	2	0	première proposition	30	fraction, décimale, prix, temps	ceil(a*d)*e	Acheter un sac par invité attendu après les désistements.	-
+91	refus	GF	2	3	découpage	2	0	première proposition	7	comparaison	a*b+a*c/2	Chaque enfant consomme la moitié d’une portion adulte.	-
+94	refus	DP	2	3	découpage	2	0	première proposition	5	pourcentage, temps	(e+2)/(1+c/100)	La durée varie en raison inverse de la vitesse à distance constante.	À distance égale, on divise le temps par le facteur de hausse de la vitesse. Le corrigé réduit le temps du même pourcentage.
+95	refus	CB	2	3	compatibilité	2	0	première proposition	3	comparaison	a+2*a+(a+2*a-12)	Ajouter aux chiens et chats les lapins déduits de leur total.	-
+98	refus	E	2	3	question	2	0	première proposition	0	fraction	2*b/a*3	Reconstituer le volume initial avant de compter les tomates.	-
+99	refus	B	2	3	question	2	0	première proposition	5	temps	e-b-d	Retirer les derniers passages et les véhicules ayant quitté la file.	-
+100	refus	GB	2	3	découpage	2	0	première proposition	11	-	a+(b-d)*c	Retirer une plante par rebord et ajouter les nouvelles plantes.	-
+101	refus	CF	2	3	découpage	2	0	première proposition	39	fraction, temps, comparaison	b+b*(1+c/d)+(f+e)+f	Interpréter l’écart du troisième visiteur comme dix sonneries supplémentaires.	-
+103	texte	DG	2	2	quantités	2	0	première proposition	22	temps	5*4+2*3	Le soda remplace seulement l’eau du dîner durant le week-end.	-
+108	refus	ED	2	3	découpage	2	0	première proposition	30	temps	((f-2*a-c-2*e)*60-d)/g	Isoler les minutes du mercredi puis compter les épisodes.	-
+109	refus	EB	2	3	question	2	0	première proposition	22	comparaison	(c+b-a)/2	Restaurer les biscuits perdus et retirer l’excédent avant de diviser.	-
+112	refus	UD	3	3	lots	2	0	première proposition	3	temps	a*20/16*2/10	Convertir le temps en distance puis appliquer le débit par pied.	-
+113	refus	G	2	3	compatibilité	2	0	première proposition	3	temps	4*a*b	Compter les nettoyages effectués pendant les cours des quatre enseignants.	-
+115	refus	E	2	3	question	2	0	première proposition	0	comparaison	c/a/b	Inverser les deux rapports pour retrouver le nombre de canards.	-
+116	refus	PV	2	3	découpage	2	0	première proposition	25	pourcentage, prix, temps	(10*e+5*i)*a/100	Appliquer la hausse au coût des deux lots de planches.	-
+117	refus	F	2	3	quantités	2	0	première proposition	20	-	c*a/(a+b)	Attribuer au sucre sa part du rapport indiqué.	-
+119	refus	EG	2	3	compatibilité	2	0	première proposition	0	temps, comparaison	(c-a*b)/d	Retirer les voitures initiales puis compter les nouveaux conteneurs.	-
+120	refus	EP	2	3	découpage	2	0	première proposition	0	pourcentage, prix, temps, comparaison	c*(1+b/100)+c/(1+a/100)*(1+d/100)	La simultanéité des hausses ne détermine pas leur taux.	Le taux de hausse de Laila manque. Le corrigé suppose des hausses égales et calcule l’écart initial sur le salaire d’Adrien au lieu de celui de Laila.
+121	refus	D	2	3	compatibilité	2	0	première proposition	38	temps	a*b*4	Supposer quatre semaines par mois et compter les feuilles utilisées.	-
+122	refus	CG	2	3	compatibilité	2	0	première proposition	19	comparaison	a+b+2*a+b/2	Additionner les fruits en doublant les pommes et divisant les oranges.	-
+123	refus	CD	2	3	compatibilité	2	0	première proposition	9	temps, comparaison	a+2*(a-b)+4*(a-b+c)	Cumuler le lundi, les deux nuits courtes et les quatre suivantes.	-
+125	refus	BF	2	3	question	2	0	première proposition	32	fraction	b-a/3	Retirer les lettres nouvellement timbrées de la pile finale.	-
+126	texte	EB	2	2	composition	2	0	première proposition	26	-	b+3-a	Rétablir les cuillères utilisées et retirer celles du mari.	-
+127	texte	C	2	2	composition	2	0	première proposition	32	comparaison	a+(a+b)	Ajouter aux saucisses de poulet celles de poisson plus nombreuses.	-
+129	refus	CV	2	3	compatibilité	2	0	première proposition	0	prix, comparaison	b*3*e+c*e+d*(3*e-a)	Déduire les prix des fruits du tarif des poivrons.	-
+133	refus	GV	2	3	découpage	2	0	première proposition	7	prix	(a+b+2*c)*d	Supposer chaque tour de luge facturé séparément aux deux personnes.	-
+134	refus	CB	2	3	compatibilité	2	0	première proposition	3	comparaison	c-a-a*b	Retirer les distances du lundi et du mardi.	-
+136	refus	CB	2	3	compatibilité	2	0	première proposition	0	comparaison	3*(b-c)-a	Appliquer la comparaison au stock de Brian après la perte.	-
+139	refus	RD	2	3	compatibilité	2	0	première proposition	11	temps	max(0,a-b*d)+max(0,c-b*e)	Calculer les questions inachevées de chaque épreuve séparément.	-
+140	refus	C	2	3	compatibilité	2	0	première proposition	3	comparaison	4*b+a	Ajouter l’excédent à quatre fois les boules bleues.	-
+144	refus	PV	2	3	âges ou tarifs	2	0	première proposition	20	pourcentage, prix	a+b+(c+d+e)*(1+f/100)	Taxer uniquement les trois achats non alimentaires.	-
+145	refus	GV	2	3	découpage	2	0	première proposition	18	prix	f-(a+b)*(c*d+e)	Supposer les deux prénoms équivalents et déduire les fournitures de tous les clients.	-
+147	refus	CF	2	3	découpage	2	0	première proposition	30	fraction, comparaison	a+a*b+a*c/d	Exprimer les trois lots selon la taille du premier.	-
+148	refus	BF	2	3	question	2	0	première proposition	34	fraction, temps, comparaison	a-a/2+2*a	Compter toutes les abeilles encore dehors avant la dernière période.	-
+151	refus	UD	2	3	question	2	0	première proposition	9	temps	abs(5280*a/b-5280*c/d)	Convertir les milles en pieds puis comparer les durées en minutes.	-
+152	refus	UG	2	3	cible	2	0	première proposition	25	prix, temps	(2*b+3*c+1)*a/100	Compter les roues des trois véhicules et convertir les cents en dollars.	-
+154	texte	EB	2	3	question	2	0	première proposition	20	fraction	14+14/2+3*3+(5+1)*3	Reconstituer la portion avant le raton laveur puis ajouter les consommations antérieures.	-
+156	texte	U	2	2	question	2	0	première proposition	7	-	(a*d+b*e)/12+2*c	Convertir les pouces en pieds avant d’ajouter les baguettes.	-
+157	refus	DG	2	3	lots	2	0	première proposition	0	temps	(b+c+d)*e	Cumuler les besoins mensuels des trois groupes sur la période.	-
+158	refus	CD	2	3	découpage	2	0	première proposition	11	temps, comparaison	abs(2*b*c-(2*b+2*d*e))	Comparer les distances des allers-retours complets et partiels.	-
+162	refus	CB	2	3	compatibilité	2	0	première proposition	13	comparaison	a+b+c+(a-d)+(b-e)+(c+f)	Compter toutes les prises, étoiles de mer incluses par convention.	-
+163	refus	PR	2	3	âges ou tarifs	2	0	première proposition	9	pourcentage, prix, temps	a+floor(c/2)*a*b/100	Chaque période ajoute une fraction du prix initial.	-
+164	refus	VC	2	3	âges ou tarifs	2	0	première proposition	3	prix	a*d+b*e+c*e	Exprimer le prix de la poupée en figurines puis additionner.	-
+166	refus	VB	2	3	découpage	2	0	première proposition	5	prix, temps	b-c-d-e-f	Retirer le prix de l’ordinateur et des trois accessoires.	-
+167	refus	RG	2	3	compatibilité	2	0	première proposition	0	-	ceil(b*c/a)	Diviser les œufs nécessaires par panier et arrondir au supérieur.	-
+171	refus	MC	2	3	question	2	0	première proposition	25	prix, comparaison	a+3*a+(a+3*a)/2	Le pantalon coûte la moyenne des deux autres articles.	-
+173	refus	CA	2	3	quantités	2	0	première proposition	3	temps, comparaison	a+a+2*a+(2*a+3)	Deux oiseaux ont le même âge, le troisième le double.	-
+175	refus	UD	2	3	question	2	0	première proposition	26	temps	a*(3/2+b/60)	Exprimer en minutes l’épluchage et la coupe de toutes les pommes de terre.	-
+176	refus	VE	2	3	découpage	2	0	première proposition	9	décimale, prix	e/(c*d-a-b)*a	Déduire les gallons du bénéfice unitaire puis chiffrer les citrons.	-
+178	refus	FV	2	3	découpage	2	0	première proposition	26	fraction, prix, temps	g*(1-a/b-c/d)/2-e-f	Après le don, déduire une seule allocation et le budget familial.	-
+182	refus	C	2	3	question	2	0	première proposition	12	comparaison	a/5*4	Retrouver les œillets puis quadrupler leur nombre pour les roses.	-
+183	refus	AE	2	3	question	2	0	première proposition	7	fraction, temps, comparaison	b	L’âge de Jean est donné. Les deux autres relations sont incompatibles avec cet âge.	Les deux relations imposent 16 ans pour Jean et 14 pour Marc. Elles contredisent les 30 ans annoncés. Le corrigé recalcule l’âge de Jean à partir de données incompatibles.
+184	refus	XD	2	3	question	2	0	première proposition	7	temps, comparaison	abs(a*d-(a*e-f*a*(a-1)/2))	Comparer la durée constante au cumul d’une progression décroissante.	-
+185	refus	XP	2	3	découpage	2	0	première proposition	24	pourcentage, comparaison	100*((6-a)/6-(3/6)*(3/6))	Comparer en points de pourcentage avec deux lancers indépendants.	-
+187	refus	EG	2	3	question	2	0	première proposition	26	comparaison	(f-c*d-e)/b/a	Inclure les lapins dans le total puis répartir les rats par cage.	-
+188	refus	PD	2	3	découpage	2	0	première proposition	11	pourcentage, prix, temps	a*(1+c*b/100)	Supposer des intérêts mensuels simples sans capitalisation.	-
+190	refus	CV	2	3	découpage	2	0	première proposition	9	décimale, prix, comparaison	(a+(a-c)+d*e)/3	Supposer les attractions facturées au groupe puis partager entre trois amis.	-
+192	refus	D	2	3	découpage	2	0	première proposition	0	décimale, temps	10*a/7	Répartir la ration hebdomadaire des dix canards sur sept jours.	-
+193	refus	PB	2	3	découpage	2	0	première proposition	20	pourcentage, temps	(c+d*(a-b))*(1-e/100)	Appliquer la mortalité après les plantations et abattages cumulés.	-
+194	refus	FB	2	3	question	2	0	première proposition	16	fraction, comparaison	(a-a/3+b)-a/3	Comparer les flamants roses restants et ajoutés aux flamants repeints.	-
+196	refus	CV	2	3	découpage	2	0	première proposition	0	décimale, prix	(a+b)*c	Remplacer le stylo par le prix du crayon et de la gomme.	-
+199	refus	CD	2	3	compatibilité	2	0	première proposition	17	temps, comparaison	a+3*(3*a+(3*a-b))	Ajouter au stock initial les trois mois de collecte.	-
+200	refus	VF	2	3	découpage	2	0	première proposition	9	prix, temps, comparaison	a/2*b+a/2*2*b	Partager les phrases également puis appliquer les deux tarifs en cents.	-
+202	refus	PD	2	3	découpage	2	0	première proposition	24	pourcentage, prix, temps	a+52*c*(1+b/100)	Ajouter la prime unique à cinquante-deux semaines de salaire majoré.	-
+204	refus	DG	2	3	question	2	0	première proposition	19	temps, comparaison	7*a+b*(a+1)+c	Supposer un sandwich quotidien et ajouter les omelettes et les pâtes.	-
+208	refus	FG	2	3	compatibilité	2	0	première proposition	0	comparaison	a*c+b*c/2	Chaque pomme pèse la moitié d’une barre chocolatée.	-
+209	refus	C	2	3	compatibilité	2	0	première proposition	20	temps, comparaison	a+3*a+5*3*a	Cumuler les achats en quintuplant celui du mardi pour mercredi.	-
+210	refus	UV	2	3	découpage	2	0	première proposition	17	prix, comparaison	(6*b-a)/(20*12)	Répartir le coût réduit sur vingt douzaines de tasses.	-
+211	refus	RV	2	3	compatibilité	2	0	première proposition	9	prix	ceil(max(0,b+a*c-d*e-g)/f)	Déduire les économies et les gardes puis compter les tontes nécessaires.	-
+212	refus	EG	2	3	compatibilité	2	0	première proposition	19	temps, comparaison	(c-2*b)/(a+b)	Retirer la ponte des deux poules blanches supplémentaires puis former des paires.	-
+214	texte	CB	2	2	composition	2	0	première proposition	0	prix, temps, comparaison	c-a-(a+b)	Malgré le libellé ambigu, supposer un total cumulé sur trois jours.	-
+215	refus	EC	2	3	compatibilité	2	0	première proposition	41	temps, comparaison	(2-1)*a*b/(4-2)	Rétablir la même perte dans chaque bassin puis appliquer le rapport initial.	-
+222	refus	CB	3	3	compatibilité	2	0	première proposition	0	comparaison	(a-b)+2*(a-b)	Ajouter au reste une quantité double d’eau de pluie.	-
+223	texte	C	2	2	composition	2	0	première proposition	22	comparaison	a+(a-b)	Compter les géraniums puis les pétunias moins nombreux.	-
+226	refus	CD	2	3	découpage	2	0	première proposition	24	temps, comparaison	a+a/2	Additionner le trajet en bus et le retour deux fois plus rapide.	-
+227	refus	RP	2	3	découpage	2	0	première proposition	24	-	round(100*(c-d)/(a+b+c-d+e))	Arrondir le pourcentage de cartes aquatiques après les deux changements.	-
+228	refus	VB	2	3	découpage	2	0	première proposition	0	décimale, prix	a+b+c+d+e*f+g-h	Déduire la carte cadeau du prix avec sauces et supplément.	-
+231	refus	PV	2	3	découpage	2	0	première proposition	20	pourcentage, prix	a*((b*1000+c)*(1+d/100)+e)	Lire le prix en milliers puis ajouter taxe et immatriculation par voiture.	-
+232	refus	C	2	3	compatibilité	2	0	première proposition	11	comparaison	(b+a)*c	Calculer la récolte du lundi puis appliquer le multiplicateur du mardi.	-
+235	refus	RD	2	3	découpage	2	0	première proposition	24	temps, comparaison	ceil((a+a/2)*7/b)	Supposer que la récolte hebdomadaire nourrit les deux personnes.	-
+237	refus	RX	2	3	question	2	0	première proposition	32	-	a+floor((a-1)/(5-1))	Chaque recharge nécessite cinq stylos vides et en restitue un après usage.	-
+238	refus	CB	2	3	compatibilité	2	0	première proposition	28	prix	(a+b)*3	Tripler la somme investie après le versement complémentaire.	-
+242	texte	G	2	3	compatibilité	2	1	limite de proposition	65	-	(2+1)*2	Compter une lecture de chaque livre par chacune des lectrices.	-
+243	refus	DU	2	3	question	2	0	première proposition	30	temps	(a-b)*c*d*e/60	Convertir en heures la rédaction des réponses aux correspondants restants.	-
+245	refus	EB	2	3	compatibilité	2	0	première proposition	3	comparaison	d-a+b+2*b+(b-c)	Ajouter les trois prélèvements à la variation du stock.	-
+246	refus	FC	2	3	découpage	2	0	première proposition	3	comparaison	abs(b-a)/2/2	Diviser l’écart par deux puis répartir les poissons entre les aquariums.	-
+247	refus	PV	2	3	découpage	2	0	première proposition	0	pourcentage, prix, temps	a*b*c*d*(1-e/100)	Appliquer la remise à toutes les heures de maquillage.	-
+248	refus	FV	2	3	compatibilité	2	0	première proposition	28	prix, comparaison	(a+b+c+d+e)/3	Répartir les cinq dépenses entre Isabelle et ses parents.	-
+250	refus	U	2	3	compatibilité	2	0	première proposition	3	comparaison	(a*b+2*c-b-c)*e/d	Convertir l’excédent de biscuits des deux jours en calories.	-
+251	refus	PE	2	3	découpage	2	0	première proposition	3	pourcentage	a-(a*b*d/100-e-f)	Soustraire de l’effectif les filles attribuées à la troisième classe.	-
+252	refus	B	2	3	question	2	0	première proposition	38	comparaison	a-b+c	Retirer les applications supprimées et ajouter les téléchargements.	-
+253	refus	CB	2	3	compatibilité	2	0	première proposition	11	comparaison	10+a+(a-3)+3*(a-3)	Cumuler loups et pumas des deux journées de chasse.	-
+254	refus	C	2	3	découpage	2	0	première proposition	24	-	a*b+c	Multiplier l’étage initial puis ajouter le décalage annoncé.	-
+256	refus	EF	2	3	compatibilité	2	0	première proposition	13	-	(a+b/d)*c	Supposer les enclos sélectionnés initialement occupés. Le texte en mentionne dix, puis vingt.	Le texte passe de 10 à 20 enclos. Combien des enclos choisis étaient occupés ? Le cahier les suppose tous occupés. Le corrigé répartit les nouvelles vaches entre 10 enclos.
+257	refus	UV	2	3	composition	2	0	première proposition	24	prix	(a+5*b+10*c)/100+d	Supposer des pièces ordinaires d’un cent et des billets d’un dollar.	-
+258	refus	PD	2	3	découpage	2	0	première proposition	11	pourcentage	d/a*b*(1-c/100)	Calculer le poids intact puis enlever la fraction consommée.	-
+259	refus	VG	2	3	découpage	2	0	première proposition	28	décimale, prix, temps, comparaison	a*b+c	Ajouter une seule pénalité fixe aux frais par livre.	-
+260	refus	CB	2	3	compatibilité	2	0	contrainte	71	comparaison	c+(c-a)+(c-a+b)+(c-a+b)/2	Déduire les pommes de Jamal puis additionner pommes et bananes des deux.	-
+261	refus	UD	2	3	découpage	2	0	première proposition	30	-	(a+b)*2/12	Calculer la farine proportionnellement aux douzaines des deux jours.	-
+266	refus	PV	2	3	découpage	2	0	première proposition	9	pourcentage, prix, comparaison	(c*1000+d)*(1+(e+f)/100)-(a*1000+b)	Ajouter les deux frais au prix puis retrancher le budget.	-
+267	refus	PV	2	3	découpage	2	0	première proposition	0	pourcentage, prix	(a*1000+b)*(1-(c+d)/100)-(e*1000+f)	Déduire les deux commissions et le crédit restant du prix.	-
+268	refus	PD	2	3	découpage	2	0	première proposition	22	pourcentage, temps, comparaison	(b+b*(1+d/100))*2-e	Compter deux chauffages successifs, le second plus long, puis la cuisson.	-
+271	refus	C	2	3	découpage	2	0	première proposition	37	fraction, comparaison	b+(b+c)+b/2	Additionner les sachets normal, augmenté et à moitié vide.	-
+274	refus	F	2	3	découpage	2	0	première proposition	21	comparaison	(b-a-a/10-2*a/10)/2	Partager entre les manches les mailles restantes après le corps et les ornements.	-
+276	refus	F	2	3	compatibilité	2	0	première proposition	26	fraction, comparaison	a+2*a/3+(a+6)*4/5	Ajouter au solo les seules répliques de Sean dans chaque scène.	-
+279	texte	A	2	2	question	2	0	première proposition	9	temps	a+2*b	Ajouter les années écoulées pour chacune des deux personnes.	-
+282	refus	FG	2	3	question	2	0	première proposition	0	fraction, comparaison	(a*b+a*c/2)/2	Compter moitié moins de taches par mamba puis diviser le total.	-
+283	refus	RV	2	3	âges ou tarifs	2	0	première proposition	22	prix	ceil((a+b+a*c)/d)*e	Commander des pizzas entières pour joueurs, entraîneurs et invités.	-
+284	refus	G	2	3	compatibilité	2	0	première proposition	38	fraction	(b-a)*4	Compléter chaque pouce libre avec quatre perles d’argent.	-
+285	refus	CD	2	3	découpage	2	0	première proposition	0	temps	(a+b+c)*(1+2)	Supposer une production doublée la semaine suivante et cumuler les deux semaines.	-
+287	refus	UV	2	3	composition	2	0	première proposition	43	prix	25*a+10*b-c	Convertir les pièces en cents avant de payer la boisson.	-
+288	refus	EG	2	3	découpage	2	0	première proposition	0	-	(a-3*b-2*c)/d	Retirer les cinq autres rangées puis répartir les étoiles restantes.	-
+289	refus	RD	2	3	lots	2	0	première proposition	0	-	ceil(a*c/b)	Supposer la charge divisible et arrondir le nombre de camions au supérieur.	-
+290	refus	CD	2	3	compatibilité	2	0	première proposition	0	fraction, temps	b/(a/2)	Diviser la distance commune par la vitesse réduite de moitié.	-
+291	refus	EC	2	3	compatibilité	2	0	première proposition	7	comparaison	(a+a-b)/c	Le rapport indiqué ne permet aucun nombre entier de médailles.	Les deux amis ont 39 médailles. Comme 39 n’est pas divisible par 10, il n’existe aucune solution entière. Le corrigé inverse le rapport.
+294	refus	XC	2	3	compatibilité	2	0	première proposition	9	comparaison	b+(b-c)+2*b+min(1,max(0,b-d))+min(1,max(0,b-c-d))+min(1,max(0,2*b-d))	Ajouter un point par score strictement supérieur au seuil.	-
+295	refus	CB	2	3	découpage	2	0	première proposition	0	temps, comparaison	a-c-c/2	Soustraire les oranges lavées par chacun selon son âge.	-
+296	refus	CB	2	3	compatibilité	2	0	première proposition	28	temps, comparaison	a+b+c+(a+d)+(b-10)+2*c	Cumuler les trois exercices des deux jours après ajustement.	-
+297	refus	DG	2	3	découpage	2	0	première proposition	11	décimale, temps	c/(a*b*2*7)	Diviser le stock par la consommation de quatorze repas familiaux.	-
+299	refus	CG	2	3	découpage	2	0	première proposition	20	prix	a+b*(c+d)	Compter chaque enchère adverse et chaque surenchère de Carmen.	-
+300	refus	DV	2	3	compatibilité	2	0	première proposition	22	prix, temps	2*a*b*c*d+12*e	Additionner les trajets aller-retour annuels et douze primes mensuelles.	-
+302	refus	RG	2	3	question	2	0	première proposition	13	-	ceil(e/4)	Compter quatre pages par feuille pliée imprimée recto verso.	-
+304	refus	EV	2	3	question	2	0	première proposition	24	prix, temps, comparaison	(a-c-2*d-d)*b	Isoler les ventes de deuxième année puis appliquer le prix unitaire.	-
+305	refus	DV	2	3	compatibilité	2	0	première proposition	26	prix, temps	(a*5*b+c)*4	Supposer quatre semaines travaillées avec une prime par semaine.	-
+307	refus	F	2	3	question	2	0	première proposition	0	fraction	a*(1-2/3)/2/2	Partager entre les deux périodes la moitié du reste, et non tout le reste.	Les deux périodes se partagent la moitié du reste. Le corrigé partage tout le reste.
+308	texte	D	2	2	composition	2	0	première proposition	11	temps	b/(b/c/a)	Diviser l’objectif par le rythme hebdomadaire réduit de Sandy.	-
+310	texte	RD	2	3	découpage	2	0	première proposition	13	temps	floor(15/3)+floor(15/5)	Compter les cycles complets donnant un bras ou une jambe.	-
+311	refus	VB	2	3	découpage	2	0	première proposition	33	prix, comparaison	a-b*c-d*e-(g*c+f)-h	Déduire costumes, valises, billet et réserve du budget disponible.	-
+314	refus	AC	2	3	question	2	0	première proposition	11	fraction, temps, comparaison	(a-6)/2*b*2	Retrouver l’âge passé de Noah puis doubler la population correspondante.	-
+317	refus	FB	2	3	découpage	2	0	première proposition	42	fraction	(b+a+a*c/d)*e	Ajouter les achats et le don avant de calculer le poids.	-
+319	refus	FC	2	3	découpage	2	0	première proposition	9	fraction, comparaison	d+a*d+d*b/c	Interpréter le troisième groupe comme une fraction du nombre de garçons.	-
+320	refus	D	2	3	quantités	2	0	première proposition	0	-	c*a/b	Appliquer le rapport poteaux sur fils au nombre de fils.	-
+323	texte	RE	2	2	composition	2	0	première proposition	3	-	ceil((b+c)/((b-a)/3))	Calculer la capacité d’une boîte avant d’arrondir le nombre de boîtes nécessaires.	-
+324	refus	DG	2	3	découpage	2	0	première proposition	26	-	c/a*b+d	Ajouter la crème au volume d’eau des glaçons nécessaires.	-
+325	texte	D	2	2	composition	2	0	première proposition	18	-	d*a/b	Convertir tous les disques neufs selon le taux d’échange.	-
+326	refus	FV	2	3	découpage	2	0	première proposition	11	fraction, prix, temps, comparaison	a*c/d*e+a*(1-c/d)*(e+b)	Supposer que les autres salariés sont tous des programmeurs confirmés.	-
+328	refus	B	2	3	découpage	2	0	première proposition	40	comparaison	a-b-c+2*c-d-e	Comptabiliser le don, le rachat double et les trois consommations.	-
+329	refus	UD	2	3	découpage	2	0	première proposition	0	pourcentage, temps	(100-c)*b/a/60	Convertir la durée de charge restante en heures.	-
+331	refus	RC	2	3	compatibilité	2	0	première proposition	0	prix	d-floor(c/b)*a*(1+2)	Déduire les récompenses acquises et le coupon de valeur double.	-
+332	refus	PV	2	3	découpage	2	0	première proposition	20	pourcentage, prix, temps, comparaison	abs(a*b*(1-c/100)-(d*1000+e-f*1000-g)*(1-h/100))	Comparer les revenus nets après déduction préalable de la taxe foncière.	-
+336	texte	G	2	2	composition	2	0	première proposition	13	-	a*c+b*d	Additionner les besoins en sucre des deux confiseries.	-
+339	refus	EG	2	3	découpage	2	0	première proposition	0	comparaison	(a-c*d)/b	Retirer les excédents des grands groupes avant de partager.	-
+340	refus	CG	2	3	question	2	0	première proposition	0	comparaison	a/3*4+2*a/3*2	Compter quatre pattes par vache et deux par poule.	-
+341	refus	B	2	3	compatibilité	2	0	première proposition	24	temps	a+4*b-c-1	Supposer que le public ne rend pas les balles rattrapées.	-
+342	refus	CG	2	3	question	2	0	première proposition	13	comparaison	3*c+(c+a)+(c-b)+d	Additionner trois poids identiques, serpent, oiseau et contenant.	-
+343	refus	C	2	3	question	2	0	première proposition	0	comparaison	a+2*a+b	Cumuler les vêtements offerts aux trois occasions.	-
+344	refus	CD	2	3	découpage	2	0	première proposition	0	fraction, temps, comparaison	a*(1+b/c)*30	Appliquer la distance augmentée aux trente jours de juin.	-
+347	refus	BD	2	3	découpage	2	0	première proposition	37	temps	a*b-c*d-e*f	Retirer les portions hebdomadaires du fils et du mari.	-
+351	texte	DF	2	3	compatibilité	2	0	première proposition	34	temps, comparaison	1+3+1/2+3/2+2	Additionner les cinq durées, la visite durant la moitié du cours de cuisine.	-
+353	refus	B	2	3	découpage	2	0	première proposition	11	prix	c-a-b	Soustraire le pull et le don au frère.	-
+354	refus	FD	2	3	découpage	2	0	première proposition	24	pourcentage, fraction, temps	(a+a/2+b*c)*e/d	Supposer que la première proportion couvre bateau, baignade et spectacles réunis.	-
+355	refus	VB	2	3	compatibilité	2	0	première proposition	36	prix, temps	max(0,a-b-c*d-e*f)	Déduire l’épargne et les salaires des deux emplois.	-
+356	refus	C	2	3	compatibilité	2	0	première proposition	3	comparaison	2*(a+(a+b))	Doubler la hauteur cumulée des deux premiers arbres.	-
+358	refus	RV	2	3	découpage	2	0	première proposition	0	prix	floor(a/(b+c+2*d))-1	Compter les forfaits complets puis réserver celui de Morgan.	-
+359	refus	UV	2	3	question	2	0	première proposition	28	prix, temps	(a-b*c/100)*d	Convertir les cents en dollars avant de cumuler les économies quotidiennes.	-
+360	refus	EV	2	3	découpage	2	0	première proposition	22	fraction, décimale, prix	(a-2*c*d)/b	Reconstituer la monnaie totale puis convertir la dépense en livres.	-
+361	refus	AE	2	3	question	2	0	première proposition	13	temps, comparaison	(a+b)/2	Rétablir le double de l’âge du fils avant de diviser.	-
+362	refus	RD	2	3	question	2	0	première proposition	0	temps, comparaison	floor((e*1000+f)/((a+b+(a+b-c))*d))	Compter les journées complètes de circuits avant le prochain entretien.	-
+363	texte	MG	2	2	composition	2	0	première proposition	32	-	b*c+(a+b)/2*d	Utiliser la moyenne des deux rembourrages pour chaque lit de colley.	-
+367	refus	B	2	3	question	2	0	première proposition	22	-	max(0,b-c-d)	Calculer les points manquants après les deux premières épreuves.	-
+368	refus	B	2	3	compatibilité	2	0	première proposition	9	comparaison	b-3-(4*3-a)-3*(4*3-a)	Soustraire les exclusions pour masque, vol et violence.	-
+369	texte	C	2	2	composition	2	0	première proposition	11	comparaison	3*b-a	Retirer les points gagnés du triple du score de Sarah.	Le score d’Erin vaut trois fois celui de Sarah. Le corrigé ajoute encore le score de Sarah à ce triple.
+370	refus	VP	2	3	découpage	2	0	première proposition	24	pourcentage, fraction, prix	a*b*(1+c/100)+d*e+a*f/g*h	Cumuler les cadres gravés, les insignes et les cordons des officiers.	-
+372	refus	CB	2	3	question	2	0	première proposition	3	fraction, temps, comparaison	a+2*a+2*a/2-6	Compter les ventes en paires et déduire les six retours.	-
+376	refus	GB	2	3	composition	2	0	première proposition	9	-	(12-a)*b	Découper seulement les petits pains restants après le repas.	-
+378	refus	VC	2	3	découpage	2	0	première proposition	22	prix, temps, comparaison	c/a+b+2*b	Déduire la récolte du lundi des recettes puis ajouter les suivantes.	-
+381	refus	PV	2	3	découpage	2	0	première proposition	28	pourcentage, prix, temps	a*(1+b/100)/5	Supposer que le taux indiqué couvre les cinq mois du prêt.	-
+383	refus	CG	2	3	compatibilité	2	0	première proposition	23	comparaison	a+b+2*a+(b+c)	Additionner les pesos des deux métaux pour les deux amis.	-
+384	refus	VD	2	3	compatibilité	2	0	première proposition	26	prix, temps	(b*c*d-a)/(b*c/e)	Répartir le bénéfice total sur la durée de vente.	-
+386	refus	PF	2	3	découpage	2	0	première proposition	12	pourcentage, fraction, temps	a*c/100/2+d	Ajouter les enseignants à la moitié présente des chanteuses.	-
+390	refus	VC	2	3	découpage	2	0	première proposition	11	prix	f*b*c-d	Comparer le coût des billets au forfait couvrant toutes les attractions.	-
+392	refus	FC	2	3	quantités	2	0	première proposition	0	comparaison	c*(b-a)/(a+b)	Multiplier la valeur d’une part par l’écart des coefficients.	-
+393	refus	PV	2	3	découpage	2	0	première proposition	22	pourcentage, prix, temps	d-a-2*b*(1-c/100)	Déduire Netflix et les deux services groupés du tarif initial.	-
+394	refus	PU	2	3	question	2	0	première proposition	32	pourcentage, fraction, temps	100*b/(60*(a+a/2)+b)	Comparer les minutes de montage au temps total en minutes.	-
+395	texte	GC	2	2	composition	2	0	première proposition	11	comparaison	2*b*c+a	Supposer un livre par case avant doublement et supplément.	-
+396	refus	GB	2	3	compatibilité	2	0	première proposition	26	-	a+b*c-d-e+f	Ajouter les boîtes et les cartes reçues puis déduire les distributions.	-
+399	refus	FC	2	3	découpage	2	0	première proposition	28	fraction	a+a*b/c+(2*a*b/c-d)	Compter les trois groupes observés, au sens large du mot insectes.	-
+401	refus	G	2	3	cible	2	0	première proposition	0	-	a*b*c	Multiplier les onces consommées par les calories par once.	-
+403	refus	RG	2	3	composition	2	0	première proposition	20	comparaison	ceil(4*a/c)-ceil(4*b/d)	Comparer les conditionnements entiers nécessaires pour la recette quadruplée.	-
+404	refus	UD	2	3	compatibilité	2	0	première proposition	32	temps	a*d*e/1000	Calculer les kWh économisés. Le corrigé calcule la consommation qui subsiste.	Les cinq heures indiquent la réduction. Le corrigé les traite comme la durée après réduction. L’énergie se mesure en kWh.
+405	refus	FC	2	3	compatibilité	2	0	première proposition	22	fraction	(2*a+b+b/2)/4	Partager le total des rayures entre les quatre zèbres.	-
+406	refus	RG	2	3	découpage	2	0	première proposition	28	décimale, prix	ceil(f/b)*a*(d+e)	Supposer le poids indiqué pour chacun des deux ingrédients par sandwich.	-
+407	refus	CB	2	3	compatibilité	2	0	première proposition	3	comparaison	a+2*a+b+(b-c)	Comparer le maïs acheté aux cannolis achetés puis ajouter les stocks.	-
+408	refus	FB	2	3	question	2	0	première proposition	34	fraction, temps	(a*1000+b)/2-(c*1000+d)-(e*1000+f)	Retrancher de la moitié de l’objectif la promenade et les pas manquants.	-
+409	refus	D	2	3	question	2	0	première proposition	20	temps	d-a*b/c-e	Retirer le temps de lecture et le trajet du délai.	-
+410	refus	FD	2	3	découpage	2	0	première proposition	28	fraction, prix, temps	a*b*c*4*(1+(1-d/e))	Supposer quatre semaines par mois et des contrats expirés début juin.	-
+411	refus	PV	2	3	découpage	2	0	première proposition	26	pourcentage, décimale, prix	a-f*c+min(d,max(0,f-b))*c*e/100-g-h*i	Appliquer la promotion à la seconde livre puis déduire les souvenirs.	-
+412	refus	PV	2	3	âges ou tarifs	2	0	première proposition	22	pourcentage, prix, comparaison	(a+2*a)*(1-b/100)+c	Appliquer la remise aux deux lots avant le bouquet final.	-
+413	refus	RU	2	3	compatibilité	2	0	première proposition	24	temps	ceil(a*d/(12*c))*c	Arrondir aux fournées entières puis exprimer la quantité en douzaines.	-
+414	refus	P	2	3	découpage	2	0	première proposition	32	pourcentage, comparaison	c*(1-a/100)*b/100	Appliquer la proportion malodorante aux seules bougies supposées explosives.	-
+416	refus	CB	2	3	question	2	0	première proposition	9	fraction, comparaison	b-a-a/2-2*a-3*a/2	Déduire les récoltes des deux sœurs sur les arbres hauts et bas.	-
+417	refus	EG	2	3	composition	2	0	première proposition	0	-	2*a-b	Chaque bosse manquante par rapport au maximum indique un dromadaire.	-
+418	refus	PD	2	3	découpage	2	0	première proposition	22	pourcentage, prix, temps	a*b*(1+c/100)+7*d	Appliquer le pourcentage aux deux jours réunis puis ajouter la seconde semaine.	-
+419	refus	EF	2	3	découpage	2	0	première proposition	0	fraction, comparaison	2*c/(a/b)	Supposer le placard de Pierre égal au quart de celui de Zack.	-
+420	refus	B	2	3	quantités	2	0	première proposition	24	-	(a*1000+b)-(c*1000+d)-(e*1000+f)	Soustraire la chute puis l’altitude initiale d’Oliver.	-
+421	refus	CB	2	3	rôles	2	0	première proposition	30	prix, comparaison	b+a+2*a	Ajouter au capital initial les deux financements bancaires.	-
+423	refus	DV	2	3	découpage	2	0	première proposition	34	prix, temps	a*b+d*c+(12*f-a-d)*e	Facturer les mois restants au dernier tarif après deux périodes.	-
+424	refus	FC	2	3	découpage	2	0	première proposition	20	fraction, prix, comparaison	abs((a-b+c*d/e)-(a+c*(1-d/e)))	Calculer l’écart absolu avant remise, le jogging était moins cher.	-
+426	refus	G	2	3	question	2	0	première proposition	3	comparaison	a*(c+d)+b*c	Supposer la fréquentation de base applicable aux mangeoires achetées.	-
+427	refus	PC	2	3	âges ou tarifs	2	0	première proposition	32	pourcentage, fraction, prix, comparaison	a+a*(1+b/100)+a/2	Ajouter au bagel la soupe majorée et le gâteau à moitié prix.	-
+428	refus	EF	2	3	découpage	2	0	première proposition	24	fraction, décimale, prix	(a+e)/b/(1-c/d)	Retrouver les cartes vendues puis reconstituer la collection initiale.	-
+429	refus	FG	2	3	découpage	2	0	première proposition	0	fraction, comparaison	max(0,2*b-(a+a/2))	Comparer deux portions par invité présent à la quantité préparée.	-
+433	refus	F	2	3	compatibilité	2	0	première proposition	0	fraction, comparaison	a*3/4*2/5	Enchaîner les proportions des quatre princes jusqu’à Bruce.	-
+434	refus	UF	2	3	découpage	2	0	première proposition	18	fraction	a/b*c/d*8	Convertir la fraction du récipient en pintes, huit par gallon.	-
+435	refus	UV	2	3	découpage	2	0	première proposition	15	pourcentage, prix	(100*c*(1-e/100)-d*a)/b	Déduire les cents conservés et les chips avant de compter les barres.	-
+437	refus	F	2	3	composition	2	0	première proposition	22	-	a*(b-2)/b	Supposer les parts égales et soustraire les deux consommées.	-
+438	texte	F	2	2	composition	2	0	première proposition	11	-	(a+b)/(c+2)	Inclure les deux acheteurs dans le partage avec leurs amis.	-
+439	refus	RV	2	3	découpage	2	0	première proposition	0	décimale, prix	round((2*a*c+d*e)/b)	Doubler uniquement les oignons puis arrondir le coût par portion.	-
+440	refus	CD	2	3	compatibilité	2	0	première proposition	9	temps, comparaison	4*4-4+a	Ajouter l’avance souhaitée à la différence des temps de trajet.	-
+442	refus	CG	2	3	lots	2	0	première proposition	7	comparaison	abs(c+d-a-b)*e	Multiplier l’écart entre les nombres de paquets par leur contenu.	-
+443	refus	DB	2	3	lots	2	0	première proposition	0	temps	a+b*c-d/f*e	Ajouter le réchauffement horaire et retrancher chaque baisse périodique.	-
+444	refus	PD	2	3	découpage	2	0	première proposition	18	pourcentage, temps, comparaison	c+f+a*d/100-e	Supposer le temps de nage réduit du pourcentage indiqué, puis compenser le vélo.	-
+445	refus	UF	2	3	découpage	2	0	première proposition	0	décimale, temps	(60*b+a)/4	Convertir la durée en minutes avant de prendre le quart.	-
+446	refus	RV	2	3	découpage	2	0	première proposition	32	fraction, prix, temps	6*5-ceil(e*d/60*a/b)*c	Retirer des six billets le prix des bottes nécessaires.	-
+447	refus	RG	2	3	question	2	0	première proposition	26	-	floor((12*a+b)/(c*d))	Diviser tous les œufs par le besoin d’un plateau complet.	-
+448	texte	CB	2	2	composition	2	0	première proposition	25	-	a+b-c-d	Comparer les scores après les deux derniers tours.	-
+450	texte	G	2	3	composition	2	0	première proposition	52	-	6*8+4*16	Compter les crayons achetés, faute de précision sur les couleurs distinctes.	-
+451	refus	VB	2	3	découpage	2	0	première proposition	18	prix	a+b-e-c-d	Retirer du forfait complet l’économie, le billet et la boisson.	-
+452	refus	VE	2	3	âges ou tarifs	2	0	première proposition	3	prix, temps	(b/a+c)*d	Appliquer la hausse au tarif unitaire avant multiplication.	-
+454	refus	VB	2	3	découpage	2	0	première proposition	28	prix	(a-b)*c+2*d	Additionner la valeur des saphirs conservés et des deux rubis.	-
+455	erreur	DG	2	3	compatibilité	0	0	première proposition	11	temps	2*a*b	Les deux personnes mangent chacune la quantité quotidienne indiquée.	Les deux personnes mangent la même quantité. Le corrigé attribue sans justification une seule pomme par jour à la seconde.
+458	refus	FB	2	3	question	2	0	première proposition	13	fraction, temps	a+a/2-b	Ajouter les nouvelles fées puis retirer celles qui repartent.	-
+460	refus	RG	2	3	découpage	2	0	première proposition	0	-	ceil((2*a+4*b+42*c+20*d)/e)	Diviser le poids cumulé par la charge maximale et arrondir au supérieur.	-
+461	texte	DV	2	3	compatibilité	2	0	première proposition	24	prix, temps	4*(3*2+5*3)	Multiplier le revenu hebdomadaire des deux matériaux par quatre.	-
+465	texte	B	2	2	question	2	0	première proposition	22	-	1+b-c+d-e	Chaque recul augmente le rang, chaque dépassement le diminue.	-
+467	refus	PV	2	3	âges ou tarifs	2	0	première proposition	57	pourcentage, prix, comparaison	d*e/100*(1-f/100)-(a*b/100-c)	Comparer en dollars les paniers après les deux remises.	-
+468	refus	G	2	3	compatibilité	2	0	première proposition	28	comparaison	a*(2+1+2*2+2*2*2)	Compter draps, couverture, taies et serviettes de chaque chambre.	-
+471	refus	CV	2	3	âges ou tarifs	2	0	première proposition	20	prix, comparaison	c-a-(3*a-b)	Déduire le stylo et la feuille du billet reçu.	-
+473	texte	BC	2	3	question	2	0	première proposition	11	fraction	(5-2)*2	Retirer les biscuits bonus puis doubler pour obtenir les bâtonnets.	-
+477	refus	FV	2	3	compatibilité	2	0	première proposition	20	prix	a/b/c	Répartir les livres achetés également entre les enfants.	-
+478	refus	X	2	3	question	2	0	première proposition	18	-	c-(9+a-b)	Compter une seule fois les enfants doublement allergiques.	-
+479	refus	G	2	3	composition	2	0	première proposition	0	-	a*(b+c)	Compter les employés et les guides de chaque groupe.	-
+480	refus	PV	2	3	âges ou tarifs	2	0	première proposition	22	pourcentage, prix, temps	2*a+d*c*(1+b/100)	Ajouter au prix des deux billets le séjour majoré.	-
+481	refus	FC	2	3	compatibilité	2	0	première proposition	29	comparaison	a/2+3*b	Compter la moitié des tubes bleus et le triple des jaunes.	-
+482	refus	F	2	3	composition	2	0	première proposition	36	fraction	f+3*f/4	Ajouter la pièce récente pesant trois quarts de l’ancienne.	-
+483	refus	BV	2	3	découpage	2	0	première proposition	11	prix	a-d-e	Déduire de l’objectif les recettes des deux amis.	-
+484	refus	CB	2	3	question	2	0	première proposition	17	comparaison	(a-b)-(a-3*b)	Comparer les places libres sur les deux lecteurs.	-
+493	refus	CV	2	3	âges ou tarifs	2	0	première proposition	31	prix, comparaison	a+a*b	Ajouter au prix individuel celui de la pizza familiale.	-
+494	refus	RV	2	3	découpage	2	0	première proposition	0	décimale, prix	100*(ceil(d/2)*b-c)/(a*d)	Répartir le prix après coupon sur tous les rasoirs, en centimes.	-
+495	refus	UG	2	3	découpage	2	0	première proposition	0	-	(3*c+e)/12	Empiler trois grandes tailles et la plus petite, puis convertir en pieds.	-
+497	refus	AC	2	3	question	2	0	première proposition	13	temps, comparaison	3*a-4	Retirer quatre ans au futur âge de la sœur.	-
+498	refus	DG	2	3	âges ou tarifs	2	0	première proposition	24	prix, temps	a*(b+c)	Compter les deux trajets de chaque journée.	-
+499	refus	RG	2	3	compatibilité	2	0	première proposition	15	comparaison	floor((5*10+5*10+a)/3)	Réunir les apports et former des groupes de trois oranges.	-
+500	refus	EV	2	3	question	2	0	première proposition	11	prix	a/(b-c)	Compenser le forfait par l’économie réalisée sur chaque invité.	-
+503	refus	G	2	3	composition	2	0	première proposition	11	-	b*c+d*e+f	Ajouter les cadeaux surprises aux demandes des deux groupes.	-
+505	refus	FB	2	3	découpage	2	0	première proposition	22	prix, comparaison	(b-a-a/2)/2	Partager entre les deux paquets fraise le solde après les autres achats.	-
+506	refus	RV	2	3	question	2	0	première proposition	30	prix	max(floor(g/j)*a,floor(g/m)*d)	Choisir le format le moins cher par bâtonnet, sans mélanger les formats.	-
+507	refus	UG	2	3	découpage	2	0	première proposition	11	décimale, prix	a*4/2*b	Transformer les quatre pattes par chien en paires à équiper.	-
+508	refus	VC	2	3	découpage	2	0	première proposition	26	décimale, prix, temps	2*5*a-b	Comparer dix billets individuels avec le forfait hebdomadaire.	-
+509	refus	CG	2	3	compatibilité	2	0	première proposition	5	comparaison	a+2*a+b+b/2	Compter les vaches et les moutons dans les deux lieux.	-
+510	refus	CF	2	3	composition	2	0	première proposition	11	comparaison	(b+c)/a	Diviser les achats cumulés de Rosa par le rapport indiqué.	-
+511	refus	AD	2	3	découpage	2	0	première proposition	7	-	a*d/(31-c+31+28+31+30+31+30+b)	Supposer une année ordinaire et inclure le jour anniversaire.	-
+513	variable	DU	2	3	compatibilité	0	0	première proposition	11	-	a*b*c	Multiplier le nombre de tours par leur longueur et la ration par kilomètre.	Préciser la longueur d’un tour en kilomètres. Seul le corrigé indique 0,25 km.
+515	refus	F	2	3	quantités	2	0	première proposition	0	prix, comparaison	(a*1000+b)*3/4	Attribuer trois des quatre parts à la maison.	-
+519	refus	FV	2	3	découpage	2	0	première proposition	40	fraction, prix	(4*a+6*b)/2*(1-c/d)	Après le partage, garder la fraction non dépensée au dîner.	-
+521	refus	G	2	3	découpage	2	0	première proposition	21	-	a*(b+c+d+e+f)	Prévoir une garde-robe complète pour chaque enfant.	-
+522	refus	FB	2	3	compatibilité	2	0	première proposition	9	comparaison	(a-b-c*b)*3/4	Conserver les trois quarts du solde de mardi.	-
+525	refus	RG	2	3	question	2	0	première proposition	28	-	ceil(c/a)+ceil(d/b)	Compter les rangées séparément pour chaque couleur.	-
+526	refus	RF	2	3	découpage	2	0	première proposition	24	fraction	floor((a/3)/(b/c))	Utiliser le tiers des raisins pour des fournées complètes.	-
+527	refus	DV	2	3	découpage	2	0	première proposition	15	décimale, prix, temps	7*b*d/c	Facturer seulement la consommation supplémentaire supposée quotidienne sur sept jours.	-
+528	refus	DG	2	3	question	2	0	première proposition	0	fraction, temps	2*a*24/b	Supposer un travail continu et des peintres également rapides.	-
+529	refus	C	2	3	compatibilité	2	0	première proposition	13	comparaison	c+(c+a)+b*(c+a)+(b*(c+a)-a)	Compter chaises et canapés en appliquant l’écart dans chaque logement.	-
+530	refus	RV	2	3	découpage	2	0	première proposition	18	prix	floor((b-a)/a)	Consacrer le prix des écouteurs aux disques supplémentaires.	-
+531	refus	D	2	3	compatibilité	2	0	première proposition	11	temps	(e-3)*b+2*c+d	Remplacer trois semaines ordinaires par les séances prolongées.	-
+532	refus	CB	2	3	compatibilité	2	0	première proposition	14	comparaison	a-b+b*c-d+d/e	Calculer les montées selon les descentes de chaque arrêt.	-
+533	refus	AC	2	3	question	2	0	première proposition	36	temps, comparaison	abs((2*(a-b+c)-d)-(a-b+c))	Comparer les deux âges futurs, leur différence reste constante.	-
+534	refus	FV	2	3	âges ou tarifs	2	0	première proposition	22	prix, comparaison	(b-d-(d-c))/a	Répartir le solde entre moniteurs après déduction de l’ordinateur et de l’imprimante.	-
+535	refus	C	2	3	compatibilité	2	0	première proposition	17	comparaison	a+4*a	Les groupes étant égaux, appliquer le rapport à la récolte individuelle.	-
+536	refus	CB	2	3	compatibilité	2	0	contrainte	75	comparaison	2*(a+b)	Doubler la quantité initiale de bonbons de George.	-
+538	refus	C	2	3	compatibilité	2	0	première proposition	13	comparaison	a+b+(b-c)+2*a	Ajouter les épaisseurs des livres en respectant les comparaisons.	-
+539	refus	B	2	3	question	2	0	première proposition	18	temps	e-b-c-d	Retirer les trois premières productions de l’objectif mensuel.	-
+540	refus	PV	2	3	découpage	2	0	première proposition	7	pourcentage, prix	b/2+b*a/100	Ajouter tout le pourboire à la moitié de la facture.	-
+541	refus	CB	2	3	découpage	2	0	première proposition	0	prix	3*(a/b+c+d-e)	Tripler le solde de l’aîné après ses économies et sa dépense.	-
+542	texte	D	2	2	quantités	2	0	première proposition	19	fraction, prix, temps, comparaison	2*a/(15+2*15)	Pondérer les deux quinzaines d’avril selon l’épargne quotidienne.	-
+544	refus	VC	2	3	découpage	2	0	première proposition	5	décimale, prix, comparaison	c*(a-b)	Appliquer l’écart de rémunération à chaque tâche.	-
+547	texte	XG	2	3	question	2	0	première proposition	26	fraction	2*(2*26+26/2)	Supposer l’alphabet latin de vingt-six lettres et doubler les copies initiales.	-
+548	refus	X	2	3	lots	2	0	première proposition	19	-	a*b*b*b	Compter les appels initiaux comme premier tour, sans doublons.	-
+549	refus	ED	2	3	compatibilité	2	0	première proposition	20	temps	c+a*b	Réintégrer au poids final toutes les pertes mensuelles.	-
+550	refus	C	2	3	compatibilité	2	0	première proposition	24	comparaison	5*b-a	Retirer les jouets manquants de la collection visée.	-
+552	refus	VB	2	3	découpage	2	0	première proposition	11	décimale, prix	50-5*a-10*b-5*c	Déduire le coût des trois produits du billet de cinquante.	-
+553	refus	XV	2	3	découpage	2	0	première proposition	25	pourcentage, prix	(min(a,e)*b+max(0,e-c)*d)/100	Supposer deux tranches distinctes, chacune rémunérée à son propre taux.	-
+554	refus	GB	2	3	question	2	0	première proposition	32	-	max(0,c*d-a*b)	Retirer les bouteilles déjà disponibles du besoin des invités.	-
+555	refus	CD	2	3	compatibilité	2	0	première proposition	0	temps, comparaison	c*((2*a+b)-a)	Comparer en minutes les deux parcours de même longueur.	-
+557	refus	CV	2	3	âges ou tarifs	2	0	première proposition	15	prix, comparaison	a+3*a	Ajouter le sandwich au poisson à celui coûtant le triple.	-
+560	refus	C	2	3	question	2	0	première proposition	14	fraction, temps, comparaison	a*b/2-b	Comparer la consommation de Juan au nombre de tasses recommandé.	-
+561	refus	G	2	3	découpage	2	0	première proposition	3	-	b*c+d*e	Compter séparément les hamsters et les cochons d’Inde.	-
+564	refus	RG	2	3	âges ou tarifs	2	0	première proposition	28	prix, temps, comparaison	ceil((a+(a-b))/c)*d	Prévoir une bougie par année et acheter des paquets entiers.	-
+565	refus	D	2	3	découpage	2	0	première proposition	17	décimale, temps	7*a*c/d+b	Convertir les minutes de la première semaine en pages avant addition.	-
+568	refus	V	2	3	découpage	2	0	première proposition	0	fraction, décimale, prix	a+3*b+c*b/2	Appliquer le tarif réduit uniquement aux dernières dents.	-
+571	refus	DV	2	3	compatibilité	2	0	première proposition	36	prix, temps	4*(a/7)/b+3*(a/7)/c	Acheter du bois quatre jours et du plastique les trois autres.	-
+573	refus	D	2	3	question	2	0	première proposition	0	temps	4*max(0,b+c+d-a)	Supposer quatre semaines de commandes et de récoltes par mois.	-
+574	refus	DB	2	3	quantités	2	0	première proposition	40	prix, temps	a-12*b*c	Déduire douze retraits mensuels par année sans intérêts.	-
+575	refus	V	2	3	découpage	2	0	première proposition	6	décimale, prix	e*(f-a/b-c/d)	Déduire le pain et la garniture par sandwich vendu.	-
+576	refus	RV	2	3	découpage	2	0	première proposition	21	décimale, prix, temps	floor(a*b/c)*d	Vendre les moulages complets obtenus avec les morceaux de crayon.	-
+578	refus	M	2	3	découpage	2	0	première proposition	0	temps	(a+b+c+d)/7	Supposer un total commun aux quatrième et cinquième jours.	-
+579	refus	C	2	3	question	2	0	première proposition	24	fraction	(a+a/2)/b*(a-c)	Prendre la différence finale comme second facteur du produit.	-
+581	refus	D	2	3	découpage	2	0	première proposition	0	pourcentage	c*a/b	Inverser le rapport entre température réelle et réglage.	-
+584	refus	C	2	3	compatibilité	2	0	première proposition	24	comparaison	12+2*12+a+(2*12+b)	Supposer que l’amie apporte plus d’assiettes que Judy.	-
+585	refus	PV	2	3	découpage	2	0	première proposition	0	pourcentage, décimale, prix, temps	f*d*(1-e/100)/(f*a/b/2)	Diviser le coût remisé par le nombre de paires.	-
+586	refus	VD	2	3	compatibilité	2	0	première proposition	34	prix, temps, comparaison	a*((2*b+3*c)-(b+c))	Rémunérer la différence d’heures cumulée sur les deux jours.	-
+587	refus	D	2	3	compatibilité	2	0	première proposition	11	temps	(c*d+e*f)*a/b	Appliquer le volume par calorie aux deux exercices cumulés.	-
+588	refus	PC	2	3	découpage	2	0	première proposition	3	pourcentage, comparaison	c*(a+b)/(300-a+b)	Exprimer les trois couleurs relativement aux bleus puis comparer verts et rouges.	-
+591	refus	G	2	3	compatibilité	2	0	première proposition	30	-	1+a*(1+b)+c+d	Prévoir une place pour l’organisatrice et compter chaque invité une fois.	-
+592	refus	C	2	3	rôles	2	0	première proposition	13	comparaison	b*(2*a/4)	Passer du poids du teckel à celui du papillon puis du mastiff.	-
+593	refus	VC	2	3	compatibilité	2	0	première proposition	15	prix, comparaison	c+2*b-(a+b)	Comparer les deux prix avec leurs frais de livraison.	-
+594	refus	X	2	3	lots	2	0	première proposition	24	temps	duree(a/b,2)	Chercher le premier jour où la hauteur dépasse strictement le seuil.	-
+595	refus	DG	2	3	compatibilité	2	0	première proposition	0	temps	7*c*b/a	Multiplier les portions hebdomadaires par les protéines de chaque portion.	-
+596	refus	AE	2	3	question	2	0	première proposition	13	temps, comparaison	2*a+b	L’âge passé égalait le temps écoulé, puis ajouter les années futures.	-
+597	refus	RV	2	3	découpage	2	0	première proposition	15	prix, temps	ceil((a*b+c-d)/e)	Financer les implants et une couronne après déduction de l’acompte.	-
+598	refus	F	2	3	compatibilité	2	0	première proposition	0	comparaison	a*3/(1+2+3)	Le plus grand angle représente trois des six parts.	-
+599	refus	RU	2	3	question	2	0	première proposition	11	fraction, prix	floor((25*a+10*b+5*c+d)/5)	Convertir les pièces en cents et acheter par unités de cinq cents.	-
+601	refus	PB	2	3	découpage	2	0	première proposition	13	pourcentage	a*(1+b/100)-2	Retirer deux livres après l’augmentation proportionnelle du poids.	-
+602	refus	DV	2	3	question	2	0	première proposition	22	temps, comparaison	a+12*(b+c+d)+f*e	Ajouter les cadeaux initiaux et annuels aux achats mensuels.	-
+604	refus	D	2	3	découpage	2	0	première proposition	18	fraction, temps	d*(a/2+a*b/c)	Rapporter les deux productions à une heure avant cumul quotidien.	-
+605	refus	CB	2	3	compatibilité	2	0	première proposition	30	prix, comparaison	c-a-2*a-b*2*a	Déduire chaque dépense calculée à partir du jour précédent.	-
+606	refus	VD	2	3	découpage	2	0	première proposition	17	décimale, prix, temps	4*a*b+2*c*d	Calculer les recettes des deux périodes avec leurs tarifs respectifs.	-
+607	refus	DU	2	3	découpage	2	0	première proposition	11	temps	(d*1000+e)/(12*c*b/a)	Diviser la durée de vie en tours par les rotations annuelles.	-
+608	refus	UV	2	3	découpage	2	0	première proposition	13	décimale, prix	100*a/(b*c)	Répartir le prix en centimes sur toutes les pressions disponibles.	-
+610	refus	DU	2	3	découpage	2	0	première proposition	9	fraction, temps	7*d*(b/c)/a	Appliquer le beurre par douzaine à sept jours de production.	-
+611	refus	VC	2	3	âges ou tarifs	2	0	première proposition	0	prix, comparaison	a*c-a*b	Retenir la dernière question et comparer les coûts des deux rues.	-
+612	refus	PD	2	3	découpage	2	0	première proposition	24	pourcentage, prix, temps, comparaison	(a*1000+b)*(1+(c*d-e)*(1+f/100)/c)	Supposer le même surcoût mensuel pendant toute la prolongation.	-
+613	refus	U	2	3	compatibilité	2	0	première proposition	25	-	a+b*c+16*d	Convertir la livre en onces avant d’ajouter les autres viandes.	-
+620	refus	GB	2	3	question	2	0	première proposition	5	-	a*b*c-d	Retirer les lampes défectueuses du total des intersections.	-
+621	refus	B	2	3	découpage	2	0	première proposition	13	-	(a-b)+(a-c)	Cumuler les lectures encore disponibles sur chaque disque.	-
+623	refus	RD	2	3	question	2	0	première proposition	17	fraction, temps	(a-floor(d/c)*b-e-f)/2	Partager le reste après l’école, le trajet et le dîner.	-
+627	refus	UD	2	3	découpage	2	0	première proposition	12	temps	a*3600*b/c	Convertir les secondes en heures et les kilobits en mégabits.	-
+628	texte	D	2	3	lots	2	0	première proposition	17	temps, comparaison	3*10+(7-3)*(10-4)	Appliquer la même réduction quotidienne après les trois premiers jours.	-
+630	refus	PV	2	3	découpage	2	0	première proposition	28	pourcentage, prix	a*(b*1000+c)*(1-d/100)*e/100	Calculer la commission sur la marge après achat des véhicules.	-
+631	refus	P	2	3	découpage	2	0	première proposition	29	pourcentage	d*b/100*(1-c/100)	Calculer la proportion masculine parmi les surfeurs restés debout.	-
+632	refus	CV	2	3	découpage	2	0	première proposition	3	fraction, prix, comparaison	d+d*a/b+(d*a/b-c)	Déduire le prix de l’argent de celui de l’or avant addition.	-
+633	refus	C	2	3	compatibilité	2	0	première proposition	20	comparaison	a+(a+b)+(a+b-c)	Compter les timbres ornés de camions puis ceux ornés de roses.	-
+636	refus	RV	2	3	question	2	0	première proposition	28	prix, comparaison	c-ceil(a/b)	Garder assez de séances suivies pour respecter le coût maximal.	-
+637	texte	CD	2	2	quantités	2	0	première proposition	24	temps, comparaison	7*(a+2*a)	Combiner les cadences des caissières sur sept jours.	-
+639	refus	VG	2	3	découpage	2	0	première proposition	3	décimale, prix	c*a/4+d*b/3	Calculer les deux prix unitaires avant de valoriser le panier.	-
+641	refus	FV	2	3	question	2	0	première proposition	26	fraction, prix, comparaison	1000*a+b+(1000*c+d)*(1+1/3+1/3)-e+1000*f+g	Supposer le remorquage inclus faute de prix indiqué.	-
+643	refus	GV	2	3	âges ou tarifs	2	0	première proposition	24	fraction, prix	a*d+b*d*e/f+a*c*g	Ajouter aux costumes les pantalons et les chemises assorties.	-
+645	refus	A	2	3	question	2	0	première proposition	11	temps, comparaison	(a+b)/2-c	Passer par les âges de la mère puis du fils.	-
+646	refus	G	2	3	découpage	2	0	première proposition	0	-	3*a*b	Reconstituer trois sacs identiques à partir des portions.	-
+648	refus	D	2	3	question	2	0	première proposition	32	temps, comparaison	b/a+c/(a/2)	Diviser la vitesse par deux dans la couche d’argile.	-
+649	refus	G	2	3	question	2	0	première proposition	9	-	a*(b+2)	Inclure l’enseignant et l’acheteur en plus des camarades.	-
+650	refus	CB	2	3	quantités	2	0	première proposition	34	temps, comparaison	a*b+c	Appliquer le multiplicateur au total initial, puis ajouter les mentions récentes.	Le multiplicateur donne le total à cette date. Le corrigé ajoute encore le nombre initial de mentions.
+651	refus	PV	2	3	découpage	2	0	première proposition	3	pourcentage, prix, temps	abs(f*d*(1-e/100)-(a*b-c))	Comparer le paiement après remise proportionnelle à celui après bon.	-
+652	refus	FC	2	3	découpage	2	0	première proposition	22	fraction, prix, temps	(a+2*a)*(1+b/c)	Doubler les ventes rouges pour les vertes puis inclure le second mois.	-
+653	refus	XV	2	3	quantités	2	0	première proposition	28	prix, temps, comparaison	f*(min(1,max(0,c-a+(d-b)/60-e))+2*max(0,c-a+(d-b)/60-e-1))	Supposer un tarif double constant après la première heure payante.	-
+654	refus	B	2	3	découpage	2	0	première proposition	29	prix, temps	c-(b-a)	Supposer aucun retrait et comparer le salaire attendu au dépôt.	-
+655	refus	RU	2	3	composition	2	0	première proposition	0	fraction	ceil(a*c*d/b/10)	Acheter des dizaines entières pour couvrir toutes les demi-portions.	Il faut 24 œufs, soit 2,4 dizaines ou 3 boîtes entières de 10. Le corrigé compte des douzaines de 12.
+657	refus	RD	2	3	découpage	2	0	première proposition	0	temps	b-ceil(a/c)	Retirer du délai les journées de lecture nécessaires.	-
+658	refus	DV	2	3	question	2	0	première proposition	24	prix, temps, comparaison	a*1000+b+12*(c+2*c)	Ajouter au prix de l’avion douze mois de hangar et carburant.	-
+659	refus	CD	2	3	question	2	0	première proposition	22	fraction, temps, comparaison	b+(b+a)+(b+(b+a))/2	Supposer les trois cuissons successives et additionner leurs durées.	-
+660	refus	FV	2	3	découpage	2	0	première proposition	0	fraction, prix, comparaison	a*c/d+b*e/f-(a*g/h+b*i/j)	Comparer les deux mélanges en valorisant chaque fraction de livre.	-
+661	refus	EG	2	3	découpage	2	0	première proposition	20	-	(a-2*b)/2	Chaque mouton remplaçant une oie ajoute deux pattes.	-
+662	refus	PV	2	3	découpage	2	0	première proposition	20	pourcentage, prix, temps, comparaison	a*(1+b/100)*7*c+d	Majorer le prix du café de la semaine puis ajouter le beignet.	-
+664	refus	B	2	3	compatibilité	2	0	première proposition	32	temps	a-b-c	Retirer les livraisons des quartiers A et C.	-
+667	refus	FC	2	3	découpage	2	0	première proposition	26	fraction, prix, comparaison	(d+2*d*b/c+a)/3	Additionner les trois fortunes avant de les partager.	-
+670	refus	G	2	3	découpage	2	0	première proposition	7	décimale	(a+b+c)*d	Multiplier les cuillerées nécessaires par muffin par le nombre de muffins.	-
+673	texte	B	2	3	compatibilité	2	0	première proposition	17	temps	12-8-2	Retirer les huit bons jours initiaux puis les deux suivants.	-
+676	refus	CB	2	3	question	2	0	première proposition	15	comparaison	2*(b+c)-d	Doubler l’effectif avant les départs et prévoir un jouet par chien restant.	Après le doublement, on soustrait les départs. Le corrigé ajoute la hausse une seconde fois à l’effectif déjà doublé.
+678	refus	B	2	3	découpage	2	0	première proposition	11	temps	c-a-b	Déduire de l’objectif les signatures des deux albums.	-
+679	refus	DV	2	3	compatibilité	2	0	première proposition	0	prix, temps, comparaison	2*a*2*b	Doubler le tarif horaire et compter deux journées.	-
+681	refus	G	2	3	compatibilité	2	0	première proposition	0	-	max(0,(c+1)*b-a)	Inclure Jack parmi les adultes avant de calculer la surcharge.	-
+684	refus	UF	2	3	question	2	0	première proposition	16	fraction, temps	(60*a+b)/2	Additionner les demi-durées de tonte exprimées en minutes.	-
+687	refus	CB	2	3	question	2	0	première proposition	11	comparaison	a+2*a-b	Retirer les biscuits mangés des deux fournées.	-
+688	refus	AE	2	3	question	2	0	première proposition	0	temps, comparaison	(b+3*a)/5	Ramener les triplés à l’âge des jumeaux avant de partager.	-
+690	refus	EV	2	3	découpage	2	0	première proposition	55	décimale, prix	c*b+d*(a-5*b)/4	Déduire le prix d’un bonbon du premier achat.	-
+691	refus	DF	2	3	découpage	2	0	première proposition	0	fraction, temps, comparaison	10*12*a*(2+b/c)	Cumuler les deux épargnes mensuelles pendant dix ans.	-
+692	refus	EP	2	3	découpage	2	0	première proposition	18	pourcentage, prix	d-a*b/(1-c/100)	Retrouver la facture entière grâce à la part des vaccins.	-
+693	refus	VC	2	3	découpage	2	0	première proposition	9	décimale, prix, comparaison	d*(2*a+b+6*c)	Exprimer tous les prix en multiples du prix d’une pomme.	-
+694	refus	G	2	3	compatibilité	2	0	première proposition	0	comparaison	a*b*(4*c+3*d+2*e-f)	Compter chaque couleur avant de multiplier par la surface unitaire.	-
+695	refus	G	2	3	composition	2	0	première proposition	13	comparaison	max(0,a-c*d)+max(0,b-d)	Calculer séparément les sièges manquants pour adultes et bébés.	-
+697	refus	PC	2	3	découpage	2	0	première proposition	0	pourcentage, comparaison	max(0,f-b-b*(1+c/100)-(1+d)*(b*(1+c/100)-e))	Calculer les scores depuis celui d’Adam puis mesurer le déficit.	-
+698	texte	X	2	3	lots	2	0	première proposition	3	-	3*3*3	Multiplier le nombre d’enfants sur trois générations.	-
+701	refus	PG	2	3	découpage	2	0	première proposition	3	pourcentage	b*c*d/100+e*f	Ajouter les feux privés aux feux municipaux visibles.	-
+702	refus	G	2	3	compatibilité	2	0	première proposition	11	prix	(1+a+b)*(2+3)*c	Prévoir deux boissons et trois collations par spectateur.	-
+703	refus	CB	2	3	découpage	2	0	première proposition	12	comparaison	c-a-(a+b)	Déduire les capacités des deux premiers camions.	-
+704	refus	G	2	3	question	2	0	première proposition	32	comparaison	a*(d+c)+b*d	Additionner les portions des hommes et des femmes.	-
+705	refus	FB	2	3	découpage	2	0	première proposition	17	prix	a*b/(b+c)-d	Déduire le livre de la part de Gérald.	-
+707	refus	D	2	3	compatibilité	2	0	première proposition	0	prix, temps	(a-c)*b/c	Calculer la durée restante après les premières heures de collecte.	On cherche le temps restant. Le corrigé donne la durée totale, heures déjà écoulées comprises.
+712	refus	RV	2	3	découpage	2	0	première proposition	0	décimale, prix	floor(d/c)+b*floor(floor(d/c)/a)	Supposer le budget entièrement dépensé et compter les portions offertes.	-
+713	refus	D	2	3	découpage	2	0	première proposition	17	temps, comparaison	2*7*(b-c)	Cumuler la différence de consommation pendant deux semaines.	-
+717	refus	G	2	3	lots	2	0	première proposition	20	-	a*c+b*(d+e)	Compter autant de jambon que de fromage.	-
+721	texte	B	2	2	composition	2	0	première proposition	39	temps, comparaison	a+b-c	Comparer les deux achats récents au total précédent.	-
+722	refus	G	2	3	compatibilité	2	0	première proposition	22	temps	(a+b)*(d-e)+2*c*e	Compter les frappes des deux pieds dans chaque posture.	-
+725	refus	FG	2	3	découpage	2	0	première proposition	11	fraction	a*(3*(1-b/c)+2*(1-3/4))	Supposer une pizza par joueur et additionner les parts restantes.	-
+728	refus	FG	2	3	découpage	2	0	première proposition	30	fraction	c*4/4+d*2*a/b	Appliquer à chaque groupe sa fraction de vitres brisées.	-
+729	refus	P	2	3	découpage	2	0	première proposition	3	pourcentage	100*(a+b)/(a+b+c+d)	Rapporter les deux bleus à toutes les bobines.	-
+730	refus	F	2	3	découpage	2	0	première proposition	3	fraction, temps	c*(1-d/e)*(1-h/i)	Appliquer chaque fraction restante aux électeurs encore présents.	-
+732	refus	RG	2	3	lots	2	0	première proposition	11	-	ceil((c*d+e*f)/(a*b))	Diviser les besoins des convives par la capacité d’une boîte.	-
+733	refus	AC	2	3	quantités	2	0	première proposition	0	temps, comparaison	a+2*(2*a+8)-4	Compter deux fois l’âge du père puis corriger celui de la mère.	-
+734	refus	F	2	3	compatibilité	2	0	première proposition	25	prix, comparaison	a/(1+3)	Inclure Greg dans le partage entre enfants.	-
+735	refus	CG	2	3	découpage	2	0	première proposition	0	comparaison	2*a+b+c+2*c	Additionner les cinq livres en doublant le poids du livre anglais.	-
+737	refus	CB	2	3	compatibilité	2	1	suite	34	comparaison	b-2*c	Chaque pomme transférée réduit l’écart de deux unités.	-
+738	refus	GB	2	3	découpage	2	0	première proposition	11	fraction	a-b*f-c*g-d/e*h	Soustraire l’eau consommée par chaque format de glaçon.	-
+740	refus	VC	2	3	découpage	2	0	première proposition	26	prix, comparaison	b*c+(b-a)*d	Appliquer le prix réduit aux seuls demi-gallons.	-
+741	refus	CB	2	3	question	2	0	première proposition	3	comparaison	a-b-c-2*c	Retirer les trois autres groupes, supposés disjoints.	-
+743	refus	PF	2	3	découpage	2	0	première proposition	3	pourcentage	a/2*(1-b/100)	Appliquer la proportion de garçons à une classe.	-
+744	texte	CB	2	2	composition	2	0	première proposition	24	-	3*(a+b)-c-d	Tripler le contenu puis retirer les parts mangées et volées.	-
+750	refus	B	2	3	composition	2	0	première proposition	3	-	max(0,a-6)	Soustraire le nombre de groupes déjà prévus du nombre de groupes demandés.	Six groupes sont prévus. Diviser l’effectif par six donne la taille d’un groupe. Le corrigé la prend pour le nombre de groupes.
+751	refus	DG	2	3	découpage	2	0	première proposition	0	temps	2*c*(5*a+2*b)	Compter cinq jours ouvrés et deux jours de fin de semaine.	-
+752	refus	FB	2	3	question	2	0	première proposition	0	fraction, temps	a/2+b-c+d	Partir de la moitié restante puis suivre les mouvements.	-
+753	refus	DF	2	3	âges ou tarifs	2	0	première proposition	34	prix	12*b/(a+1)	Inclure Jenna dans le partage des douze factures.	-
+754	refus	UB	2	3	compatibilité	2	0	première proposition	26	-	12*(a+b)-c-d	Convertir les douzaines puis retirer la vaisselle cassée.	-
+755	refus	P	2	3	découpage	2	0	première proposition	13	pourcentage, prix	a*c/100/3+b*d/100+3*b*(1-d/100)	Additionner les boutons obtenus dans les trois échanges.	-
+757	texte	F	2	2	quantités	2	0	première proposition	5	comparaison	2*a/3	Supposer aucune abstention et attribuer deux parts favorables sur trois.	-
+758	refus	C	2	3	découpage	2	0	première proposition	13	comparaison	a+2*a+(2*a-4)+2*((2*a-4)/2)+6	Calculer les cinq effectifs à partir de la plus petite taille.	-
+760	refus	GD	2	3	lots	2	0	première proposition	0	temps	d*a*c	Multiplier le nombre total de chansons par leur durée.	-
+761	refus	P	2	3	découpage	2	0	première proposition	0	pourcentage	b*(1-a/100)*(1-d/100)	Écarter successivement les partisans des deux premiers chevaux.	-
+763	refus	FV	2	3	âges ou tarifs	2	0	première proposition	3	fraction, prix	max(0,c-a-b/2)	Retirer les ventes et le don du prix de l’appareil.	-
+764	refus	EF	2	3	découpage	2	0	première proposition	6	fraction, comparaison	2*a/(1+c/b+2)	Exprimer les trois besoins en multiples du premier.	-
+768	refus	VD	2	3	compatibilité	2	0	première proposition	30	prix	d*b*c/a	Multiplier le coût des oranges par litre par le volume.	-
+769	refus	FB	2	3	compatibilité	2	0	première proposition	17	temps, comparaison	a+a/2+b	Supposer qu’Ezra seul termine les lectures supplémentaires prévues.	La première heure donne 450 livres. La suite est un projet. Le cahier suppose qu’Ezra le réalise seul. Le corrigé suppose que les deux continuent dans la même proportion.
+770	refus	XV	2	3	compatibilité	2	0	première proposition	26	prix, temps, comparaison	a*(e+g)+b*(min(1,max(0,d-c))+min(1,max(0,f-c)))	Ajouter une prime par jour dépassant le seuil de cours.	-
+771	texte	VC	2	2	composition	2	0	première proposition	21	comparaison	a*c-b*d	Comparer les ventes cumulées des deux familles de parfums.	-
+773	refus	PD	2	3	découpage	2	0	première proposition	27	pourcentage, fraction, temps	100*(a+b-c)*(1-d/e)/(a+b)	Rapporter les heures restantes au temps disponible des deux jours.	-
+776	refus	GB	2	3	question	2	0	première proposition	11	-	e-a*c-b*d	Retirer les roues des voitures et des motos.	-
+778	refus	FP	2	3	découpage	2	0	première proposition	24	pourcentage, fraction, prix	a/3*b+2*a/3*(c/100*d+(1-c/100)*e)	Séparer les séries avant de distinguer anciens et autres films.	-
+780	refus	D	2	3	découpage	2	0	première proposition	0	fraction, décimale, temps, comparaison	(a-d)*b+d*(b/2-c)	Additionner les distances parcourues en voiture et à pied.	-
+781	refus	CD	2	3	compatibilité	2	0	première proposition	7	temps, comparaison	abs(a*d+b*e-c*f)	Déduire la pénalité de temps puis prendre l’écart absolu.	-
+782	refus	FV	2	3	compatibilité	2	0	première proposition	15	prix	(a-b)/2	Calculer le prix unitaire des deux pizzas restantes.	-
+783	refus	DG	2	3	compatibilité	2	0	première proposition	9	temps, comparaison	2*(3*a+2*2*3)	Compter séparément les trajets de chaque cycliste, doublés les deux derniers jours.	-
+784	refus	EF	2	3	question	2	0	première proposition	27	comparaison	(a+d)/3-c	Les blancs représentent le tiers final, anciens poissons inclus.	-
+785	refus	DV	2	3	découpage	2	0	première proposition	0	prix, temps	5*2*c/a*b	Facturer le carburant de cinq allers-retours.	-
+786	refus	UV	2	3	découpage	2	0	première proposition	28	fraction	a/4+10*20*b/c	Convertir les pièces en dollars puis ajouter les billets dépensés.	-
+787	refus	G	2	3	question	2	0	première proposition	30	-	a*c+b*d	Multiplier le rendement de chaque plante par son effectif.	-
+790	refus	RB	2	3	lots	2	0	première proposition	22	-	max(0,ceil((a-c+d)/b))	Compenser la chute nocturne avec des bûches entières.	-
+791	refus	FG	2	3	découpage	2	0	première proposition	0	fraction, comparaison	(a/b*c/d)*b*e	Compter chaque membre des groupes concernés comme collecteur.	-
+795	refus	FC	2	3	question	2	0	première proposition	0	comparaison	a+a/2+b	Ajouter les mâles et les lionceaux aux lionnes.	-
+797	refus	XV	2	3	compatibilité	2	0	première proposition	15	prix, temps	c*((b+a)+(b+2*a)+(b+3*a))	Cumuler trois paies en supposant les embauches en début de mois.	-
+798	refus	D	2	3	compatibilité	2	0	première proposition	24	temps	2*a+b	Exprimer en secondes la durée des trois chants.	-
+799	refus	VC	2	3	découpage	2	0	première proposition	0	décimale, prix, temps, comparaison	f*(c+d-e)	Comparer les deux tarifs après les augmentations de Billy.	-
+802	refus	MG	2	3	lots	2	0	première proposition	3	-	b*(c+a*d)	Multiplier les plantations moyennes par le nombre de classes.	-
+803	refus	EP	2	3	découpage	2	0	première proposition	24	pourcentage	(3+5+2+4)*a/(100-a)	Rapporter les chèvres aux autres peluches dans la collection finale.	-
+804	refus	D	2	3	compatibilité	2	0	première proposition	32	temps	max(0,a-7*b/2-7*c)	Soustraire les durées des deux périodes de jeu.	-
+807	refus	MP	2	3	compatibilité	2	0	première proposition	26	pourcentage, comparaison	100*(a+c+e*2*c/d)/(b+d+e)	Doubler le taux de quatrième puis pondérer par les effectifs.	-
+808	refus	U	2	3	question	2	0	première proposition	24	-	2*a/12/3	Diviser la surface disponible par la hauteur imposée.	-
+809	refus	U	2	3	découpage	2	0	première proposition	3	décimale	(a+4*b+c*d)/4	Ajouter le thé restant puis convertir les quarts en gallons.	-
+810	refus	B	2	3	question	2	0	première proposition	22	-	a+c-b	Retirer les ventes des deux commandes passées.	-
+811	refus	X	2	3	question	2	0	première proposition	17	temps	a*(2*2*2*2*2-1)	Retirer l’effectif initial après cinq doublements mensuels.	-
+813	refus	G	2	3	question	2	0	première proposition	22	-	(a-i)*b+(c-i)*d+(e-i)*f+(g-i)*h	Supposer une fleur perdue dans chaque groupe.	-
+814	refus	RF	2	3	question	2	0	première proposition	9	-	floor((a-b-c-d)/2)	Partager équitablement les guimauves restantes entre deux enfants.	-
+815	refus	RV	2	3	découpage	2	0	première proposition	3	fraction, décimale, temps	a/4*(ceil(60*d/b)+2*ceil(60*d/(b/2))+ceil(60*d/(b*c)))	Deux amis jouent moitié moins longtemps par pièce. Convertir les quarts en dollars.	On compte les pièces de 25 cents pour chaque joueur. Le corrigé ne compte qu’une fois la dépense individuelle des deux amis plus lents.
+816	texte	F	2	2	quantités	2	0	première proposition	22	comparaison	a*4/(1+1+2+2+4)	Exprimer chaque ingrédient en parts de zeste.	-
+819	refus	PB	2	3	découpage	2	0	contrainte	84	pourcentage, comparaison	2*b*(1-3*a/100)	Retirer les voitures vendues et le double offert.	-
+820	refus	F	2	3	découpage	2	0	première proposition	17	prix	(a-b)/20	Partager les contributions étudiantes entre vingt personnes.	-
+823	refus	DV	2	3	découpage	2	0	première proposition	24	décimale, prix, temps	a*b*c*d	Rémunérer chaque tâche de chaque cycle sur toute la semaine.	-
+824	refus	C	2	3	découpage	2	0	première proposition	9	comparaison	a+(a-b-c)	Ajouter au premier score celui de Julia diminué du second écart.	On ajoute au second score de Sasha son propre premier score. Le corrigé utilise celui de Julia.
+825	refus	CG	2	3	lots	2	0	première proposition	49	comparaison	a*c-b*d	Comparer les nombres de conserves des deux espèces.	-
+827	refus	CF	2	3	question	2	0	première proposition	3	fraction, comparaison	a+2*a+(2*a-1)+(2*a-1)/3	Déduire chaque couleur de la précédente puis additionner.	-
+828	refus	PV	2	3	découpage	2	0	première proposition	11	pourcentage, décimale, prix	b*(1-f/100)+a*d+c*e	Ajouter les frais de retour à la part non remboursée.	-
+830	refus	CB	2	3	question	2	0	première proposition	26	fraction, temps, comparaison	1000*a+b-(1000*c+d)*(1+1/2+3)	Reconstituer les milliers puis déduire les trois premières semaines.	-
+831	refus	UD	2	3	découpage	2	0	première proposition	30	temps	4*(a*b+60*c+6*d)	Cumuler en minutes tournage, écriture et maquillage sur quatre semaines.	-
+832	refus	XV	2	3	découpage	2	0	première proposition	0	décimale, prix	a+f*(max(0,g-b)+max(0,h-d)+max(0,i-e))	Supposer les quotas du forfait distincts par type d’objet.	-
+834	refus	UC	2	3	question	2	0	première proposition	22	-	a*12*4*10/12	Composer les rapports de hauteur puis convertir en pieds.	-
+836	refus	CD	2	3	compatibilité	2	0	première proposition	0	temps, comparaison	4*(a/3)*2	Supposer des traversées successives, avec une durée individuelle doublée pour les tortues.	-
+838	refus	EB	2	3	composition	2	0	première proposition	30	prix, temps	a-b-c-d-e	Retrouver l’épargne initiale en retirant reprise, salaire, aide et manque.	-
+839	refus	GB	2	3	question	2	0	première proposition	9	-	a*c+b*d-e	Retirer les morceaux mangés des deux lots découpés.	-
+841	refus	F	2	3	découpage	2	0	première proposition	28	fraction	g*(a/b+c/d+e/f)	Multiplier la longueur initiale par les trois fractions restantes cumulées.	-
+843	refus	VB	2	3	âges ou tarifs	2	0	première proposition	0	prix	4*b-a	Retirer le prix du chapeau des quatre billets.	-
+844	refus	VG	2	3	âges ou tarifs	2	0	première proposition	3	prix	20*a-6*b-c*d	Déduire les pistolets et les paquets de ballons.	-
+845	texte	C	2	2	quantités	2	0	contrainte	79	comparaison	a+a/2+2*(a/2)+a/2	Rapporter les quatre quantités à la vaisselle de Jack.	-
+849	refus	CF	2	3	question	2	0	première proposition	3	fraction, comparaison	b-c-a/2	Comparer les chemises fleuries sans boutons aux blanches sans col.	-
+851	refus	CB	2	3	découpage	2	0	première proposition	3	comparaison	a+b-c-2*c	Déduire les ventes respectives des deux troupeaux.	-
+853	refus	VG	2	3	âges ou tarifs	2	0	première proposition	15	prix	c*(a+b-d)	Supposer autant de paniers de chaque couleur et remiser les rouges.	-
+855	refus	C	2	3	question	2	0	première proposition	15	temps, comparaison	(1+2)*(a+3*a)	Supposer la troisième production égale au double du cumul précédent.	-
+856	refus	AE	2	3	question	2	0	première proposition	3	temps, comparaison	(a-3+2-(3*3-1))/6	Exprimer les quatre âges à partir du mien puis isoler celui-ci.	-
+857	refus	RG	2	3	question	2	0	première proposition	3	-	ceil(a*b/c)	Arrondir au paquet supérieur pour servir toute la classe.	-
+858	refus	C	2	3	composition	2	0	première proposition	0	temps	2*a+b	Ajouter la hausse du troisième jour au volume doublé.	-
+859	texte	X	2	3	lots	2	0	première proposition	0	temps	10*(1+6)*(1+6)*(1+6)	Supposer chaque personne toujours contagieuse et six nouveaux cas distincts par jour.	-
+860	refus	PV	2	3	découpage	2	0	première proposition	0	pourcentage, prix, comparaison	40*a*(2-b/100)	Ajouter au pourboire de Rafaela celui de Julia, proportionnellement réduit.	-
+862	refus	CD	2	3	compatibilité	2	0	première proposition	24	comparaison	12*b*(3*a-a/2)	Comparer les rythmes mensuels sur une année entière.	-
+863	refus	UD	2	3	question	2	0	première proposition	11	prix, temps	(f-d+(g-e)/60)*a*b*c/100	Calculer les tranches vendues puis convertir les cents en dollars.	-
+865	refus	GB	2	3	compatibilité	2	0	première proposition	12	-	a-10*b-c	Décompter les portions des élèves et du professeur.	-
+866	refus	CB	2	3	compatibilité	2	0	première proposition	5	comparaison	d-a-(a-b)*(1+c)	Éliminer les voitures rouges, vertes et bleues du total.	-
+868	refus	CG	2	3	compatibilité	2	0	première proposition	24	comparaison	a*b-c	Déduire la masse des carottes de celle des patates douces.	-
+869	refus	RV	2	3	découpage	2	0	première proposition	0	décimale, prix	ceil(b*c/a)*d	Supposer le tarif par boîte et acheter des boîtes entières.	-
+871	refus	PF	2	3	découpage	2	0	première proposition	15	pourcentage, prix, temps	a*(1-b/100)/4	Répartir la part de Keenan sur quatre semaines.	-
+873	refus	VD	2	3	découpage	2	0	première proposition	7	décimale, prix	d*a/7+e*c/b	Calculer le prix unitaire de chaque boisson avant achat.	-
+877	refus	PG	2	3	découpage	2	0	première proposition	22	pourcentage	(d*(a*f+b*g)+e*c*h)/100	Pondérer les bonnes réponses par le barème de chaque catégorie.	-
+878	refus	VE	2	3	découpage	2	0	première proposition	24	fraction, prix	c*d/e*b-a	Retirer le bénéfice attendu des recettes prévues.	-
+879	refus	FC	2	3	compatibilité	2	0	première proposition	12	comparaison	b-(a-b)/2	Partager les ventes restantes entre les garçons avant comparaison.	-
+882	refus	AC	2	3	question	2	0	première proposition	11	temps, comparaison	2*(b-a)	Tripler son âge actuel demande deux fois cet âge en années.	-
+883	refus	VB	2	3	question	2	0	première proposition	24	fraction, prix, comparaison	g-b-c*2*b/a-d*e-f*e/2	On déduit les quatre achats en calculant les prix unitaires.	-
+884	refus	FD	2	3	découpage	2	0	première proposition	32	temps, comparaison	(b-a)/2	On retire le rappel avant de diviser la durée par deux.	-
+886	refus	C	2	3	compatibilité	2	0	première proposition	0	temps, comparaison	a+b+2*b	On suppose que la production du vendredi double celle du mercredi.	-
+888	refus	GF	2	3	découpage	2	0	première proposition	24	fraction	6+6*a/b+c*8	On additionne les nicheurs, les oiseaux en vol et les groupes.	-
+890	refus	CG	2	3	composition	2	0	première proposition	3	comparaison	b*d-a*c	On compare les nombres totaux de pétales des deux espèces.	-
+892	texte	CD	2	2	question	2	0	première proposition	0	temps	a/11*5	On retrouve la vitesse de référence avant de la quintupler.	-
+893	refus	FV	2	3	découpage	2	0	première proposition	11	fraction, prix	(b-a-a/2)/2	On soustrait salade et yaourt puis on divise le reste par deux.	-
+895	refus	CV	2	3	compatibilité	2	0	première proposition	17	prix, temps, comparaison	a-b*(1+3+5)	On suppose les paiements proportionnels aux tontes et on les déduit.	-
+898	refus	CB	2	3	compatibilité	2	0	contrainte	90	comparaison	c-a*(c-b)	On compare les cahiers actuels de Marta à ceux de Joseph, restés inchangés.	-
+901	refus	C	2	3	découpage	2	0	première proposition	13	comparaison	a+b+c-b	On compare les cumuls de lecture sur deux jours.	-
+902	texte	FB	2	3	question	2	0	première proposition	24	-	(8-2*8/4-2)/2	On partage entre les enfants les portions restantes après le dîner.	-
+904	refus	DG	2	3	découpage	2	0	première proposition	28	décimale	e*b/a+f*d/c	On multiplie chaque longueur unitaire par le nombre de masques correspondant.	-
+906	refus	DB	2	3	compatibilité	2	0	première proposition	26	temps, comparaison	24-a-(a-b)-1	On retranche le sommeil, le travail et la promenade quotidienne.	-
+907	refus	FB	2	3	découpage	2	0	première proposition	14	fraction	a-c+b-b*d/e	On additionne les boîtes inutilisées des deux couleurs.	-
+912	refus	DV	2	3	découpage	2	0	première proposition	24	décimale, prix, temps, comparaison	a*(c-b)*8	On rémunère chaque colis produit pendant huit heures.	-
+913	refus	UD	2	3	compatibilité	2	0	première proposition	19	temps, comparaison	a*b/30	On compte les demi-heures du seul sudoku extrême.	-
+914	refus	EG	2	3	lots	2	0	première proposition	22	-	(a-2*20)/3	On retire les morceaux des ballons rouges puis on groupe par trois.	-
+917	refus	FV	2	3	découpage	2	0	première proposition	9	décimale, prix, temps	(a+12*b*c/d+e*f)/2	On partage également le coût du gâteau, des ballons et des glaces.	-
+918	refus	B	2	3	composition	2	0	première proposition	36	-	a+b+c-d	On retire les fruits mangés du total acheté.	-
+919	refus	CG	2	3	compatibilité	2	0	première proposition	0	comparaison	a+2*a+b+c	Les trois groupes sportifs sont disjoints, on additionne leurs effectifs.	-
+921	refus	CF	2	3	découpage	2	0	première proposition	24	fraction, comparaison	a+a*b+(a*b-c)*(1+d+d*e/f)	Le nombre de lapins détermine ceux des poissons et des hamsters.	-
+923	refus	AD	2	3	découpage	2	0	première proposition	24	temps	(b-a)*12	On compte un coquillage par mois entre les deux anniversaires.	-
+924	refus	FG	2	3	compatibilité	2	0	première proposition	20	-	(a-c)/(2*b)	On suppose les tasses hors cannelle réparties également entre rangées et parfums.	-
+925	refus	RG	2	3	question	2	0	première proposition	21	temps	ceil(b/floor(c/a))	On répartit les baies sur le maximum de trajets complets.	-
+927	refus	RV	2	3	découpage	2	0	première proposition	24	prix, temps	floor((a-b*f-c*g-d*(h+1)-e*(4+1))/b)	On réserve les friandises du soir avant de compter les billets supplémentaires.	-
+928	refus	FG	2	3	découpage	2	0	première proposition	20	fraction	(a*c+b*d)*e/f	On applique la fraction commune aux calories des pâtisseries de taille normale.	-
+929	refus	MC	2	3	découpage	2	0	première proposition	9	temps, comparaison	(a+2*a+2*a+b+c)/5	On suppose que mardi et mercredi valent chacun le double de lundi.	-
+931	refus	B	2	3	composition	2	0	première proposition	0	-	d-a-b-c	On retranche les trois collections initiales du nouveau total.	-
+933	refus	G	2	3	composition	2	0	première proposition	30	-	a*b+1+(a+1)*c	On inclut Maria dans la deuxième distribution de ballons.	-
+934	refus	RG	2	3	lots	2	0	première proposition	0	-	max(0,ceil((a*b+c)/d)-e)	On déduit les tables disponibles du nombre requis pour toutes les boîtes.	-
+936	refus	DV	2	3	question	2	0	première proposition	32	prix, temps, comparaison	(b-d)*e*h*i	On valorise le surplus de production horaire sur tout le mois.	-
+937	refus	AD	2	3	découpage	2	0	première proposition	0	temps	c-a-k*max(0,24-g+i+(j-h)/60-l)	On compare le forfait journalier au tarif prolongé après minuit.	-
+938	refus	GC	2	3	compatibilité	2	0	première proposition	20	comparaison	c*a+d*(2*a-b)	On additionne les rations des chèvres et celles des moutons.	-
+939	refus	RV	2	3	âges ou tarifs	2	0	première proposition	26	prix, temps	floor((a*b-c-d-f*g)/e)	On réserve essence, épargne et crayons avant de compter les stylos abordables.	-
+940	refus	CG	2	3	composition	2	0	première proposition	11	comparaison	2*a*b+c	On double le total de Craig et on ajoute l’excédent du frère.	-
+941	refus	G	2	3	question	2	0	première proposition	5	-	a*b*c	On suppose que chaque école fournit le nombre indiqué de rangées.	-
+943	refus	RV	2	3	découpage	2	0	première proposition	11	décimale, prix, temps	a+b*ceil(c)+d	Toute heure commencée est facturée en plus du déplacement et des pièces.	-
+944	refus	PV	2	3	découpage	2	0	première proposition	27	pourcentage, prix	a*b*(100-c)/100-e	On mesure la dépense nette totale après remise et revente partielle.	-
+946	refus	PD	2	3	découpage	2	0	première proposition	26	pourcentage, fraction, temps, comparaison	a*c/100/b*(1+1/2)+a*(100-c)/100/(b/2)	On ajoute la pause au premier trajet puis la traversée à demi-vitesse.	-
+949	refus	PV	2	3	découpage	2	0	première proposition	24	pourcentage, prix	(a*c*e+b*d*f)/100	On applique chaque taux aux ventes du journal correspondant.	-
+951	refus	ME	2	3	compatibilité	2	0	première proposition	12	comparaison	(a+b+c)/3-b	On égalise les scores au niveau de Bahati puis on déduit l’écart d’Azibo.	-
+952	refus	G	2	3	découpage	2	0	première proposition	0	décimale	2*a*b	On suppose la densité exprimée en feuilles imprimées des deux côtés.	-
+954	refus	AU	2	3	découpage	2	0	première proposition	20	temps	(12-a+b)*60-((e-c)*60+f-d)-g	On retranche de la nuit habituelle la promenade et le réveil anticipé.	-
+955	refus	FU	2	3	découpage	2	0	première proposition	49	fraction, temps, comparaison	2*12*(1+a/b)-c	Avant le don, on suppose deux cuillères pour trois tasses.	-
+956	refus	FD	2	3	découpage	2	0	première proposition	3	fraction, temps	a*(1-b/c)-7*d*e	On suppose qu’aucun patient ne sort pendant les semaines considérées.	-
+960	refus	C	2	3	compatibilité	2	0	première proposition	0	comparaison	2*a+a+a/2	Jordan porte le double de Jason et Jeffrey la moitié.	-
+961	texte	B	2	2	composition	2	0	première proposition	0	temps, comparaison	4*10-(10+13+8-2)	On compare le total final aux trous encore ouverts après trois jours.	-
+962	refus	C	2	3	compatibilité	2	0	première proposition	10	comparaison	3*b+a	On additionne trois parts égales et le supplément de Collins.	-
+963	refus	PV	2	3	âges ou tarifs	2	0	première proposition	24	pourcentage, prix, comparaison	b+b*(1+c/100)	On ajoute aux fournitures le coût majoré de tous les billets.	-
+965	texte	CD	2	2	quantités	2	0	première proposition	9	temps, comparaison	a*(a/2)	On multiplie la durée par le nombre d’épisodes, égal à sa moitié.	-
+967	refus	UF	2	3	découpage	2	0	première proposition	24	fraction, temps	12*(1+a/b+c-d-e/f)	On soustrait les douzaines consommées puis on convertit le solde en brownies.	-
+969	refus	GD	2	3	découpage	2	0	première proposition	22	fraction, temps	b*e+c*f+d*g	On additionne les temps de pose des trois types de cordage.	-
+970	refus	VF	2	3	âges ou tarifs	2	0	première proposition	24	prix, comparaison	b*c+(a+2-b)*c/2	On compte les deux parents, puis on applique la réduction aux téléphones admissibles.	-
+973	refus	FB	2	3	découpage	2	0	première proposition	9	fraction	(a-2*b)*e*(1-c/d)	On retire les deux dons puis la fraction des oranges conservées.	-
+974	refus	C	2	3	question	2	0	première proposition	3	fraction, comparaison	50+50/2+a	On utilise les cinquante États américains et la relation donnée pour l’Inde.	-
+975	variable	DV	2	3	âges ou tarifs	0	0	première proposition	13	prix, temps	(a+b+c-d)/e	Diviser le coût restant après épargne par le salaire horaire.	Préciser le salaire horaire en dollars. Seul le corrigé indique 5 dollars par heure.
+977	refus	VG	2	3	compatibilité	2	0	première proposition	30	prix, temps, comparaison	(2*a+c)*e+(2*d-b)*f	On regroupe les ventes des deux jours par produit avant de les valoriser.	-
+978	refus	RD	2	3	compatibilité	2	0	première proposition	30	temps	ceil(b*c/a)	On suppose une application par heure et on arrondit au flacon supérieur.	-
+980	texte	AC	2	2	quantités	2	0	première proposition	9	fraction, temps, comparaison	2*b+b/2-2*(b-a)	On ramène les deux âges futurs à la date actuelle.	-
+982	refus	RG	2	3	découpage	2	0	première proposition	3	fraction, comparaison	floor((a+a*b+a*b/2)/c)	On divise les prises cumulées par le poids d’une portion.	-
+984	texte	MC	2	2	quantités	2	0	première proposition	18	comparaison	(5+5*5)/2	On fait la moyenne de la pointure de Sophie et de son quintuple.	-
+987	refus	VG	2	3	découpage	2	0	première proposition	21	décimale, prix	a*(b*d+c*e)	On multiplie le coût des deux variétés par le nombre de paniers.	-
+988	refus	RG	2	3	découpage	2	0	première proposition	17	décimale	floor((a-d*e-c*f)/b)	On réserve la terre des tournesols et œillets avant de compter les roses.	-
+991	refus	D	2	3	compatibilité	2	0	première proposition	0	temps	a*d+b*e-c*f	On déduit le réchauffement final des deux baisses de température.	-
+992	refus	AC	2	3	question	2	0	première proposition	0	temps, comparaison	3*b-a	On retranche une période orbitale à l’âge de la seconde observation.	-
+993	texte	D	2	2	question	2	0	première proposition	13	temps	12*(1+1+2)+4	On suppose un seul chèque trimestriel pour les deux services.	-
+994	refus	F	2	3	question	2	0	première proposition	0	fraction, temps	2*b*(1-3/4)/2	La France reçoit la moitié des vols restants après la Grèce.	-
+995	refus	UC	2	3	compatibilité	2	0	première proposition	12	temps, comparaison	2*(a+2*a)/60	On double la durée des deux premiers hurlements puis on convertit en minutes.	-
+996	refus	VC	2	3	rôles	2	0	première proposition	20	prix, comparaison	a-b-2*b	On retire du prix les contributions des deux parents.	-
+997	refus	AM	2	2	quantités	2	0	première proposition	15	temps, comparaison	a-2*a/4-b-c	On retranche les trois âges connus, dont le double de la moyenne.	-
+998	refus	CB	2	3	découpage	2	0	première proposition	28	prix, comparaison	3*(a+b+c)	L’avocat triple toutes les contributions, y compris celle de l’ami.	-
+999	refus	FG	2	3	découpage	2	0	première proposition	28	fraction	a*b*c/d/e	On divise les biscuits donnés par la quantité reçue par personne.	-
+1000	refus	F	2	3	découpage	2	0	première proposition	0	pourcentage, comparaison	2*100/(2*b+c)	On compte deux parts par adulte et une par enfant.	-
+1001	refus	UD	2	3	lots	2	0	première proposition	0	temps	9-(20*a+10*30)/60	On retire les visites et consultations après conversion des minutes en heures.	-
+1002	refus	AU	2	3	question	2	0	première proposition	28	temps	e+f/60-(a+b+d)/60-c-12	On soustrait les préparatifs du service et on exprime l’heure en format douze heures.	-
+1003	refus	F	2	3	composition	2	0	première proposition	9	fraction	a/(3+1/2+4+1/2)	On divise le total par les boîtes vendues, demi-boîtes comprises.	-
+1004	refus	DV	2	3	découpage	2	0	première proposition	0	décimale, prix, temps	(a+b*c)*d*4	On suppose quatre semaines et une séance par jour de location.	-
+1005	refus	CG	2	3	lots	2	0	première proposition	35	comparaison	c/a-d/b	On compare les quantités par boîte des deux personnes.	-
+1006	refus	DF	2	3	découpage	2	0	première proposition	0	fraction	a+12*(a*b/c)*d	On suppose que seules les femelles initiales se reproduisent, sans mortalité.	-
+1008	refus	C	2	3	compatibilité	2	0	première proposition	9	comparaison	a+(a+b)+(a+b-c)	On additionne les bâtonnets rouges, bleus et jaunes après application des écarts.	-
+1010	refus	F	2	3	découpage	2	0	première proposition	12	fraction, temps, comparaison	a/2*(1-1/4)+a/2*(1-1/2)	On additionne les filles de chaque moitié en excluant les garçons.	-
+1012	refus	FB	2	3	découpage	2	0	première proposition	0	fraction, temps	a-a*b/c*(1+f/g+d/e*(1+h/i))	On soustrait les volumes pompés par chacune sur les deux jours.	-
+1013	refus	DE	2	3	découpage	2	0	première proposition	30	pourcentage, temps	e+a*b+c*d	On restitue les points de charge perdus aux deux rythmes successifs.	-
+1014	refus	RV	2	3	découpage	2	0	première proposition	28	pourcentage, prix, temps	ceil(d*c/100/((a+b)*e))	On suppose que tout le salaire et les pourboires financent l’apport.	-
+1015	refus	RV	2	3	découpage	2	0	première proposition	26	décimale, prix	floor((a-(f+g)*b-h*d-i*c)/e)	On déduit les fruits déjà achetés avant de compter les prunes abordables.	-
+1017	refus	PR	2	3	découpage	2	0	première proposition	9	pourcentage, prix, temps	round(b*(1+3*a/100))	Chaque hausse annuelle porte explicitement sur le prix initial.	-
+1018	refus	FG	2	3	compatibilité	2	0	première proposition	36	-	a*(c+d)/b	On compte les photos des albums consacrés aux portraits et aux selfies.	-
+1020	refus	B	2	3	découpage	2	0	première proposition	3	comparaison	a-b-c+2*c+d	On retranche les deux groupes partis puis on ajoute les arrivées.	-
+1021	refus	C	2	3	compatibilité	2	0	première proposition	22	comparaison	a+b+3*a	La récolte du vendredi vaut le triple de celle du mercredi.	-
+1023	refus	GV	2	3	compatibilité	2	0	première proposition	26	prix, comparaison	2*a/(2*b+3*b)	Chaque lot vendu comprend deux petites peluches et une grande.	-
+1026	refus	B	2	3	composition	2	0	première proposition	0	-	a-2*b-c	On écarte les œufs des jumeaux et ceux restés cachés.	-
+1027	refus	PG	2	3	découpage	2	0	première proposition	9	pourcentage, temps, comparaison	2*a*(1+b/100)*c*d	On majore le rendement de la pioche en fer pour obtenir celui de l’acier.	-
+1028	refus	VD	2	3	âges ou tarifs	2	0	première proposition	0	prix	g*c/b	On applique au grand emballage le prix unitaire du premier.	-
+1029	refus	PV	2	3	découpage	2	0	première proposition	18	pourcentage, prix	(a-b)*c/100	On suppose que le taux mensuel porte sur le solde après revente.	-
+1030	refus	PB	2	3	découpage	2	0	première proposition	0	pourcentage, fraction	a*(1-d/100)+b+c/2+e*f/100	On regroupe les ballons conservés et la fraction récupérée des bleus.	-
+1031	refus	PX	2	3	découpage	2	0	première proposition	36	pourcentage	100*(1-a/100)*(1-b/100)*(1-c/100)	On multiplie les probabilités conditionnelles de présence et de refus des deux prolongations.	-
+1032	refus	RF	2	3	composition	2	0	première proposition	11	-	floor((a-b-c)/b)	On répartit les places restantes également entre les diplômés.	-
+1033	refus	G	2	3	question	2	0	première proposition	0	comparaison	2*a*b/c	On double la quantité initiale puis on convertit en petites friandises.	-
+1034	refus	DV	2	3	compatibilité	2	0	première proposition	32	prix, temps	(c-d)/a	On divise l’indemnité journalière nette du stationnement par les heures effectuées.	-
+1036	refus	RD	2	3	lots	2	0	première proposition	13	temps	(floor(a/b)-1)*c	On suppose une bouteille par intervalle, avec un déplacement de moins.	-
+1037	texte	G	2	3	question	2	0	première proposition	3	-	2*40/8	On regroupe les pommes des deux caisses par huit.	-
+1039	refus	DV	2	3	découpage	2	0	première proposition	24	prix, temps, comparaison	a*(b+c*1000+d)/(3*(c*1000+d))	On rapporte emprunts et revenus perdus au salaire annuel complet après le diplôme.	-
+1041	refus	C	2	3	compatibilité	2	0	première proposition	3	comparaison	a+(a/5+b)+2*(a/5+b)+c	On déduit du lundi le volume du mardi, puis celui du mercredi.	-
+1043	refus	MV	2	3	découpage	2	0	première proposition	0	décimale, prix, comparaison	(a-(2*a+b)+c*(2*a+b))/3	Conserver les cents en calculant la perte nette moyenne par course.	La troisième perte dépend du gain intégral de la deuxième course. Le corrigé oublie le dollar supplémentaire avant la multiplication.
+1047	refus	D	2	3	découpage	2	0	première proposition	0	fraction, temps	24*b/c*7*d	On compte sept jours travaillés par semaine pour chaque peintre.	-
+1049	refus	PD	2	3	découpage	2	0	première proposition	18	pourcentage, prix	a*(1-(d-b)*c/100)	On suppose une dépréciation linéaire calculée sur le prix d’achat.	-
+1051	refus	DB	2	3	découpage	2	0	première proposition	0	temps	a-b*c	On suppose que la distance indiquée est parcourue chaque jour.	-
+1053	refus	B	2	3	compatibilité	2	0	première proposition	22	comparaison	a+b-c+2*c-d	On suppose Roméo inclus dans l’effectif initial avant les trois arrêts.	-
+1054	refus	VF	2	3	compatibilité	2	0	première proposition	44	prix, comparaison	a+(a+b)+c/2+e-d	On additionne les quatre achats après remise sur chaussures et chaussettes.	-
+1057	refus	RD	2	3	compatibilité	2	0	première proposition	9	-	52*(ceil(a/c)+ceil(b/d))	On compte séparément les lessives des deux formats pendant cinquante-deux semaines.	-
+1059	refus	CB	2	3	compatibilité	2	0	première proposition	20	temps, comparaison	a+b+2*b	On ajoute les deux années de collecte au stock initial.	-
+1061	refus	C	2	3	compatibilité	2	0	première proposition	8	comparaison	d+(d-c)+2*(d-c)	On retrouve la part de Jake puis on ajoute celles de Becky et Sylvia.	-
+1062	texte	E	2	2	composition	2	0	première proposition	11	temps	(b+a)/2	On suppose les tâches successives et on ajoute l’écart avant de partager.	-
+1063	refus	DV	2	3	âges ou tarifs	2	0	première proposition	36	prix, temps	a+b*c/60+d*e+f*g	On additionne plâtre, consultation au prorata, médicaments et stationnement minimum.	-
+1065	refus	C	2	3	découpage	2	0	première proposition	17	temps, comparaison	a+2*a+3*a+b+c	On suppose que les multiplicateurs de mardi et mercredi se rapportent au lundi.	-
+1068	refus	UV	2	3	âges ou tarifs	2	0	première proposition	30	prix, comparaison	(a*b+2*a*c)/100	On additionne les affranchissements des deux formats puis on convertit en dollars.	-
+1069	refus	GB	2	3	composition	2	0	première proposition	9	comparaison	(10-b-c+3)*a	On multiplie les sandwichs restants par le nombre de boulettes par sandwich.	-
+1071	refus	RV	2	3	découpage	2	0	première proposition	38	décimale, prix	ceil(d/2)*c+floor(d/2)*c/2	Une livre sur deux bénéficie de la réduction de moitié.	-
+1072	refus	VG	2	3	question	2	0	première proposition	26	prix, temps	a+max(0,d+e+f-g-b)*c	On suppose que seuls les invités présents sont facturés, Kayla étant exclue.	-
+1074	refus	DB	2	3	question	2	0	première proposition	0	temps, comparaison	a/7-b-(b+c)	On retire les deux premières rations du stock quotidien de bananes.	-
+1075	refus	FD	2	3	découpage	2	0	première proposition	28	fraction, temps	a/2+b	On suppose les deux activités comprises dans la même heure.	-
+1076	refus	RV	2	3	composition	2	0	première proposition	20	prix	(5*5-floor(c/12)*b-(c-12*floor(c/12))*a)*100/e	On achète par douzaines puis à l’unité et on convertit la monnaie.	-
+1078	refus	D	2	3	question	2	0	première proposition	30	fraction, temps	a+b+30+b/4+60+c	On cumule les délais entre trains et les deux arrêts non nuls.	-
+1081	refus	UD	2	3	lots	2	0	première proposition	0	temps	a*b*60*60	On compte une méduse par seconde et par source.	-
+1084	refus	VC	2	3	découpage	2	0	première proposition	0	décimale, prix	c*(d*a-b)	On compare le coût des mêmes bananes vendues séparément ou par régimes.	-
+1087	refus	PV	2	3	découpage	2	0	première proposition	26	pourcentage, fraction, prix, temps	c*(b/2+d/100*a/2+(1/2-d/100)*a)	On pondère les trois prix par les proportions de vélos vendus.	-
+1089	refus	UD	2	3	découpage	2	0	première proposition	3	fraction, temps	(a+b)*c*d*(1+2*e/f)/60	On ajoute deux séances proportionnelles aux cours hebdomadaires puis on convertit en heures.	-
+1090	refus	XF	2	3	découpage	2	0	première proposition	18	fraction	3*c*a/b*a/b	On suppose une chute de trois étages et deux rebonds successifs.	-
+1091	refus	UC	2	3	composition	2	1	suite	48	-	12*b+2-c+3	On convertit la première taille en pouces puis on applique les écarts.	-
+1095	refus	PB	2	3	compatibilité	2	0	première proposition	28	pourcentage	100*(b-d)/(a-c-d-e)	On rapporte les canettes secouées restantes au nombre de canettes encore disponibles.	-
+1097	refus	AP	2	3	découpage	2	0	première proposition	34	pourcentage, temps	(f-d+1+e)*(1-c/100)*a*b	On inclut les deux dates puis on retire les jours de repos.	-
+1103	refus	PV	2	3	découpage	2	0	première proposition	24	pourcentage, décimale, prix	a-b+d*(100-c)/100+f*(100-e)/100	Déduire le remboursement puis ajouter les deux prix soldés.	-
+1104	texte	C	2	2	quantités	2	0	première proposition	3	fraction	a*3*5	Retrouver les grandes méduses puis multiplier leur nombre par cinq.	-
+1106	refus	PD	2	3	découpage	2	0	première proposition	30	pourcentage, prix, temps	b*(d*c/100)/(d*a/100)	Diviser les dépenses de retraite par l’épargne annuelle, sans intérêts.	-
+1111	refus	DB	2	3	découpage	2	0	première proposition	9	temps	a/30-2*b	Répartir sur trente jours puis déduire les deux marches quotidiennes.	-
+1114	texte	B	2	2	composition	2	0	première proposition	0	-	a-b+c	Appliquer la baisse nocturne puis la hausse matinale.	-
+1116	refus	FV	2	3	âges ou tarifs	2	0	première proposition	32	prix	(a-b-d)/c	Répartir le budget dépensé aujourd’hui entre les livres.	-
+1119	refus	CB	2	3	composition	2	0	première proposition	3	comparaison	b+d+f+h-a-c-e-g	Après les achats, retrancher le nombre de mâles du nombre de femelles.	-
+1120	refus	CD	2	3	compatibilité	2	0	première proposition	12	temps, comparaison	a+(a+b)+(a+c)	Cumuler les heures individuelles, même si les tâches se chevauchent.	-
+1122	refus	FD	2	3	compatibilité	2	0	première proposition	11	temps, comparaison	a*b/2	Diviser par deux la distance hebdomadaire de Sofia.	-
+1123	refus	DE	2	3	découpage	2	0	première proposition	0	temps	((a-h)/g-c*d-e*f)/(b-c-e)	Retirer les cadences connues de la production horaire collective.	-
+1124	refus	FC	2	3	question	2	0	première proposition	3	fraction	a+a/4+a/2	Ajouter au poids du premier chien son quart et sa moitié.	-
+1126	refus	RG	2	3	découpage	2	0	première proposition	20	-	floor(a*b*c/d)	Convertir les onces en bonbons puis compter les sachets pleins.	-
+1127	refus	UD	2	3	quantités	2	0	première proposition	10	fraction, temps	(b*1000+c)/(2*a)	Reconstituer les milliers puis diviser la demi-circonférence par la distance quotidienne.	-
+1128	refus	C	2	3	découpage	2	0	première proposition	34	décimale, temps	a*b*c	Appliquer successivement les deux coefficients de vitesse.	-
+1130	refus	FC	2	3	compatibilité	2	0	première proposition	14	comparaison	(b+c)/2-(a-b)/2	Comparer la part majorée de Camden à la moitié du reste.	-
+1131	refus	RU	2	3	lots	2	0	première proposition	18	-	(ceil(a/b)*c+a*d)/e	Ajouter le poids des boîtes puis convertir en livres.	-
+1132	refus	RV	2	3	découpage	2	0	première proposition	22	pourcentage, décimale, prix	floor(a*b/100/c)*d*e	Compter les rondins utilisables puis valoriser toutes leurs planches.	-
+1133	texte	CV	2	2	quantités	2	0	première proposition	32	fraction, prix, temps, comparaison	(a+2*a)*3	La mère gagne le double du salaire cumulé des enfants.	-
+1134	refus	DC	2	3	découpage	2	0	première proposition	0	temps, comparaison	d+c*d/(2*b)	Sur le trottoir, le temps par mille est divisé par deux.	-
+1137	refus	UB	2	3	compatibilité	2	0	première proposition	15	-	b-12*a-c	Retirer les douzaines hypothétiques puis les billes perdues.	-
+1138	refus	ME	2	3	question	2	0	première proposition	20	comparaison	(a*(c+e)-c*d)/e	Fixer la moyenne des températures pondérée par les volumes au seuil minimal.	-
+1139	refus	DB	2	3	compatibilité	2	0	première proposition	0	temps	a+b+3*7*(c+d)	Ajouter au troupeau initial les livraisons de trois semaines.	-
+1140	refus	PV	2	3	découpage	2	0	première proposition	30	pourcentage, décimale, prix	e*a*(100-d)/100/(e*b)	Répartir le prix remisé entre tous les bagels commandés.	-
+1141	refus	DG	2	3	compatibilité	2	0	première proposition	19	comparaison	(b-a)*(f-e)/(d-c)	Calculer les pommes de terre nécessaires par portion puis multiplier par les portions consommées.	-
+1143	refus	CB	2	3	compatibilité	2	0	première proposition	34	comparaison	b-a-2*a	Retirer les bonbons verts et les rouges deux fois plus nombreux.	-
+1145	refus	FB	2	3	quantités	2	0	première proposition	0	-	c*b/(a+b)-d	Calculer l’effectif féminin selon le rapport puis déduire les départs.	-
+1146	refus	VD	2	3	compatibilité	2	0	première proposition	0	prix, temps	f*(c/a+d/b*e)	Compter fleurs isolées et bouquets, en supposant les ventes quotidiennes constantes.	-
+1147	refus	RV	2	3	découpage	2	0	première proposition	35	pourcentage, prix	floor(a/b)*(b-d/100*c)	Déduire les recettes de la mise, sans valoriser les invendus.	-
+1149	texte	UF	2	2	quantités	2	0	première proposition	34	-	3*12/4	Partager trois douzaines d’œufs entre quatre enfants.	-
+1153	refus	PX	2	3	découpage	2	0	première proposition	29	pourcentage	a*3*a/100	Supposer les gains indépendants puis exprimer le produit des probabilités en pourcentage.	-
+1154	refus	CF	2	3	question	2	0	première proposition	12	comparaison	(a+(a-b)+(a-b)/2)/3	Partir de Jim pour retrouver les autres récoltes puis partager.	-
+1157	refus	VC	2	3	compatibilité	2	0	première proposition	24	prix, comparaison	(b+c)*(2*a-a)	Chaque appareil revendu au double rapporte son prix d’achat.	-
+1160	refus	PF	2	3	découpage	2	0	première proposition	11	fraction	100*(a/b*e/f)/(a/b*e/f+c/d)	Calculer le pourcentage de tenues violettes parmi les bébés portant un nœud.	-
+1161	refus	B	2	3	compatibilité	2	0	première proposition	17	temps	a-b-c	Déduire les quatre autres jours ouvrés du total hebdomadaire.	-
+1162	refus	FV	2	3	découpage	2	0	première proposition	28	fraction, prix, temps	b+e+a/2*(1-c/d)*f	Calculer le quart sur la moitié restante puis vendre le solde.	-
+1164	texte	GD	2	2	quantités	2	0	première proposition	26	temps	a*3*2	Compter deux masques par sortie et trois sorties quotidiennes.	-
+1165	refus	CB	2	3	compatibilité	2	0	première proposition	22	comparaison	12*a-b-2*b-(2*b-c)-(2*b-c)/2	Retirer des douzaines les quatre récoltes déduites successivement.	-
+1166	refus	PC	2	3	découpage	2	0	première proposition	22	pourcentage, décimale, prix, temps, comparaison	(2*b+2*b*(1+c/100))*d*e	Le troisième immeuble dépasse le total des deux premiers du pourcentage indiqué.	-
+1167	refus	CX	2	3	découpage	2	0	première proposition	17	temps, comparaison	b*(1+d+f+k+k)-h	Rapporter les multiplicateurs à la première récolte, sans fruits avant cinq ans.	-
+1169	refus	EF	2	3	compatibilité	2	0	première proposition	15	-	4*(b-a)/(4+1+1)	Retirer l’excédent jaune puis attribuer quatre parts au rouge.	-
+1170	refus	FC	2	3	âges ou tarifs	2	0	contrainte	36	fraction, prix, comparaison	a-3*a*(1-b/c)	Soustraire à Ronnie le don calculé sur l’argent de Rissi.	-
+1171	refus	F	2	3	question	2	0	première proposition	5	fraction	a/2/3	Répartir la moitié restante également entre les trois autres couleurs.	-
+1173	texte	XC	2	2	quantités	2	0	première proposition	24	temps, comparaison	a*(1+2+4+8+16)	Additionner les cinq observations qui doublent chaque jour.	-
+1174	refus	PV	2	3	découpage	2	0	première proposition	19	pourcentage, prix, comparaison	a*(1+c/100)*d/b/e	Calculer les capsules par dollar après majoration puis convertir en cycles.	-
+1175	refus	FB	2	3	question	2	0	première proposition	20	fraction, prix, comparaison	(a-c*b)/2*3/d	Déduire les billets perdus, garder la moitié puis tripler avant échange.	-
+1176	refus	CF	2	3	découpage	2	0	première proposition	3	fraction, comparaison	a+(a-b)+(a-b)*e*(1+c/d)	Déduire les buts de chaque équipe pour chaque mi-temps puis cumuler.	-
+1177	refus	XP	2	3	découpage	2	0	première proposition	0	pourcentage, temps, comparaison	duree(c/(a*(1-d/100)),1-e/100)	Appliquer chaque réduction au reste jusqu’au franchissement du seuil de recyclage.	-
+1180	refus	P	2	3	compatibilité	2	1	suite	42	pourcentage, comparaison	100*(b+b+c)/a	Supposer les dents fraisées distinctes des dents couronnées et calculer leur pourcentage.	-
+1182	refus	AE	2	3	question	2	0	première proposition	11	temps, comparaison	(3*a-5*7)/(5-3)	Égaler les deux expressions de l’âge actuel de Wendy puis isoler Colin.	-
+1183	refus	RV	2	3	question	2	0	première proposition	24	prix	floor(a/b*c/d)	Répartir le budget également puis appliquer le tarif par livre.	-
+1184	refus	B	2	3	compatibilité	2	0	première proposition	7	-	1+(a-1)+b	Compter les pommes empochées en supposant les deux pommes lancées perdues.	-
+1186	refus	RG	2	3	découpage	2	0	première proposition	11	-	ceil(c*d/a)+ceil(c*e/b)	Calculer séparément les pizzas entières nécessaires pour chaque garniture.	-
+1189	refus	AC	2	3	découpage	2	0	première proposition	34	temps, comparaison	(b-a)/2+a	Retrouver l’âge de Jim au lancement puis compter les années écoulées.	-
+1190	refus	C	2	3	compatibilité	2	0	première proposition	0	comparaison	b+(b+c)+(b+c+d)	Ajouter les parts des trois enfants selon leurs écarts successifs.	-
+1191	refus	EB	2	3	question	2	0	première proposition	0	fraction, temps, comparaison	c+b+(b-10)+a/2-3*a	Réintégrer les pansements utilisés puis déduire les trois paquets reçus.	-
+1194	refus	VG	2	3	découpage	2	0	première proposition	35	décimale, prix, temps	a+b+2*c+e*d	Appliquer chaque tarif au nombre de tâches correspondantes.	-
+1195	refus	GC	2	3	lots	2	0	première proposition	3	comparaison	10*3*a	Tripler le volume annoncé puis compter dix requins.	-
+1196	refus	CG	2	3	question	2	0	première proposition	0	temps, comparaison	a+d+2*d+3*a	Additionner les quatre groupes, le dernier valant trois fois le premier.	-
+1197	refus	CG	2	3	compatibilité	2	0	première proposition	0	comparaison	a*b+2*a*b	Compter les stylos rouges puis deux fois autant de noirs.	-
+1198	refus	PV	2	3	découpage	2	0	première proposition	36	pourcentage, prix, comparaison	b+2*a*(b/a)*(1+c/100)	Appliquer le prix unitaire majoré au double de bouteilles puis cumuler.	-
+1199	refus	CF	2	3	découpage	2	0	première proposition	18	fraction, temps, comparaison	20+2*20+(20+a)+2*20*(1+b/c)	Interpréter les dix chênes comme une hausse par rapport à la veille.	-
+1200	refus	FB	2	3	compatibilité	2	0	première proposition	28	temps, comparaison	(a-b-c-d)/(e+1)	Déduire les trois pertes puis partager entre Fred et ses invités.	-
+1201	refus	EC	2	3	compatibilité	2	0	première proposition	11	comparaison	(a-8)/4	Retirer huit avant de diviser le quadruple par quatre.	-
+1203	texte	BG	2	3	question	2	0	première proposition	38	fraction	(2-1)*4+3*6-6/2	Enlever une palette et les couleurs consommées dans un seul coffret.	-
+1204	refus	GB	2	3	compatibilité	2	0	première proposition	24	comparaison	a*b-3*a	Ôter la hauteur du premier niveau de celle de la maison.	-
+1208	refus	VG	2	3	découpage	2	0	première proposition	30	décimale, prix	(b+c+d)*e	Appliquer le prix au kilo au poids cumulé des thons.	-
+1210	refus	DC	3	3	compatibilité	2	0	première proposition	3	temps, comparaison	a*b+2*a*c+4*a*d	Le débit double à chaque niveau de puissance.	-
+1212	refus	G	2	3	découpage	2	0	première proposition	7	-	c*(a+b*a)	Additionner les volumes par dose puis multiplier par le nombre de doses.	-
+1213	refus	FC	2	3	découpage	2	0	première proposition	10	fraction	c+2*c*a/b	Ajouter les deux petites classes à la capacité de celle d’Ali.	-
+1216	refus	PG	2	3	découpage	2	0	première proposition	16	pourcentage, décimale	abs(a*b*c*e/100/d*f/100-g)	Calculer l’écart absolu après correction du volume occupé et application du pourcentage rouge.	-
+1217	refus	CB	2	3	découpage	2	0	première proposition	0	fraction	a-2*(b+c+c*d/e)	Doubler l’effectif après deux arrêts puis déterminer les places disponibles.	-
+1218	refus	PV	2	3	découpage	2	0	première proposition	30	pourcentage, prix, temps	3*a*b+3*a*(1+c/100)*d	Compter trois entrées annuelles avant et après la hausse.	-
+1219	refus	RD	2	3	quantités	2	0	première proposition	3	temps, comparaison	ceil((b-a+1)*c/d)*f	Compter les niveaux inclus puis multiplier les groupes par leur durée.	-
+1222	refus	G	2	3	lots	2	0	première proposition	22	-	a/16*2	Prévoir deux cuillères pour chaque groupe de seize boulettes.	-
+1223	refus	G	2	3	découpage	2	0	première proposition	18	-	5*a*b	Appliquer le coefficient de tissu à la largeur des cinq fenêtres.	-
+1226	refus	EC	2	3	compatibilité	2	0	première proposition	22	comparaison	(5*2+a)/(1+3)	Compenser les brownies manquants puis isoler les cupcakes parmi quatre parts.	-
+1227	refus	PV	2	3	âges ou tarifs	2	0	première proposition	15	pourcentage, prix	(a+b)*(1-c/100)+10*d	Remiser les deux soins puis décorer uniquement les dix ongles des mains.	-
+1228	refus	DG	2	3	compatibilité	2	0	première proposition	28	comparaison	a*b+c*d+e*f	Compter les numéros annuels des trois catégories de magazines.	-
+1231	refus	PV	2	3	découpage	2	0	première proposition	11	pourcentage, prix, temps, comparaison	a*c*d+a*(1-b/100)*e*f	Cumuler les heures normales et celles au tarif réduit des vétérans.	-
+1236	refus	PD	2	3	découpage	2	0	première proposition	30	pourcentage, temps	100*a*b*24/c	Compter les journées entières puisque la vitesse moyenne tient compte des pauses.	-
+1237	texte	GB	2	2	composition	2	0	première proposition	28	comparaison	a+a*b+c*d	Additionner les raisins mangés, pressés et utilisés dans les tartes.	-
+1238	refus	B	2	3	découpage	2	0	première proposition	15	-	b-a+c	Retirer les malades puis ajouter les remplaçants.	-
+1239	refus	UD	2	3	découpage	2	0	première proposition	18	décimale, prix, temps, comparaison	52*(a+b+2*b)	Compter une boîte et les deux fromages chaque semaine pendant un an.	-
+1240	refus	PU	2	3	compatibilité	2	0	première proposition	0	pourcentage, temps	100*a*c/(b*d*60)	Rapporter les minutes de nettoyage aux minutes de travail disponibles.	-
+1241	refus	RG	2	3	question	2	0	première proposition	32	comparaison	ceil(c/(2*a+2*a+(2*a-b)))	Diviser par la capacité des quatre étagères et arrondir à l’entier supérieur.	-
+1242	refus	UV	2	3	découpage	2	0	première proposition	49	décimale, prix	5*12*b/c-5*a	Supposer des douzaines malgré la traduction en dizaines, puis déduire le coût.	-
+1244	refus	UV	2	3	découpage	2	0	première proposition	20	décimale, prix	100*(c*b-d)/(a*c)	Répartir le prix remisé entre les bâtonnets et convertir en cents.	-
+1245	refus	RP	2	3	découpage	2	0	première proposition	9	pourcentage	max(0,ceil((d+f)*b/100)-d*e/100)	Soustraire les bonnes réponses déjà obtenues du seuil global.	-
+1246	refus	EC	2	3	question	2	0	première proposition	24	-	c-(c+b)/(1+a)	Trouver le nombre de glaçons aux fraises puis le retrancher du total.	-
+1248	refus	FB	2	3	question	2	0	première proposition	22	fraction	a/2+b-1	Ajouter les objets retrouvés aux billes conservées puis retirer la perle.	-
+1249	refus	G	2	3	compatibilité	2	0	première proposition	28	temps	c*2*b	Prévoir deux visites par vente puis convertir les visites en appels.	-
+1250	refus	GB	2	3	découpage	2	0	première proposition	3	fraction	b+2*a+(a/2)*(c+d)	Cumuler les lampes par pièce et par personne puis ajouter toutes les bougies.	-
+1251	refus	FG	2	3	compatibilité	2	0	première proposition	24	-	2*a/5	Répartir les deux paquets entre cinq membres de la famille.	-
+1252	refus	DF	2	3	découpage	2	0	première proposition	11	fraction, temps, comparaison	a+2*2*a+b*a/2	Compter cinq faces chronométrées, la sixième se terminant automatiquement.	-
+1255	refus	DC	2	3	découpage	2	0	première proposition	11	temps	(b-a)*c	Cumuler les écarts de durée en supposant des séchages successifs.	-
+1256	refus	FB	2	3	compatibilité	2	0	première proposition	0	fraction	b/2+c*d+(a-b-c)/4	Réserver un quart de tasse à chaque plante restante.	-
+1257	refus	DF	2	3	découpage	3	0	première proposition	0	fraction, temps	a/(2*b)+a/(2*c)	Appliquer chaque vitesse à une moitié du trajet puis cumuler les temps.	-
+1259	refus	FV	2	3	âges ou tarifs	2	0	première proposition	5	prix, comparaison	a+4*a/2	Ajouter à la ligne principale quatre lignes à moitié prix.	-
+1260	refus	UD	2	3	compatibilité	2	0	première proposition	20	prix	30*12*a*b	Convertir les douzaines quotidiennes en ventes sur trente jours de juin.	-
+1262	refus	VD	2	3	découpage	2	0	première proposition	0	décimale, prix, temps	g*(a*d+b*f+c*e)	Multiplier le coût du panier hebdomadaire par le nombre de semaines.	-
+1264	refus	CD	2	3	compatibilité	2	0	première proposition	20	temps, comparaison	a+(a+b)+2*(a+b)+4*c	Compter les trois premiers jours puis quatre journées moyennes.	-
+1265	refus	DX	2	3	compatibilité	2	0	première proposition	24	fraction, temps, comparaison	20+3*20+4*20*30/a+2*20*c/a+2*20*e/a/4	Doubler le rythme initial au dernier intervalle puis ajouter les éclatements résiduels.	-
+1266	refus	CG	2	3	question	2	0	première proposition	18	comparaison	(d+2)*a*b/c	Le gallon supplémentaire demande deux fois plus de jus.	-
+1268	refus	G	2	3	compatibilité	2	0	première proposition	5	-	(2*a+4*b)/2	Compter toutes les pattes puis les regrouper par paires.	-
+1269	refus	CB	2	3	compatibilité	2	0	première proposition	0	comparaison	b-a-2*a	Retirer les blocs bleus et deux fois autant de jaunes.	-
+1272	refus	CB	2	3	compatibilité	2	0	première proposition	3	comparaison	a-b-2*b-b/2	Déduire les rouges, leur double en orange et leur moitié en jaune.	-
+1273	refus	PV	2	3	découpage	2	0	première proposition	28	pourcentage, prix	a*c+b*c*d/100	Ajouter aux nuitées les trajets facturés proportionnellement au tarif hôtelier.	-
+1274	refus	BE	2	3	cible	2	0	première proposition	34	-	a-(c+b)	Reconstituer la part initiale de Dallas avant les pertes.	-
+1275	refus	VG	2	3	âges ou tarifs	2	0	première proposition	0	prix	2*a+b+c*d	Additionner deux entrées adultes, une entrée enfant et le pop-corn.	-
+1276	refus	PG	2	3	découpage	2	0	première proposition	0	pourcentage	(a+b+2*c)*d/100	Appliquer le pourcentage au poids avec bagages et enfants.	-
+1280	refus	G	2	3	découpage	2	0	première proposition	13	décimale, prix	b*(c+d+e)	Prévoir un service complet par invité, sans couvert supplémentaire pour Avery.	-
+1285	refus	CB	2	3	lots	2	0	première proposition	0	-	2*a*(1+b)-c	Doubler le groupe puis compter les nouveaux arrivants avant les départs.	-
+1287	texte	UV	2	3	compatibilité	2	0	première proposition	26	fraction	25+2*5+7*10	Exprimer en cents la valeur de chaque groupe de pièces.	-
+1288	refus	AC	2	3	composition	2	0	première proposition	3	fraction, temps, comparaison	b*c+d+2*d	Additionner les âges des sœurs, du cadet et de l’aîné.	-
+1289	refus	UD	2	3	découpage	2	0	première proposition	15	temps	d*(2*a*7/60+b*c)	Convertir les deux méditations quotidiennes en heures puis ajouter le yoga.	-
+1295	refus	PV	2	3	découpage	2	0	première proposition	24	pourcentage, prix	b*c-floor(b/2)*c*a/100+e*(1-d/100)	Remiser un tee-shirt sur deux puis ajouter les chaussures soldées.	-
+1296	refus	RV	2	3	découpage	2	0	première proposition	24	décimale, prix, temps	floor((a*b-(c+1)*d)/e)	Payer les glaces du groupe puis compter les billets que permet le solde.	-
+1298	refus	VG	2	3	découpage	2	0	première proposition	18	décimale, prix	i*(h-(b*e+c*f+d*g)/a)	Déduire le coût des ingrédients par pot puis multiplier par la quantité vendue.	-
+1299	refus	UV	2	3	composition	2	0	première proposition	23	fraction, prix	(25*a+10*b+5*c+d)/100	Valoriser chaque type de pièce en cents puis convertir en dollars.	-
+1300	refus	VB	2	3	découpage	2	0	première proposition	20	décimale, prix, comparaison	d-a-2*b-c	Supposer le prix du cinéma indiqué par personne et payer deux places.	-
+1302	refus	BG	2	3	lots	2	0	première proposition	19	-	a+b+c-d-e-f+3*g	Retirer les biscuits mangés et donnés puis ajouter les trois fournées.	-
+1303	refus	FV	2	3	découpage	2	0	première proposition	17	fraction, prix	a/2*b+a/2*c	Vendre chacune des moitiés au tarif proposé.	-
+1305	refus	FM	2	3	découpage	2	0	première proposition	15	fraction, comparaison	a-a*b/c	Soustraire l’effectif moyen proportionnel de Butler à celui de Norman.	-
+1306	refus	B	2	3	composition	2	0	première proposition	0	-	a-b-c	Retirer les deux autres variétés pour retrouver les biscuits au chocolat.	-
+1307	refus	B	2	3	compatibilité	2	0	première proposition	0	comparaison	a/2+b+c+2-d	Comparer le nombre d’objets ramassés au nombre d’objets déposés sur la table.	-
+1310	refus	CB	2	3	compatibilité	2	0	première proposition	0	prix, comparaison	b+(b+a)+d+(d+c)	Reconstituer les quatre dons en distinguant chaque montant du supplément annoncé.	Le total doit inclure le don de Sarah. Le corrigé le remplace par la différence entre les dons de Maryam et de Sarah.
+1311	refus	DC	2	3	compatibilité	2	0	première proposition	11	temps, comparaison	b*2*2	Vanessa parcourt le double de la distance à la moitié de la vitesse.	-
+1312	refus	GB	2	3	lots	2	0	première proposition	0	-	a*b-c	Déduire la corde disponible de la longueur nécessaire au quai.	-
+1313	refus	VG	2	3	compatibilité	2	0	première proposition	0	prix, temps	e*a*(b*c+d)	Appliquer à chaque réservation le prix habituel des plats et du vin.	-
+1315	refus	AC	2	3	question	2	0	première proposition	16	temps, comparaison	a+2*(c-b)-d+e	Retrouver l’âge actuel du père puis calculer l’âge futur du cadet.	-
+1318	refus	EG	2	3	question	2	0	première proposition	0	-	(4*a-b)/(4-2)	Chaque poule remplace une vache et réduit le total de deux pattes.	-

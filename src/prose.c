@@ -754,28 +754,57 @@ static bool calcul_apres_salutation(const char *texte, size_t taille, Ligne *for
     return true;
 }
 
-int extraire_prose(const char *texte, size_t taille, Ligne *formule)
+/* La dernière étape visitée explique le refus du lecteur de prose.
+   Les autres lecteurs restent libres de proposer leur propre analyse. */
+int examiner_prose(const char *texte, size_t taille, Ligne *formule, const char **etape)
 {
+    *etape="entrée";
     if (!texte || !taille || !formule) return 2;
     if (calcul_apres_salutation(texte, taille, formule)) return 0;
+    *etape="âges ou tarifs";
     int special = ages(texte, taille, formule);
     if (special == 2) special = tarifs(texte, taille, formule);
     if (special != 2) return special;
     Texte *t = calloc(1, sizeof *t);
     if (!t) return 5;
     Lecture r = {0};
+    *etape="découpage";
     int code = decouper(t, texte, taille);
-    if (!code) code = question(t, &r);
-    if (!code) code = relever(t, &r);
-    for (unsigned i = 0; !code && i < r.n; ++i)
-        code = decrire(t, &r, i);
-    Ligne proposition = {0};
     if (!code) {
-        code = compatible(t, &r) ? fait_demande(t, &r, &proposition) : 3;
-        if (code == 1) code = proportion(t, &r, &proposition);
-        if (code == 1) code = lots(t, &r) ? construire(&r, &proposition) : 3;
+        *etape="question";
+        code = question(t, &r);
     }
     if (!code) {
+        *etape="quantités";
+        code = relever(t, &r);
+    }
+    for (unsigned i = 0; !code && i < r.n; ++i) {
+        *etape="rôles";
+        code = decrire(t, &r, i);
+    }
+    Ligne proposition = {0};
+    if (!code) {
+        *etape="compatibilité";
+        if (!compatible(t, &r)) code=3;
+        else {
+            *etape="cible";
+            code=fait_demande(t, &r, &proposition);
+        }
+        if (code == 1) {
+            *etape="proportion";
+            code = proportion(t, &r, &proposition);
+        }
+        if (code == 1) {
+            *etape="lots";
+            if (!lots(t, &r)) code=3;
+            else {
+                *etape="composition";
+                code=construire(&r, &proposition);
+            }
+        }
+    }
+    if (!code) {
+        *etape="évaluation";
         Expression e;
         int resultat;
         if (analyser_calcul(proposition.texte, UK, &e) || evaluer_calcul(&e, &resultat))
@@ -785,6 +814,12 @@ int extraire_prose(const char *texte, size_t taille, Ligne *formule)
     }
     free(t);
     return code;
+}
+
+int extraire_prose(const char *texte, size_t taille, Ligne *formule)
+{
+    const char *etape;
+    return examiner_prose(texte, taille, formule, &etape);
 }
 
 typedef int (*Lecteur)(const char *, size_t, Ligne *);

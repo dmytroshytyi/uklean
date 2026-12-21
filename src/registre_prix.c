@@ -43,6 +43,7 @@ static unsigned produit(RecitIR *t)
 bool ir_est_prix(const RecitIR *t)
 {
     if (t->prix || ir_est(ir_mot(t),"ціна вартість")) return true;
+    if (ir_mot(t)[0]>='0' && ir_mot(t)[0]<='9') return false;
     unsigned i=t->i+ir_est(ir_mot(t),"якщо");
     for (unsigned j=i+1;j<=i+2 && j<t->fin;++j)
         if (ir_est(t->mots[j].texte,"коштує коштував коштувала коштувало")) return true;

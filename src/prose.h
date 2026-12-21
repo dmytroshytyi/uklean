@@ -6,6 +6,7 @@
 
 /* Résoudre les rôles propres au domaine avant le lecteur général. */
 const char *destinataire(const char *s);
+bool genitif_precise(const char *forme, const char *const *mots, unsigned n, char acteur[64]);
 bool meme_racine_age(const char *a, const char *b);
 int ages(const char *texte, size_t taille, Ligne *formule);
 int tarifs(const char *texte, size_t taille, Ligne *formule);
@@ -41,6 +42,7 @@ int situations(const char *texte, size_t taille, Ligne *formule);
 bool terme_mesure(const char *nom, const char *origine, const char *but, char terme[32]);
 int reformuler(const char *texte, size_t taille, Ligne *formule);
 int mouvements_explicites(const char *texte, size_t taille, Ligne *formule);
+int certifier_don(const char *texte, size_t taille, FILE *sortie);
 int transferts(const char *texte, size_t taille, Ligne *formule);
 int reseau(const char *texte, size_t taille, Ligne *formule);
 int repartition(const char *texte, size_t taille, Ligne *formule);

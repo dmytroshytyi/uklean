@@ -2,6 +2,7 @@
 #include "composition.h"
 #include "ferme.h"
 #include "formule.h"
+#include "prose.h"
 #include "libre.h"
 #include "ir_rat.h"
 #include "registre_texte.h"
@@ -350,6 +351,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (!ligne || ligne - texte >= LIMITE) return 2;
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
+    if (!strcmp(texte, "?don")) return certifier_don(ligne,strlen(ligne),sortie);
     if (!strcmp(texte, "?ferme")) return ferme_autonome(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
     if (!strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||

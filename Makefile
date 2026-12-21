@@ -50,7 +50,9 @@ build/proposition.inc: lean/Proposition.lean | build
 build/inference.inc: lean/Inference.lean scripts/inference.py | build
 	python3 -B scripts/inference.py
 
+build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
+build/don.inc build/ferme.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -72,7 +74,7 @@ build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 # son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
 SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
 OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
-INCLUSIONS = build/ancrage.inc build/ferme.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+INCLUSIONS = build/don.inc build/ancrage.inc build/ferme.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
 
 $(OUT)/obj:
 	mkdir -p $@

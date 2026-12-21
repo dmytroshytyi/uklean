@@ -22,6 +22,7 @@ async function tester() {
   await require("./hypotheses.js")(compiler);
   await require("./conditions.js")(compiler);
   await require("./ferme.js")(compiler);
+  await require("./don.js")(compiler);
   await require("./variantes_registre.js")(compiler);
   await require("./melanges.js")(compiler);
   await require("./inventaire.js")(compiler);

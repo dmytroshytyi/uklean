@@ -168,6 +168,18 @@ sed 's/Masha has 3 apples, Vasyl has 5 apples/Vasyl has 3 apples, Masha has 5 ap
 printf '%s\n' 'У Маші 3 яблука, у Василя 5 груш. Скільки всього?' | refuser 3 --auto
 printf '%s\n' 'У Маші 3 яблука, у Василя 5 яблук. Маша віддала 4 яблука. Скільки залишилося?' |
     refuser 3 --auto
+# Même solde initial, mêmes objets, bénéficiaires différents.
+don() {
+    printf 'В Олени було 12 яблук. %s 5 яблук. Скільки яблук тепер має Олена?\n' "$1" |
+        "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+    grep -Fxq "def ukrainien : Nat := $2" "$tmp/module"
+    grep -Fq 'theorem lecture : datif.1 ∈ mots' "$tmp/module"
+    test "$(lean --stdin -DwarningAsError=true < "$tmp/module")" = "$3"
+}
+don 'Олена віддала Оксані' '12 - 5' 7
+don 'Олені віддала Оксана' '12 + 5' 17
+printf '%s\n' 'В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Оксана?' |
+    refuser 3 --auto
 printf 'Stocks et propriétaires vérifiés.\n'
 
 # L’original peut comporter un complément de temps, un adjectif ou une incise.

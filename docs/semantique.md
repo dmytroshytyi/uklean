@@ -425,6 +425,40 @@ et des cas à refuser. Il couvre ces constructions précises. Une formulation
 inédite peut encore conduire à un refus ou à une interprétation incorrecte.
 Le résultat de Lean porte sur la formule extraite.
 
+## Vérifier le sens du don
+
+Une égalité comme `12 = 12` reste vraie si le lecteur omet une phrase entière.
+Le [journal](../src/transferts.c) traite donc le mouvement avant le filtre
+par personne. Il enregistre le compte de la personne citée dans la question
+et vérifie que le don concerne le même objet. Un mouvement reconnu dont les
+rôles restent incompatibles bloque le retour à l’arithmétique générale.
+
+![Contrôle du sens du don](don.svg)
+
+Pour un stock initial et un don avec un prénom au datif, le marqueur
+`?don` demande une nouvelle lecture du texte. Il ne contient aucun nombre.
+Le module [Don](../lean/Don.lean) sépare deux vérifications.
+
+1. `lecture` vérifie la présence de la forme au datif parmi les mots du don,
+   le lien du lemme avec le destinataire et l’identité du titulaire demandé.
+   `Don.solde` déduit le signe des rôles et écarte un retrait excessif.
+2. `resultat` vérifie la valeur numérique de l’expression générée.
+
+Le compilateur ajoute une preuve de présence pour le nom du donneur et
+la quantité quand ils figurent explicitement sous leur forme normalisée.
+Le théorème `conservation` vaut pour toute paire de soldes réalisables.
+Aucun solde initial nul n’est attribué à une personne externe.
+
+Le découpage en mots, les lemmes VESUM et la sélection des rôles restent
+confiés au C17. Lean contrôle les données transmises et leur conséquence.
+Cette vérification ne certifie pas toute la chaîne depuis les octets du texte.
+Les récits à plusieurs comptes ou mouvements gardent leur calcul par étapes.
+
+Les [tests](../tests/wasm/don.js) permutent les quatre groupes du don dans
+les deux sens. Ils changent aussi le signe et la réponse simultanément.
+L’égalité arithmétique reste vraie, mais `lecture` échoue.
+Voir les [exemples](../tests/transferts.tsv) et la [source UML](don.puml).
+
 ## Identifier la grandeur demandée
 
 Les [exemples de l’atelier](atelier.md#changer-la-question-en-gardant-les-mêmes-nombres)

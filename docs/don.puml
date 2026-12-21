@@ -1,0 +1,33 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Un don et un seul stock initial
+start
+:Lire les formes possibles dans VESUM;
+:Relier le sujet, le datif et l'objet au verbe;
+if (Rôles distincts et compte demandé connu ?) then (oui)
+  if (Le titulaire reçoit le don ?) then (oui)
+    :Ajouter la quantité au stock;
+  else (non)
+    if (Le titulaire donne et dispose du stock ?) then (oui)
+      :Retirer la quantité du stock;
+    else (non)
+      :Refuser le calcul;
+      stop
+    endif
+  endif
+else (non)
+  :Refuser le calcul;
+  stop
+endif
+:Émettre les mots, les rôles et le calcul;
+fork
+  :Lean contrôle le datif et le solde;
+fork again
+  :Lean contrôle le résultat arithmétique;
+end fork
+:Exiger les deux preuves;
+stop
+@enduml

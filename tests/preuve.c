@@ -22,6 +22,19 @@ int main(void)
         r[i].alors = (Fait){{X,1,true}, {.a=X}, GT};
     controler(r, (Temoin){{0}}, 0);
 
+    /* Une conclusion vraie sans prémisse rend chaque hypothèse superflue. */
+    for (size_t i = 0; i < LANGUES; ++i) {
+        r[i].n = 1;
+        r[i].si[0] = (Fait){{.a=X}, {.a=Y}, EQ};
+    }
+    FILE *f = tmpfile();
+    assert(f && !produire(f, r, (Temoin){{0}}) && !sonder(f, r));
+    fputs("\nopen Uklean\nexample (x y z : Nat) : sans_1 x y z → conclusionUK x y z :=\n"
+          "  redondante_1 x y z\n", f);
+    assert(!verifier(f));
+    assert(!fclose(f));
+    for (size_t i = 0; i < LANGUES; ++i) r[i].n = 0;
+
     /* Changer uniquement la conclusion française rompt son équivalence. */
     r[FR].alors.relation = LT;
     controler(r, (Temoin){{0}}, 4);

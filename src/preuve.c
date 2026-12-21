@@ -81,3 +81,50 @@ int produire(FILE *f, const Regle r[LANGUES], Temoin t)
           "  unfold hypothesesUK conclusionUK\n  omega\n\nend Uklean\n", f);
     return ferror(f) ? 5 : 0;
 }
+
+/* Remplacer une prémisse par la négation de la conclusion recherche un
+   contre-exemple à la règle privée de cette prémisse. Si la recherche
+   échoue, seule une preuve universelle autorise le verdict de redondance. */
+int sonder(FILE *f, const Regle *r)
+{
+    static const Relation contraire[] = {
+        [LT]=GE, [GT]=LE, [EQ]=NE, [LE]=GT, [GE]=LT, [NE]=EQ
+    };
+    if (!bien_formee(r)) return 3;
+    if (!r->n) return 0;
+    fputs("\nnamespace Uklean\nset_option linter.unusedVariables false\n", f);
+    for (size_t i = 0; i < r->n; ++i) {
+        size_t n = i + 1;
+        fprintf(f, "\ndef sans_%zu (x y z : Nat) : Prop := ", n);
+        if (r->n == 1) fputs("True", f);
+        bool premier = true;
+        for (size_t j = 0; j < r->n; ++j) {
+            if (j == i) continue;
+            if (!premier) fputs(" ∧ ", f);
+            fait(f, r->si[j]);
+            premier = false;
+        }
+        fprintf(f, "\n\ntheorem retrait_%zu (x y z : Nat) :\n"
+                   "    hypothesesUK x y z ↔ sans_%zu x y z ∧ ", n, n);
+        fait(f, r->si[i]);
+        fprintf(f, " := by\n  unfold hypothesesUK sans_%zu\n  grind\n\n", n);
+
+        Regle recherche = *r;
+        recherche.si[i] = r->alors;
+        recherche.si[i].relation = contraire[r->alors.relation];
+        Temoin t;
+        if (chercher(&recherche, &t)) {
+            unsigned x = t.xyz[0], y = t.xyz[1], z = t.xyz[2];
+            fprintf(f, "theorem indispensable_%zu :\n"
+                       "    sans_%zu %u %u %u ∧ ¬ hypothesesUK %u %u %u ∧ ¬ conclusionUK %u %u %u := by\n"
+                       "  unfold sans_%zu hypothesesUK conclusionUK\n  decide\n",
+                    n, n, x, y, z, x, y, z, x, y, z, n);
+        } else {
+            fprintf(f, "theorem redondante_%zu (x y z : Nat) :\n"
+                       "    sans_%zu x y z → conclusionUK x y z := by\n"
+                       "  unfold sans_%zu conclusionUK\n  omega\n", n, n, n);
+        }
+    }
+    fputs("\nend Uklean\n", f);
+    return ferror(f) ? 5 : 0;
+}

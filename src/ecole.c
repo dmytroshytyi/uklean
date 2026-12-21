@@ -102,7 +102,7 @@ int ecole(const char *texte, size_t taille, Ligne *f)
     if (!texte || !f || !taille || taille>=LIGNE || memchr(texte,0,taille) ||
         memchr(texte,'#',taille)) return 2;
     static int (*const lire[])(const char *,size_t,Ligne *) = {
-        notation, egalites, implicite, mouvements_explicites, divisibilite, dimensions, situations
+        intention_ipv4, notation, egalites, implicite, mouvements_explicites, divisibilite, dimensions, situations
     };
     for (size_t i = 0; i < sizeof lire / sizeof *lire; ++i) {
         Ligne candidat = {0};

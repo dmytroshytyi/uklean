@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Utiliser un instantané des règles pour la validation et la génération.
-make build/geometrie.inc build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
+make build/ipv4.inc build/geometrie.inc build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
 cp regles/recits.tsv "$tmp/recits.tsv"
 options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
 cc $options -O2 -Isrc -Ibuild src/geometrie.c src/numeraux.c "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"
@@ -50,7 +50,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
     src/geometrie.c src/figure.c src/traduire_figure.c \
     src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/ages.c src/tarifs.c src/formule.c src/parts.c src/ventes.c \
     src/comparaisons.c src/achats.c src/durees.c src/groupes.c src/moyennes.c src/mesures.c \
-    src/ecole.c src/egalites.c src/dimensions.c src/divisibilite.c src/situations.c \
+    src/ecole.c src/intention.c src/egalites.c src/dimensions.c src/divisibilite.c src/situations.c \
     src/reformuler.c src/transferts.c src/reseau.c src/repartition.c src/cadences.c src/commerce.c \
     src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 

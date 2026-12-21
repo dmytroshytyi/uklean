@@ -1,0 +1,155 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "prose.h"
+#include "formule.h"
+#include "ipv4.inc"
+#include <string.h>
+#include <wchar.h>
+#include <wctype.h>
+
+/* Une seule consigne. Les tirets internes restent distincts des espaces
+   pour ne pas confondre une version négative avec le nombre quatre. */
+static bool preparer(const char *texte, size_t taille, wchar_t ligne[LONGUEUR], bool *question)
+{
+    mbstate_t etat={0};
+    size_t n=0;
+    bool espace=false, fin=false;
+    while (taille) {
+        wchar_t c;
+        size_t lu=mbrtowc(&c,texte,taille,&etat);
+        if (!lu || lu>taille) return false;
+        texte+=lu;
+        taille-=lu;
+        if (iswspace(c) || c==0xa0 || c==0x202f) {
+            espace=true;
+            continue;
+        }
+        if (wcschr(L".!?",c)) {
+            if (c=='?') *question=true;
+            fin=true;
+            continue;
+        }
+        if (fin || n+3>=LONGUEUR) return false;
+        if (c=='=') {
+            if (n) ligne[n++]=' ';
+            ligne[n++]='=';
+            espace=true;
+            continue;
+        }
+        if (wcschr(L",:—",c)) {
+            espace=true;
+            continue;
+        }
+        if (c==0x2010 || c==0x2011 || c==0x2013) c='-';
+        if (espace && n) ligne[n++]=' ';
+        ligne[n++]=(wchar_t)towlower(c);
+        espace=false;
+    }
+    ligne[n]=0;
+    return n!=0;
+}
+
+/* Essayer chaque variante sur des mots entiers, sans déplacer le curseur
+   en cas d'échec. Les variantes les plus longues viennent en premier. */
+static bool lire_groupe(const wchar_t **p, const wchar_t *variantes)
+{
+    while (*variantes) {
+        size_t n=wcscspn(variantes,L"|");
+        if (!wcsncmp(*p,variantes,n) && (!(*p)[n] || (*p)[n]==' ')) {
+            *p+=n;
+            if (**p==' ') ++*p;
+            return true;
+        }
+        variantes+=n+(variantes[n]!=0);
+    }
+    return false;
+}
+
+static bool protocole(const wchar_t **p)
+{
+    const wchar_t *ordinal=L"четвертої версії|четверта версія|4-ї версії|4-ої версії|4-та версія|4 версії";
+    bool avant=lire_groupe(p,ordinal);
+    bool nom=lire_groupe(p,L"протоколу|протокол|протокола");
+    if (lire_groupe(p,L"ipv4|«ipv4»|\"ipv4\"|ipv-4|ip-v4|ip v4|ip v 4|ipv 4|ip4|ip-4"))
+        return !avant;
+    if (lire_groupe(p,L"ip-версії|ip-версія"))
+        return !avant && lire_groupe(p,L"4|чотири");
+    if (!lire_groupe(p,L"інтернет протоколу|інтернет протокол|інтернет-протоколу|інтернет-протокол|"
+                       L"інтернетпротоколу|інтернетпротокол|internet protocol|ip-протоколу|ip-протокол|ip")
+        && !(nom && lire_groupe(p,L"інтернету|інтернет"))) return false;
+    if (avant || lire_groupe(p,ordinal)) return true;
+    if (lire_groupe(p,L"версії|версія|version"))
+        return lire_groupe(p,L"4|чотири|four|№4|№ 4");
+    return lire_groupe(p,L"4|v4|ipv4");
+}
+
+static bool modele(const wchar_t **p, bool question)
+{
+    lire_groupe(p,L"будь ласка|прошу");
+    if (lire_groupe(p,L"змоделюй|змоделюйте|змоделювати|формалізуй|формалізуйте|формалізувати")) {
+        lire_groupe(p,L"математично");
+        return true;
+    }
+    bool besoin=lire_groupe(p,L"мені потрібна|нам потрібна|потрібна");
+    bool demande=false;
+    if (!besoin) {
+        bool prefixe=lire_groupe(p,L"чи можете ви|чи можеш ти|чи можете|чи можеш|можете|можеш|"
+                                  L"потрібно|треба|необхідно|допоможіть|допоможи");
+        demande=lire_groupe(p,L"побудуй|побудуйте|побудувати|створи|створіть|створити|"
+                               L"збудуй|збудуйте|збудувати|сформуй|сформуйте|сформувати|"
+                               L"склади|складіть|скласти|розроби|розробіть|розробити|"
+                               L"згенеруй|згенеруйте|згенерувати|наведи|наведіть|покажи|покажіть");
+        if (prefixe && !demande) return false;
+    }
+    if (demande) lire_groupe(p,L"будь ласка|мені|нам");
+    /* Une question nominale seule ne commande pas de construction. */
+    if (!demande && !besoin && question) return false;
+    lire_groupe(p,L"математичну|математична|формальну|формальна");
+    return lire_groupe(p,L"модель");
+}
+
+int intention_ipv4(const char *texte, size_t taille, Ligne *formule)
+{
+    wchar_t ligne[LONGUEUR];
+    bool question=false;
+    if (!texte || !taille || taille>=LIGNE || !preparer(texte,taille,ligne,&question)) return 2;
+    const wchar_t *p=ligne;
+    if (!modele(&p,question)) return 2;
+    lire_groupe(&p,L"для");
+    if (!protocole(&p)) return 3;
+    lire_groupe(&p,L"(ipv4)");
+    lire_groupe(&p,L"у lean 4|в lean 4|на lean 4|у lean4|в lean4|на lean4");
+    unsigned ttl=64;
+    if (lire_groupe(&p,L"з ttl|із ttl|де ttl|ttl")) {
+        lire_groupe(&p,L"=|дорівнює");
+        if (*p<L'1' || *p>L'9') return 3;
+        ttl=0;
+        while (*p>=L'0' && *p<=L'9') {
+            ttl=ttl*10+(unsigned)(*p++-L'0');
+            if (ttl>255) return 3;
+        }
+        if (*p && *p!=L' ') return 3;
+        if (*p) ++p;
+    }
+    lire_groupe(&p,L"будь ласка");
+    /* Ne jamais ignorer une restriction ou une seconde commande. */
+    if (*p) return 3;
+    snprintf(formule->texte,sizeof formule->texte,"?ipv4 %u",ttl);
+    return 0;
+}
+
+/* Le navigateur et le terminal partagent la même source contrôlée.
+   Seul un entier validé peut modifier le scénario de démonstration. */
+int emettre_ipv4(const char *formule, const char *texte, FILE *sortie)
+{
+    Ligne lecture;
+    if (intention_ipv4(texte,strlen(texte),&lecture) || strcmp(lecture.texte,formule)) return 3;
+    unsigned ttl=0;
+    for (const char *p=lecture.texte+6; *p; ++p) ttl=10*ttl+(unsigned)(*p-'0');
+    if (fwrite(ipv4,1,sizeof ipv4,sortie)!=sizeof ipv4) return 5;
+    fprintf(sortie,"def demonstration := essai %u\n"
+                   "theorem resultat : demonstration = ",ttl);
+    if (ttl==1) fputs("none",sortie);
+    else fprintf(sortie,"some %u",ttl-1);
+    fputs(" := by decide +kernel\n#eval demonstration.getD 0\n\nend IPv4\n",sortie);
+    return ferror(sortie) ? 5 : 0;
+}

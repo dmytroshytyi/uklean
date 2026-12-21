@@ -198,3 +198,13 @@ grep -Fq 'r "кіт" "спати" none' "$tmp/module"
 grep -Fq '("читаю", "читати", "v")' "$tmp/module"
 test "$(grep -c '^#eval' "$tmp/module")" = 1
 printf 'Lecture du texte libre vérifiée.\n'
+
+# Le même champ et la même commande acceptent aussi une demande de modèle.
+"$programme" semantique --auto < exemples/recits/ipv4.txt > "$tmp/module" 2> "$tmp/log"
+cmp lean/IPv4.lean "$tmp/module"
+printf '%s\n' 'Побудуй модель IPv4 з TTL 10.' |
+    "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+test "$(lean --stdin < "$tmp/module")" = 9
+printf '%s\n' 'Побудуй модель IPv6.' | refuser 3 --auto
+printf '%s\n' 'Змоделюй IPv4 з TTL 256.' | refuser 3 --auto
+printf 'Modèle IPv4 vérifié dans la saisie ordinaire.\n'

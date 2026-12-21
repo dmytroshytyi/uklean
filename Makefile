@@ -19,7 +19,10 @@ test: dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)
 $(OUT):
 	mkdir -p $@
 
-$(OUT)/test-formule: tests/formule.c src/formule.c src/formule.h | $(OUT)
+build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
+	python3 -B scripts/ipv4.py
+
+$(OUT)/test-formule: tests/formule.c src/formule.c src/formule.h src/intention.c build/ipv4.inc | $(OUT)
 	$(COMPILE)
 
 $(OUT)/test-dag: tests/dag.c src/dag.c src/dag.h | $(OUT)
@@ -52,6 +55,8 @@ $(OUT)/test-preuve: tests/preuve.c $(PREUVE) | $(OUT)
 
 .PHONY: test-lean
 test-lean: $(OUT)/test-preuve
+	cat lean/IPv4.lean tests/IPv4.lean | lean --stdin -DwarningAsError=true > $(OUT)/ipv4.log
+	test "$$(cat $(OUT)/ipv4.log)" = 63
 	lean -DwarningAsError=true tests/Coherence.lean
 	lean -DwarningAsError=true tests/Lectures.lean
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
@@ -74,7 +79,7 @@ FORMES = build/verbes.inc build/destinataires.inc build/genitifs.inc
 $(FORMES) &: scripts/verbes.py scripts/noms.py build/dict_corp_vis.txt | build
 	python3 -B scripts/verbes.py
 
-$(OUT)/uklean: $(wildcard src/*.c src/*.h) $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
+$(OUT)/uklean: $(wildcard src/*.c src/*.h) build/ipv4.inc $(FORMES) build/geometrie.inc | $(OUT) build/noms.tsv build/lemmes.tsv
 	$(COMPILE)
 
 .PHONY: integration verification

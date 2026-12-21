@@ -38,6 +38,18 @@ with sync_playwright() as moteur:
     assert "23*2" in page.inner_text("#modele").replace(" ", "")
     assert "кожен" in page.inner_text("#legende")
     saisir("Двадцять три каченяти крякнули загалом 2 рази. Скільки звуків було?", 2, False)
+    modele = "побудувати математичну модель інтернет протоколу версії чотири"
+    saisir(modele, 63, False)
+    assert page.input_value("#exemple") == "libre"
+    assert "theorem un_saut" in page.text_content("#code")
+    assert page.inner_text("#modele") == "TTL 64 → 63"
+    saisir("Змоделюй IPv4 з TTL 10.", 9, False)
+    saisir("Побудуй модель IPv4 з TTL=1.", 0, False)
+    assert "відкинуто" in page.inner_text("#modele")
+    page.fill("#uk", "Побудуй модель IPv6.")
+    page.tap("#compiler")
+    page.wait_for_function("document.querySelector('#compiler').disabled === false")
+    assert not page.text_content("#code") and page.is_disabled("#lancer")
     original = "Кіт спить. Я читаю книжку."
     saisir(original, 5)
     assert page.locator("#relations tr").count() == 2

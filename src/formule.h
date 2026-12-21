@@ -6,6 +6,7 @@
 
 /* Première ligne, formule explicite. Suite, énoncé dont les nombres
    écrits en chiffres alimentent les paramètres a, b, c, etc. */
+int emettre_ipv4(const char *formule, const char *texte, FILE *sortie);
 int compiler_formule(FILE *entree, FILE *sortie);
 
 #endif

@@ -42,3 +42,18 @@ theorem exactitude (brut : List UInt8) (analyses : List Analyse) (p : Politique)
   exact ⟨lu.1.1, lu.1.2, lu.2, fun t l => by simp [sens, h]⟩
 
 end Attestation
+
+namespace Attestation
+
+-- Le destinataire reconstruit ces lignes depuis son propre original.
+-- La fin de ligne appartient à la source, y compris le retour chariot.
+def donnees (brut : List UInt8) (analyses : List Analyse) (p : Politique) : String :=
+  let fin := match brut.reverse with
+    | 10 :: 13 :: _ => "CRLF"
+    | 10 :: _ => "LF"
+    | _ => "sans"
+  let roles := analyses.map fun (i,forme,lemme,traits) =>
+    s!"{i}\t{forme}\t{lemme}\t{traits}"
+  String.intercalate "\n" (["uklean/vesum/1",fin,ukrainien p,francais p,anglais p] ++ roles) ++ "\n"
+
+end Attestation

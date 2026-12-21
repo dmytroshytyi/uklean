@@ -138,7 +138,11 @@ build/attestation.inc: politique/Attestation.lean | build
 
 $(OUT)/uklean: build/attestation.inc
 .PHONY: test-attestation
-test-attestation: $(OUT)/uklean
+build/ControleDonnees.lean: politique/Certificat.lean politique/Attestation.lean politique/ControleDonnees.lean | build
+	{ echo '-- Author : Dmytro Shytyi , date 21:12:2026'; echo 'import Lean'; cat $^; } > $@.tmp
+	mv $@.tmp $@
+
+test-attestation: $(OUT)/uklean build/ControleDonnees.lean
 	sh tests/attestation.sh $(OUT)/uklean
 verification: test-attestation
 

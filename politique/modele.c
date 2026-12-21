@@ -321,7 +321,7 @@ static int consigne(FILE *s, FILE *resultat, const char *option, const char *tex
 static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
 {
     const char *op=argv[0];
-    if (argc==1 && !strcmp(op,"attester")) {
+    if (argc==1 && (!strcmp(op,"attester") || !strcmp(op,"certificat"))) {
         char brut[CAPACITE+1], ligne[CAPACITE];
         size_t n=fread(brut,1,CAPACITE,stdin);
         if (ferror(stdin)) return 5;
@@ -331,7 +331,11 @@ static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
         brut[n]=0;
         octets(s,"fichier",brut);
         code=attester_vesum(s);
-        return code ? code : verifier(s);
+        if (code) return code;
+        if (!strcmp(op,"attester")) return verifier(s);
+        *module=false;
+        fputs("#eval IO.print (Attestation.donnees fichier analyses politique)\n",s);
+        return verifier_vers(s,resultat);
     }
     bool deux=!strcmp(op,"comparer") || !strcmp(op,"verifier");
     bool choix=!strcmp(op,"choisir"), reprise=!strcmp(op,"rejouer");

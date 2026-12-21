@@ -91,6 +91,7 @@ test-lean: $(OUT)/test-preuve
 	lean -DwarningAsError=true tests/Coherence.lean
 	lean -DwarningAsError=true tests/Lectures.lean
 	lean -DwarningAsError=true lean/Inference.lean
+	lean -DwarningAsError=true lean/Taux.lean
 	test "$$(lean -g)" = 6be762c4573d467cf3159beda61a8e74cc269a36
 	$(OUT)/test-preuve 2>$(OUT)/preuve.log || { cat $(OUT)/preuve.log; exit 1; }
 

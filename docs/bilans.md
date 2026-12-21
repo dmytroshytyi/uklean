@@ -1014,3 +1014,24 @@ Supposer que la charge des camions est divisible change le problème.
 Une lecture qui exige des objets entiers reste disponible en désactivant
 le profil. Le [test des variantes](../tests/wasm/scolaire.js) compare
 la sortie native et la page, puis contrôle la valeur calculée par Lean.
+
+### Conserver deux calculs
+
+Le [lecteur de variantes](../src/registre_relectures.c) rend explicite
+une reformulation de la question. Dans le profil scolaire, il sélectionne
+la seconde valeur. Voici les six cas du lot.
+
+| N° | Première lecture | Reformulation du corrigé |
+| --- | --- | --- |
+| 19 | 84 œufs font 42/5 dizaines. | 84 œufs font 7 douzaines. |
+| 307 | Les deux périodes se partagent la moitié des 20 pains, soit 5 chacune. | Chaque période reçoit la moitié des 20 pains, soit 10. |
+| 369 | Le score avant le gain vaut 3 × 8 − 14 = 10. | Le gain relatif vaut 3 × 8. On obtient 8 + 24 − 14 = 18. |
+| 650 | La quantité atteint 70 fois la base, puis augmente de 20 000, soit 160 000. | L’augmentation seule vaut 70 fois la base, soit 162 000 au total. |
+| 655 | Pour 24 œufs, il faut 3 boîtes de dix. | Il faut 2 boîtes de douze. |
+| 769 | Les deux lecteurs ont lu 300 + 150 = 450 livres. | Si les deux réalisent le projet au même rythme relatif, le total atteint 675. |
+
+« Десяток » désigne dix unités. Le passage à douze modifie donc l’unité.
+Dans le terminal, remplacer la première ligne par `?lecture oui` pour
+examiner le premier calcul, ou par `?lecture non` pour le second.
+Les [essais](../tests/relectures.tsv) changent les nombres, le support,
+la personne ou l’unité et vérifient les refus.

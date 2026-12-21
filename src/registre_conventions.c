@@ -223,5 +223,5 @@ const char *conventions(const Releve *r, RefIR *oui, RefIR *non, Convention *pro
         *profil=(Convention){true,"Compter quatre paies par mois et les départs au début du second mois."};
         return contrats(r,oui,non);
     }
-    return NULL;
+    return relire_portee(r,oui,non,profil);
 }

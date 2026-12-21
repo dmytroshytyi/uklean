@@ -116,6 +116,14 @@ def evaluer(page, cas, pool, propositions=False):
             question = re.search(r"^-- Question[.] (.+)$", sortie["code"], re.M)
             if question:
                 ligne["question_posee"] = question[1]
+            paire = re.search(r"^theorem montants : (\w+) = \(\((\d+) : Rat\) / (\d+)\) ∧ "
+                              r"(\w+) = \(\((\d+) : Rat\) / (\d+)\)", sortie["code"], re.M)
+            if paire:
+                lectures = {paire[k]: str(Fraction(int(paire[k+1]), int(paire[k+2])))
+                            for k in (1, 4)}
+                if len(set(lectures.values())) != 2 or str(valeur) not in lectures.values():
+                    raise ValueError(f"Lecture incohérente pour {entree['id']}.")
+                ligne["lectures"] = lectures
         if origine:
             ligne["origine"] = origine
         yield ligne

@@ -41,6 +41,11 @@ le graphe de calcul et la justification du choix. Le [diagramme UML](scolaire.sv
 montre le point de décision. Une valeur obtenue sous hypothèse reste
 identifiable dans la page, le module Lean et le journal.
 
+Quand la composition a déjà donné un nombre, l’atelier ne propose la
+[seconde valeur](bilans.md#conserver-deux-calculs) en mode scolaire que si
+la première reproduit exactement le calcul initial. La preuve expose les
+deux valeurs rationnelles. Désactiver le profil rétablit la première lecture.
+
 ## Vérifier l’objet demandé
 
 Dans l’exemple du jardin, remplacer « Скільки дерев усього? » par

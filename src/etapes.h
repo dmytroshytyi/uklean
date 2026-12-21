@@ -73,4 +73,5 @@ RefIR tarifs_etapes(const Releve *r);
 RefIR ecart_absolu(const Releve *r, RefIR a, RefIR b);
 RefIR lier_coefficients(const Releve *r);
 RefIR comparer_soldes(const Releve *r);
+const char *relire_portee(const Releve *r, RefIR *a, RefIR *b, Convention *profil);
 #endif

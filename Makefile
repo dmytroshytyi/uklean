@@ -134,6 +134,7 @@ verification: test test-lean integration test-vesum demonstration test-poeme tes
 demonstration:
 	python3 -B scripts/atelier.py
 	mkdir -p build/demo
+	cp tests/poeme/ArithmetiqueDuSoir.html build/demo/ArithmetiqueDuSoir.html
 	cp demo/Atelier.html build/demo/Atelier.html
 	cmp demo/Atelier.html build/demo/Atelier.html
 

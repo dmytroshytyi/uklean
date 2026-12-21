@@ -47,7 +47,9 @@ def essayer_proposition(question):
         return None
     resultat = subprocess.run(["lean", "--stdin", "-DwarningAsError=true"], input=module,
                               text=True, capture_output=True, timeout=60, check=True)
-    return int(resultat.stdout.strip()), candidat["calcul"]
+    v = Fraction(resultat.stdout.strip())
+    valeur = int(v) if v.denominator == 1 else str(v)
+    return valeur, "registre " + ",".join(e["action"] for e in candidat["etapes"])
 
 
 def evaluer(page, cas, pool, propositions=False):

@@ -131,13 +131,15 @@ bool relire_grandeurs(Composition *c)
         if (appliquer_taux(&r)) return true;
         if (c->t.graphe.erreur || c->t.cible) return false;
     }
-    if (contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте дюжину дюжини дюжин дюжина"))
-        return mesures_composees(&r);
-    if (r.n>=2 && bilan_cible(&r)) return true;
+    if (!contient(c,0,c->t.n,"обчисліть знайдіть розрахуйте дюжину дюжини дюжин дюжина")) {
+        if (r.n>=2 && bilan_cible(&r)) return true;
+        if (c->t.graphe.erreur || c->t.cible) return false;
+        if (appliquer_periode(&r)) return true;
+        if (c->t.graphe.erreur || c->t.cible) return false;
+        if (capacite_discrete(&r)) return true;
+        if (c->t.graphe.erreur || c->t.cible) return false;
+    }
+    if (mesures_composees(&r)) return true;
     if (c->t.graphe.erreur || c->t.cible) return false;
-    if (appliquer_periode(&r)) return true;
-    if (c->t.graphe.erreur || c->t.cible) return false;
-    if (capacite_discrete(&r)) return true;
-    if (c->t.graphe.erreur || c->t.cible) return false;
-    return mesures_composees(&r);
+    return comparer_releve(&r);
 }

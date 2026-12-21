@@ -16,6 +16,7 @@ const compiler = runInNewContext(moteur + "\ncompilerRecit", {
 async function tester() {
   await require("./texte.js")(compiler);
   await require("../analyse.js")(compiler);
+  await require("./registre.js")(compiler);
   await require("./inventaire.js")(compiler);
   await require("./prose.js")(compiler);
   await require("./modeles.js")(compiler);

@@ -4,6 +4,7 @@
 #include "ir_registre.h"
 #include "ir_commerce.h"
 #include "ir_parts.h"
+#include "ir_taux.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -99,6 +100,18 @@ static void partage(void)
     }
 }
 
+static void taux(void)
+{
+    RegistreIR r={0};
+    RefIR x=ir_constante(&r,rat(100,1));
+    RefIR t=ir_constante(&r,rat(1,5));
+    RefIR y=ir_varier(&r,x,x,(VariationIR){1,t,false});
+    RefIR z=ir_varier(&r,x,y,(VariationIR){-1,t,false});
+    RefIR w=ir_varier(&r,x,y,(VariationIR){-1,t,true});
+    assert(ir_controle(&r,z,'<',x) && ir_controle(&r,w,'=',x));
+    assert(r.noeuds[z].q.valeur.n==96);
+}
+
 int main(void)
 {
     rationnels();
@@ -106,6 +119,7 @@ int main(void)
     mouvements();
     commerce();
     partage();
+    taux();
     puts("Contrôles du modèle intermédiaire réussis.");
     return 0;
 }

@@ -364,6 +364,19 @@ int contenu(const Scene *s,Bilan *b)
     for (unsigned i=0;i<s->q;++i) {
         const char *m=s->m[i];
         if (parmi(m,"кожне кожен кожна кожній кожному кожного кожну")) return 2;
+        /* Un débit par distance et une collecte proportionnelle au solde
+           exigent un produit. Le bilan de volumes ne sait que les cumuler. */
+        if (!strcmp(m,"кожні") && i && !strcmp(s->m[i-1],"за")) {
+            unsigned distance=0,k=nombre_scene(s,i+1,&distance);
+            if (k && distance && parmi(mot_scene(s,i+1+k),"фут фути футів милі миль метри метрів"))
+                return 2;
+        }
+        if (!strcmp(m,"зібрати") && !vide_initial && !partage) {
+            for (unsigned j=i+1;j+2<s->q;++j)
+                if (parmi(s->m[j],"вдвічі удвічі втричі утричі") &&
+                    !strcmp(s->m[j+1],"більше") && !strcmp(s->m[j+2],"ніж") &&
+                    !strcmp(mot_scene(s,j+3),"залишилося")) return 2;
+        }
         /* Un débit par unité de temps décrit une cadence. */
         if (!strcmp(m,"на") && parmi(mot_scene(s,i+1),"секунду хвилину годину день тиждень"))
             return 2;

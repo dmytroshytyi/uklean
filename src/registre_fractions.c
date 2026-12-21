@@ -398,7 +398,7 @@ bool repartir_fractions(const Releve *r)
     if (!r->n || contient(r->c,0,r->c->t.n,"приблизно майже можливо або не")) return false;
     RegistreIR *g=&r->c->t.graphe;
     RefIR (*const lecteurs[])(const Releve *)={longueurs,reservoir,contenants,parts_ponderees,
-        prix_relatifs,quantites_restantes,conversion_parts,repartir_objets};
+        prix_relatifs,quantites_restantes,conversion_parts,repartir_objets,parts_liees};
     for (unsigned i=0;i<sizeof lecteurs/sizeof *lecteurs;++i) {
         RefIR valeur=lecteurs[i](r);
         if (g->erreur) return false;

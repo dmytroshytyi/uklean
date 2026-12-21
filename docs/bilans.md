@@ -44,6 +44,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Relations entre groupes](#relations-entre-groupes) | 24 | 986 |
 | [Fractions et conversions](#fractions-et-conversions) | 21 | 1 007 |
 | [Étapes et horaires](#étapes-et-horaires) | 31 | 1 038 |
+| [Parts liées au solde](#parts-liées-au-solde) | 14 | 1 052 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -528,3 +529,33 @@ interprétation du texte.
 Les [essais](../tests/etapes.tsv) comprennent des heures inversées, une
 facturation sans règle pour les fractions d'heure, deux jours qui se
 recouvrent et des lots sans tarif unique. Ces entrées sont refusées.
+
+## Parts liées au solde
+
+Une fraction doit désigner une quantité précise. Dans une suite de
+dépenses, deux fractions du salaire partagent la même base. Un don de la
+moitié du solde porte sur ce qui reste après ces dépenses. Le
+[lecteur des parts](../src/registre_parts_liees.c) conserve les deux
+montants dans le graphe. Il refuse un solde négatif et une fraction
+supérieure à l'unité.
+
+Pour un mélange, il faut identifier le liquide renversé avant de calculer
+la quantité d'eau. Prenons huit litres de jus de pomme contenant trois
+quarts d'eau et dix litres de jus de prune contenant un tiers d'eau.
+On renverse un litre de jus de prune. Il reste dix-sept litres de mélange.
+
+| Boisson | Volume restant en litres | Eau en litres |
+| --- | ---: | ---: |
+| Pomme | 8 | 6 |
+| Prune | 9 | 3 |
+| Total | 17 | 9 |
+
+Le même calcul doit échouer si le texte annonce dix-huit litres à la fin.
+Les [essais](../tests/parts_liees.tsv) vérifient aussi un tarif absent,
+un ingrédient en double et un prélèvement supérieur au stock.
+
+Le [lecteur de volumes](../src/volume.c) laisse désormais les débits par
+distance et les collectes proportionnelles au solde aux lecteurs de
+composition. Une erreur de calcul reste bloquante. Les interprétations
+restent limitées aux formes reconnues. Par exemple, au numéro 178,
+l'allocation destinée aux dépenses de la semaine est versée une fois.

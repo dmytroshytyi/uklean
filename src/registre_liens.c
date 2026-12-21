@@ -456,7 +456,9 @@ static RefIR reserves(const Releve *r)
     if (r->n==2 && !strcmp(x[1].nom,"літр") && meme_nom(x->forme,x[1].nom) &&
         avant_fait(r,0,"заповнений заповнена") && avant_fait(r,1,"використала використав") &&
         apres_fait(r,1,"зібрати") && apres_fait(r,1,"ніж") && apres_fait(r,1,"залишилося") &&
-        demande_nom(r,x[1].nom) && demande(r,"води") && demande(r,"залишилося")) {
+        meme_nom(mot_recit(r->c,r->question+1),x[1].nom) &&
+        avant_fait(r,1,"води") && apres_fait(r,1,"води") && apres_fait(r,1,"воду") &&
+        demande(r,"води") && demande(r,"залишилося") && !demande(r,"бракує потрібно")) {
         unsigned k=facteur(r,x[1].fin,r->question,"більше");
         if (!k || !ir_controle(g,b,'L',a)) return 0;
         RefIR reste=ir_calcul(g,a,'-',b);

@@ -123,6 +123,8 @@ static void comparer(void)
     assert(!ir_pronom(m,4,"вона") && ir_pronom(m,2,"її")==2);
     m[2].rang=SUJET_IR;
     assert(ir_pronom(m,4,"вона")==3);
+    MentionIR double_genre[]={{1,'b',false,SUJET_IR},{2,'f',false,SUJET_IR}};
+    assert(ir_pronom(double_genre,2,"він")==1 && !ir_pronom(double_genre,2,"вона"));
     RegistreIR r={0};
     Grandeur base={rat(8,1),ir_dimension(COMPTE_IR,1,0)};
     RefIR huit=ir_nombre(&r,base);

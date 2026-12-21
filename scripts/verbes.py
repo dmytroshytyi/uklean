@@ -171,8 +171,9 @@ def extraire():
     # Le contexte peut départager deux prénoms de même génitif.
     ambigus = [f'{{"{mot}", "{lemme}"}},\n'
                for mot, noms in sorted(genitifs.items()) if len(noms) > 1 for lemme in sorted(noms)]
-    accords = [f"""{{"{mot}", '{next(iter(valeurs))}'}},\n"""
-               for mot, valeurs in sorted(genres.items()) if len(valeurs) == 1]
+    # Conserver les deux lectures d'un prénom masculin et féminin.
+    accords = [f"""{{"{mot}", '{next(iter(valeurs)) if len(valeurs) == 1 else 'b'}'}},\n"""
+               for mot, valeurs in sorted(genres.items()) if len(valeurs) == 1 or valeurs == {'m', 'f'}]
     return lignes, prenoms, ambigus, accords
 
 

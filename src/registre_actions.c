@@ -126,7 +126,7 @@ static bool partage(RecitIR *t, EtapeIR *e, RefIR fraction)
     return true;
 }
 
-static bool comparaison(RecitIR *t, EtapeIR *e)
+bool ir_comparaison(RecitIR *t, EtapeIR *e)
 {
     bool addition=ir_prendre(t,"на");
     RefIR k=0;
@@ -137,7 +137,7 @@ static bool comparaison(RecitIR *t, EtapeIR *e)
         k=ir_lire_nombre(t);
         if (!k || (!addition && !ir_prendre(t,"разів рази раз"))) return false;
     }
-    if (!ir_est(ir_mot(t),"більше менше")) e->objet=ir_objet(t);
+    if (!e->objet && !ir_est(ir_mot(t),"більше менше")) e->objet=ir_objet(t);
     bool plus=ir_prendre(t,"більше");
     if (!plus && !ir_prendre(t,"менше")) return false;
     if (!e->objet && !ir_est(ir_mot(t),", ніж за від")) e->objet=ir_objet(t);
@@ -166,7 +166,7 @@ static bool action(RecitIR *t, EtapeIR *e)
         ++t->i;
     }
     if (ir_est(v,"мати") && ir_est(ir_mot(t),"на у в вдвічі удвічі втричі утричі"))
-        return comparaison(t,e);
+        return ir_comparaison(t,e);
     bool don=ir_est(v,"дати давати віддати передати подарувати надіслати переказати");
     bool achat=ir_est(v,"купити придбати купувати"), vente=ir_est(v,"продати продавати перепродати");
     char op=ir_est(v,"мати")?'=':

@@ -169,6 +169,9 @@ jeu connu. La [mesure autonome](corpus.md) les exclut toutes les deux.
 
 Le proposeur facultatif est désactivé pour ce contrôle. Le nombre de
 réponses retrouvées sans annotation reste **1 269**.
+Le [test guidé](corpus.md#rejouer-les-décisions-documentées) traite
+aussi les 28 lignes de la deuxième catégorie. Deux passent par le
+proposeur et 26 demandent une décision explicite dans l’atelier.
 
 ![Contrôle de la provenance](couverture.svg)
 

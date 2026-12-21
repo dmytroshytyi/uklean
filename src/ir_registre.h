@@ -46,6 +46,7 @@ RefIR ir_solde(const RegistreIR *r, unsigned agent, unsigned objet);
 bool ir_mouvement(RegistreIR *r, unsigned agent, unsigned objet, char op, RefIR valeur);
 bool ir_transferer(RegistreIR *r, unsigned de, unsigned vers, unsigned objet, RefIR montant);
 typedef enum { BASE_TERRAIN, NOMBRE_SEMAINES, HYPOTHESE } NatureChoix;
+bool ir_condition(FILE *f, const RegistreIR *r, RefIR candidat, const char *question, bool accepte);
 bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix,
                     NatureChoix mode, const char *question);
 bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible);

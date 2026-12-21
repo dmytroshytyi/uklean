@@ -104,4 +104,22 @@ with sync_playwright() as outil:
     assert page.inner_text("#formule") == non
     choisir("oublierBase")
     assert not page.inner_text("#code")
+    conditions = Path("tests/conditions.tsv").read_text(encoding="utf-8").splitlines()
+    for ligne in conditions:
+        if ligne.startswith(("#", "REFUS")):
+            continue
+        valeur, recit = ligne.split("\t")
+        saisir(recit)
+        assert not page.inner_text("#code") and page.is_visible("#initiale")
+        assert f"({valeur})" in page.inner_text("#initiale")
+        choisir("solde")
+        assert not page.inner_text("#code") and page.is_visible("#oublierBase")
+        choisir("initiale")
+        assert "Registre.candidat" in page.inner_text("#code")
+        assert page.inner_text("#formule") == valeur
+    page.reload()
+    saisir(recit)
+    assert page.inner_text("#formule") == valeur
+    choisir("oublierBase")
+    assert not page.inner_text("#code")
     navigateur.close()

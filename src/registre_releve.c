@@ -85,7 +85,7 @@ static RefIR quantite(RecitIR *t)
     return ir_calcul(g,milliers,'+',b);
 }
 
-typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES, AVEC_CHOIX } Lecture;
+typedef enum { LECTURE_SIMPLE, AVEC_ETAPES, AVEC_PRECISIONS, AVEC_ECHELLES, AVEC_REPERES, AVEC_CHOIX, AVEC_CONDITION } Lecture;
 
 static bool relever(Releve *r, Lecture lecture)
 {
@@ -96,7 +96,8 @@ static bool relever(Releve *r, Lecture lecture)
     bool ordre=contient(c,0,t->n,"обчисліть знайдіть розрахуйте визначте");
     if (contient(c,0,t->n,"! + − = ні десь майже") ||
         (lecture!=AVEC_ECHELLES && contient(c,0,t->n,"можливо"))) return false;
-    if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES && lecture!=AVEC_CHOIX && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
+    if (lecture!=AVEC_PRECISIONS && lecture!=AVEC_ECHELLES &&
+        lecture!=AVEC_CHOIX && lecture!=AVEC_CONDITION && (!ir_est(mot_recit(c,t->n-1),ordre?"? .":"?") ||
         contient(c,0,t->n-1,"? приблизно"))) return false;
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
@@ -155,14 +156,17 @@ static bool relever(Releve *r, Lecture lecture)
             x->devise=ir_unite(avant).dim.devise;
         }
         if (x->devise && u.valeur.d && u.valeur.d!=1) {
+            if (lecture==AVEC_CONDITION && u.valeur.d==10) continue;
             if (!etapes || u.valeur.d!=100) return false;
             r->centimes=true;
         }
         if (!nom_vesum(x->forme,'m',x->nom) && !nom_vesum(x->forme,'f',x->nom))
             if (!nom_vesum(x->forme,'s',x->nom)) nom_vesum(x->forme,'g',x->nom);
     }
-    if (r->question>=t->n) return false;
-    g->ancre=t->mots[r->question].ancre;
+    if (r->question>=t->n) {
+        if (lecture!=AVEC_CONDITION || !t->n || !contient(c,0,t->n,"решта")) return false;
+        g->ancre=t->mots[t->n-1].ancre;
+    } else g->ancre=t->mots[r->question].ancre;
     r->zero=ir_constante(g,rat(0,1));
     r->un=ir_constante(g,rat(1,1));
     return !g->erreur;
@@ -272,10 +276,29 @@ bool relire_grandeurs(Composition *c)
     return relever(&r,AVEC_ECHELLES) && lire_echelles(&r);
 }
 
+/* Une convention proposée doit être confirmée pour conclure. */
+static int confirmer(const char *texte, size_t n, bool accepte, FILE *sortie)
+{
+    Composition *c=calloc(1,sizeof *c);
+    if (!c) return 5;
+    Releve r={.c=c};
+    RefIR valeur=0;
+    int code=2;
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,AVEC_CONDITION)) {
+        const char *question=condition_proposee(&r,&valeur);
+        if (question && valeur && ir_controle(&c->t.graphe,r.zero,'L',valeur))
+            code=ir_condition(sortie,&c->t.graphe,valeur,question,accepte)?0:5;
+    }
+    free(c);
+    return code;
+}
+
 /* Seules les commandes fermées sont admises. Les deux valeurs sont
    reconstruites à partir du texte à chaque demande. */
 int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie)
 {
+    if (!strcmp(choix,"?condition") || !strcmp(choix,"?condition oui"))
+        return confirmer(texte,n,!strcmp(choix,"?condition oui"),sortie);
     static const struct { const char *demande, *oui, *non; NatureChoix mode; } options[]={
         {"?base","?base oui","?base non",BASE_TERRAIN},
         {"?semaines","?semaines 4","?semaines 5",NOMBRE_SEMAINES},

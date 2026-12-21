@@ -621,8 +621,9 @@ Les tournures admises restent délimitées. Dans les questions de prix
 du cahier, « у центрах » est lu comme « у центах » pour un tarif en
 dollars. Au numéro 853, chaque lot contient un panier de chaque sorte.
 Ces interprétations linguistiques restent des conventions. Lean vérifie
-les calculs obtenus. Le numéro 145 reste en attente, car le prénom de
-la question diffère de celui du récit.
+les calculs obtenus. Le numéro 145 reste en attente en mode autonome.
+Le prénom de la question diffère de celui du récit. Une
+[confirmation explicite](#confirmer-une-donnée-absente) permet le calcul.
 
 ## Effectifs composés
 
@@ -956,3 +957,36 @@ Les [essais](../tests/hypotheses.tsv) changent les données pour chaque
 lecture. Les [contrôles](../tests/wasm/hypotheses.js) comparent les deux
 compilateurs, vérifient les trois modules avec Lean et testent les refus.
 Aucun clic ne participe à la [mesure autonome](corpus.md).
+
+### Confirmer une donnée absente
+
+Quand une seule hypothèse permet de poursuivre, le [lecteur](../src/registre_condition.c)
+la formule en ukrainien. « Так » confirme la convention. « Ні » laisse le
+problème sans réponse. On peut annuler la décision. Les noms, les prix
+et les unités sont relus à chaque compilation. La valeur du corrigé ne
+fait jamais partie de la commande.
+
+| Cas | Information à confirmer | Valeur sous cette hypothèse |
+| --- | --- | ---: |
+| 61 | La question manque. On cherche les bons fruits et les catégories sont disjointes. | 17 |
+| 145 | Les deux prénoms désignent la même personne et le devis comprend les clients potentiels. | 20 |
+| 257 | Les pièces non précisées valent chacune un cent et les billets un dollar. | 45 |
+| 547 | L’alphabet à recopier compte 26 lettres. | 130 |
+| 641 | Le prix du véhicule inclut le remorquage. | 43 500 |
+
+Exécuter les deux commandes suivantes avec le premier exemple.
+
+~~~sh
+awk -F '\t' '!/^#/ {print $2; exit}' tests/conditions.tsv > build/panier.txt
+for mode in '?condition' '?condition oui'
+do
+    { printf '%s\n' "$mode"; cat build/panier.txt; } | build/uklean formule > build/Panier.lean
+    lean -DwarningAsError=true build/Panier.lean
+done
+~~~
+
+Les deux appels affichent 17. Le premier module définit seulement un
+candidat. Le second contient aussi la solution et la preuve de son
+égalité avec ce candidat. L’acceptation de la convention relève du
+lecteur. Les [tests de refus](../tests/conditions.tsv) changent notamment
+les devises, les achats, les personnes ou le nom de l’alphabet.

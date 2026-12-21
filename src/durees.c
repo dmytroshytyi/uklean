@@ -652,6 +652,8 @@ static bool repetition(const RecitTemps *t, Ligne *f)
     int rapport=facteur(a->par,periode_cible);
     int nb=n-(int)duree;
     if (!rapport || nb<2 || (duree && t->periode)) return false;
+    /* Deux cadences sur des jours disjoints ne sont pas cumulables. */
+    if (dans(t,0,q,"буднього будні будніх робочих") && dans(t,0,q,"вихідних вихідні")) return false;
     char somme[160]="";
     for (int i=0;i<nb;++i) {
         const Mesure *x=t->x+i;

@@ -497,6 +497,9 @@ int commerce(const char *texte_brut, size_t taille, Ligne *formule)
     if (texte(&c,"половин* чверть третин* удвічі вдвічі рази разів утричі втричі дюжин* "
                  "подво* приблизн* відсотк* щомісяц* центрах центів копій*")) return 2;
     But but = objectif(&c);
+    /* Un retrait périodique exige la conversion de la durée du récit. */
+    if (but == RESTE && texte(&c,"знімає витрачає") && texte(&c,"кожного кожну щотижня щодня") &&
+        texte(&c,"тижня тижні тижнів місяця місяці місяців років роки")) return 2;
     if (but != RESTE && texte(&c,"решту")) return 2;
     if (but == RESTE && !demande(&c,"решт* здач*") && !texte(&c,avoir)) return 2;
     if (!demande(&c,"кошту* витрат* витрач* заплат* вартіст* долар* євро грив* грош* "

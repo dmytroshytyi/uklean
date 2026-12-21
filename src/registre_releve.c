@@ -58,7 +58,7 @@ static bool relever(Releve *r)
     r->question=t->n;
     for (unsigned i=0;i<t->n;++i) {
         const char *s=mot_recit(c,i);
-        if (ir_est(s,"скільки наскільки яка якою яку який які")) {
+        if (ir_est(s,"скільки наскільки яка якою яку який які яке")) {
             if (r->question==t->n || ir_est(s,"скільки наскільки") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
@@ -90,9 +90,9 @@ static bool relever(Releve *r)
         }
         if (x->devise && u.valeur.d && u.valeur.d!=1) return false;
         if (!nom_vesum(x->forme,'m',x->nom) && !nom_vesum(x->forme,'f',x->nom))
-            nom_vesum(x->forme,'s',x->nom);
+            if (!nom_vesum(x->forme,'s',x->nom)) nom_vesum(x->forme,'g',x->nom);
     }
-    if (r->n<2 || r->question>=t->n) return false;
+    if (!r->n || r->question>=t->n) return false;
     g->ancre=t->mots[r->question].ancre;
     r->zero=ir_constante(g,rat(0,1));
     r->un=ir_constante(g,rat(1,1));
@@ -106,5 +106,7 @@ bool relire_grandeurs(Composition *c)
     c->t.fin=c->t.n;
     c->t.cible=0;
     if (!relever(&r)) return false;
-    return bilan_cible(&r);
+    if (r.n>=2 && bilan_cible(&r)) return true;
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    return appliquer_periode(&r);
 }

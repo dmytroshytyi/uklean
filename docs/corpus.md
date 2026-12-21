@@ -3,7 +3,7 @@
 
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
-Il retrouve **960 réponses de référence sur 1 319** (72,78 %). Le proposeur facultatif porte ce nombre à **964** (73,09 %).
+Il retrouve **962 réponses de référence sur 1 319** (72,93 %). Le proposeur facultatif porte ce nombre à **964** (73,09 %).
 Il donne aussi huit valeurs différentes et deux formules à une inconnue.
 L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
@@ -16,44 +16,32 @@ de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 
 ## Essayer un proposeur externe
 
-Après un refus, on peut soumettre une lecture structurée à un second
-contrôle. Cette option est désactivée par défaut. Le proposeur d’exemple
-lit uniquement la question. Il reconnaît deux familles de problèmes d’âge
-et fournit un nom, deux entiers positifs, une règle et une phrase de calcul.
-Le JSON ne contient ni preuve ni code à exécuter.
+Le proposeur reçoit uniquement la question. Il suggère des coupures de
+phrases en donnant leur position dans le texte UTF-8. Chaque coupure
+remplace une virgule ou une espace. La longueur reste identique.
+Le registre C17 conserve les personnes, les unités, les quantités et
+les relations qui justifient le calcul. Le mode autonome reste le premier
+essai. Seul un refus permet de demander une seconde lecture.
 
 ```sh
-awk -F '\t' '$1 == 596 {print $2}' exemples/cahier.tsv > build/question.txt
-python3 scripts/proposer.py < build/question.txt > build/candidat.json
-python3 scripts/verifier_proposition.py build/question.txt build/candidat.json > build/Age.lean
-lean build/Age.lean
+printf '%s' 'Ціна 240 грн, Знижка 25%, Яка ціна?' > build/question.txt
+python3 -B scripts/proposer.py < build/question.txt > build/candidat.json
+build/uklean proposition build/candidat.json < build/question.txt > build/Prix.lean
+lean -DwarningAsError=true build/Prix.lean
 ```
 
-Dans la question 596, l’âge actuel est le double de l’âge d’il y a cinq
-ans. L’âge recherché est celui que la personne aura dans trois ans.
-Un proposeur peut soumettre le fichier suivant.
+Le prix après réduction vaut 180. Le [vérificateur](../src/proposition_ir.c)
+reconstruit la trace depuis la question d'origine. Il exige les mêmes
+octets, les mêmes comptes et les mêmes opérations dans l'ordre du format
+JSON. Il produit lui-même le module et le vérifie dans Lean avant publication.
+Changer le prix dans le candidat seul invalide la trace. Les coupures sont
+une hypothèse de lecture. La preuve arithmétique ne permet pas de déduire
+l'intention de l'auteur.
 
-```json
-{"regle":"doublePasse","nom":"Джеррі","x":5,"y":3,"calcul":"Обчисли 2 * 5 + 3."}
-```
-
-La même vérification est disponible directement dans le binaire C17.
-
-```sh
-build/uklean proposition doublePasse Джеррі 5 3 'Обчисли 2 * 5 + 3.' < build/question.txt > build/Age.lean
-```
-
-L'adaptateur JSON contrôle les clés, les doublons et les types. Le binaire
-contrôle lui-même la règle, le nom ukrainien de 2 à 40 lettres, les deux
-entiers de 1 à 9 999 et la forme du calcul. La question contient au plus
-512 octets, hors éventuelle fin de ligne LF ou CRLF. Le parseur C analyse
-le calcul sans consulter le cahier. Le modèle de preuve est incorporé au
-binaire à la compilation. [Lean](../lean/Proposition.lean) vérifie que
-le modèle reconstruit les octets de la question et de la proposition, puis
-prouve l’existence et l’unicité de la réponse. La phrase « Обчисли 10 + 3. »
-donne bien 13, mais sa structure ne correspond pas à la règle. Le contrôle
-la refuse. La deuxième famille, `tripleFutur`, calcule le délai avant que l’âge
-actuel soit triplé, à partir de l’âge prévu dans un nombre d’années donné.
+Pour obtenir une trace sans coupure, employer `build/uklean proposer`.
+Les [essais du registre](../tests/propositions_ir.py) couvrent les doublons,
+la troncature et les changements de rôles. Le [format antérieur](../lean/Proposition.lean)
+pour les âges reste accepté par `scripts/verifier_proposition.py`.
 
 Pour répéter les deux mesures avec les dépendances de `make test-corpus`
 et le compilateur natif construit, lancer les commandes suivantes.
@@ -65,29 +53,29 @@ python3 -B scripts/evaluer.py --propositions build/corpus-uk/gsm8k.jsonl build/c
 
 | Mode sur les 1 319 mêmes questions | Réponses exactes | Autre valeur | Variable | Refus | Texte seul |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lecteur autonome | 960 | 8 | 2 | 316 | 33 |
+| Lecteur autonome | 962 | 8 | 2 | 314 | 33 |
 | Lecteur puis proposition après refus | 964 | 8 | 2 | 312 | 33 |
 
-Quatre réponses proviennent du proposeur. Les lignes 596 et 882 portent
-sur les âges et donnent 13 et 16. Les lignes 340 et 1318 portent sur les
-[effectifs et les proportions](proposition-ferme.md) et donnent 160 et 5.
-Le journal les indique par `"origine": "proposition"`. Ces énoncés ont
-servi à choisir les familles. Ce gain mesure la couverture du jeu connu.
+Le lecteur autonome déduit les âges des lignes 596 et 882, soit 13 et 16.
+Après refus, les lignes 340 et 1318 sur les [effectifs et les proportions](proposition-ferme.md)
+donnent 160 et 5. Le journal les indique par `"origine": "proposition"`.
+Ces énoncés ont servi à choisir les familles. Ce gain mesure la couverture
+du jeu connu.
 
 ## Ce qui a changé
 
 | Lecture sans le cahier | [Départ](https://github.com/dmytroshytyi/uklean/commit/193095dd7489b750579a5e0897fddaf3d1c00c94) | [Étape 38](https://github.com/dmytroshytyi/uklean/pull/38) | [Étape 40](https://github.com/dmytroshytyi/uklean/pull/40) | [Étape 42](https://github.com/dmytroshytyi/uklean/pull/42) | Maintenant |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Nombre égal à la référence | 2 | 22 | 82 | 421 | 960 |
+| Nombre égal à la référence | 2 | 22 | 82 | 421 | 962 |
 | Autre nombre | 43 | 0 | 0 | 1 | 8 |
 | Formule avec inconnue | 0 | 0 | 0 | 2 | 2 |
-| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 316 |
+| Refus de calcul | 829 | 1 296 | 1 236 | 894 | 314 |
 | Analyse du texte sans résultat numérique | 445 | 1 | 1 | 1 | 33 |
 | Total | 1 319 | 1 319 | 1 319 | 1 319 | 1 319 |
 
 Le [graphe de discours](semantique.md) conserve les déclarations, les questions et
 les conditions reconnues. Les 33 modules de ce type ne comptent pas comme
-solutions numériques. Avec les 316 refus, il reste 349 problèmes sans
+solutions numériques. Avec les 314 refus, il reste 347 problèmes sans
 solution numérique dans cette mesure. Les tests de permutation de phrases
 mesurent séparément la stabilité du raisonnement.
 
@@ -216,8 +204,8 @@ vient de la modifier ?
 | Indice dans le jeu de test | Énoncés | Réponses exactes | Autres cas | Prochaine étape |
 | --- | ---: | ---: | ---: | --- |
 | Au moins quatre calculs annotés | 493 | 293 | 200 | Conserver les résultats intermédiaires |
-| Temps ou durée | 507 | 369 | 138 | Relier la cadence à la durée |
-| Comparaison | 454 | 288 | 166 | Identifier le terme de référence |
+| Temps ou durée | 507 | 371 | 136 | Relier la cadence à la durée |
+| Comparaison | 454 | 290 | 164 | Identifier le terme de référence |
 | Prix ou monnaie | 423 | 318 | 105 | Suivre les achats et les ventes |
 | Fraction | 233 | 145 | 88 | Distinguer le tout du reste |
 | Pourcentage | 184 | 140 | 44 | Appliquer les taux dans l’ordre |

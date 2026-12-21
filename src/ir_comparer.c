@@ -31,7 +31,8 @@ unsigned ir_pronom(const MentionIR *mentions, unsigned n, const char *forme)
     for (unsigned i=0;i<n;++i) {
         MentionIR m=mentions[i];
         char genre=m.pluriel?'p':m.genre;
-        if (!genre || !strchr(genres,genre) || m.rang>rang || !m.agent) continue;
+        bool compatible=genre=='b'?strpbrk(genres,"mf")!=NULL:genre && strchr(genres,genre);
+        if (!compatible || m.rang>rang || !m.agent) continue;
         if (!candidat || m.rang<rang) {
             candidat=m.agent;
             rang=m.rang;
@@ -64,7 +65,7 @@ bool ir_comparer(RegistreIR *r, ComparaisonIR c)
         y=expression;
         if (!ir_mouvement(r,c.compare,c.objet,'=',y)) return false;
     }
-    if (r->noeuds[y].q.dim.exposant[COMPTE_IR] &&
+    if (r->noeuds[y].q.dim.exposant[COMPTE_IR] && !r->noeuds[y].q.dim.exposant[TEMPS_IR] &&
         (r->noeuds[x].q.valeur.d!=1 || r->noeuds[y].q.valeur.d!=1)) {
         r->erreur=true;
         return false;

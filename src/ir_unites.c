@@ -36,6 +36,8 @@ Grandeur ir_unite(const char *forme)
         {"коп копійка копійки копійок копійку",ARGENT_IR,1,100,UAH},
         {"долар долари доларів долара $",ARGENT_IR,1,1,USD},
         {"цент центи центів",ARGENT_IR,1,100,USD},
+        {"дайм дайми даймів",ARGENT_IR,1,10,USD},
+        {"четвертак четвертаки четвертаків",ARGENT_IR,1,4,USD},
         {"євро €",ARGENT_IR,1,1,EUR}
     };
     if (!forme || !*forme) return (Grandeur){0};

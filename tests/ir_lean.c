@@ -17,5 +17,13 @@ int main(void)
     assert(ir_transferer(&r,1,2,1,deux));
     RefIR solde=ir_affine(&r,minutes,ir_calcul(&r,deux,'*',minutes),duree,true);
     assert(ir_controle(&r,solde,'=',ir_solde(&r,1,1)));
+    RefIR zero=ir_constante(&r,rat(0,1));
+    RefIR un=ir_constante(&r,rat(1,1));
+    RefIR racine=ir_resoudre(&r,deux,minutes,un,heure);
+    assert(racine && rat_egal(r.noeuds[racine].q.valeur,rat(3540,1)));
+    RegistreIR essai=r;
+    assert(!ir_resoudre(&essai,deux,minutes,deux,heure));
+    essai=r;
+    assert(!ir_resoudre(&essai,deux,minutes,zero,un));
     return !ir_preuve(stdout,&r,ir_solde(&r,1,1));
 }

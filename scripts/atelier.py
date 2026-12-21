@@ -14,7 +14,7 @@ exemples = {}
 journaux = {}
 if sp.check_output(["lean", "-g"], text=True).strip() != "6be762c4573d467cf3159beda61a8e74cc269a36":
     raise SystemExit("Lean 4.37.1 requis.")
-automatiques = ("geometrie", "prose", "algebre", "fractions", "remise", "reseau", "repetitions", "ipv4", "mtu", "automate")
+automatiques = ("geometrie", "prose", "algebre", "fractions", "remise", "reseau", "repetitions", "ipv4", "mtu", "automate", "paquet")
 for nom in ("poeme", "calcul", "partage", "pommes", "livres", "lots", *automatiques):
     lignes = Path(f"exemples/recits/{nom}.txt").read_text(encoding="utf-8").splitlines()[1:]
     commande = ["build/uklean", "semantique"]

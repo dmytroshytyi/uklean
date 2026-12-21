@@ -227,6 +227,7 @@ static int decrire(const char *texte, size_t taille, Ligne *f, FILE *sortie)
 {
     size_t d=corps(texte,taille);
     int code=protocole_etats(texte+d,taille-d,f,sortie);
+    if (code==2) code=protocole_paquet(texte+d,taille-d,f,sortie);
     return d && code==2 ? 3 : code;
 }
 

@@ -75,10 +75,11 @@ make test-variantes
 3. Chaque module a son propre espace de noms Lean. Quatre processus au maximum vérifient des lots de 32 modules pour partager le chargement de la bibliothèque standard. Une erreur de compilation interrompt la mesure.
 4. Le vérificateur compare la sortie de chaque `#eval` à la référence. Les fichiers `developpement-lean.jsonl` et `controle-lean.jsonl` gardent une ligne par question. Une valeur différente, une sortie manquante ou un simple comptage des mots fait échouer la cible.
 
-Le [test de variantes](../tests/variantes.py) produit séparément 200
-exercices en faisant varier les nombres de dix constructions. Il calcule
+Le [test de variantes](../tests/variantes.py) produit séparément 260
+exercices. Les 60 cas ajoutés font varier les noms et les coefficients,
+l’ordre des phrases ou celui des catégories. Le test calcule
 les valeurs attendues en Python sur des entiers et des fractions. Les
-200 sorties Lean correspondent. Aucun de ces essais ne s’ajoute à
+260 sorties Lean correspondent. Aucun de ces essais ne s’ajoute à
 l’effectif annoncé pour Kmit.
 
 Pour comparer avec la version initiale, conserver les mêmes dépendances

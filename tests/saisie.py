@@ -49,6 +49,9 @@ with sync_playwright() as moteur:
     assert page.input_value("#exemple") == "libre"
     assert "бриз" in page.inner_text("#formule").lower()
     paquet = Path("exemples/recits/paquet.txt").read_text().splitlines()[1]
+    for demande, reponse in [("dependances", 24), ("conversions", 140), ("points", 34)]:
+        saisir(Path(f"exemples/recits/{demande}.txt").read_text().splitlines()[1], reponse, False)
+        assert page.input_value("#exemple") == "libre"
     saisir(paquet, 8, False)
     assert page.input_value("#exemple") == "libre"
     assert "some 8" in page.text_content("#code")

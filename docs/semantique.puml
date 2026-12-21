@@ -66,6 +66,15 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture de la demande en C17] as ecole
+[Définitions et dépendances] as definitions
+[Rapports entre unités] as rapports
+[Poids et effectifs] as poids
+ecole --> definitions
+ecole --> rapports
+ecole --> poids
+definitions --> rat : ordre des calculs
+rapports --> rat : chemin cohérent
+poids --> rat : somme pondérée
 [Interprétation des règles] as protocole
 [Champs et contraintes] as format
 [Encodage et décodage] as fil

@@ -851,7 +851,8 @@ static int confronter(const Lecteur *liste, size_t n, const char *texte,
    Des lectures concurrentes à un même niveau imposent un refus. */
 int grandeurs(const char *texte, size_t taille, Ligne *formule)
 {
-    if (!texte || !taille || memchr(texte, 0, taille) || memchr(texte, '#', taille)) return 2;
+    if (!texte || !taille || memchr(texte, 0, taille)) return 2;
+    if (memchr(texte, '#', taille)) return composer_recit(texte,taille,formule,NULL);
     Ligne prix = {0}, fraction = {0};
     bool a = ventes(texte, taille, &prix) == 0;
     bool b = parts(texte, taille, &fraction) == 0;

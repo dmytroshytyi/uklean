@@ -81,11 +81,13 @@ int composer_recit(const char *texte, size_t n, Ligne *formule, FILE *sortie)
     bool douzaine=contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина півдюжини півдюжину");
     bool monnaie=contient(c,0,c->t.n,"нікелів нікелі даймів дайми четвертаків четвертаки п'ятаків"
                           " десятицентових п'ятицентових десятицентові п'ятицентові");
-    if (ok && (douzaine || monnaie))
+    bool numeros=memchr(texte,'#',n)!=NULL;
+    if (ok && numeros) ok=contient(c,0,c->t.n,"#") && relire_grandeurs(c);
+    else if (ok && (douzaine || monnaie))
         ok=douzaine!=monnaie && !rapport && lots_nommes(c,monnaie);
     else if (ok)
         ok=relever(c,rapport) && (rapport ? rapport_parts(c) : relations_composees(c));
-    if (lu && !ok && !rapport && !monnaie &&
+    if (lu && !ok && !numeros && !rapport && !monnaie &&
         (!douzaine || (contient(c,0,c->t.n,"дюжину дюжини дюжин дюжина") &&
                        contient(c,0,c->t.n,"щодня щоденно півціни підносів рецепт півдюжини об'єднати монетами розламала розламав"))))
         ok=relire_grandeurs(c);

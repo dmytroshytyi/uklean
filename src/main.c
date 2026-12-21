@@ -199,12 +199,17 @@ static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel, b
         debut = fin + 1;
     }
     size_t longueur = n - (size_t)(debut - texte);
-    /* Le seul commentaire accepté est l’en-tête du projet. */
-    if (!longueur || memchr(debut, '#', longueur)) {
-        fputs("Énoncé vide ou caractère # interdit.\n", stderr);
-        return 2;
-    }
     Ligne formule;
+    /* Après l'en-tête, seul le lecteur des choix numérotés accepte #.
+       Il doit justifier tous les numéros avant de produire un calcul. */
+    if (!longueur || memchr(debut, '#', longueur)) {
+        if (!longueur || grandeurs(debut, longueur, &formule)) {
+            fputs("Énoncé vide ou caractère # interdit.\n", stderr);
+            return 2;
+        }
+        *rationnel = true;
+        return fprintf(sortie,"%s\n%s",formule.texte,debut) < 0 ? 5 : 0;
+    }
     int scolaire = ecole(debut, longueur, &formule);
     if (!scolaire) {
         *rationnel = true;

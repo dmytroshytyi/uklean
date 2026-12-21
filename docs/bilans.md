@@ -50,6 +50,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Effectifs composés](#effectifs-composés) | 55 | 1 154 |
 | [Répartitions proportionnelles](#répartitions-proportionnelles) | 50 | 1 204 |
 | [Conversions de mesures](#conversions-de-mesures) | 13 | 1 217 |
+| [Ventilation des quantités](#ventilation-des-quantités) | 26 | 1 243 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -706,3 +707,39 @@ Pour les exercices du cahier, la pyramide suppose une hauteur par étage.
 Le coût du stationnement reprend le minimum indiqué. Le lecteur conserve
 le sens ukrainien de la dizaine. Il ne la convertit jamais en douzaine
 pour retrouver le corrigé.
+
+## Ventilation des quantités
+
+Le [lecteur](../src/registre_ventilation.c) distingue les quantités,
+les positions et les identifiants. Le [budget](../src/registre_budget.c)
+associe les produits aux prix par leur nom dans VESUM.
+
+Pour un sondage, 20 % de 50 personnes en donnent 10. Les 60 % suivants
+portent sur les 40 personnes qui restent. Le deuxième groupe en compte
+donc 24 et le dernier 16. Dans la question 761, un numéro comme `#7`
+désigne le cheval choisi. Demander le premier ou le deuxième cheval
+change la réponse. Le lecteur exige trois numéros distincts et une
+question qui reprend l'un des trois. Il refuse un numéro inconnu,
+un choix répété ou un signe `#` étranger à cette construction.
+
+Pour un transport, diviser la masse totale par la capacité donne une
+borne inférieure après arrondi supérieur. Le calcul vérifie aussi
+que les colis peuvent être distribués en chargements identiques.
+Quatre sacs de cinq livres et deux caisses de dix livres remplissent
+deux chargements de vingt livres. Chacun contient deux sacs et une
+caisse. Un autre rangement peut exister quand ce contrôle échoue.
+Le lecteur laisse alors la question ouverte.
+
+Pour les achats, deux articles peuvent partager un tarif. Chaque nom
+de la liste doit renvoyer à un seul prix. Les [essais](../tests/ventilation.tsv)
+permutent les achats, remplacent un nom et répètent un article.
+
+Les conventions suivantes précisent les limites de ces lectures.
+
+- La question 506 compare les rendements de deux achats sans mélange de formats.
+- La question 807 applique le multiplicateur au taux de réussite du groupe précédent.
+- La question 1184 compte les objets conservés et ceux ramassés à la fin.
+  Les objets relancés ne sont plus disponibles.
+- Pour la question 1191, les livraisons sont disponibles le jour de la
+  commande. La preuve porte sur le solde de chaque fin de journée.
+- La question 1252 indique que la dernière face se termine avec la précédente.

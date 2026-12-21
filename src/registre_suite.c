@@ -57,7 +57,7 @@ static RefIR franchir(const Releve *r, RefIR initial, RefIR facteur, RefIR seuil
     return 0;
 }
 
-static unsigned rang(const char *s)
+unsigned rang_ordinal(const char *s)
 {
     static const char *const ordinaux[]={
         "першого першому перший", "другого другому другий", "третього третьому третій",
@@ -76,7 +76,7 @@ static unsigned avant(const Releve *r, unsigned debut, unsigned fin, const char 
     for (unsigned j=debut+1;j<fin && j<r->c->t.n;++j) {
         if (!ir_est(mot_recit(r->c,j),mots)) continue;
         const char *s=mot_recit(r->c,j-1);
-        unsigned n=ordinal?rang(s):cardinal(s);
+        unsigned n=ordinal?rang_ordinal(s):cardinal(s);
         if (!n) continue;
         if (v) return 0;
         v=n;

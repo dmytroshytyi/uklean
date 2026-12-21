@@ -26,6 +26,16 @@ refuser() {
     test ! -s "$tmp/module"
 }
 
+# Le numéro désigne le choix du sondage. Un commentaire, une commande
+# ou un identifiant sans chiffre ne peuvent pas prendre sa place.
+question 761 | "$programme" semantique --auto > "$tmp/module" 2> "$tmp/log"
+grep -q '^def solution : Rat := ((16 : Rat) / 1)' "$tmp/module"
+question 761 | sed 's/#7/#eval/' | refuser 2 --auto
+question 761 | sed 's/#7/# 7/' | refuser 2 --auto
+question 761 | sed 's/#7/#2/' | refuser 2 --auto
+question 761 | sed 's/#7/#7 #/' | refuser 2 --auto
+printf '%s\n' 'Обчисли 2 + 3. #7' | refuser 2 --auto
+
 # La lecture libre prévaut même si le texte appartient au cahier.
 question 1 | compiler
 grep -q 'Relation entre grandeurs' "$tmp/log"

@@ -350,7 +350,8 @@ int compiler_formule(FILE *entree, FILE *sortie)
     *ligne++ = 0;
     if (ligne - texte > 1 && ligne[-2] == '\r') ligne[-2] = 0;
     if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
-    if (!strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9))
+    if (!strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||
+        !strncmp(texte, "?lecture", 8))
         return preciser_lecture(ligne,strlen(ligne),texte,sortie);
     if (!strcmp(texte, "?composition")) return composer_recit(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?discours")) return compiler_discours(sortie, ligne, strlen(ligne));

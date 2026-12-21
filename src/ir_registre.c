@@ -206,13 +206,22 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
 
 /* Exposer les deux montants sans publier de solution avant le choix.
    Le noyau vérifie les valeurs rendues et leur différence. */
-bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix, bool semaines)
+bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix,
+                    NatureChoix mode, const char *question)
 {
     if (!f || r->erreur || !a || !b || a>r->n || b>r->n ||
         (choix && choix!=a && choix!=b)) return false;
+    const char *premier, *second;
+    switch (mode) {
+    case BASE_TERRAIN: premier="initiale"; second="solde"; break;
+    case NOMBRE_SEMAINES: premier="quatre"; second="cinq"; break;
+    case HYPOTHESE:
+        if (!question) return false;
+        premier="premiere"; second="seconde"; break;
+    default: return false;
+    }
     graphe(f,r);
-    const char *premier=semaines?"quatre":"initiale";
-    const char *second=semaines?"cinq":"solde";
+    if (mode==HYPOTHESE) fprintf(f,"-- Question. %s\n",question);
     fprintf(f,"def %s : Rat := q%u\ndef %s : Rat := q%u\n",premier,a,second,b);
     fprintf(f,"theorem distinction : %s ≠ %s := by decide +kernel\n"
               "theorem montants : %s = ",premier,second,premier);
@@ -225,7 +234,8 @@ bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix,
                   "end Registre\n",premier,second);
         return !ferror(f);
     }
-    if (semaines) fprintf(f,"-- Nombre de périodes retenu par le lecteur : %u.\n",choix==a?4u:5u);
+    if (mode==HYPOTHESE) fprintf(f,"-- Réponse retenue. %s\n",choix==a?"Oui.":"Non.");
+    else if (mode==NOMBRE_SEMAINES) fprintf(f,"-- Nombre de périodes retenu par le lecteur : %u.\n",choix==a?4u:5u);
     else fprintf(f,"-- Le calcul utilise la %s.\n",choix==a?"surface initiale":"surface restante");
     if (!conclure(f,r,choix)) return false;
     fprintf(f,"theorem lecture : Registre.solution = Registre.%s := by decide +kernel\n",

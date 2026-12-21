@@ -85,4 +85,23 @@ with sync_playwright() as outil:
             assert page.is_visible("#explicationCas") == bool(note)
         assert note in page.inner_text("#explicationCas")
     assert "theorem cadran" in page.inner_text("#code")
+    lectures = Path("tests/hypotheses.tsv").read_text(encoding="utf-8").splitlines()
+    for ligne in lectures:
+        if ligne.startswith("#"):
+            continue
+        oui, non, recit = ligne.split("\t")
+        saisir(recit)
+        assert page.is_visible("#initiale") and not page.inner_text("#code"), recit
+        question = page.inner_text("#questionBase")
+        for bouton, valeur in [("initiale", oui), ("solde", non)]:
+            assert f"({valeur})" in page.inner_text("#" + bouton)
+            choisir(bouton)
+            assert page.inner_text("#formule") == valeur
+            assert "-- Question. " + question in page.inner_text("#code")
+            assert "theorem lecture" in page.inner_text("#code")
+    page.reload()
+    saisir(recit)
+    assert page.inner_text("#formule") == non
+    choisir("oublierBase")
+    assert not page.inner_text("#code")
     navigateur.close()

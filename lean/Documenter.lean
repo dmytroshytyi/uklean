@@ -10,7 +10,7 @@ inductive Terme where
   | plus (x y : Terme)
   | moins (x y : Terme)
   | fois (x y : Terme)
-  deriving Lean.ToExpr
+  deriving Lean.ToExpr, DecidableEq
 
 inductive Formule where
   | egal (x y : Terme)
@@ -23,7 +23,7 @@ inductive Formule where
   | equiv (p q : Formule)
   | tout (p : Formule)
   | existe (p : Formule)
-  deriving Lean.ToExpr
+  deriving Lean.ToExpr, DecidableEq
 
 def Terme.valeur (env : List Nat) : Terme → Nat
   | .var i => env[i]?.getD 0
@@ -43,10 +43,6 @@ def Formule.sens (env : List Nat) : Formule → Prop
   | .equiv p q => p.sens env ↔ q.sens env
   | .tout p => ∀ n : Nat, p.sens (n :: env)
   | .existe p => ∃ n : Nat, p.sens (n :: env)
-
-structure Document (enonce : Prop) where
-  arbre : Formule
-  fidele : arbre.sens [] = enonce
 
 inductive Langue where | uk | fr | en
 
@@ -78,8 +74,92 @@ def Formule.texte (l : Langue) (n : Nat) : Formule → String
   | .existe p => l.choix "Існує " "Il existe " "There exists " ++ s!"x{n+1} ∈ ℕ" ++
       l.choix ", для якого " " tel que " " such that " ++ s!"({p.texte l (n+1)})"
 
+-- Le lecteur connaît uniquement la langue et le nombre de variables liées.
+-- Les parenthèses rendent explicites la portée et l'ordre des opérations.
+private abbrev Lecture (α : Type) := List Char → Option (α × List Char)
+
+private def retirer (s : List Char) (mot : String) : Option (List Char) := do
+  let cs := mot.toList
+  guard (s.take cs.length == cs)
+  return s.drop cs.length
+
+private def entier : Lecture Nat := fun s => do
+  let (cs, fin) := s.span Char.isDigit
+  guard (!cs.isEmpty && (cs.length == 1 || cs.head? != some '0'))
+  return (cs.foldl (fun x c => 10*x + (c.toNat - 48)) 0, fin)
+
+private def lireTerme : Nat → Nat → Lecture Terme
+  | 0, _, _ => none
+  | _+1, n, 'x' :: s => do
+    let (i, fin) ← entier s
+    guard (0 < i && i ≤ n)
+    return (.var (n-i), fin)
+  | k+1, n, '(' :: s => do
+    let (a, s) ← lireTerme k n s
+    let ' ' :: op :: ' ' :: s := s | none
+    let (b, ')' :: fin) ← lireTerme k n s | none
+    match op with
+    | '+' => return (.plus a b, fin)
+    | '∸' => return (.moins a b, fin)
+    | '×' => return (.fois a b, fin)
+    | _ => none
+  | _+1, _, s => do
+    let (i, fin) ← entier s
+    return (.lit i, fin)
+
+private def operateur {α : Type} (s : List Char) (choix : List (String × α)) :
+    Option (α × List Char) :=
+  choix.findSome? fun (mot, op) => (retirer s mot).map (op, ·)
+
+private def lireFormule (l : Langue) : Nat → Nat → Lecture Formule
+  | 0, _, _ => none
+  | k+1, n, s => do
+    let mot := l.choix
+    if let some (a, suite) := lireTerme 128 n s then
+      let (op, suite) ← operateur suite [
+        (mot " дорівнює " " est égal à " " equals ", Formule.egal),
+        (mot " менше за " " est inférieur à " " is less than ", Formule.inf),
+        (mot " не перевищує " " ne dépasse pas " " is at most ", Formule.auPlus)]
+      let (b, fin) ← lireTerme 128 n suite
+      return (op a b, fin)
+    if let some suite := retirer s (mot "Неправда, що (" "Il est faux que (" "It is false that (") then
+      let (a, ')' :: fin) ← lireFormule l k n suite | none
+      return (.neg a, fin)
+    if let some (tout, suite) := operateur s [
+        (mot "Для кожного " "Pour tout " "For every ", true),
+        (mot "Існує " "Il existe " "There exists ", false)] then
+      let suite ← retirer suite s!"x{n+1} ∈ ℕ"
+      let suite ← retirer suite (if tout then ", (" else
+        mot ", для якого (" " tel que (" " such that (")
+      let (a, ')' :: fin) ← lireFormule l k (n+1) suite | none
+      return (if tout then .tout a else .existe a, fin)
+    let (condition, suite) ← operateur s [(mot "Якщо (" "Si (" "If (", true), ("(", false)]
+    let (a, ')' :: suite) ← lireFormule l k n suite | none
+    let (op, suite) ← operateur suite (if condition then
+        [(mot ", то (" ", alors (" ", then (", Formule.implique)]
+      else
+        [(mot " і (" " et (" " and (", Formule.et),
+         (mot " або (" " ou (" " or (", Formule.ou),
+         (mot " тоді й лише тоді, коли (" " si et seulement si (" " if and only if (", Formule.equiv)])
+    let (b, ')' :: fin) ← lireFormule l k n suite | none
+    return (op a b, fin)
+
+def relire (l : Langue) (s : String) : Option Formule := do
+  let (f, ['.']) ← lireFormule l 128 0 s.toList | none
+  return f
+
+def rediger (f : Formule) (l : Langue) := f.texte l 0 ++ "."
+
+def lectures (f : Formule) : List (Option Formule) :=
+  [Langue.uk, .fr, .en].map fun l => relire l (rediger f l)
+
+structure Document (enonce : Prop) where
+  arbre : Formule
+  fidele : arbre.sens [] = enonce
+  relu : lectures arbre = [some arbre, some arbre, some arbre]
+
 def Document.textes {p : Prop} (d : Document p) : String :=
-  String.intercalate "\n" ([Langue.uk, .fr, .en].map fun l => d.arbre.texte l 0 ++ ".")
+  String.intercalate "\n" ([Langue.uk, .fr, .en].map (rediger d.arbre))
 
 open Lean Elab
 
@@ -137,7 +217,9 @@ elab "documenter% " id:ident : term => do
   let info ← getConstInfo nom
   let .thmInfo thm := info | throwError "Théorème attendu."
   let some f := formule 128 thm.type | throwError "Théorème hors du fragment arithmétique."
-  let doc := mkApp3 (mkConst ``Document.mk) thm.type (toExpr f) (← Meta.mkEqRefl thm.type)
+  let arbre := toExpr f
+  let retour ← Meta.mkEqRefl (toExpr [some f, some f, some f])
+  let doc := mkApp4 (mkConst ``Document.mk) thm.type arbre (← Meta.mkEqRefl thm.type) retour
   Meta.check doc
   return doc
 

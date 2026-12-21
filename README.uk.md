@@ -15,15 +15,15 @@
 1. uklean - арифметична частина.
 2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
 
-### 2. [Інтерактивна демонстрація](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#libre)
+### 2. [Інтерактивна демонстрація](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#libre)
 
-[Спробуйте рівняння](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#algebre), [знижку](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#remise) або [дроби](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#fractions). Для `3(x + 4) = 42` програма знаходить `x = 10`. Lean підставляє 10 замість x і перевіряє рівність. Спробуйте замінити 42 на 54.
+[Спробуйте рівняння](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#algebre), [знижку](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#remise) або [дроби](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#fractions). Для `3(x + 4) = 42` програма знаходить `x = 10`. Lean підставляє 10 замість x і перевіряє рівність. Спробуйте замінити 42 на 54.
 
 Після виправлень відповіді для [6 301 задачі Kmit Math 5](docs/kmit.md) збіглися з еталонними без готових формул. Це згенеровані варіанти завдань із 35 тем математики п’ятого класу.
 
-[Відкрити збірник задач](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#cahier/1). Усі [1 319 задач мають підготовлені формули](docs/cahier.md). Для задачі 1 змініть 16 яєць на 21. Результат зросте з 18 до 28. Можна змінювати числа, формулу й додаткові припущення.
+[Відкрити збірник задач](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#cahier/1). Усі [1 319 задач мають підготовлені формули](docs/cahier.md). Для задачі 1 змініть 16 яєць на 21. Результат зросте з 18 до 28. Можна змінювати числа, формулу й додаткові припущення.
 
-Вставте умову зі збірника у «Власний текст». Для всіх 1 319 задач програма автоматично показує обчислення або пояснює, чому немає єдиної відповіді. Коли потрібна підготовлена формула, поруч з’являється номер задачі. [Спробувати лише правила](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#regles).
+Вставте умову зі збірника у «Власний текст». Для всіх 1 319 задач програма автоматично показує обчислення або пояснює, чому немає єдиної відповіді. Коли потрібна підготовлена формула, поруч з’являється номер задачі. [Спробувати лише правила](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#regles).
 
 У задачі 513 невідома довжина кола. Якщо ввести 0,4 км, Lean поверне 192 мл. [Розбір 22 спірних умов](docs/cahier.md#coller-une-question) відокремлює відсутні дані, суперечності та припущення еталона.
 
@@ -47,7 +47,9 @@ Lean перебирає пари кінців двох осей прямокут
 
 Після підвищення ціна становить 120 грн. Знижка діє вже на 120 грн, тому Lean повертає **96**.
 
-[Пов’язані умови](https://rawcdn.githack.com/dmytroshytyi/uklean/ef50be7a56a2b36a620b3681e56e447e8baf1a9a/demo/Atelier.html#reseau) показують, як знайти невідому кількість за кількома порівняннями. Програма також враховує передачу предметів між людьми й перевіряє рівняння підстановкою.
+[Звуки на ставку](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#repetitions). Двадцять три каченяти крякнули по два рази. Lean перевіряє `23 * 2 = 46`. Якщо написати «загалом 2 рази», відповідь становитиме 2 звуки на всю групу.
+
+[Пов’язані умови](https://rawcdn.githack.com/dmytroshytyi/uklean/ab539b3d2dcd8631a7ab1807f5b6ef9f9b1d3922/demo/Atelier.html#reseau) показують, як знайти невідому кількість за кількома порівняннями. Програма також враховує передачу предметів між людьми й перевіряє рівняння підстановкою.
 
 Без формул збірника [самостійний режим](docs/corpus.md) дав 532 збіги з 1 319 еталонних відповідей. Попередній результат становив 421 збіг. Ще в одній задачі результат обґрунтовано відрізняється від еталона, у двох бракує даних і програма виводить формулу зі змінною. У цьому режимі 784 умови залишилися без розв’язання.
 

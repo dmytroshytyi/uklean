@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "prose.h"
 #include "numeraux.h"
+#include "noms.h"
 #include <limits.h>
 #include <string.h>
 #include <wchar.h>
@@ -91,12 +92,12 @@ static bool decouper(EnonceLibre *p, const char *s, size_t taille)
 static bool relever(EnonceLibre *p)
 {
     static const char *const cas[][2] = {
-        {"одного однієї одному одній","один"}, {"двох двом","два"},
-        {"трьох трьом","три"}, {"чотирьох чотирьом","чотири"},
-        {"п'яти","п'ять"}, {"шести","шість"}, {"семи","сім"},
+        {"одного однієї одному одній","один"}, {"двох двом двоє","два"},
+        {"трьох трьом троє","три"}, {"чотирьох чотирьом четверо","чотири"},
+        {"п'яти п'ятеро","п'ять"}, {"шести шестеро","шість"}, {"семи","сім"},
         {"восьми","вісім"}, {"дев'яти","дев'ять"}, {"десяти","десять"},
         {"одинадцяти","одинадцять"}, {"дванадцяти","дванадцять"},
-        {"п'ятнадцяти","п'ятнадцять"}, {"двадцяти","двадцять"},
+        {"шістнадцяти","шістнадцять"}, {"п'ятнадцяти","п'ятнадцять"}, {"двадцяти","двадцять"},
         {"тридцяти","тридцять"}, {"сорока","сорок"}, {"п'ятдесяти","п'ятдесят"},
         {"ста","сто"}, {"двохсот","двісті"}, {"трьохсот","триста"}
     };
@@ -239,10 +240,149 @@ static int composition(const EnonceLibre *p, Ligne *f)
     return 0;
 }
 
+/* Une répétition est liée à une action, jamais à un animal précis.
+   Les noms d'action servent aussi à vérifier l'unité de la question. */
+typedef struct { const char *verbes, *unites; bool sonore; } ActionRepetee;
+static const ActionRepetee actions[] = {
+    {"кряк* кахк* крек* квак* кумк*","крякан* кахкан* крекан* квакан*",true},
+    {"нявк* м'явк* занявк*","нявкан* м'явкан*",true},
+    {"гавк* загавк* загавч*","гавкан* гавкот*",true},
+    {"ухну* ухал*","ухан*",true},
+    {"кукурік* закукурік*","кукурікан*",true},
+    {"цвіріньк* цвірінч* цвірк* чирик*","цвірінькан* цвіркан* чирикан*",true},
+    {"пискну* запища* пища*","писк* піск*",true},
+    {"кува* кукну*","куван*",true},
+    {"плесн* плеска* лясн* хлопн* поплеска*","оплеск* плеск* хлопк*",true},
+    {"вдари* удари* стук* постука* вдаря*","удар* стук* стусан*",true},
+    {"дзвонил* дзвоня* задзвон* продзвен* продзвон* задзвен* дзеленьк* дзеньк*","дзвінк* удар* дзеленч*",true},
+    {"свис* засвист* свист*","свист* свистк*",true},
+    {"сигналіз* просигнал* засигнал*","сигнал*",true},
+    {"підстрибну* підстриба* стрибну* стриба* перестриб* підскоч*","стрибк* підскок*",false},
+    {"присіл* присів присідаю* присідал*","присідан*",false},
+    {"відтисну* віджали*","віджиман* відтискан*",false},
+    {"блим* мигн* спалахну* засвіти*","спалах* блиман*",false},
+    {"оберну* поверну*","оберт* поворот*",false},
+    {"крокну* ступи*","крок*",false},
+    {"зігра* загра* грали","нот* мелоді*",false},
+    {"проспіва* заспіва* співал*","рядк* піс* куплет*",false},
+    {"вистріли* стріля*","постріл*",true},
+    {"надрукува* друкува*","сторін* аркуш*",false},
+    {"постави* задал*","запитан* питан*",false},
+    {"подал* пода* вида*","сигнал* звук*",false},
+    {"зроби* викона*","удар* крок* стрибк* оплеск* присідан* віджиман* повторен* оберт* постріл* спалах*",false}
+};
+
+static bool fois(const char *s)
+{
+    return est(s,"раз рази разів разу");
+}
+
+static const char *frequence(const char *s)
+{
+    if (est(s,"раз разу одноразово одинарно")) return "1";
+    if (est(s,"двічі дворазово")) return "2";
+    if (est(s,"тричі триразово")) return "3";
+    return NULL;
+}
+
+static bool lemme_acteur(const char *s, char lemme[64])
+{
+    return nom_vesum(s,'m',lemme) || nom_vesum(s,'f',lemme) || nom_vesum(s,'s',lemme);
+}
+
+static int repetitions(const EnonceLibre *p, Ligne *f)
+{
+    int q=chercher(p,0,p->n,"скільки");
+    if (p->decimal || q<0 || p->nb>3 || chercher(p,q+1,p->n,"скільки")>=0 ||
+        chercher(p,0,p->n,"більш* менш* ніж тільки лише деякі частина крім через щодня хвилин* секунд* годин години годину")>=0) return 2;
+    int a=0, b=q, fin=p->n;
+    if (q<p->pos[0]) {
+        a=chercher(p,q+1,p->n,"якщо коли");
+        if (a<0) return 2;
+        fin=a++;
+        b=p->n;
+    }
+    int verbe=-1;
+    const ActionRepetee *act=NULL;
+    for (int i=a;i<b;++i) {
+        for (size_t j=0;j<sizeof actions/sizeof *actions;++j) {
+            if (!est(p->m[i],actions[j].verbes)) continue;
+            if (act && act!=&actions[j]) return 2;
+            verbe=i;
+            act=&actions[j];
+            break;
+        }
+    }
+    if (!act) return 2;
+    int qui=-1, nb=-1;
+    bool un_seul=false;
+    const char *taux=NULL, *unite=NULL;
+    for (int j=0;j<p->nb;++j) {
+        int i=p->pos[j];
+        if (i>q && i<fin && !strcmp(p->ref[j],"1")) {
+            un_seul=true;
+            continue;
+        }
+        if (i<a || i>=b) return 2;
+        const char *suite=mot(p,i+1);
+        if (fois(suite) || est(suite,act->unites) || (act->sonore && est(suite,"звук*"))) {
+            if (taux) return 2;
+            nb=i;
+            taux=p->ref[j];
+            if (!fois(suite)) unite=suite;
+        } else {
+            if (qui>=0 || i+1>=b || est(suite,"# разом з із зі і й та дні днів роки років раз*")) return 2;
+            qui=j;
+        }
+    }
+    if (qui<0) return 2;
+    for (int i=a;i<b;++i) {
+        const char *v=frequence(p->m[i]);
+        if (!v || (i>0 && est(p->m[i-1],"#"))) continue;
+        if (taux) return 2;
+        nb=i;
+        taux=v;
+    }
+    if (!taux || (act==&actions[sizeof actions/sizeof *actions-1] && !unite)) return 2;
+    int sujet=p->pos[qui];
+    bool chacun=chercher(p,a,b,"кожн* кожен по")>=0;
+    bool ensemble=chercher(p,a,b,"сумарно загалом усього всього")>=0;
+    if (ensemble && chacun) return 2;
+    if (!chacun && (sujet>verbe || (nb>verbe && nb-verbe>4))) return 2;
+    int u=q+1;
+    while (u<fin && est(p->m[u],"всього усього разом загалом було пролунало почули ми")) ++u;
+    if (u>=fin) return 2;
+    const char *nom=p->m[u];
+    bool individuel=un_seul || chercher(p,q+1,fin,"кожн* кожен перш* другий друга друге третій третя третє")>=0;
+    bool groupe=chercher(p,a,b,"разом")>=0;
+    if (individuel && (ensemble || groupe) && !chacun) return 3;
+    if (individuel && chercher(p,q+1,fin,"всього загалом усього")>=0) return 3;
+    if (unite && !fois(nom)) {
+        char x[64], y[64];
+        if (strcmp(nom,unite) && (!lemme_acteur(unite,x) || !lemme_acteur(nom,y) || strcmp(x,y))
+            && !(act->sonore && est(nom,"звук*"))) return 3;
+    }
+    if (fois(nom) && chercher(p,u+1,fin,act->verbes)<0 &&
+        chercher(p,u+1,fin,"вони всього загалом разом усього")<0) return 2;
+    if (!fois(nom) && !est(nom,act->unites) && !(act->sonore && est(nom,"звук*"))) {
+        char x[64], y[64];
+        if (strcmp(nom,mot(p,sujet+1)) &&
+            (!lemme_acteur(nom,x) || !lemme_acteur(mot(p,sujet+1),y) || strcmp(x,y))) return 2;
+        strcpy(f->texte,p->ref[qui]);
+        return 0;
+    }
+    if (individuel && ensemble) return 2;
+    if (ensemble || individuel) strcpy(f->texte,taux);
+    else snprintf(f->texte,sizeof f->texte,"?chaque %s*%s",p->ref[qui],taux);
+    return 0;
+}
+
 int implicite(const char *texte, size_t taille, Ligne *f)
 {
     EnonceLibre p={0};
     if (!decouper(&p,texte,taille) || !relever(&p)) return 2;
+    int code=repetitions(&p,f);
+    if (code!=2) return code;
     if (!inverse(&p,f) || !arithmetique(&p,f) || !chronologie(&p,f)) return 0;
     return 2;
 }

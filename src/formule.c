@@ -358,6 +358,8 @@ int compiler_formule(FILE *entree, FILE *sortie)
     bool decimal = !strncmp(texte, "?decimal ", 9);
     if (!parametres(&g, ligne, decimal)) return 2;
     if (decimal) g.suite += 9;
+    bool chaque = !strncmp(texte, "?chaque ", 8);
+    if (chaque) g.suite += 8;
     bool libre = !strncmp(texte, "?libre ", 7);
     bool entier_naturel = !strncmp(texte, "?entier ", 8);
     bool nul = !strncmp(texte, "?nul ", 5);
@@ -389,6 +391,8 @@ int compiler_formule(FILE *entree, FILE *sortie)
     fputs("-- Author : Dmytro Shytyi , date 21:12:2026\n"
           "import Std\n\nnamespace Exercice\n"
           "-- Paramètres numériques dans leur ordre d’apparition.\n", sortie);
+    if (chaque)
+        fputs("-- Hypothèse de lecture : chaque participant répète la même action.\n", sortie);
     for (unsigned i = 1; i <= g.n; ++i)
         if (g.t[i].op == '$') ecrire(sortie, &g, i);
     fputs("\n-- Opérations en arithmétique rationnelle exacte.\n", sortie);

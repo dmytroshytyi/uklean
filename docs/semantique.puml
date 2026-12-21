@@ -66,6 +66,9 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture des exercices en C17] as ecole
+[Effectif, action et répétitions] as repetitions
+ecole --> repetitions
+repetitions --> rat : par personne ou au total
 [Comptes par personne et par objet] as transferts
 [Comparaisons entre personnes] as reseau
 [Système de relations] as systeme

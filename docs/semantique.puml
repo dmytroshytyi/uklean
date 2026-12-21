@@ -66,7 +66,10 @@ index --> hypotheses
 brut --> code : texte échappé
 hypotheses --> code
 [Lecture de la demande en C17] as ecole
-[Protocole, version, TTL et MTU] as protocole
+[Interprétation des règles] as protocole
+[États, événements et transitions] as automate
+protocole --> automate : transitions déclarées
+automate --> code : prouver le parcours
 [Modèle IPv4 en Lean 4\nDécoder, transmettre et encoder] as ipv4
 ecole --> protocole
 protocole --> ipv4 : IPv4 et TTL valide

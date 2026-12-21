@@ -45,6 +45,9 @@ with sync_playwright() as moteur:
     assert page.inner_text("#modele") == "TTL 64 → 63"
     saisir("Змоделюй IPv4 з MTU 68.", 2, False)
     assert "Фрагменти 2" in page.inner_text("#modele")
+    saisir(Path("exemples/recits/automate.txt").read_text().splitlines()[1], 2, False)
+    assert page.input_value("#exemple") == "libre"
+    assert "бриз" in page.inner_text("#formule").lower()
     saisir("Змоделюй IPv4 з TTL 10.", 9, False)
     saisir("Побудуй модель IPv4 з TTL=1.", 0, False)
     assert "відкинуто" in page.inner_text("#modele")

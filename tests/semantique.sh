@@ -208,3 +208,6 @@ test "$(lean --stdin < "$tmp/module")" = 9
 printf '%s\n' 'Побудуй модель IPv6.' | refuser 3 --auto
 printf '%s\n' 'Змоделюй IPv4 з TTL 256.' | refuser 3 --auto
 printf 'Modèle IPv4 vérifié dans la saisie ordinaire.\n'
+"$programme" semantique --auto < exemples/recits/automate.txt > "$tmp/module" 2> "$tmp/log"
+grep -q 'theorem traceVerifiee' "$tmp/module"
+test "$(lean --stdin < "$tmp/module")" = 2

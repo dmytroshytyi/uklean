@@ -19,6 +19,8 @@ int groupes(const char *texte, size_t taille, Ligne *formule);
 int moyennes(const char *texte, size_t taille, Ligne *formule);
 int mesures(const char *texte, size_t taille, Ligne *formule);
 int intention_ipv4(const char *texte, size_t taille, Ligne *formule);
+int intention_protocole(const char *texte, size_t taille, Ligne *formule);
+int protocole_etats(const char *texte, size_t taille, Ligne *formule, FILE *sortie);
 int ecole(const char *texte, size_t taille, Ligne *formule);
 int egalites(const char *texte, size_t taille, Ligne *formule);
 int dimensions(const char *texte, size_t taille, Ligne *formule);

@@ -41,4 +41,26 @@ module.exports = async function(compiler) {
   }
   await assert.rejects(compiler("?ipv4 63\nЗмоделюй IPv4.", false, 5), {code:3});
   console.log("IPv4", oui, "formulations,", non, "refus et cinq TTL vérifiés.");
+  for (const [corpus, prefixe] of [["automates","?etats "]]) {
+    const lignes = fs.readFileSync("tests/" + corpus + ".tsv", "utf8").trimEnd().split("\n");
+    let acceptes = 0, refus = 0;
+    for (const ligne of lignes) {
+      if (ligne.startsWith("#")) continue;
+      const [attendu, texte] = ligne.split("\t");
+      if (attendu === "REFUS") {
+        await assert.rejects(compiler(texte, false, 7), e => [2,3].includes(e.code), texte);
+        ++refus;
+        continue;
+      }
+      const formule = await compiler(texte, false, 7);
+      assert.ok(formule.startsWith(prefixe), texte);
+      await assert.rejects(compiler(formule + "9\n" + texte, false, 5), {code:3});
+      const input = await compiler(formule + "\n" + texte, false, 5);
+      const sortie = execFileSync("lean", ["--stdin", "-DwarningAsError=true"],
+        {input, encoding:"utf8", timeout:60000});
+      assert.equal(sortie.trim(), attendu, texte);
+      ++acceptes;
+    }
+    console.log(corpus, acceptes, "programmes vérifiés dans Lean,", refus, "refus.");
+  }
 };

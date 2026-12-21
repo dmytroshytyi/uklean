@@ -53,6 +53,11 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()
         assert requete("/executer-formule", 200, b"?base\n" + vente) == b"90\n105\n"
         assert requete("/executer-formule", 200, b"?base non\n" + vente) == b"105\n"
+        cadences = Path("tests/semaines.tsv").read_text(encoding="utf-8").splitlines()
+        papier = next(l for l in cadences if not l.startswith("#")).split("\t")[2].encode()
+        assert requete("/executer-formule", 200, b"?semaines\n" + papier) == b"240\n300\n"
+        assert requete("/executer-formule", 200, b"?semaines 4\n" + papier) == b"240\n"
+        requete("/executer-formule", 422, b"?semaines 4 240\n" + papier)
         if requete("/", 200) != Path("demo/Atelier.html").read_bytes():
             raise RuntimeError("La page locale diffère de la page distribuée.")
         for nom, attendu in (("poeme", b"100\n1\n"), ("livres", b"75\n75\n"), ("lots", b"21\n21\n"), ("partage", b"8\n")):

@@ -247,22 +247,31 @@ bool relire_grandeurs(Composition *c)
     return !c->t.graphe.erreur && !c->t.cible && lire_precisions(&r);
 }
 
-/* Le choix ne contient jamais de nombre ni de fragment de code. */
-int preciser_base(const char *texte, size_t n, const char *choix, FILE *sortie)
+/* Seules les commandes fermées sont admises. Les deux valeurs sont
+   reconstruites à partir du texte à chaque demande. */
+int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sortie)
 {
-    bool question=!strcmp(choix,"?base");
-    bool oui=!strcmp(choix,"?base oui");
-    if (!question && !oui && strcmp(choix,"?base non")) return 2;
+    bool semaines=!strncmp(choix,"?semaines",9);
+    bool question=!strcmp(choix,semaines?"?semaines":"?base");
+    bool premier=!strcmp(choix,semaines?"?semaines 4":"?base oui");
+    if (!question && !premier && strcmp(choix,semaines?"?semaines 5":"?base non")) return 2;
     Composition *c=calloc(1,sizeof *c);
     if (!c) return 5;
     Releve r={.c=c};
-    RefIR solde=0, initiale=0;
-    if (ir_tokeniser(&c->t,texte,n) && relever(&r,LECTURE_SIMPLE))
-        initiale=vente_terrain(&r,&solde);
+    RefIR a=0, b=0;
+    if (ir_tokeniser(&c->t,texte,n) && relever(&r,LECTURE_SIMPLE)) {
+        if (semaines) {
+            RefIR q=quantite_hebdomadaire(&r);
+            if (q && ir_controle(&c->t.graphe,r.zero,'<',q)) {
+                a=multiplier_par(&r,q,4);
+                b=multiplier_par(&r,q,5);
+            }
+        } else a=vente_terrain(&r,&b);
+    }
     int code=2;
-    if (initiale && solde && !c->t.graphe.erreur) {
-        RefIR choix_lu=question?0:(oui?initiale:solde);
-        code=ir_alternative(sortie,&c->t.graphe,initiale,solde,choix_lu)?0:5;
+    if (a && b && !c->t.graphe.erreur) {
+        RefIR choix_lu=question?0:(premier?a:b);
+        code=ir_alternative(sortie,&c->t.graphe,a,b,choix_lu,semaines)?0:5;
     }
     free(c);
     return code;

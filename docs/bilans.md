@@ -773,3 +773,43 @@ calcul de l'écart absolu.
 Les [essais](../tests/portee.tsv) contrôlent les changements de consigne,
 d'unité et de date. Ils vérifient aussi le recouvrement de deux groupes,
 les durées positives du relais et les sous-totaux du calendrier.
+
+### Préciser le nombre de périodes hebdomadaires
+
+Deux blocs de trente feuilles par semaine donnent soixante feuilles
+par semaine. Pour connaître le total mensuel, il faut préciser combien
+de fois compter cette consommation. Un mois peut contenir quatre ou
+cinq occurrences d'un même jour de la semaine.
+
+Le [lecteur](../src/registre_semaines.c) propose deux hypothèses
+sur des périodes entières. Dans l'[atelier](../demo/Atelier.html),
+la question « Чи врахувати чотири щотижневі періоди за місяць замість п’яти? »
+présente 240 et 300. Choisir le premier bouton pour quatre périodes,
+le second pour cinq. Si aucune hypothèse ne convient, laisser les deux
+boutons libres. Le choix reste lié au texte et aux deux calculs dans
+l'onglet. Toute modification du texte ou des calculs change cette clé.
+
+![Choix de la surface ou de la période](choix-base.svg)
+
+Le serveur local vérifie les deux résultats dans Lean avant de proposer
+le choix. Hors ligne, la page produit le module à vérifier séparément.
+La commande suivante permet de vérifier les trois cas dans Lean.
+
+~~~sh
+sed -n '3p' tests/semaines.tsv | cut -f3 > build/papier.txt
+for mode in '?semaines' '?semaines 4' '?semaines 5'
+do
+    { printf '%s\n' "$mode"; cat build/papier.txt; } | build/uklean formule > build/Papier.lean
+    lean build/Papier.lean
+done
+~~~
+
+Le premier module prouve que les deux totaux diffèrent. Les deux autres
+prouvent aussi que le résultat correspond au choix indiqué. La preuve
+porte sur le calcul conditionnel. Elle ne déduit aucune durée du calendrier.
+
+Les [quatre essais](../tests/semaines.tsv) couvrent le papier, une paie
+avec prime, un déficit de livraison et une location. La paie suppose des
+semaines payées en entier avec la prime. La location suppose une séance
+par jour de location. Les questions 121, 305, 573 et 1004 restent des
+refus dans la mesure autonome, qui ne fournit aucun choix.

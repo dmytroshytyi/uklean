@@ -206,25 +206,29 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
 
 /* Exposer les deux montants sans publier de solution avant le choix.
    Le noyau vérifie les valeurs rendues et leur différence. */
-bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix)
+bool ir_alternative(FILE *f, const RegistreIR *r, RefIR a, RefIR b, RefIR choix, bool semaines)
 {
     if (!f || r->erreur || !a || !b || a>r->n || b>r->n ||
         (choix && choix!=a && choix!=b)) return false;
     graphe(f,r);
-    fprintf(f,"def initiale : Rat := q%u\ndef solde : Rat := q%u\n",a,b);
-    fputs("theorem distinction : initiale ≠ solde := by decide +kernel\n"
-          "theorem montants : initiale = ",f);
+    const char *premier=semaines?"quatre":"initiale";
+    const char *second=semaines?"cinq":"solde";
+    fprintf(f,"def %s : Rat := q%u\ndef %s : Rat := q%u\n",premier,a,second,b);
+    fprintf(f,"theorem distinction : %s ≠ %s := by decide +kernel\n"
+              "theorem montants : %s = ",premier,second,premier);
     litteral(f,r->noeuds[a].q.valeur);
-    fputs(" ∧ solde = ",f);
+    fprintf(f," ∧ %s = ",second);
     litteral(f,r->noeuds[b].q.valeur);
     fputs(" := by decide +kernel\n",f);
     if (!choix) {
-        fputs("#eval IO.println (toString initiale)\n#eval IO.println (toString solde)\nend Registre\n",f);
+        fprintf(f,"#eval IO.println (toString %s)\n#eval IO.println (toString %s)\n"
+                  "end Registre\n",premier,second);
         return !ferror(f);
     }
-    fprintf(f,"-- Le calcul utilise la %s.\n",choix==a?"surface initiale":"surface restante");
+    if (semaines) fprintf(f,"-- Nombre de périodes retenu par le lecteur : %u.\n",choix==a?4u:5u);
+    else fprintf(f,"-- Le calcul utilise la %s.\n",choix==a?"surface initiale":"surface restante");
     if (!conclure(f,r,choix)) return false;
     fprintf(f,"theorem lecture : Registre.solution = Registre.%s := by decide +kernel\n",
-            choix==a?"initiale":"solde");
+            choix==a?premier:second);
     return !ferror(f);
 }

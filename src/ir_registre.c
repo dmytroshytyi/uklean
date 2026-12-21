@@ -43,6 +43,27 @@ bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b)
     return true;
 }
 
+/* Résoudre x * coefficient + fixe = total, puis substituer le résultat.
+   Une pente nulle ne détermine jamais une solution unique. */
+RefIR ir_affine(RegistreIR *r, RefIR coefficient, RefIR fixe, RefIR total, bool entier)
+{
+    if (r->racine || !coefficient || coefficient>r->n ||
+        !r->noeuds[coefficient].q.valeur.n) return refuser(r);
+    RefIR reste=ir_calcul(r,total,'-',fixe);
+    RefIR x=ir_calcul(r,reste,'/',coefficient);
+    if (!x || (entier && r->noeuds[x].q.valeur.d!=1)) return refuser(r);
+    Grandeur zero=r->noeuds[x].q;
+    zero.valeur=rat(0,1);
+    if (!ir_controle(r,ir_nombre(r,zero),'L',x)) return 0;
+    RefIR produit=ir_calcul(r,x,'*',coefficient);
+    if (!ir_controle(r,ir_calcul(r,produit,'+',fixe),'=',total)) return 0;
+    r->coefficient=coefficient;
+    r->fixe=fixe;
+    r->total=total;
+    r->racine=x;
+    return x;
+}
+
 static unsigned precedent(const RegistreIR *r, unsigned agent, unsigned objet)
 {
     for (unsigned i=r->nb_etats;i;--i)
@@ -116,6 +137,19 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
         const ControleIR *c=r->controles+i;
         fprintf(f,"theorem controle%u : q%u %s q%u := by decide +kernel\n",i+1,c->gauche,
                 c->relation=='L'?"≤":c->relation=='<'?"<":"=",c->droite);
+    }
+    if (r->racine) {
+        fprintf(f,"def equation (x : Rat) : Prop := x * q%u + q%u = q%u\n"
+                  "theorem substitution : equation q%u := by unfold equation; decide +kernel\n"
+                  "theorem identite (x : Rat) (h : equation x) : x = q%u := by\n"
+                  "  have h0 : q%u ≠ 0 := by decide +kernel\n"
+                  "  have h1 := substitution\n"
+                  "  unfold equation at h h1\n"
+                  "  have eq := Rat.add_right_cancel q%u (h.trans h1.symm)\n"
+                  "  have d := congrArg (fun y : Rat => y / q%u) eq\n"
+                  "  simpa only [Rat.mul_div_cancel h0] using d\n",
+                  r->coefficient,r->fixe,r->total,r->racine,r->racine,
+                  r->coefficient,r->fixe,r->coefficient);
     }
     fprintf(f,"def modele (x : Rat) : Prop := x = q%u\ndef solution : Rat := ",cible);
     litteral(f,r->noeuds[cible].q.valeur);

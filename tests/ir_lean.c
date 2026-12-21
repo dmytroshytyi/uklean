@@ -15,5 +15,7 @@ int main(void)
     assert(ir_controle(&r,duree,'=',inverse));
     assert(ir_mouvement(&r,1,1,'=',n) && ir_mouvement(&r,2,1,'=',deux));
     assert(ir_transferer(&r,1,2,1,deux));
+    RefIR solde=ir_affine(&r,minutes,ir_calcul(&r,deux,'*',minutes),duree,true);
+    assert(ir_controle(&r,solde,'=',ir_solde(&r,1,1)));
     return !ir_preuve(stdout,&r,ir_solde(&r,1,1));
 }

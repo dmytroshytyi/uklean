@@ -35,6 +35,7 @@ quatre réponses supplémentaires à chaque étape.
 | [Produits par groupe](https://github.com/dmytroshytyi/uklean/pull/122) | 27 | 782 |
 | [Âges et chronologie](https://github.com/dmytroshytyi/uklean/pull/123) | 18 | 800 |
 | [Prix unitaires et frais fixes](https://github.com/dmytroshytyi/uklean/pull/124) | 32 | 832 |
+| [Équations à une inconnue](#retrouver-une-inconnue) | 28 | 860 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -279,3 +280,33 @@ Les [essais générés](../tests/wasm/parametres.js) permutent les articles
 de deux à quatre achats dans trois devises. Lean contrôle les 96 montants.
 Le lecteur refuse les 192 variantes qui répètent ou remplacent un article.
 Ces essais sont distincts des 1 319 exercices.
+
+## Retrouver une inconnue
+
+Le [lecteur](../src/registre_inconnue.c) transforme les données en une
+équation de la forme `x * k + b = t`. Le nombre `x` est inconnu. Le coefficient
+`k` indique combien une unité de plus modifie le total. La partie fixe
+`b` est connue. La lettre `t` représente le total observé.
+
+~~~text
+Команда зіграла 30 ігор. Вони виграли більше ніж програли на 8. Скільки ігор вони виграли?
+~~~
+
+Dans ce modèle, chaque match est une victoire ou une défaite. Si le texte
+mentionne un match nul, la règle se retire. Pour `x` défaites, il y a
+`x + 8` victoires. Le total donne `x * 2 + 8 = 30`. Le calcul retrouve
+11 défaites et répond 19 victoires. Avec 31 matchs, aucune réponse entière
+ne convient.
+
+Le [registre](../src/ir_registre.c) refuse un coefficient nul, une quantité
+négative ou un effectif fractionnaire. Lean vérifie que la valeur trouvée
+satisfait l'équation. Il démontre ensuite que toute autre solution rationnelle
+lui est égale en retranchant la partie fixe puis en divisant par le coefficient
+non nul. La réponse peut dépendre de cette valeur intermédiaire.
+
+Les [exemples](../tests/equations.tsv) changent la grandeur demandée et
+le sens de la comparaison. Les [tests du registre](../tests/ir.c) construisent
+les totaux à partir de valeurs connues. Dans les problèmes de populations,
+on suppose deux pattes pour les oiseaux et quatre pour les mammifères reconnus.
+Dans les problèmes de durées additionnées, on suppose des tâches successives.
+Ces hypothèses de lecture restent à valider sur le texte.

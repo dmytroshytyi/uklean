@@ -135,9 +135,37 @@ static void comparer(void)
     assert(!ir_comparer(&r,(ComparaisonIR){3,1,1,'+',huit}));
 }
 
+/* Partir de la solution pour générer les données de l'équation. */
+static void equations(void)
+{
+    for (int k=-5;k<=5;++k) {
+        for (int x=0;x<=20;++x) {
+            RegistreIR r={0};
+            RefIR coefficient=ir_constante(&r,rat(k,1));
+            RefIR fixe=ir_constante(&r,rat(7,1));
+            RefIR total=ir_constante(&r,rat(x*k+7,1));
+            RefIR resultat=ir_affine(&r,coefficient,fixe,total,true);
+            if (!k) assert(!resultat && r.erreur);
+            else {
+                assert(resultat && rat_egal(r.noeuds[resultat].q.valeur,rat(x,1)));
+                assert(!ir_affine(&r,coefficient,fixe,total,true));
+            }
+        }
+    }
+    for (int entier=0;entier<=1;++entier) {
+        RegistreIR r={0};
+        RefIR deux=ir_constante(&r,rat(2,1));
+        RefIR trois=ir_constante(&r,rat(3,1));
+        RefIR x=ir_affine(&r,deux,deux,trois,entier);
+        if (entier) assert(!x && r.erreur);
+        else assert(x && rat_egal(r.noeuds[x].q.valeur,rat(1,2)));
+    }
+}
+
 int main(void)
 {
     rationnels();
+    equations();
     unites();
     mouvements();
     commerce();

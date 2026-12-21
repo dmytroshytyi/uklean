@@ -27,6 +27,8 @@ typedef struct {
     ControleIR controles[IR_CONTROLES];
     AncreIR ancre;
     unsigned n, nb_etats, nb_controles;
+    /* Une inconnue au plus par récit. La preuve conserve son équation. */
+    RefIR coefficient, fixe, total, racine;
     bool erreur;
 } RegistreIR;
 
@@ -34,6 +36,7 @@ RefIR ir_nombre(RegistreIR *r, Grandeur q);
 RefIR ir_constante(RegistreIR *r, Rat x);
 RefIR ir_calcul(RegistreIR *r, RefIR a, char op, RefIR b);
 bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b);
+RefIR ir_affine(RegistreIR *r, RefIR coefficient, RefIR fixe, RefIR total, bool entier);
 RefIR ir_solde(const RegistreIR *r, unsigned agent, unsigned objet);
 bool ir_mouvement(RegistreIR *r, unsigned agent, unsigned objet, char op, RefIR valeur);
 bool ir_transferer(RegistreIR *r, unsigned de, unsigned vers, unsigned objet, RefIR montant);

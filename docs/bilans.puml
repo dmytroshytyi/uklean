@@ -22,6 +22,7 @@ v --> r
 [Groupes] as u
 [Âges] as h
 [Prix] as i
+[Équations] as j
 r --> t
 r --> b
 r --> p
@@ -32,6 +33,7 @@ r --> f
 r --> u
 r --> h
 r --> i
+r --> j
 v --> i : Accord du nom
 [Graphe des opérations] as g
 t --> g
@@ -44,6 +46,7 @@ f --> g
 u --> g
 h --> g
 i --> g
+j --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

@@ -257,6 +257,10 @@ Le fragment couvre les naturels, les sommes, les produits, la soustraction
 tronquée à zéro (∸), les comparaisons, les connecteurs logiques et les
 quantificateurs sur les naturels. Les variables sont renommées selon
 l’ordre de liaison. La profondeur de lecture est limitée à 128. Les
-constructions non prises en charge sont refusées. La preuve concerne l’arbre.
-Les trois rédactions arithmétiques ne sont pas relues comme le sont les
-phrases de la politique IPv4.
+constructions non prises en charge sont refusées. Le champ `relu` contient
+la preuve que chaque phrase produite redonne exactement le même arbre.
+Le champ `fidele` relie cet arbre à l’énoncé du théorème. Le lecteur
+`Documenter.relire` reçoit la langue et une phrase complète. Il refuse
+une variable libre, une ponctuation incomplète ou du texte résiduel.
+Les trois lectures portent sur la grammaire contrôlée de ce module.
+La rédaction d’une traduction libre demande une validation linguistique.

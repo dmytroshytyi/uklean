@@ -31,6 +31,25 @@ La preuve porte sur les relations retenues. Une association linguistique
 incorrecte reste possible, en particulier si le récit implique plusieurs
 propriétaires ou une catégorie non exprimée.
 
+## Vérifier l’objet demandé
+
+Dans l’exemple du jardin, remplacer « Скільки дерев усього? » par
+« Скільки корів усього? » conserve tous les nombres. Répondre 83 donnerait
+un nombre de vaches sans avoir observé une seule vache.
+
+Le lecteur vérifie les noms avant de former la somme. VESUM rapproche
+les formes d’un même nom. La [table des classes](../src/scene.c) indique
+qu’un pommier est un arbre. Les règles de [composition](../src/registre_relations.c)
+précisent les cas où le contexte compte. Ainsi, « груша » peut désigner
+le fruit ou l’arbre. Une question sur les arbres autorise le poirier.
+Une question sur les seules poires demande un sous-total et ne permet pas
+de cumuler toutes les espèces. Pour les rapports, les compléments et
+les achats à prix fixe, un nom explicite après « скільки » doit retrouver
+un objet du récit ou une devise reconnue.
+
+Ce vocabulaire est limité. Un refus peut donc signaler une catégorie
+absente. Les relations admises restent des choix de modélisation à relire.
+
 ## Distinguer une période et un total
 
 Si une quantité est donnée pour mercredi, puis pour jeudi, la phrase
@@ -83,7 +102,7 @@ incluent des montants insuffisants et des coupures de valeur inconnue.
 node tests/wasm/test.js --page --parametres
 ```
 
-Le [test](../tests/wasm/parametres.js) exerce deux propriétés distinctes.
+Le [test](../tests/wasm/parametres.js) exerce trois propriétés distinctes.
 
 1. Pour les 38 nouveaux calculs, il change une quantité trois fois. Le
    [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
@@ -99,6 +118,11 @@ Le [test](../tests/wasm/parametres.js) exerce deux propriétés distinctes.
    3 récits pour deux boîtes, 18 pour trois et 162 pour quatre. Lean
    contrôle les 183 totaux. En remplaçant le dernier lien par une référence
    à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
+
+3. Le générateur conserve les nombres et remplace les kilogrammes demandés
+   par des kilomètres dans les 183 récits. Pour les 32 énoncés qui utilisent
+   « скільки », il remplace la cible par des tracteurs. Le lecteur de
+   composition doit refuser les 215 variantes.
 
 Ces tests mesurent la variation des paramètres et le choix d'un antécédent
 dans une grammaire bornée. Les 114 variantes conservent les formulations

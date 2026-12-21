@@ -6,9 +6,7 @@
 
 /* Deux échelles séparées. La longueur d'un mois civil ne se déduit
    pas du mot « mois ». Un mois nommé peut lever cette incertitude. */
-typedef enum { INCONNUE, SECONDE, MINUTE, HEURE, JOUR, SEMAINE, MOIS, AN } Periode;
-
-static Periode periode(const char *s)
+Periode periode(const char *s)
 {
     if (ir_est(s,"секунда секунду секунд секунди щосекунди")) return SECONDE;
     if (ir_est(s,"хвилина хвилину хвилин хвилини щохвилини")) return MINUTE;
@@ -25,7 +23,7 @@ static RefIR entier(RegistreIR *g, unsigned n)
     return ir_constante(g,rat(n,1));
 }
 
-static RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers)
+RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers)
 {
     static const unsigned rapport[]={0,0,60,60,24,7,0,12};
     if (!de || !vers || de<vers || (de>=MOIS && vers<MOIS)) return 0;
@@ -36,7 +34,7 @@ static RefIR convertir(RegistreIR *g, RefIR duree, Periode de, Periode vers)
 
 /* Le génitif apparaît notamment après « протягом ». Le nombre
    reste lié au nom qui suit, indépendamment de sa place dans le récit. */
-static unsigned cardinal(const char *s)
+unsigned cardinal(const char *s)
 {
     static const char *const formes[]={
         "один одну одного однієї перший першого","два дві двох","три трьох","чотири чотирьох",
@@ -47,7 +45,7 @@ static unsigned cardinal(const char *s)
     return 0;
 }
 
-static RefIR horizon(const Releve *r, unsigned debut, unsigned fin, Periode vers)
+RefIR horizon(const Releve *r, unsigned debut, unsigned fin, Periode vers)
 {
     const Composition *c=r->c;
     RegistreIR *g=&r->c->t.graphe;
@@ -348,6 +346,14 @@ static bool cumul(const Releve *r)
     return publier(r,total);
 }
 
+RefIR jours_du_mois(const Releve *r)
+{
+    bool court=demande(r,"квітні червні вересні листопаді");
+    bool long_mois=demande(r,"січні березні травні липні серпні жовтні грудні");
+    if (court==long_mois) return 0;
+    return entier(&r->c->t.graphe,court?30:31);
+}
+
 static bool progression(const Releve *r)
 {
     const Observation *x=r->faits;
@@ -370,10 +376,8 @@ static bool progression(const Releve *r)
     if (avant_fait(r,1,"щодня") && apres_fait(r,1,"день") && apres_fait(r,1,"місяця місяць") &&
         demande(r,"дистанцію відстань") && ir_unite(x[0].forme).dim.exposant[LONGUEUR_IR] &&
         apres_fait(r,1,x[0].forme)) {
-        bool court=demande(r,"квітні червні вересні листопаді");
-        bool long_mois=demande(r,"січні березні травні липні серпні жовтні грудні");
-        if (court==long_mois) return false;
-        return publier(r,ir_calcul(g,modifie,'*',entier(g,court?30:31)));
+        RefIR duree=jours_du_mois(r);
+        return duree && publier(r,ir_calcul(g,modifie,'*',duree));
     }
     return false;
 }

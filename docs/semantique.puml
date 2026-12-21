@@ -60,11 +60,21 @@ rat --> code
 uk --> brut : choix du lecteur
 prose --> brut : texte ou question ouverte
 [Propositions, rôles et polarité] as clauses
-[Déduction par les règles du texte] as deductions
+[Catégories et sujets cités] as sujets
+[Conditions et variable commune] as conditions
+[Spécialisation des règles] as instance
+[Déduction et justification en C] as deductions
+[Contrôle de saturation dans Lean] as saturation
 [Réponse, conflit ou inconnue] as statut
 brut --> clauses
 index --> clauses
-clauses --> deductions
+clauses --> sujets
+clauses --> conditions
+sujets --> instance
+conditions --> instance
+instance --> deductions
+instance --> saturation
+saturation --> statut
 deductions --> statut
 statut --> code : vérifier la déduction
 [Départ et destination] as lieux

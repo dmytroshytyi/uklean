@@ -1,0 +1,238 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "inference.h"
+#include <stdlib.h>
+#include <string.h>
+#include "inference.inc"
+
+/* Les deux polarités sont indépendantes. Une contradiction locale
+   ne doit pas rendre toutes les réponses affirmatives. */
+enum { MAX_ATOMES=2048, MAX_REGLES=2048, MAX_PREMISSES=16 };
+typedef struct {
+    const char *sujet, *predicat;
+    int origine[2]; /* 0 inconnu, proposition négative ou règle positive (indices + 1). */
+} Atome;
+typedef struct { unsigned id; bool negatif; } Fait;
+typedef struct {
+    Fait si[MAX_PREMISSES], alors;
+    unsigned n, debut, fin;
+} Regle;
+typedef struct {
+    Atome atomes[MAX_ATOMES];
+    Regle regles[MAX_REGLES];
+    Fait initiaux[CLAUSES], questions[CLAUSES];
+    const char *sujets[CLAUSES];
+    unsigned nb_atomes, nb_regles, nb_faits, nb_questions, nb_sujets;
+    bool partiel;
+} Programme;
+
+static Fait atomiser(Programme *p, const char *sujet, const char *predicat, bool negatif)
+{
+    for (unsigned i=0;i<p->nb_atomes;++i) {
+        const Atome *a=p->atomes+i;
+        if (!strcmp(a->sujet,sujet) && !strcmp(a->predicat,predicat))
+            return (Fait){i,negatif};
+    }
+    if (p->nb_atomes==MAX_ATOMES) {
+        p->partiel=true;
+        return (Fait){0};
+    }
+    unsigned i=p->nb_atomes++;
+    p->atomes[i]=(Atome){sujet,predicat,{0}};
+    return (Fait){i,negatif};
+}
+
+static Fait instancier(Programme *p, const Proposition *t, const char *sujet)
+{
+    return atomiser(p,t->variable ? sujet : t->sujet,t->predicat,t->negatif);
+}
+
+static void sujet_cite(Programme *p, const char *sujet)
+{
+    if (!*sujet) return;
+    for (unsigned i=0;i<p->nb_sujets;++i)
+        if (!strcmp(sujet,p->sujets[i])) return;
+    p->sujets[p->nb_sujets++]=sujet;
+}
+
+/* Un schéma est instancié pour chacun des sujets cités. Aucune personne
+   supplémentaire n'est créée. La requête ne devient jamais un fait. */
+static void construire(Programme *p, const Proposition *ts, unsigned a, unsigned b)
+{
+    const Proposition *t=ts+a;
+    if (t->question) {
+        Fait f={MAX_ATOMES,false};
+        if (!t->incertain && !t->variable && t->emploi==LIBRE)
+            f=instancier(p,t,NULL);
+        p->questions[p->nb_questions++]=f;
+        return;
+    }
+    bool variable=false;
+    for (unsigned j=a;j<=b;++j) {
+        if (ts[j].incertain || ts[j].question) return;
+        variable |= ts[j].variable;
+    }
+    const Proposition *c=ts+b;
+    if (a==b && !variable) {
+        Fait f=instancier(p,c,NULL);
+        p->initiaux[p->nb_faits++]=f;
+        p->atomes[f.id].origine[f.negatif]=-(int)(b+1);
+        return;
+    }
+    if (b-a+(*t->classe!=0)>MAX_PREMISSES) { p->partiel=true; return; }
+    for (unsigned i=0;i<(variable?p->nb_sujets:1);++i) {
+        if (p->nb_regles==MAX_REGLES) { p->partiel=true; return; }
+        const char *sujet=variable?p->sujets[i]:NULL;
+        Regle *r=p->regles+p->nb_regles++;
+        r->debut=a;
+        r->fin=b;
+        if (*t->classe) r->si[r->n++]=atomiser(p,sujet,t->classe,false);
+        for (unsigned j=a;j<b;++j) r->si[r->n++]=instancier(p,ts+j,sujet);
+        r->alors=instancier(p,c,sujet);
+        if (p->partiel) return;
+    }
+}
+
+static void traduire(Programme *p, const Proposition *ts, unsigned n)
+{
+    for (unsigned i=0;i<n;++i)
+        if (!ts[i].variable && !ts[i].incertain) sujet_cite(p,ts[i].sujet);
+    for (unsigned i=0;i<n && !p->partiel;++i) {
+        if (ts[i].question || ts[i].emploi==LIBRE) {
+            if (!ts[i].question && ts[i].variable && !*ts[i].classe) continue;
+            construire(p,ts,i,i);
+        } else if (ts[i].emploi==CONSEQUENCE) {
+            unsigned debut=i;
+            while (debut && ts[debut-1].phrase==ts[i].phrase &&
+                   ts[debut-1].emploi==CONDITION) --debut;
+            if (debut<i) construire(p,ts,debut,i);
+        }
+    }
+}
+
+static int origine(const Programme *p, Fait f)
+{
+    return p->atomes[f.id].origine[f.negatif];
+}
+
+/* Conserver le premier justificatif. Toute prémisse est donc antérieure
+   à la conclusion, même en présence de règles circulaires. */
+static void deduire(Programme *p)
+{
+    bool changement;
+    do {
+        changement=false;
+        for (unsigned i=0;i<p->nb_regles;++i) {
+            const Regle *r=p->regles+i;
+            if (origine(p,r->alors)) continue;
+            unsigned j=0;
+            while (j<r->n && origine(p,r->si[j])) ++j;
+            if (j==r->n) {
+                p->atomes[r->alors.id].origine[r->alors.negatif]=(int)i+1;
+                changement=true;
+            }
+        }
+    } while (changement);
+}
+
+static void justifier(const Programme *p, Fait f, bool *appui, bool *vus)
+{
+    int preuve=origine(p,f);
+    if (preuve<0) appui[-preuve-1]=true;
+    if (preuve<=0 || vus[preuve-1]) return;
+    vus[preuve-1]=true;
+    const Regle *r=p->regles+preuve-1;
+    for (unsigned i=r->debut;i<=r->fin;++i) appui[i]=true;
+    for (unsigned j=0;j<r->n;++j) justifier(p,r->si[j],appui,vus);
+}
+
+static const char *repondre(FILE *s, const Programme *p, unsigned i)
+{
+    Fait q=p->questions[i];
+    if (q.id==MAX_ATOMES) return "ouvert";
+    Fait oppose={q.id,!q.negatif};
+    bool oui=origine(p,q), non=origine(p,oppose);
+    if (!oui && !non) return "ouvert";
+    bool appui[CLAUSES]={0}, vus[MAX_REGLES]={0};
+    justifier(p,q,appui,vus);
+    justifier(p,oppose,appui,vus);
+    fprintf(s,"-- Appui %u",i+1);
+    for (unsigned j=0;j<CLAUSES;++j)
+        if (appui[j]) fprintf(s," %u",j+1);
+    fputc('\n',s);
+    return oui ? (non ? "conflit" : "affirmé") : "nié";
+}
+
+static void fait(FILE *s, Fait f)
+{
+    fprintf(s,"(%u, %s)",f.id,f.negatif?"true":"false");
+}
+
+static void liste(FILE *s, const Fait *fs, unsigned n)
+{
+    fputc('[',s);
+    for (unsigned i=0;i<n;++i) {
+        if (i) fputs(", ",s);
+        fait(s,fs[i]);
+    }
+    fputc(']',s);
+}
+
+/* Les noms sont formés uniquement de mots contrôlés et de séparateurs
+   internes. Le calcul Lean travaille sur leurs indices, à partir de zéro. */
+static void emettre(FILE *s, const Programme *p)
+{
+    fwrite(types_inference,1,sizeof types_inference,s);
+    fputs("\n-- Dictionnaire des atomes, dans l'ordre des indices.\n",s);
+    for (unsigned i=0;i<p->nb_atomes;++i)
+        fprintf(s,"-- %u  %s  %s\n",i,p->atomes[i].sujet,p->atomes[i].predicat);
+    fputs("\ndef initiaux : List Fait := ",s);
+    liste(s,p->initiaux,p->nb_faits);
+    /* Des blocs courts limitent la profondeur de syntaxe dans Lean. */
+    const unsigned bloc=64;
+    for (unsigned i=0;i<p->nb_regles;++i) {
+        const Regle *r=p->regles+i;
+        if (!(i%bloc)) fprintf(s,"\ndef bloc%u : List Regle := [",i/bloc);
+        fputs(i%bloc?",\n  ⟨":"\n  ⟨",s);
+        liste(s,r->si,r->n);
+        fputs(", ",s);
+        fait(s,r->alors);
+        fputs("⟩",s);
+        if ((i+1)%bloc==0 || i+1==p->nb_regles) fputc(']',s);
+    }
+    fputs("\ndef regles : List Regle := [",s);
+    for (unsigned i=0;i<p->nb_regles;i+=bloc) fprintf(s,"%sbloc%u",i?", ":"",i/bloc);
+    fputs("].flatten\ndef questions : List (Option Fait) := [",s);
+    for (unsigned i=0;i<p->nb_questions;++i) {
+        if (i) fputs(", ",s);
+        if (p->questions[i].id==MAX_ATOMES) fputs("none",s);
+        else { fputs("some ",s); fait(s,p->questions[i]); }
+    }
+    fputs("]\n\n",s);
+    char statut[CLAUSES*16+1]={0};
+    if (p->partiel) strcpy(statut,"ouvert");
+    else if (!p->nb_questions) strcpy(statut,"description");
+    else for (unsigned i=0;i<p->nb_questions;++i) {
+        if (i) strcat(statut," / ");
+        strcat(statut,repondre(s,p,i));
+    }
+    fprintf(s,"-- Statut proposé %s\ndef statutPropose : String := \"%s\"\n",statut,statut);
+    fwrite(preuves_inference,1,sizeof preuves_inference,s);
+}
+
+int inferer(FILE *sortie, const Proposition *texte, unsigned n, bool partiel)
+{
+    Programme *p=calloc(1,sizeof *p);
+    if (!p) return 5;
+    p->partiel=partiel;
+    traduire(p,texte,n);
+    if (p->partiel) {
+        /* Les bornes de spécialisation peuvent être atteintes même si
+           toutes les clauses tenaient en mémoire. Suspendre la réponse. */
+        memset(p,0,sizeof *p);
+        p->partiel=true;
+        p->questions[p->nb_questions++]=(Fait){MAX_ATOMES,false};
+    } else deduire(p);
+    emettre(sortie,p);
+    free(p);
+    return ferror(sortie) ? 5 : 0;
+}

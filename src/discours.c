@@ -1,6 +1,8 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
 #include "discours.h"
 #include "noms.h"
+#include "inference.h"
+#include "classes.h"
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -8,14 +10,14 @@
 
 /* Chaque argument conserve sa forme pour ne pas assimiler deux nombres,
    deux temps ou deux prépositions au seul motif que le lemme coïncide. */
-enum { CLAUSES=64, MOTS_PHRASE=16 };
+
 typedef enum { SUJET, OBJET, LIEU, GENITIF, INSTRUMENT, ALTERNATIVE, INCONNU } Role;
 typedef struct {
     char forme[64], lemme[64], preposition[16];
     Role role;
     bool sujet, objet;
 } Argument;
-typedef enum { LIBRE, CONDITION, CONSEQUENCE } Emploi;
+
 typedef struct {
     unsigned debut, fin, n;
     Emploi emploi;
@@ -26,6 +28,7 @@ typedef struct {
 typedef struct {
     char mot[MOTS_PHRASE][64];
     unsigned n;
+    unsigned debut[MOTS_PHRASE];
     bool incomplet;
 } Mots;
 
@@ -79,8 +82,9 @@ static void relever(Argument *a)
 {
     a->role=complement(a);
     if (a->role!=INCONNU || *a->preposition) return;
-    if (est(a->forme,"я ми ти ви він вона воно вони")) {
+    if (est(a->forme,"я ми ти ви він вона воно вони хтось щось")) {
         strcpy(a->lemme,a->forme);
+        a->role=ALTERNATIVE;
         a->sujet=true;
         return;
     }
@@ -168,9 +172,128 @@ static void interpreter(Clause *c, const Mots *p)
     qsort(c->args,c->n,sizeof *c->args,ordre);
 }
 
-/* Découper par position Unicode. Une phrase non analysable reste liée
-   à son extrait. Si la limite est dépassée, suspendre toute conclusion. */
-static int decouper(const char *s, size_t n, Clause *cs, unsigned *nombre, bool *partiel)
+/* Le dictionnaire donne les lectures possibles. L'identité de la personne,
+   le temps du verbe et les compléments restent distincts. */
+static bool nommer(const Mots *m, Clause *c, Proposition *p)
+{
+    Classe classe;
+    if (m->incomplet || !lire_classe(m->mot,m->n,&classe)) return false;
+    if (classe.universel && (c->emploi!=LIBRE || c->question)) return false;
+    p->variable=classe.universel;
+    if (p->variable) snprintf(p->classe,sizeof p->classe,"C %s",classe.sujet);
+    else strcpy(p->sujet,classe.forme);
+    snprintf(p->predicat,sizeof p->predicat,"%c %s",
+             classe.type==MEMBRE?'C':'V',classe.predicat);
+    p->negatif=c->negatif=classe.negatif;
+    strcpy(c->verbe,classe.type==MEMBRE?"бути":classe.predicat);
+    strcpy(c->forme,c->verbe);
+    c->n=1;
+    c->args[0].role=SUJET;
+    strcpy(c->args[0].forme,classe.forme);
+    strcpy(c->args[0].lemme,classe.sujet);
+    if (classe.type==MEMBRE) {
+        c->n=2;
+        c->args[1].role=OBJET;
+        strcpy(c->args[1].forme,classe.predicat);
+        strcpy(c->args[1].lemme,classe.predicat);
+    }
+    return true;
+}
+
+/* Deux suites inconnues peuvent désigner le même énoncé littéral. Ne
+   permuter aucun de leurs termes et ne leur attribuer aucun sens externe. */
+static void citer_mots(Clause *c, Proposition *p, const Mots *m)
+{
+    if (m->incomplet || !m->n) return;
+    strcpy(p->predicat,"L");
+    for (unsigned i=0;i<m->n;++i) {
+        strcat(p->predicat," ");
+        strcat(p->predicat,m->mot[i]);
+    }
+    p->litteral=true;
+    p->negatif=c->negatif=false;
+}
+
+/* Le sujet de « якщо хтось ... » devient une variable. Une occurrence
+   pronominale dans la même règle reprend cette variable. */
+static void normaliser(Clause *c, Proposition *p, const Mots *m, bool *variable)
+{
+    p->question=c->question;
+    p->emploi=c->emploi;
+    if (nommer(m,c,p)) return;
+    interpreter(c,m);
+    if (c->incertain) {
+        citer_mots(c,p,m);
+        p->incertain=!p->litteral;
+        return;
+    }
+    const char *sujet=c->args[0].forme;
+    if (c->emploi==CONDITION && est(sujet,"хтось щось")) {
+        p->variable=true;
+        *variable=true;
+    } else if (*variable && est(sujet,"він вона воно той та")) p->variable=true;
+    else strcpy(p->sujet,sujet);
+    char lemme[64];
+    bool present=classe_present(c->forme,false,lemme) || classe_present(c->forme,true,lemme);
+    snprintf(p->predicat,sizeof p->predicat,"%c %s",present?'V':'F',present?lemme:c->forme);
+    p->negatif=c->negatif;
+    for (unsigned i=1;i<c->n;++i) {
+        const Argument *a=c->args+i;
+        size_t k=strlen(p->predicat);
+        const char *prep=est(a->preposition,"у в")?"у":a->preposition;
+        int n=snprintf(p->predicat+k,sizeof p->predicat-k," %u %s %s",a->role,prep,a->forme);
+        if (n<0 || (size_t)n>=sizeof p->predicat-k) { p->incertain=true; return; }
+    }
+}
+
+typedef struct {
+    Clause *clauses;
+    Proposition *texte;
+    unsigned n, phrase;
+    bool partiel, variable;
+} Lecture;
+
+/* Un groupe nominal ou un complément coordonné ne suffit pas pour créer
+   deux faits. Exiger une lecture verbale de chaque côté de la liaison. */
+static bool predication(const Mots *m, unsigned a, unsigned b)
+{
+    for (unsigned i=a;i<b;++i)
+        if (nom_vesum(m->mot[i],'v',NULL) || est(m->mot[i],"— – -")) return true;
+    return false;
+}
+
+static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
+                    Emploi emploi, bool question)
+{
+    unsigned a=0;
+    if (m->n && ((question && est(m->mot[0],"чи")) ||
+        (emploi==CONDITION && est(m->mot[0],"якщо")) ||
+        (emploi==CONSEQUENCE && est(m->mot[0],"то тоді")))) ++a;
+    bool tronque=m->incomplet;
+    for (unsigned b=a;b<=m->n;++b) {
+        if (b!=m->n && (question || emploi==CONSEQUENCE || tronque ||
+            !est(m->mot[b],"і й та") || !predication(m,a,b) ||
+            !predication(m,b+1,m->n))) continue;
+        if (l->n==CLAUSES) { l->partiel=true; return; }
+        Clause *c=l->clauses+l->n;
+        Proposition *p=l->texte+l->n++;
+        c->debut=debut;
+        c->fin=b==m->n?fin:m->debut[b];
+        c->question=question;
+        c->emploi=emploi;
+        p->phrase=l->phrase;
+        Mots extrait={.n=b-a,.incomplet=tronque};
+        memcpy(extrait.mot,m->mot+a,(b-a)*sizeof *m->mot);
+        normaliser(c,p,&extrait,&l->variable);
+        if (b==m->n) break;
+        a=b+1;
+        debut=m->debut[a];
+    }
+}
+
+/* Les positions sont en caractères Unicode. Le passage original reste
+   disponible, même quand aucune analyse grammaticale n'est certaine. */
+static int decouper(const char *s, size_t n, Lecture *l)
 {
     mbstate_t entree={0}, sortie={0};
     Mots mots={0};
@@ -188,7 +311,7 @@ static int decouper(const char *s, size_t n, Clause *cs, unsigned *nombre, bool 
             ++position;
         }
         if (c==0x2019 || c==0x02bc) c=39;
-        if (lettre(c)) {
+        if (lettre(c) || (c>='0' && c<='9') || (c>='a' && c<='z')) {
             if (!k) debut_mot=position-1;
             char octets[16];
             size_t len=wcrtomb(octets,c,&sortie);
@@ -196,28 +319,26 @@ static int decouper(const char *s, size_t n, Clause *cs, unsigned *nombre, bool 
             else { memcpy(mots.mot[mots.n]+k,octets,len); k+=len; }
             continue;
         }
-        /* Les deux membres d'une condition restent distincts des faits.
-           Sans virgule, « то » ou « тоді » marque la séparation. */
         bool si=!suite && mots.n && est(mots.mot[0],"якщо");
         bool alors=si && k && mots.n<MOTS_PHRASE && iswspace((wint_t)c) &&
                    est(mots.mot[mots.n],"то тоді");
-        if (k && !alors) ++mots.n;
+        if (k && !alors) mots.debut[mots.n++]=debut_mot;
         k=0;
         bool condition=alors || (c==',' && !suite && mots.n && est(mots.mot[0],"якщо"));
         if (suite && !mots.n && c=='\n') continue;
         if (condition || (c && wcschr(L".?!;\n？",c))) {
             if (mots.n || mots.incomplet) {
-                if (*nombre==CLAUSES) { *partiel=true; return 0; }
-                Clause *clause=cs+(*nombre)++;
-                clause->debut=debut;
-                clause->fin=alors ? debut_mot : position;
-                clause->question=c=='?' || c==L'？';
-                clause->emploi=condition ? CONDITION : suite ? CONSEQUENCE : LIBRE;
-                interpreter(clause,&mots);
+                separer(l,&mots,debut,alors?debut_mot:position,
+                        condition?CONDITION:suite?CONSEQUENCE:LIBRE,c=='?' || c==L'？');
+                if (l->partiel) return 0;
                 mots=(Mots){0};
             }
+            if (!condition) { ++l->phrase; l->variable=false; }
             suite=condition;
             debut=alors ? debut_mot : position;
+        } else if (c && wcschr(L"—–-",c) && mots.n<MOTS_PHRASE) {
+            strcpy(mots.mot[mots.n],"—");
+            mots.debut[mots.n++]=position-1;
         } else if (!iswspace((wint_t)c)) mots.incomplet=true;
         if (fin) return 0;
     }
@@ -266,64 +387,18 @@ static void liens(FILE *f, const Clause *cs, unsigned n)
     }
 }
 
-/* Cet aperçu sert à l'interface avant l'exécution de Lean. La recherche
-   compare les faits normalisés, sans supposer la réciproque d'une règle. */
-static bool meme_relation(const Clause *a, const Clause *b)
-{
-    if (a->n!=b->n || strcmp(a->forme,b->forme) || strcmp(a->verbe,b->verbe)) return false;
-    for (unsigned j=0;j<a->n;++j) {
-        const Argument *x=a->args+j,*y=b->args+j;
-        if (x->role!=y->role || strcmp(x->lemme,y->lemme) || strcmp(x->forme,y->forme) ||
-            strcmp(x->preposition,y->preposition)) return false;
-    }
-    return true;
-}
-
-static bool etablit(const Clause *cs, unsigned n, const bool *connus, const Clause *q,
-                     bool negatif)
-{
-    for (unsigned j=0;j<n;++j)
-        if (connus[j] && cs[j].negatif==negatif && meme_relation(cs+j,q)) return true;
-    return false;
-}
-
-/* Calculer une fermeture unique pour toutes les questions du passage. */
-static void propager(const Clause *cs, unsigned n, bool *connus)
-{
-    for (unsigned i=0;i<n;++i)
-        connus[i]=cs[i].emploi==LIBRE && !cs[i].question && !cs[i].incertain;
-    for (unsigned tour=0;tour<n;++tour) {
-        bool changement=false;
-        for (unsigned j=1;j<n;++j) {
-            const Clause *a=cs+j-1,*b=cs+j;
-            if (connus[j] || a->emploi!=CONDITION || b->emploi!=CONSEQUENCE ||
-                a->incertain || b->incertain || a->question || b->question) continue;
-            if (etablit(cs,n,connus,a,a->negatif)) {
-                connus[j]=true;
-                changement=true;
-            }
-        }
-        if (!changement) break;
-    }
-}
-
-static const char *repondre(const Clause *cs, unsigned n, const bool *connus, const Clause *q)
-{
-    if (q->incertain || q->emploi!=LIBRE) return "ouvert";
-    bool oui=etablit(cs,n,connus,q,q->negatif);
-    bool non=etablit(cs,n,connus,q,!q->negatif);
-    return oui ? (non ? "conflit" : "affirmé") : (non ? "nié" : "ouvert");
-}
-
 int discours(FILE *sortie, const char *texte, size_t n)
 {
     if (!sortie || !texte || n>64000) return 2;
     Clause *cs=calloc(CLAUSES,sizeof *cs);
     if (!cs) return 5;
-    unsigned nombre=0;
-    bool partiel=false;
-    int code=decouper(texte,n,cs,&nombre,&partiel);
-    if (code) { free(cs); return code; }
+    Proposition *texte_logique=calloc(CLAUSES,sizeof *texte_logique);
+    if (!texte_logique) { free(cs); return 5; }
+    Lecture lecture={.clauses=cs,.texte=texte_logique};
+    int code=decouper(texte,n,&lecture);
+    if (code) { free(texte_logique); free(cs); return code; }
+    unsigned nombre=lecture.n;
+    bool partiel=lecture.partiel;
     fputs("\nnamespace Discours\n\n"
           "-- Les rôles sont des lectures grammaticales proposées par VESUM.\n"
           "inductive Role where\n"
@@ -353,128 +428,16 @@ int discours(FILE *sortie, const char *texte, size_t n)
           "  deriving Repr\n\n"
           "def liens : List Lien := [\n",sortie);
     liens(sortie,cs,nombre);
-    bool connus[CLAUSES]={0};
-    propager(cs,nombre,connus);
-    char statut[CLAUSES*16+1]={0};
-    if (partiel) strcpy(statut,"ouvert");
-    else for (unsigned i=0;i<nombre;++i) {
-        if (!cs[i].question) continue;
-        if (*statut) strcat(statut," / ");
-        strcat(statut,repondre(cs,nombre,connus,cs+i));
-    }
-    if (!*statut) strcpy(statut,"description");
     free(cs);
     fputs("\n]\n\n"
           "-- Un indice strictement croissant à chaque pas exclut tout cycle.\n"
           "theorem grapheOrdonne : liens.all (fun l =>\n"
           "    decide (l.origine < l.cible ∧ l.cible < clauses.length)) = true := by\n"
           "  decide +kernel\n\n",sortie);
-    fputs("def declarations := clauses.filter fun c =>\n"
-          "  c.emploi == .libre && c.complete && !c.demande\n"
-          "def questions := clauses.filter fun c => c.demande\n"
-          "abbrev Fait := Atome × Bool\n"
-          "def fait (c : Clause) : Fait := (c.relation, c.negation)\n"
-          "\n"
-          "structure Regle where\n"
-          "  condition : Fait\n"
-          "  consequence : Fait\n"
-          "  deriving Repr\n"
-          "\n"
-          "-- Aucun membre d'une règle ne constitue une déclaration à lui seul.\n"
-          "def releverRegles : List Clause → List Regle\n"
-          "  | [] => []\n"
-          "  | a :: suite =>\n"
-          "    let reste := releverRegles suite\n"
-          "    match suite with\n"
-          "    | [] => reste\n"
-          "    | b :: _ =>\n"
-          "      if a.emploi == .condition && b.emploi == .consequence &&\n"
-          "         a.complete && b.complete && !a.demande && !b.demande then\n"
-          "        ⟨fait a, fait b⟩ :: reste\n"
-          "      else reste\n"
-          "\n"
-          "def regles := releverRegles clauses\n"
-          "def initiaux := declarations.map fait\n"
-          "\n"
-          "-- Une règle s'applique à un fait de même signe, négation comprise.\n"
-          "def tour (connus : List Fait) : List Regle → List Fait\n"
-          "  | [] => connus\n"
-          "  | r :: suite =>\n"
-          "    let fs := tour connus suite\n"
-          "    if r.condition ∈ fs ∧ r.consequence ∉ fs then r.consequence :: fs else fs\n"
-          "\n"
-          "-- Chaque règle ajoute au plus un fait distinct. Un cycle sans fait\n"
-          "-- initial ne produit aucune conclusion.\n"
-          "def propager (rs : List Regle) : Nat → List Fait → List Fait\n"
-          "  | 0, fs => fs\n"
-          "  | k + 1, fs => propager rs k (tour fs rs)\n"
-          "\n"
-          "def deductions := propager regles regles.length initiaux\n"
-          "\n"
-          "-- La vérité d'un fait dépend de l'interprétation fournie.\n"
-          "def valeur (sens : Atome → Prop) (f : Fait) : Prop :=\n"
-          "  if f.2 then ¬ sens f.1 else sens f.1\n"
-          "\n"
-          "def valides (sens : Atome → Prop) (fs : List Fait) : Prop :=\n"
-          "  ∀ f ∈ fs, valeur sens f\n"
-          "\n"
-          "def admises (sens : Atome → Prop) (rs : List Regle) : Prop :=\n"
-          "  ∀ r ∈ rs, valeur sens r.condition → valeur sens r.consequence\n"
-          "\n"
-          "def hypotheses (sens : Atome → Prop) : Prop :=\n"
-          "  valides sens initiaux ∧ admises sens regles\n"
-          "\n",sortie);
-    fputs("theorem tourValide (sens : Atome → Prop) (fs : List Fait)\n"
-          "    (h : valides sens fs) (rs : List Regle) (a : admises sens rs) :\n"
-          "    valides sens (tour fs rs) := by\n"
-          "  induction rs with\n"
-          "  | nil => exact h\n"
-          "  | cons r rs ih =>\n"
-          "    have reste := ih (fun t ht => a t (List.mem_cons_of_mem _ ht))\n"
-          "    simp only [tour]\n"
-          "    split\n"
-          "    · rename_i premisse\n"
-          "      intro f hf\n"
-          "      rcases List.mem_cons.mp hf with egal | deja\n"
-          "      · subst f\n"
-          "        exact a r (by simp) (reste r.condition premisse.1)\n"
-          "      · exact reste f deja\n"
-          "    · exact reste\n"
-          "\n"
-          "theorem propagationValide (sens : Atome → Prop) (rs : List Regle)\n"
-          "    (a : admises sens rs) (n : Nat) (fs : List Fait) (h : valides sens fs) :\n"
-          "    valides sens (propager rs n fs) := by\n"
-          "  induction n generalizing fs with\n"
-          "  | zero => exact h\n"
-          "  | succ k ih => exact ih _ (tourValide sens fs h rs a)\n"
-          "\n"
-          "theorem deductionsValides (sens : Atome → Prop) (h : hypotheses sens) :\n"
-          "    valides sens deductions :=\n"
-          "  propagationValide sens regles h.2 regles.length initiaux h.1\n"
-          "\n"
-          "theorem incompatibles (sens : Atome → Prop) (x : Atome)\n"
-          "    (oui : (x, false) ∈ deductions) (non : (x, true) ∈ deductions) :\n"
-          "    ¬ hypotheses sens := by\n"
-          "  intro h\n"
-          "  have affirme := deductionsValides sens h _ oui\n"
-          "  have refuse := deductionsValides sens h _ non\n"
-          "  exact refuse affirme\n"
-          "\n",sortie);
-    fputs("def interroger (q : Clause) : String :=\n"
-          "  if !q.complete || partiel || q.emploi != .libre then \"ouvert\" else\n"
-          "  let oui := decide (fait q ∈ deductions)\n"
-          "  let non := decide ((q.relation, !q.negation) ∈ deductions)\n"
-          "  if oui && non then \"conflit\" else if oui then \"affirmé\" else\n"
-          "  if non then \"nié\" else \"ouvert\"\n"
-          "\n"
-          "def statut : String :=\n"
-          "  if partiel then \"ouvert\" else\n"
-          "  match questions with\n"
-          "  | [] => \"description\"\n"
-          "  | qs => String.intercalate \" / \" (qs.map interroger)\n"
-          "\n",sortie);
-    fprintf(sortie,"-- Statut proposé %s\n"
-                   "def statutPropose : String := \"%s\"\n\n"
-                   "end Discours\n",statut,statut);
-    return ferror(sortie) ? 5 : 0;
+    for (unsigned i=0;i<nombre;++i)
+        if (texte_logique[i].litteral) fprintf(sortie,"-- Lecture littérale %u\n",i+1);
+    code=inferer(sortie,texte_logique,nombre,partiel);
+    free(texte_logique);
+    fputs("\nend Discours\n",sortie);
+    return code ? code : ferror(sortie) ? 5 : 0;
 }

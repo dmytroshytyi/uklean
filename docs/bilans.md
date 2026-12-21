@@ -47,6 +47,7 @@ Le proposeur apporte ensuite deux réponses supplémentaires.
 | [Parts liées au solde](#parts-liées-au-solde) | 14 | 1 052 |
 | [Comparaison des soldes](#comparaison-des-soldes) | 14 | 1 066 |
 | [Comptes et devises](#comptes-et-devises) | 33 | 1 099 |
+| [Effectifs composés](#effectifs-composés) | 55 | 1 154 |
 
 Les [variantes numériques](composition.md#vérifier-que-la-réponse-suit-les-données)
 contrôlent le comportement des règles sur des données différentes.
@@ -615,3 +616,33 @@ dollars. Au numéro 853, chaque lot contient un panier de chaque sorte.
 Ces interprétations linguistiques restent des conventions. Lean vérifie
 les calculs obtenus. Le numéro 145 reste en attente, car le prénom de
 la question diffère de celui du récit.
+
+## Effectifs composés
+
+Le [lecteur des effectifs](../src/registre_effectifs.c) réutilise la
+[distribution en groupes](../src/registre_groupes.c). Chaque groupe
+a un effectif et une quantité par membre. Le moteur multiplie ces
+deux nombres pour chaque groupe, puis additionne les produits.
+
+Une personne achète sept paquets de crayons. Trois contiennent huit
+crayons chacun et quatre en contiennent six chacun.
+
+| Contrôle | Calcul | Résultat |
+| --- | --- | ---: |
+| Paquets annoncés | 3 + 4 | 7 |
+| Crayons dans le premier groupe | 3 × 8 | 24 |
+| Crayons dans le second groupe | 4 × 6 | 24 |
+| Crayons achetés | 24 + 24 | 48 |
+
+Si le texte annonce huit paquets, il manque le contenu d'un paquet.
+Le lecteur refuse la réponse. Il vérifie aussi les quantités écrites
+en lettres, les membres qui n'ont rien acheté et le solde de chaque
+retrait avant l'arrivée d'une nouvelle livraison.
+
+Les [essais](../tests/effectifs_composes.tsv) changent le nombre de
+groupes, les unités et le sens des comparaisons. Les énoncés sans aucun
+chiffre sont aussi éprouvés avec des quantités écrites en lettres.
+Pour la question 591, on prévoit une place pour la personne qui organise
+l'événement. Pour la question 1138, le calcul du mélange suppose que les
+deux volumes d'eau se mélangent sans perte de chaleur. Ces conventions
+sont des hypothèses de lecture.

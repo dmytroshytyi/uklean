@@ -104,6 +104,8 @@ static bool relever(Releve *r, bool etapes)
             if (r->question==t->n || ir_est(s,"скільки наскільки обчисліть знайдіть розрахуйте визначте") ||
                 (i && !strcmp(mot_recit(c,i-1),"."))) r->question=i;
         }
+        if (etapes && (!strcmp(s,"підрахуйте") ||
+            (!strcmp(s,"якому") && !strcmp(mot_recit(c,i+1),"місці")))) r->question=i;
         if (etapes && ir_est(s,"якій далеко швидко") && ir_est(mot_recit(c,(int)i-1),"на як"))
             r->question=i;
         if (etapes && i && !strcmp(s,"яка") && !strcmp(mot_recit(c,(int)i-1),",") &&
@@ -216,7 +218,9 @@ bool relire_grandeurs(Composition *c)
     c->t.fin=c->t.n;
     if (!relever(&r,true)) return false;
     if (lire_etapes(&r)) return true;
-    return !c->t.graphe.erreur && !c->t.cible && lire_comptes(&r);
+    if (c->t.graphe.erreur || c->t.cible) return false;
+    if (lire_comptes(&r)) return true;
+    return !c->t.graphe.erreur && !c->t.cible && compter_effectifs(&r);
 }
 
 /* Le choix ne contient jamais de nombre ni de fragment de code. */

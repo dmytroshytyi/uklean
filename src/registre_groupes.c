@@ -2,15 +2,7 @@
 #include "releve.h"
 #include <string.h>
 
-/* Une ligne de la distribution porte un effectif et une quantité par
-   membre. Quand le texte annonce le total des membres, le reconstruire
-   avant de valider la somme des produits. */
-typedef struct {
-    RefIR effectif;
-    RefIR quantite;
-} Groupe;
-
-static RefIR distribuer(const Releve *r, const Groupe *lignes, unsigned n, RefIR annonce)
+RefIR distribuer(const Releve *r, const Groupe *lignes, unsigned n, RefIR annonce)
 {
     RegistreIR *g=&r->c->t.graphe;
     RefIR somme=r->zero, total=r->zero;

@@ -9,6 +9,13 @@ const {execFileSync} = require("node:child_process");
 module.exports = async function(compiler) {
   async function produire(texte) {
     let uk = texte.split(/(?<=[.?!])\s+/).join("\n") + "\n";
+    let relation;
+    try {
+      relation = await compiler(texte, false, 7);
+    } catch (e) {
+      if (e.code !== 2) throw e;
+    }
+    if (relation) return compiler(relation + "\n" + texte, false, 5);
     let autres;
     try {
       autres = await compiler(uk, false, true);
@@ -41,7 +48,7 @@ module.exports = async function(compiler) {
     assert.notEqual(autre, controles);
     await assert.rejects(compiler(entree + "\n" + autre), {code:3});
   }
-  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures"]) {
+  for (const corpus of ["prose", "geometrie", "ages", "tarifs", "proportions", "parts", "ventes", "comparaisons", "achats", "durees", "groupes", "moyennes", "mesures", "ecole", "egalites", "dimensions", "divisibilite", "situations"]) {
     let succes = 0, refus = 0;
     const lot = [];
     // Charger Std une seule fois par lot et isoler les espaces de noms.

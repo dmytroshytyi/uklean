@@ -28,6 +28,11 @@ La commande [semantique](semantique.md) applique ce moteur à plusieurs phrases.
 
 La commande [miroir](miroir.md) est un outil séparé. Elle accepte directement des relations lexicales et vérifie leur graphe sans compiler de phrases.
 
+Le [diagramme UML du mode automatique](semantique.md#du-texte-à-la-preuve)
+distingue la traduction trilingue, la lecture directe des grandeurs et le
+recours au cahier. En mode direct, l’ukrainien fournit les valeurs et
+les relations. Lean vérifie les opérations et les obligations de preuve.
+
 ## Parcours d'une phrase
 
 | Fichier | Responsabilité | Exemple |

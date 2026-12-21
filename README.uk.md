@@ -15,11 +15,15 @@
 1. uklean - арифметична частина.
 2. доведення індукцією та формальну інтерпретацію останнього рядка додано вручну для демонстрації.
 
-### 2. [Інтерактивна демонстрація](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#libre)
+### 2. [Інтерактивна демонстрація](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#libre)
 
-[Відкрити збірник задач](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#cahier/1). Усі [1 319 задач мають підготовлені формули](docs/cahier.md). Для задачі 1 змініть 16 яєць на 21. Результат зросте з 18 до 28. Можна змінювати числа, формулу й додаткові припущення.
+[Спробуйте рівняння](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#algebre), [знижку](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#remise) або [дроби](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#fractions). Для `3(x + 4) = 42` програма знаходить `x = 10`. Lean підставляє 10 замість x і перевіряє рівність. Спробуйте замінити 42 на 54.
 
-Вставте умову зі збірника у «Власний текст». Для всіх 1 319 задач програма автоматично показує обчислення або пояснює, чому немає єдиної відповіді. Коли потрібна підготовлена формула, поруч з’являється номер задачі. [Спробувати лише правила](https://rawcdn.githack.com/dmytroshytyi/uklean/496e7d8ca902e640f459dc760add68a175973cf1/demo/Atelier.html#regles).
+Після виправлень відповіді для [6 301 задачі Kmit Math 5](docs/kmit.md) збіглися з еталонними без готових формул. Це згенеровані варіанти завдань із 35 тем математики п’ятого класу.
+
+[Відкрити збірник задач](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#cahier/1). Усі [1 319 задач мають підготовлені формули](docs/cahier.md). Для задачі 1 змініть 16 яєць на 21. Результат зросте з 18 до 28. Можна змінювати числа, формулу й додаткові припущення.
+
+Вставте умову зі збірника у «Власний текст». Для всіх 1 319 задач програма автоматично показує обчислення або пояснює, чому немає єдиної відповіді. Коли потрібна підготовлена формула, поруч з’являється номер задачі. [Спробувати лише правила](https://rawcdn.githack.com/dmytroshytyi/uklean/6b02f4eacd1a0f78506039ac1e3414c637ccf9ee/demo/Atelier.html#regles).
 
 У задачі 513 невідома довжина кола. Якщо ввести 0,4 км, Lean поверне 192 мл. [Розбір 22 спірних умов](docs/cahier.md#coller-une-question) відокремлює відсутні дані, суперечності та припущення еталона.
 

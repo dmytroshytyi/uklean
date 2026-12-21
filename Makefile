@@ -144,3 +144,16 @@ comparer-cahier: test-cahier
 test-resolution:
 	python3 scripts/gsm8k.py
 	python3 -B scripts/resoudre.py
+
+# Les réponses ne sont consultées qu'après la production des modules Lean.
+.PHONY: test-kmit
+test-kmit:
+	python3 -B scripts/kmit.py
+	python3 -B scripts/evaluer.py build/kmit/developpement.jsonl build/kmit/developpement-lean.jsonl
+	python3 -B scripts/evaluer.py build/kmit/controle.jsonl build/kmit/controle-lean.jsonl
+	python3 -B scripts/kmit.py --verifier
+
+.PHONY: test-variantes
+test-variantes: | $(OUT)
+	python3 -B tests/variantes.py
+	python3 -B scripts/evaluer.py --strict build/variantes.jsonl build/variantes-lean.jsonl

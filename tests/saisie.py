@@ -41,6 +41,16 @@ with sync_playwright() as moteur:
     for langue in ("fr", "en", "uk"):
         page.tap(f"[data-lang={langue}]")
         assert page.input_value("#uk") == original
+    for nom, resultat in (("algebre", "10"), ("fractions", "2"), ("remise", "64")):
+        page.select_option("#exemple", nom)
+        page.locator("#lancer:enabled").wait_for()
+        page.locator("#archive:visible").wait_for()
+        assert page.inner_text("#mesures").strip() == resultat
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if nom == "algebre":
+            assert "theorem substitution" in page.text_content("#code")
+            assert "x = " in page.inner_text("#modele")
+            assert "undefined" not in page.inner_text("#modele")
     page.select_option("#exemple", "poeme")
     page.locator("#lancer:enabled").wait_for()
     page.select_option("#exemple", "libre")
@@ -71,9 +81,12 @@ with sync_playwright() as moteur:
     saisir("Мені 13 років. Скільки мені буде через 5 років?", 18, False)
     saisir("Я купив 2 яблука по 7 грн і 5 груш по 6 грн. Скільки заплатив?", 44, False)
     saisir("З 4 яблук виходить 6 порцій. Скільки порцій вийде з 12 яблук?", 18, False)
+    saisir("Розв'яжи рівняння: 5x - 3 = 12", 3, False)
+    saisir("Обчисли: 3/5 + 2,1", "27/10", False)
+    saisir("Вирази у хвилинах 4 години й 6 хвилин.", 246, False)
     page.check("#auto")
     # Une erreur doit invalider le module précédent, même pendant la frappe.
-    for texte in ("1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?",
+    for texte in ("Розв'яжи рівняння: 0x = 0", "Виразіть 12 грамів у хвилинах.", "1/0", "3+3=5", "а" * 16001, "Скільки кутів у квартирі?", "Скільки зірок на небі?",
                   "Розрахуйте загальну суму витрат за рік.", "Товар коштує 10 грн і 3 долари. Скільки заплатити?"):
         page.fill("#uk", texte)
         page.tap("#compiler")

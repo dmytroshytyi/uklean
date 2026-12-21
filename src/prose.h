@@ -18,6 +18,11 @@ int durees(const char *texte, size_t taille, Ligne *formule);
 int groupes(const char *texte, size_t taille, Ligne *formule);
 int moyennes(const char *texte, size_t taille, Ligne *formule);
 int mesures(const char *texte, size_t taille, Ligne *formule);
+int ecole(const char *texte, size_t taille, Ligne *formule);
+int egalites(const char *texte, size_t taille, Ligne *formule);
+int dimensions(const char *texte, size_t taille, Ligne *formule);
+int divisibilite(const char *texte, size_t taille, Ligne *formule);
+int situations(const char *texte, size_t taille, Ligne *formule);
 int grandeurs(const char *texte, size_t taille, Ligne *formule);
 
 /* Extraire une lecture arithmétique. Aucun fragment de prose n'entre dans Lean.

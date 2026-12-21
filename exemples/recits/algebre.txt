@@ -1,0 +1,2 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+Розв’яжи рівняння: 3(x + 4) = 42

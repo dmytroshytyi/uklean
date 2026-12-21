@@ -1,0 +1,2 @@
+# Author : Dmytro Shytyi , date 21:12:2026
+Обчисли: 1,25 + 3/4

@@ -302,6 +302,9 @@ static int partage(const Enonce *e, Ligne *f)
                    contient(e,q,n,reste) || contient(e,q,n,"програ* незайнятих невикористаних");
     bool complement = contient(e,0,q,"решта інші решту решток") ||
                       (k == 1 && v < p->pos && contient(e,q,n,"не"));
+    /* Une quantité consommée ne mesure pas une vente sans indication explicite. */
+    if (contient(e,q,n,"прода*") && !contient(e,0,q,"прода*") &&
+        contient(e,0,q,"використа* витрати*")) return 2;
     bool consomme = contient(e,0,q,"прода* відда* подарува* витрати* з'ї* використа* розда*");
     bool pourcent = contient(e,q,n,"відсоток відсотків відсотки процент*");
     bool ensemble = contient(e,q,n,"разом всього усього загальн* загалом обох обидва обидві");

@@ -80,7 +80,7 @@ static bool separer(Serie *s, const char *texte, size_t taille)
             k+=n;
             actif=true;
         } else {
-            if (!iswspace(c) && !wcschr(L".,;?!:-–—$()«»\"",c)) return false;
+            if (!iswspace(c) && !wcschr(L".,;?!:-–—$°()«»\"",c)) return false;
             if (actif) s->texte[k++]=0;
             actif=false;
         }
@@ -231,13 +231,21 @@ static bool directe(const Serie *s, Ligne *f)
     bool notes_seules=contient(s,0,s->n,notes);
     bool explicite=contient(s,0,s->n,"арифметичне арифметичну чисел значень");
     bool temperature=contient(s,0,s->n,"температура температури температуру");
-    if (!notes_seules && !explicite && !temperature) return false;
+    /* Une série de mesures doit employer la même unité à chaque position. */
+    bool annonce = n>=3 && !est(suite(s,0),"см кг л") &&
+        contient(s,s->pos[0],s->pos[1],"масу довжину об'єм") && est(suite(s,1),"см кг л");
+    const char *unite=suite(s,annonce ? 1 : 0);
+    bool serie=est(unite,"см кг л") && s->question>s->pos[n-1] &&
+        ((est(unite,"см") && contient(s,s->question,s->n,"сантиметрах сантиметрів см")) ||
+         (est(unite,"кг") && contient(s,s->question,s->n,"кілограмах кілограмів кг")) ||
+         (est(unite,"л") && contient(s,s->question,s->n,"літрах літрів л")));
+    if (!notes_seules && !explicite && !temperature && !serie) return false;
     if (s->moyenne>s->pos[0] && explicite && contient(s,0,s->pos[1],"вища вище") &&
         contient(s,s->question,s->n,"поточна")) debut=1;
     if (contient(s,debut ? s->pos[debut] : 0,s->n,"найнижчий відкинути невідоме інше решта останній останнього замість спочатку бракує отримати потрібно більше менше кожен кожна по")) return false;
     if (contient(s,0,s->n,"фаренгейтом") && contient(s,0,s->n,"цельсієм")) return false;
     int effectif=-1;
-    if (est(suite(s,debut),essais)) {
+    if ((serie && annonce) || est(suite(s,debut),essais)) {
         if (s->entier[debut]!=n-debut-1) return false;
         effectif=debut++;
     }
@@ -245,7 +253,8 @@ static bool directe(const Serie *s, Ligne *f)
     for (int j=debut;j<n;++j) {
         const char *u=suite(s,j);
         if (est(u,essais) || est(u,effectifs)) return false;
-        if (temperature && !est(u,"градусів градус градуси") && *u && !est(u,"і та а яка")) return false;
+        if (serie && (strcmp(u,unite) || (j+1<n && s->pos[j+1]>s->pos[j]+3))) return false;
+        if (temperature && !est(u,"градусів градус градуси c с") && *u && !est(u,"і та а яка")) return false;
         if ((explicite || notes_seules) && *u && !est(u,"і та й а яка яке який знайди знайдіть обчисли обчисліть") &&
             !est(u,notes) && !chiffre(*u) && *u!='-' &&
             !(j+1<n && s->pos[j+1]==s->pos[j]+1)) return false;

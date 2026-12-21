@@ -60,6 +60,17 @@ int main(void)
 
     accepte("duree(8,2)\n", "4", "theorem seuil");
     accepte("duree(1/4,1/2)\n", "3", "theorem seuil");
+    accepte("pgcd(a,b)\n24 18", "6", "Nat.gcd");
+    accepte("ppcm(a,b)\n24 18", "72", "Nat.lcm");
+    accepte("reste(a,b)\n7 3", "1", "theorem naturels");
+    accepte("divise(a,c)+divise(b,c)\n9 11 3", "1", "if ");
+    accepte("?egal b+a;x-a;b\n5 7", "12", "theorem substitution");
+    refuse("?egal b-a;x-a;b\n5 7", 3);
+    refuse("?egal b-a;a;a\n5 7", 3);
+    refuse("divise(1,0)\n", 3);
+    refuse("reste(5/2,2)\n", 3);
+    refuse("pgcd(1,-1)\n", 3);
+    refuse("ppcm(2147483647,3)\n", 3);
     refuse("duree(10,1)\n", 3);
     refuse("duree(0,0)\n", 3);
     refuse("1+2", 2);

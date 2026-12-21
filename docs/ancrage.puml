@@ -1,0 +1,39 @@
+' Author : Dmytro Shytyi , date 21:12:2026
+@startuml
+skinparam monochrome true
+skinparam arrowColor black
+skinparam componentBorderColor black
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentBackgroundColor white
+skinparam componentStyle rectangle
+skinparam defaultFontName DejaVu Sans
+title Du triplet à la preuve d'inclusion
+[Lecture des trois lignes UTF-8] as lecture
+[Formes et lemmes VESUM] as vesum
+[Cas, accord et qualificatif] as uk
+[Français] as fr
+[Anglais] as en
+[Registre des classes] as registre
+[Comparaison des trois inclusions] as accord
+[Preuve universelle dans Lean] as lean
+[Publication du module] as sortie
+lecture --> vesum
+vesum --> uk
+lecture --> fr
+lecture --> en
+registre ..> uk
+registre ..> fr
+registre ..> en
+uk --> accord
+fr --> accord
+en --> accord
+accord --> lean
+lean --> sortie
+note right of accord
+  Tout refus arrête le traitement.
+  La sortie reste vide.
+end note
+@enduml

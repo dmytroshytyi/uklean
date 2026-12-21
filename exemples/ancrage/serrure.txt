@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо кожен дверний замок є механізмом і кожен механізм є предметом, то кожен дверний замок є предметом.
+Si chaque serrure de porte est un mécanisme et chaque mécanisme est un objet, alors chaque serrure de porte est un objet.
+If every door lock is a mechanism and every mechanism is an object, then every door lock is an object.

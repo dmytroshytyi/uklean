@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо кожен феодальний замок є будівлею і кожна будівля є спорудою, то кожен феодальний замок є спорудою.
+Si chaque château féodal est un bâtiment et chaque bâtiment est une construction, alors chaque château féodal est une construction.
+If every feudal castle is a building and every building is a structure, then every feudal castle is a structure.

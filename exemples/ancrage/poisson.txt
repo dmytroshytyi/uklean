@@ -1,0 +1,4 @@
+# Author : Dmytro Shytyi , date 20:12:2026
+Якщо кожна риба є твариною і кожна тварина є істотою, то кожна риба є істотою.
+Si chaque poisson est un animal et chaque animal est un être vivant, alors chaque poisson est un être vivant.
+If every fish is an animal and every animal is a living being, then every fish is a living being.

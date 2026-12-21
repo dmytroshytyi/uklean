@@ -93,6 +93,7 @@ $(OUT)/uklean: $(POLITIQUE) build/politique.inc $(wildcard src/*.c src/*.h) buil
 
 .PHONY: integration verification
 integration: dictionnaire $(OUT)/uklean
+	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
 	LC_ALL=C sh tests/semantique.sh $(OUT)/uklean
 	LC_ALL=C sh tests/recours.sh $(OUT)/uklean

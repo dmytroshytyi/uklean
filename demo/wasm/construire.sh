@@ -11,10 +11,10 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Utiliser un instantané des règles pour la validation et la génération.
-make build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
+make build/geometrie.inc build/noms.tsv build/lemmes.tsv build/verbes.inc build/destinataires.inc build/genitifs.inc
 cp regles/recits.tsv "$tmp/recits.tsv"
 options="-std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror"
-cc $options -O2 -Isrc "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"
+cc $options -O2 -Isrc -Ibuild src/geometrie.c src/numeraux.c "$ici/navigateur.c" src/mots.c src/morpho.c src/noms.c -lcrypto -o "$tmp/valider"
 "$tmp/valider" "$tmp/recits.tsv" build/dict_corp_vis.txt
 python3 - "$tmp" <<'PY'
 from pathlib import Path
@@ -47,6 +47,7 @@ test "$(head -n 1 "$sdk/VERSION")" = '35.0+m' || {
 "$sdk/bin/clang" $options -I"$tmp" -Isrc -Oz -flto -mexec-model=reactor \
     -Wl,--strip-all,-z,stack-size=524288,--export=saisie,--export=source,--export=capacite,--export=generer_source,--export=reserver_noms \
     "$ici/navigateur.c" src/mots.c src/dag.c src/deduction.c src/calcul.c src/probleme.c \
+    src/geometrie.c src/figure.c src/traduire_figure.c \
     src/noms.c -Ibuild src/libre.c src/texte.c src/prose.c src/inventaire.c src/numeraux.c src/etiquettes.c -o "$tmp/uklean.wasm"
 
 # Joindre le module, le lexique et leurs notices au même script autonome.

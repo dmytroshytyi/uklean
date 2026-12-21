@@ -13,9 +13,9 @@ après une courte pause. Le bouton « Produire le code Lean 4 » lance aussi
 la lecture. Revenir au texte libre après un exemple restaure le brouillon
 tant que la page reste ouverte.
 
-L’atelier essaie d’abord les règles de calcul. En l’absence de calcul reconnu,
+L’atelier essaie d’abord de résoudre la question. Pour un passage descriptif,
 la lecture du texte intégral conserve les mots, les espaces et la ponctuation.
-Le bouton « Analyser le texte » sélectionne directement cette lecture, même si
+Le bouton « Mots et lemmes seuls » sélectionne directement cette lecture, même si
 un calcul a été refusé. Il fonctionne sans traduction. Le résultat est alors
 le nombre de mots. Il ne répond à aucune question arithmétique.
 
@@ -29,6 +29,41 @@ Le tableau des relations suggère un sujet, un verbe et parfois un complément.
 La rubrique « Mots trouvés dans VESUM » reste utile pour les phrases plus longues.
 Lean vérifie que la recomposition des segments restitue le texte du champ.
 La vérité des deux phrases reste une question distincte.
+
+## Compter les coins d’un appartement
+
+Choisir « Géométrie » ou saisir la question dans « Texte libre ».
+
+> Скільки кутів в прямокутній квартирі?
+
+Le modèle est le contour rectangulaire du logement vu en plan. Un coin
+associe une extrémité de l’axe horizontal à une extrémité de l’axe vertical.
+Lean énumère ces paires, vérifie que chacune apparaît exactement une fois
+et affiche `4`. Les cloisons ne font pas partie du contour.
+
+Le programme conserve la question ukrainienne et produit les deux lectures
+du modèle, « Combien de coins dans un rectangle ? » et « How many corners
+in a rectangle? ». Décocher « Afficher les traductions proposées » masque
+ces suggestions. Le programme continue de contrôler les trois lectures.
+Une traduction saisie à la main doit correspondre à la forme, à la mesure
+et au nombre de figures. Remplacer le rectangle par un carré provoque un
+refus, même si les deux contours ont quatre coins.
+
+| Question | Résultat dans Lean |
+| --- | --- |
+| Скільки вершин має куб? | 8 |
+| Скільки кутів у двох прямокутних кімнатах? | 8 en comptant les pièces séparément |
+| Скільки діагоналей у багатокутника з 17 сторонами? | 119 |
+| Яка сума внутрішніх кутів п’ятикутника? | 540 degrés |
+| Скільки кутів у квартирі? | Aucune valeur sans indication de forme |
+
+Une question sans solution reconnue reste sans résultat numérique.
+Pour étudier uniquement ses mots, choisir « Mots et lemmes seuls ».
+
+~~~sh
+build/uklean semantique --auto < exemples/recits/geometrie.txt > build/Plan.lean
+lean build/Plan.lean
+~~~
 
 ## Poser une question
 

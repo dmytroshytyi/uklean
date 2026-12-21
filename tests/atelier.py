@@ -71,6 +71,12 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         requete("/texte", 403, b"abc", "http://origine.invalid")
         requete("/executer-texte", 422, b"a" * 16001)
 
+        # Une mesure géométrique est contrôlée dans les trois langues.
+        figure = ("Скільки кутів в прямокутній квартирі?\n"
+                  "Combien de coins dans un rectangle ?\nHow many corners in a rectangle?\n")
+        verifier("contour", figure.encode(), b"4\n")
+        requete("/executer", 422, figure.replace("corners", "vertices").encode())
+
         # Deux traductions identiques ne peuvent remplacer la question ukrainienne.
         desaccord = addition.replace("1 + 1 ?", "1 + 2 ?").replace("1 + 1?", "1 + 2?")
         requete("/compiler", 422, desaccord.encode())

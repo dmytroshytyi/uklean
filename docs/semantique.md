@@ -32,6 +32,23 @@ plus court. Le plafond de 64 propositions concerne les annotations seules.
 La segmentation par lettres est une convention de comptage. Les langues sans
 espaces peuvent demander un découpage linguistique différent.
 
+## Associer une forme à une mesure
+
+Le [lexique géométrique](../scripts/geometrie.py) associe des lemmes à
+des rôles. À la construction, VESUM fournit les flexions. Dans « Скільки
+кутів в прямокутній квартирі? », le nom « квартирі » désigne le support,
+l’adjectif « прямокутній » fournit la forme et « кутів » la mesure.
+Le même lecteur accepte un nom de figure, une quantité de figures
+identiques et un polygone dont l’ordre est donné par son nombre de côtés.
+
+Le [lecteur ukrainien](../src/geometrie.c) et les [contrôles français et
+anglais](../src/traduire_figure.c) produisent chacun une question typée.
+Le [générateur Lean](../src/figure.c) compare ces trois questions avant
+le calcul. Les conventions géométriques portent sur les polygones simples
+et sur les solides répertoriés. Les formules de dénombrement et de somme
+des angles font partie du modèle. La preuve vérifie le calcul dans ce cadre.
+Le [jeu de vérification](../tests/geometrie.tsv) couvre aussi les refus.
+
 ## Essayer
 
 Après le [premier lancement](../README.md), exécuter depuis la racine du dépôt.

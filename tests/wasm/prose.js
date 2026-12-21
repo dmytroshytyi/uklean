@@ -80,7 +80,8 @@ module.exports = async function(compiler) {
         continue;
       }
       lot.push({code: await produire(texte), valeur, texte});
-      if (lot.length === 24) verifier();
+      // Les récits de transfert embarquent aussi leur grammaire Lean.
+      if (lot.length === (corpus === "transferts" ? 6 : 24)) verifier();
       ++succes;
     }
     verifier();

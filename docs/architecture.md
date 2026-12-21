@@ -33,6 +33,11 @@ distingue la traduction trilingue, la lecture directe des grandeurs et le
 recours au cahier. En mode direct, l’ukrainien fournit les valeurs et
 les relations. Lean vérifie les opérations et les obligations de preuve.
 
+Pour [un don explicite](semantique.md#vérifier-le-sens-du-don), deux chemins
+du [graphe UML](don.svg) se rejoignent dans Lean. Le journal C17 propose
+les rôles. À partir du texte et des formes VESUM, Lean construit sa propre
+lecture et exige son égalité avec la proposition avant de calculer le solde.
+
 ## Parcours d'une phrase
 
 | Fichier | Responsabilité | Exemple |

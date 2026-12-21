@@ -98,6 +98,20 @@ static void litteral(FILE *f, const unsigned char *texte, size_t taille,
     fputc('"', f);
 }
 
+/* Écrire un littéral Lean protégé, y compris pour un texte sur plusieurs lignes. */
+bool citer_texte(FILE *sortie, const char *texte, size_t taille)
+{
+    const unsigned char *s = (const unsigned char *)texte;
+    for (size_t i = 0; i < taille;) {
+        unsigned c;
+        size_t n = decoder(s + i, taille - i, &c);
+        if (!n) return false;
+        i += n;
+    }
+    litteral(sortie, s, taille, NULL, NULL);
+    return true;
+}
+
 int produire_texte(FILE *sortie, const char *texte, size_t taille, bool compter)
 {
     if (!sortie || !texte || !taille || taille > OCTETS_MAX)

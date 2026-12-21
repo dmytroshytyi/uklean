@@ -1,22 +1,58 @@
 # Author : Dmytro Shytyi , date 21:12:2026
-"""Construire le relevé hors ligne. Aucune annotation ne rejoint l'atelier."""
+"""Reproduire le relevé hors ligne à partir des deux mesures sur questions seules."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
 import re
-import sys
 
-from diagnostic import FAMILLES, RAPPORT, charger, familles
+from diagnostic import FAMILLES, RAPPORT, charger, familles, journal
 
 PAGE = Path("demo/Diagnostic.html")
 BALISE = '<script id="donnees" type="application/json">\n'
+BILAN = Path("docs/corpus.md")
+STATUTS = ("exact", "erreur", "variable", "refus", "texte")
 
 
-def donnees():
+def actualiser(texte, simple, assiste, corpus):
+    """Mettre à jour uniquement les trois champs issus du dernier rejeu."""
+    cahier = charger()
+    n = len(cahier)
+    avant, apres = journal(simple, n), journal(assiste, n)
+    exercices = [json.loads(l) for l in corpus.read_text(encoding="utf-8").splitlines()]
+    resultats = {}
+    for i, (a, b, q, ligne) in enumerate(zip(avant, apres, exercices, cahier, strict=True), 1):
+        if (q["id"] != i or q["question"] != ligne[1] or q["answer"] != a["attendu"]
+                or q["answer"] != b["attendu"] or a.get("origine") == "proposition"):
+            raise ValueError(f"Vérifier la question, la référence et les modes pour {i}.")
+        sortie = (a["statut"], a["obtenu"]) != (b["statut"], b["obtenu"])
+        if sortie != (b.get("origine") == "proposition") or (sortie and a["statut"] != "refus"):
+            raise ValueError(f"La proposition a changé une lecture existante pour {i}.")
+        valeur = str(b["obtenu"]) if b["statut"] in {"exact", "erreur"} else "—"
+        resultats[str(i)] = [a["statut"], b["statut"], valeur, str(q["answer"])]
+    nouveau = []
+    for ligne in texte.splitlines():
+        if ligne.startswith("#"):
+            nouveau.append(ligne)
+            continue
+        r = ligne.split("\t")
+        valeurs = resultats.pop(r[0])
+        if r[20] != valeurs[3]:
+            raise ValueError(f"Corrigé modifié pour {r[0]}.")
+        if "exact" in r[17:19] and any(x == "exact" and y != x for x, y in zip(r[17:19], valeurs)):
+            raise ValueError(f"Régression sur la question {r[0]}.")
+        r[17:20] = valeurs[:3]
+        nouveau.append("\t".join(r))
+    if any(v[:2] != ["exact", "exact"] for v in resultats.values()):
+        raise ValueError("Régression parmi les questions résolues dès le départ.")
+    return "\n".join(nouveau) + "\n"
+
+
+def donnees(texte, bilan):
     cahier = charger()
     groupes = familles(len(cahier))
     lignes = []
-    for ligne in RAPPORT.read_text(encoding="utf-8").splitlines():
+    for ligne in texte.splitlines():
         if ligne.startswith("#"):
             continue
         r = ligne.split("\t")
@@ -24,27 +60,50 @@ def donnees():
         cas = cahier[int(identifiant) - 1]
         if (len(r) != 21 or identifiant != cas[0] or r[11:13] != cas[2:4]
                 or not re.fullmatch(r"(prose|tarifs)\.c#L[1-9][0-9]*", r[14])
-                or not r[16] or r[1] == "exact"
+                or not r[16] or r[1] not in STATUTS[1:] or r[17] not in STATUTS
+                or r[18] not in STATUTS or (r[17] != r[18] and r[17] != "refus")
                 or (r[18] == "exact") != (r[19] == r[20])
-                or (r[18] in ("exact", "erreur")) != (r[19] != "—")):
+                or not re.fullmatch(r"-?\d+", r[20])
+                or not re.fullmatch(r"-?\d+(/[1-9]\d*)?" if r[18] in ("exact", "erreur") else "—", r[19])):
             raise ValueError(f"Vérifier la ligne {identifiant} du relevé.")
         lignes.append([*r, cas[1]])
-    comptes = Counter((r[17], r[18]) for r in lignes)
     if (len(groupes) != 786 or len({r[14] for r in lignes}) != 40
-            or comptes != {("refus", "refus"): 686, ("texte", "texte"): 55,
-                           ("exact", "exact"): 37, ("refus", "exact"): 4,
-                           ("variable", "variable"): 2, ("erreur", "erreur"): 2}):
-        raise ValueError("Le bilan ne correspond pas à la mesure publiée.")
+            or [int(r[0]) for r in lignes] != sorted(map(int, groupes))):
+        raise ValueError("Le périmètre historique du relevé a changé.")
+    # Les questions déjà résolues dès le départ ne figurent pas dans le tableau.
+    for indice, nom in [(17, "Lecteur autonome"), (18, "Lecteur puis proposition après refus")]:
+        comptes = Counter(r[indice] for r in lignes)
+        comptes["exact"] += len(cahier) - len(lignes)
+        valeurs = " | ".join(str(comptes[k]) for k in STATUTS)
+        if f"| {nom} | {valeurs} |" not in bilan.splitlines():
+            raise ValueError(f"Vérifier les cinq comptes publiés pour {nom}.")
     # Un énoncé ne doit pas pouvoir fermer le bloc de données du document.
     return json.dumps([FAMILLES, lignes], ensure_ascii=False).replace("<", r"\u003c")
 
 
-if __name__ == "__main__":
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    groupe = p.add_mutually_exclusive_group()
+    groupe.add_argument("--ecrire", action="store_true", help="Reconstruire la page depuis le relevé.")
+    groupe.add_argument("--actualiser", type=Path, nargs=2, metavar=("AUTONOME", "ASSISTE"),
+                        help="Contrôler les deux journaux puis mettre à jour le relevé et la page.")
+    p.add_argument("--corpus", type=Path, default=Path("build/corpus-uk/gsm8k.jsonl"))
+    args = p.parse_args()
+    texte = RAPPORT.read_text(encoding="utf-8")
     page = PAGE.read_text(encoding="utf-8")
+    if args.actualiser:
+        texte = actualiser(texte, *args.actualiser, args.corpus)
     avant, suite = page.split(BALISE)
     _, apres = suite.split("</script>", 1)
-    resultat = avant + BALISE + donnees() + "\n</script>" + apres
-    if sys.argv[1:] == ["--ecrire"]:
+    bloc = donnees(texte, BILAN.read_text(encoding="utf-8"))
+    resultat = avant + BALISE + bloc + "\n</script>" + apres
+    if args.actualiser:
+        RAPPORT.write_text(texte, encoding="utf-8")
+    if args.ecrire or args.actualiser:
         PAGE.write_text(resultat, encoding="utf-8")
-    elif sys.argv[1:] or resultat != page:
+    elif resultat != page:
         raise SystemExit("Exécuter python3 -B scripts/suivi.py --ecrire.")
+
+
+if __name__ == "__main__":
+    main()

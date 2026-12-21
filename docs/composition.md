@@ -102,16 +102,16 @@ incluent des montants insuffisants et des coupures de valeur inconnue.
 node tests/wasm/test.js --page --parametres
 ```
 
-Le [test](../tests/wasm/parametres.js) exerce trois propriétés distinctes.
+Le [test](../tests/wasm/parametres.js) exerce quatre propriétés distinctes.
 
-1. Pour les 38 nouveaux calculs, il change une quantité trois fois. Le
+1. Pour 227 calculs, il change une quantité trois fois. Le
    [tableau des paramètres](../tests/parametres.tsv) ne contient que le numéro,
    la position de la quantité et le pas. La première lettre correspond au
    premier nombre. Pour un nombre écrit en lettres, le test remplace aussi
    la constante du témoin par le paramètre correspondant. Le lecteur reçoit
    uniquement la question. Un second appel compile la formule du cahier.
-   Lean prouve que les deux réponses sont égales pour les 38 originaux et
-   les 114 variantes. On exige quatre réponses distinctes par énoncé.
+   Lean prouve que les deux réponses sont égales pour les 227 originaux et
+   les 681 variantes. On exige quatre réponses distinctes par énoncé.
 2. Un générateur indépendant compose des récits de deux à quatre boîtes.
    Chaque nouvelle boîte peut peser sept kilogrammes de plus, sept de moins
    ou deux fois autant que n'importe quelle boîte précédente. Cela donne
@@ -120,11 +120,16 @@ Le [test](../tests/wasm/parametres.js) exerce trois propriétés distinctes.
    à la boîte elle-même, le lecteur de composition refuse les 183 cycles.
 
 3. Le générateur conserve les nombres et remplace les kilogrammes demandés
-   par des kilomètres dans les 183 récits. Pour les 32 énoncés qui utilisent
-   « скільки », il remplace la cible par des tracteurs. Le lecteur de
-   composition doit refuser les 215 variantes.
+   par des kilomètres dans les 183 récits. Dans 189 autres énoncés,
+   il remplace la cible après « скільки » par des tracteurs. Quand la
+   question introduit son propre prix unitaire, la substitution porte
+   sur la devise. Le lecteur de composition doit refuser les 372 variantes.
+4. Le test construit 36 questions sur des classes de même effectif.
+   Les filles représentent de 0 à 100 % des élèves. À données identiques,
+   la question porte tour à tour sur les filles puis sur les garçons.
+   Lean contrôle chaque résultat par rapport à l'effectif choisi au départ.
 
 Ces tests mesurent la variation des paramètres et le choix d'un antécédent
-dans une grammaire bornée. Les 114 variantes conservent les formulations
+dans une grammaire bornée. Les 681 variantes conservent les formulations
 d'un jeu déjà étudié. Elles ne constituent pas une mesure sur un corpus
 indépendant.

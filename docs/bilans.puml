@@ -21,6 +21,7 @@ v --> r
 [Partage] as f
 [Groupes] as u
 [Âges] as h
+[Prix] as i
 r --> t
 r --> b
 r --> p
@@ -30,6 +31,7 @@ r --> e
 r --> f
 r --> u
 r --> h
+r --> i
 [Graphe des opérations] as g
 t --> g
 b --> g
@@ -40,6 +42,7 @@ e --> g
 f --> g
 u --> g
 h --> g
+i --> g
 [Preuves du calcul dans Lean] as k
 g --> k
 [Réponse] as a

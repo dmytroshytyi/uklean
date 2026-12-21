@@ -23,4 +23,5 @@ dessiner calculatrice calculatrice
 dessiner semantique semantique
 dessiner ancrage ancrage
 dessiner lecture lecture
+dessiner verification verification
 cp "$dossier"/*.svg docs/

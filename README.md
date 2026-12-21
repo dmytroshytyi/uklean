@@ -16,6 +16,8 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 
 ## Architecture
 
+[Choisir un contrôle et essayer la calculatrice](docs/verification.md) | [Graphe UML des contrôles](docs/verification.svg)
+
 L’énoncé ukrainien définit la règle à démontrer. Le compilateur C17 s’appuie sur VESUM pour analyser les mots et sur une grammaire contrôlée pour interpréter la phrase. Il recherche ensuite un témoin, c’est-à-dire un exemple de valeurs qui satisfont toutes les hypothèses.
 
 Le français et l’anglais servent à la triangulation. Lean 4 vérifie séparément les hypothèses et la conclusion de chaque traduction par rapport à l’original, soit quatre équivalences. Il démontre ensuite la règle ukrainienne.

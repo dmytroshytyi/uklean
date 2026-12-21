@@ -1,0 +1,41 @@
+/* Author : Dmytro Shytyi , date 21:12:2026 */
+#ifndef UKLEAN_IR_REGISTRE_H
+#define UKLEAN_IR_REGISTRE_H
+#include "ir_unites.h"
+#include <stdio.h>
+
+/* Les indices commencent à 1. Zéro signifie échec ou référence absente.
+   Les intervalles d'octets [debut, fin[ désignent la source de chaque calcul. */
+enum { IR_MAX=192, IR_ETATS=96, IR_CONTROLES=96 };
+typedef uint16_t RefIR;
+typedef struct { uint16_t debut, fin; } AncreIR;
+typedef struct {
+    Grandeur q;
+    AncreIR ancre;
+    RefIR a, b;
+    char op;
+} CalculIR;
+typedef struct {
+    uint16_t agent, objet, version;
+    RefIR valeur;
+    AncreIR ancre;
+} EtatIR;
+typedef struct { RefIR gauche, droite; char relation; } ControleIR;
+typedef struct {
+    CalculIR noeuds[IR_MAX+1];
+    EtatIR etats[IR_ETATS+1];
+    ControleIR controles[IR_CONTROLES];
+    AncreIR ancre;
+    unsigned n, nb_etats, nb_controles;
+    bool erreur;
+} RegistreIR;
+
+RefIR ir_nombre(RegistreIR *r, Grandeur q);
+RefIR ir_constante(RegistreIR *r, Rat x);
+RefIR ir_calcul(RegistreIR *r, RefIR a, char op, RefIR b);
+bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b);
+RefIR ir_solde(const RegistreIR *r, unsigned agent, unsigned objet);
+bool ir_mouvement(RegistreIR *r, unsigned agent, unsigned objet, char op, RefIR valeur);
+bool ir_transferer(RegistreIR *r, unsigned de, unsigned vers, unsigned objet, RefIR montant);
+bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible);
+#endif

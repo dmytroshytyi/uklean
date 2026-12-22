@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Architecture
 
+uklean | Auteur — Dmytro Shytyi
+
 ## Langue de référence et triangulation
 
 **La phrase ukrainienne définit la proposition à prouver.** Le compilateur part de ses mots pour construire une règle sur le type `Nat` de Lean, celui des entiers naturels. Il utilise cette règle pour rechercher un témoin et produire le théorème. Il construit le graphe lexical à partir des lemmes ukrainiens.

@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Vérifier une inclusion de classes
 
+uklean | Auteur — Dmytro Shytyi
+
 Une classe est un ensemble d'objets. Dire que chaque poisson est un animal
 signifie que tout membre de la classe des poissons appartient aussi à celle
 des animaux. Si chaque animal est un être vivant, on peut en déduire que

@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Vérifier les formes ukrainiennes avec VESUM
 
+uklean | Auteur — Dmytro Shytyi
+
 Un lemme est la forme de référence du mot. Par exemple, « числу » a pour
 lemme « число ». Dans une phrase où le verbe exige un datif, le compilateur
 demande les traits « noun », « n » et « v_dav ». Ils désignent un nom

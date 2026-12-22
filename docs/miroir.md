@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Condenser un graphe lexical
 
+uklean | Auteur — Dmytro Shytyi
+
 Une définition peut renvoyer à un mot qui, directement ou par étapes,
 renvoie au mot de départ. Le compilateur regroupe les mots entre lesquels
 un aller et un retour sont possibles. Un tel groupe s'appelle une

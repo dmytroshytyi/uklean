@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Progresser en résolution de problèmes mathématiques en ukrainien
 
+uklean | Auteur — Dmytro Shytyi
+
 Le lecteur de texte libre, sans les [formules du cahier](cahier.md), a traité les 1 319 énoncés du lot `test` de
 [GSM8K ukrainien publié par INSAIT](https://huggingface.co/datasets/INSAIT-Institute/gsm8k_ukr).
 Il retrouve **1 271 réponses de référence sur 1 319** (96,36 %). Le proposeur facultatif donne le même total.

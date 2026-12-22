@@ -31,6 +31,14 @@ for cle in ("exercicesGzip", "const journaux", "const exemples", "const formules
             "proposerCahier", "location.hash", 'id="exemple"', '<pre lang="uk">'):
     if cle in interface:
         raise SystemExit(f"Donnée préremplie dans l’atelier, marqueur {cle}.")
+# La signature reste distincte du texte copié et de la réponse du moteur.
+for zone in ("<header>", '<div class="terminal">'):
+    debut = avant.split(zone, 1)[-1].split("</div>", 1)[0]
+    if zone not in avant or 'data-t="auteur"' not in debut or "Dmytro Shytyi" not in debut:
+        raise SystemExit(f"Signature absente dans {zone}.")
+for titre in ("Автор", "Auteur", "Author"):
+    if f'auteur:"{titre} — Dmytro Shytyi"' not in avant:
+        raise SystemExit(f"Traduction absente pour {titre}.")
 # Contrôler la saisie effective même si les noms des données changent.
 if not re.search(r'<textarea\b[^>]*\bid="uk"[^>]*>\s*</textarea>', avant):
     raise SystemExit("Le champ ukrainien doit être présent et vide.")

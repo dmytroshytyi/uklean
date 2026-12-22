@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 # Questions en contexte
 
+uklean | Auteur — Dmytro Shytyi
+
 Écrire le récit et les questions directement dans le champ ukrainien, puis
 choisir l’analyse du texte. Dans le terminal, enregistrer le texte dans
 `recit.txt` et exécuter les deux commandes suivantes.

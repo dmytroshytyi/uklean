@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Attester une lecture ukrainienne
 
+uklean | Auteur — Dmytro Shytyi
+
 Le contrôle complet relit l’export VESUM vérifié et conserve chaque
 octet du fichier. Il accepte la [règle IPv4 canonique](politiques.md),
 avec ou sans fin de ligne LF ou CRLF.

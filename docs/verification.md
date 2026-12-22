@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Choisir le contrôle adapté à un texte
 
+uklean | Auteur — Dmytro Shytyi
+
 Un modèle regroupe les informations utiles au calcul. Pour une règle de
 réception, il contient quatre bornes. Pour un automate, il contient un
 état initial et des transitions. Pour un problème de dénombrement, il

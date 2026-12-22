@@ -8,6 +8,7 @@ export const declaration = "Я зобов’язуюся використову�
 const texte = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const etapes = ["Пошта", "Телефон", "Підпис", "Доступ"];
+const marque = "<span>uklean <small>Автор — Dmytro Shytyi</small></span>";
 const style = `
 *{box-sizing:border-box}body{margin:0;color:#141414;font:16px/1.5 system-ui,sans-serif}
 main{width:min(100% - 36px,680px);margin:clamp(20px,7vh,68px) auto}
@@ -72,10 +73,10 @@ function contenu(etape, p, version, origine, acces) {
 
 export function page(origine, version, etape = 0, profil = {}, acces = {}) {
   const suivi = etapes.map((e, i) => `<li ${i === etape ? 'aria-current="step"' : i < etape ? 'class="fait"' : ""}>${e}</li>`);
-  return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8">
+  return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="author" content="Dmytro Shytyi">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>uklean · ${etapes[etape]}</title><style>${style}</style>
-  <main><header>uklean<a href="https://github.com/dmytroshytyi/uklean">README на GitHub</a></header>
+  <main><header>${marque}<a href="https://github.com/dmytroshytyi/uklean">README на GitHub</a></header>
   <ol aria-label="Етапи реєстрації">${suivi.join("")}</ol>
   ${contenu(etape, profil, version, origine, acces)}
   <details><summary>Як обробляються дані</summary>
@@ -86,9 +87,9 @@ export function page(origine, version, etape = 0, profil = {}, acces = {}) {
 }
 
 export function erreur(message, statut) {
-  return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8">
+  return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="author" content="Dmytro Shytyi">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>uklean</title>
-    <style>${style}</style><main><header>uklean</header><h1>Доступ не відкрито</h1>
+    <style>${style}</style><main><header>${marque}</header><h1>Доступ не відкрито</h1>
     <p role="alert">${texte(message)}</p><a href="/">Повернутися до реєстрації</a></main></html>`,
     statut, {"Content-Type": "text/html; charset=utf-8"});
 }

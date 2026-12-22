@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Les 1 319 exercices du cahier
 
+uklean | Auteur — Dmytro Shytyi
+
 Chaque [énoncé ukrainien](../exemples/cahier.tsv) est accompagné d’une formule
 paramétrée et d’une explication en français. Le cahier est réservé au banc de mesure et au mode explicite du terminal.
 

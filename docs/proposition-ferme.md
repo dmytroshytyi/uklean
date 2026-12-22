@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Compter deux espèces à la ferme
 
+uklean | Auteur — Dmytro Shytyi
+
 Le lecteur autonome reconnaît une question sur deux espèces. Il prend
 le nombre total d’animaux, puis utilise le nombre de pattes ou le rapport
 entre les deux effectifs. Il retrouve le nombre demandé dans la question.

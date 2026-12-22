@@ -76,6 +76,24 @@ module.exports = async compiler => {
     }
     await statut(debut + objet + " хто " + action + "?", qui.toLowerCase() + " = affirmé");
   }
+  // Huit actions, quatre prénoms, trois ordres dans le récit et trois
+  // dans la question. Changer ensuite la personne ou en introduire deux.
+  for (const [qui, pronom, autre] of [
+    ["Іван","він","Олег"], ["Марія","вона","Анна"], ["Олена","вона","Марта"], ["Богдан","він","Сергій"]
+  ]) {
+    for (const [action, objet] of [
+      ["перевіряє","схему"], ["ремонтує","машину"], ["вивчає","мову"], ["фотографує","вежу"],
+      ["обговорює","справу"], ["складає","програму"], ["проєктує","мережу"], ["вишиває","сорочку"]
+    ]) {
+      for (const fait of [[pronom,action,objet], [objet,action,pronom], [action,objet,pronom]]) {
+        const recit = qui + " працює. " + fait.join(" ") + ". ";
+        for (const question of [["що",action,qui], [action,qui,"що"], [qui,"що",action]])
+          await statut(recit + question.join(" ") + "?", objet + " = affirmé");
+        await statut(recit + [autre,action,objet].join(" ") + "?", "ouvert");
+        await statut(autre + " читає. " + recit + [qui,action,objet].join(" ") + "?", "ouvert");
+      }
+    }
+  }
   await analyser("Петро бачить Марію. Кого Петро бачить?", "марію = affirmé");
   await analyser("Олена читає книжку. Вона слухає музику. Олена що слухає?", "музику = affirmé");
   await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");

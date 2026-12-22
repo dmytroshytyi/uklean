@@ -8,7 +8,7 @@ The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from th
 
 [Registration and downloads](docs/inscription.md) | [Linux installation](docs/distribution.md)
 
-The portal checks your verified GitHub email and Telegram phone number.
+The portal requires a verified GitHub email, LinkedIn sign-in and a phone number confirmed by Telegram.
 Sign the declaration to use uklean exclusively for positive purposes.
 Read-only cloning and downloads open automatically. Enforcement across all
 downloads requires the planned transition to a private source repository.

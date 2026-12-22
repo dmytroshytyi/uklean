@@ -12,6 +12,7 @@ enabled = false
 SOURCE = "uklean-source"
 ORIGINE = "https://uklean.SOUS-DOMAINE.workers.dev"
 GH_ID = "IDENTIFIANT_OAUTH_GITHUB"
+LI_ID = "IDENTIFIANT_OIDC_LINKEDIN"
 TG_ID = "IDENTIFIANT_LOGIN_TELEGRAM"
 
 [[d1_databases]]

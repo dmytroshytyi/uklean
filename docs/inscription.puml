@@ -7,6 +7,7 @@ actor Visiteur
 participant "README public" as Accueil
 participant "Portail" as Service
 participant "GitHub OAuth" as GitHub
+participant "LinkedIn OIDC" as LinkedIn
 participant "Telegram Login" as Telegram
 database "D1" as Base
 participant "Dépôt privé" as Depot
@@ -17,14 +18,22 @@ Visiteur -> Service : Commencer
 Service -> GitHub : Autorisation avec PKCE
 GitHub --> Service : Identifiant et adresse principale vérifiée
 Service -> Base : Inscription chiffrée, étape 1
+Service -> LinkedIn : Autorisation et lecture de UserInfo
+LinkedIn --> Service : Identifiant du compte connecté
+Service -> Base : Étape 2 si cet identifiant existe
+opt Comparaison indépendante de la décision
+  Visiteur -> Service : URL publique LinkedIn
+  Service -> GitHub : Liens publics du compte connecté
+  Service --> Visiteur : Résultat et bouton de recherche Google
+end
 Service -> Telegram : Autorisation avec PKCE
 Telegram --> Service : Identité et numéro dans le jeton signé
 Service -> Service : Vérifier signature, émetteur, audience et dates
-Service -> Base : Étape 2 si le numéro est confirmé
+Service -> Base : Étape 3 si le numéro est confirmé
 Visiteur -> Service : Nom, accord et version de la déclaration
 Service -> Base : Enregistrer le reçu et ouvrir la session en une écriture
 Visiteur -> Service : Demander un clone, une archive ou le binaire
-Service -> Base : Vérifier étape 3, version et durée
+Service -> Base : Vérifier étape 4, version et durée
 alt Accès valide en lecture
   Service -> Depot : Opération autorisée avec le secret de lecture
   Depot --> Service : Flux Git, ZIP ou binaire

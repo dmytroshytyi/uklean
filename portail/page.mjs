@@ -7,8 +7,8 @@ export const declaration = "Я зобов’язуюся використову�
 
 const texte = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const etapes = ["Пошта", "Телефон", "Підпис", "Доступ"];
-const style = `
+const etapes = ["GitHub", "LinkedIn", "Телефон", "Підпис", "Доступ"];
+export const style = `
 *{box-sizing:border-box}body{margin:0;color:#141414;font:16px/1.5 system-ui,sans-serif}
 main{width:min(100% - 36px,680px);margin:clamp(20px,7vh,68px) auto}
 header,footer,.liens{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -16,8 +16,8 @@ header{padding-bottom:18px;border-bottom:2px solid;font:600 23px monospace;lette
 header a,footer,small{font:14px/1.55 system-ui,sans-serif;color:#555;letter-spacing:normal}
 h1{font-size:clamp(27px,6vw,40px);line-height:1.13;letter-spacing:-.04em;margin:28px 0 12px}
 h2{font-size:18px;margin:26px 0 8px}p{margin:12px 0 18px}a{color:inherit;text-underline-offset:3px}
-ol{display:flex;padding:0;gap:8px;margin:32px 0 18px;list-style:none}
-li{flex:1;border-top:3px solid #d5d5d5;font-size:clamp(12px,3vw,15px);padding-top:7px;color:#666}
+ol{display:flex;padding:0;gap:5px;margin:32px 0 18px;list-style:none}
+li{flex:1;border-top:3px solid #d5d5d5;font-size:clamp(11px,3vw,15px);padding-top:7px;color:#666}
 li.fait,li[aria-current]{color:#111;border-color:#111}li[aria-current]{font-weight:750}
 button,.action,input{font:inherit;padding:13px 16px;border:1px solid #111;border-radius:4px}
 button,.action{display:block;background:#111;color:#fff;text-align:center;font-weight:600;cursor:pointer;text-decoration:none}
@@ -32,20 +32,50 @@ footer button:hover{background:#eee}details{margin-top:20px}summary{cursor:point
 :focus-visible{outline:3px double;outline-offset:4px}
 `;
 
+function reseau(resultat) {
+  const messages = {
+    invalide: "Укажіть адресу особистого профілю у форматі https://www.linkedin.com/in/…",
+    present: "Таке посилання є у вашому публічному профілі GitHub.",
+    absent: "У вашому публічному профілі GitHub такого посилання не знайдено.",
+    indisponible: "GitHub зараз не відповідає. Можна продовжити реєстрацію."
+  };
+  const profil = resultat?.profil;
+  return `<details ${resultat ? "open" : ""}><summary>Звірити профіль LinkedIn (необов’язково)</summary>
+    <p>Звіряємо лише з публічними посиланнями вашого облікового запису GitHub.
+    Збіг не доводить, що профіль належить вам. Результат не впливає на доступ.</p>
+    <form method="post" action="/comparer">
+    <label for="profil">Посилання на LinkedIn</label>
+    <input id="profil" type="url" name="profil" autocomplete="off" maxlength="1024" required
+      placeholder="https://www.linkedin.com/in/…" value="${profil ? texte("https://www." + profil) : ""}">
+    <button>Звірити з GitHub</button></form>
+    ${resultat ? `<p role="status">${messages[resultat.etat]}</p>` : ""}
+    ${profil ? `<form action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer">
+    <input type="hidden" name="q" value="site:${texte(profil)}">
+    <small>Лише після натискання кнопки Google отримає адресу профілю без додаткових параметрів. Пошук відкриється в новій вкладці.</small>
+    <button>Знайти профіль у Google</button></form>` : ""}
+    <small>uklean не зберігає посилання чи результат звірки.</small></details>`;
+}
+
 function contenu(etape, p, version, origine, acces) {
   switch (etape) {
   case 0:
     return `<h1>Завантажити uklean</h1>
-    <p>Підтвердьте пошту, мобільний номер і підпишіть декларацію. Ви одразу отримаєте доступ до клонування, ZIP-архіву та програми для Linux.</p>
+    <p>Підтвердьте пошту в GitHub, увійдіть у LinkedIn, підтвердьте номер через Telegram і підпишіть декларацію. Ви одразу отримаєте доступ до клонування, ZIP-архіву та програми для Linux.</p>
     <form method="post" action="/entree/github"><button>Увійти через GitHub</button></form>
-    <small>Використаємо ваш обліковий запис і підтверджену основну адресу. На наступному кроці знадобиться Telegram.</small>
+    <small>Використаємо ваш обліковий запис і підтверджену основну адресу.</small>
     <details><summary>Прочитати декларацію</summary><blockquote>${declaration}</blockquote></details>`;
   case 1:
-    return `<h1>Підтвердьте номер</h1>
+    return `<h1>Увійдіть у LinkedIn</h1>
     <p>GitHub підтвердив пошту для <strong>@${texte(p.compte)}</strong>.</p>
-    <p>Дозвольте Telegram передати підтверджений номер телефону. Доступ до листування та право надсилати повідомлення не запитуються.</p>
-    <form method="post" action="/entree/telegram"><button>Підтвердити через Telegram</button></form>`;
+    <p>Вхід у LinkedIn обов’язковий. У записі про підпис збережемо лише ідентифікатор вашого облікового запису LinkedIn.</p>
+    <form method="post" action="/entree/linkedin"><button>Увійти через LinkedIn</button></form>`;
   case 2:
+    return `<h1>Підтвердьте номер</h1>
+    <p>Вхід у GitHub (@${texte(p.compte)}) та LinkedIn підтверджено.</p>
+    <p>Дозвольте Telegram передати підтверджений номер телефону. Доступ до листування та право надсилати повідомлення не запитуються.</p>
+    <form method="post" action="/entree/telegram"><button>Підтвердити через Telegram</button></form>
+    ${reseau(p.comparaison)}`;
+  case 3:
     return `<h1>Декларація про використання</h1>
     <p>@${texte(p.compte)} · ${texte(p.email)} · ${texte(p.numero)}</p>
     <blockquote>${declaration}</blockquote>
@@ -55,7 +85,7 @@ function contenu(etape, p, version, origine, acces) {
     <input id="nom" name="nom" autocomplete="name" minlength="2" maxlength="120" required>
     <label><input type="checkbox" required name="accord" value="oui">Погоджуюся з декларацією і підписую її вказаним вище ім’ям.</label>
     <button>Підписати й отримати доступ</button></form>`;
-  case 3:
+  case 4:
     return `<h1>Доступ відкрито</h1>
     <p>Декларацію підписано. Доступ діє до ${new Date(acces.fin * 1000).toISOString().slice(11,16)} UTC. Вихід закриває доступ одразу.</p>
     <div class="liens"><a class="action" href="/uklean.zip">Завантажити ZIP</a>
@@ -79,7 +109,7 @@ export function page(origine, version, etape = 0, profil = {}, acces = {}) {
   <ol aria-label="Етапи реєстрації">${suivi.join("")}</ol>
   ${contenu(etape, profil, version, origine, acces)}
   <details><summary>Як обробляються дані</summary>
-  <p>Власник uklean використовує ім’я, ідентифікатори GitHub та Telegram, пошту й номер для підтвердження підпису. Запис містить текст декларації та час підписання. Дані зберігаються зашифрованими в Cloudflare D1 до 90 днів. Незавершені реєстрації діють 15 хвилин. Очищення відбувається щогодини.</p>
+  <p>Власник uklean використовує ім’я, ідентифікатори GitHub, LinkedIn і Telegram, пошту й номер для підтвердження підпису. Запис містить текст декларації та час підписання. Дані зберігаються зашифрованими в Cloudflare D1 до 90 днів. Незавершені реєстрації діють 15 хвилин. Очищення відбувається щогодини.</p>
   <p>Не публікуйте контакти чи паролі в GitHub Issues. Керувати дозволами можна в налаштуваннях GitHub і Telegram.</p></details>
   <footer>uklean · Доступ для читання ${etape ? '<form method="post" action="/sortir"><button>Вийти</button></form>' : ""}</footer>
   </main></html>`, 200, {"Content-Type": "text/html; charset=utf-8"});

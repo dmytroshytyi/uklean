@@ -8,7 +8,7 @@ Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les 
 
 [Inscription et accès au projet](docs/inscription.md) | [Installer le binaire Linux x86-64](docs/distribution.md)
 
-Le portail vérifie l’adresse du compte GitHub et le numéro confirmé par Telegram.
+Le portail exige une adresse GitHub confirmée, une connexion LinkedIn et un numéro vérifié par Telegram.
 La déclaration signée ouvre automatiquement le clonage en lecture seule et les téléchargements.
 La restriction générale prendra effet après le passage des sources en privé.
 

@@ -114,7 +114,8 @@ choisie pour la réutiliser.
   proposer une conclusion positive ou négative. Deux couples ordonnés
   distincts doivent illustrer la même règle. Un doublon ou plusieurs
   chemins pour le même couple ne fournissent qu’un exemple.
-- Chaque règle est essayée séparément sur le texte initial. Le moteur
+- Chaque règle est d’abord essayée séparément sur le texte initial.
+  Les [combinaisons](raisonnement.md) reçoivent leurs propres preuves. Le moteur
   conserve une règle si elle permet de résoudre une question ouverte, sans
   créer de contradiction, même indirecte. La présentation cite la première
   question résolue par cette règle. Plusieurs hypothèses peuvent expliquer

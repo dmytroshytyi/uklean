@@ -38,6 +38,8 @@ the engine can suggest a rule from examples and prove what follows if the rule h
 [Worked examples](docs/exploration.md) show how to find a missing fact,
 distinguish competing hypotheses, generalize several premises, transfer a
 rule through explicit domain correspondences and reuse rules in another task.
+[Combined reasoning](docs/raisonnement.md) tests several assumptions together,
+shows each derivation and checks which individual removals change an answer.
 
 ## Architecture
 

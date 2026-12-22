@@ -41,6 +41,19 @@ module.exports = async compiler => {
   assert.equal(exportees.length, 2);
   assert.match(await analyse(titre + exportees.join("\n")), /^-- Bibliothèque de règles$/m);
   assert.doesNotMatch(await analyse(blocs[0]), /^-- Bibliothèque de règles$/m);
+  const exemples = require("node:fs").readFileSync("docs/raisonnement.md", "utf8");
+  const groupes = Array.from(exemples.matchAll(/~~~text\n([\s\S]*?)~~~/g), x => x[1]);
+  assert.equal(groupes.length, 5);
+  for (const input of groupes) {
+    const module = await analyse(input);
+    assert.equal(module, execFileSync("build/uklean", ["analyser"], {input,encoding:"utf8"}));
+  }
+  const ajouts = Array.from((await analyse(groupes[0])).matchAll(/^-- Élément 2 \w+ \d+ (.*)$/gm), x => x[1]);
+  assert.equal(ajouts.length, 3);
+  assert.match(await analyse(groupes[0]+ajouts.join("\n")), /^-- Statut proposé affirmé$/m);
+  for (let i=0; i<ajouts.length; ++i)
+    assert.match(await analyse(groupes[0]+ajouts.filter((_,k)=>k!==i).join("\n")),
+      /^-- Statut proposé ouvert$/m);
   // Comparer tous les graphes orientés à trois sommets à la fermeture de Warshall.
   // Une boucle exige un chemin non vide. La diagonale ne part donc pas à vrai.
   const noms = ["R1", "R2", "R3"];

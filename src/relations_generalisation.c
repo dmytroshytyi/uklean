@@ -121,6 +121,11 @@ static bool consomme(const Relations *r, const Motif *m)
                 return true;
         }
     }
+    for (unsigned i = 0; i < r->n; ++i) {
+        const Motif *a = &r->phrases[i].conclusion;
+        if (!r->phrases[i].question && a->n == 5 && !strcmp(a->mots[0], "Аналогія") &&
+            (!strcmp(a->mots[4], m->mots[1]) || !strcmp(a->mots[2], m->mots[1]))) return true;
+    }
     return false;
 }
 

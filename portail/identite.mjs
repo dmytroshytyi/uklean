@@ -31,7 +31,8 @@ export async function ouvrir(cle, texte) {
 }
 
 async function json(url, options = {}) {
-  const reponse = await fetch(url, {...options, redirect: "error", cache: "no-store",
+  // Ne suivre aucune redirection. Le contrôle de ok rejette notamment les 3xx.
+  const reponse = await fetch(url, {...options, redirect: "manual", cache: "no-store",
     headers: {"User-Agent": "uklean-inscription", Accept: "application/json", ...options.headers}});
   exiger(reponse.ok);
   return reponse.json();

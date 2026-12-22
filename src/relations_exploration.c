@@ -30,54 +30,74 @@ static bool traduire(const Relations *r, const Motif *carte, Motif *m)
     return true;
 }
 
-void transferer_regles(Exploration *e)
+void transferer_regles(Exploration *e, bool induites)
 {
     const Relations *r = e->base;
+    unsigned avant = induites ? e->candidats : r->n;
     for (unsigned i = 0; i < r->n && poursuivre(e); ++i) {
         if (!correspondance(&r->phrases[i])) continue;
         const Motif *a = &r->phrases[i].conclusion;
-        for (unsigned j = 0; j < r->n && poursuivre(e); ++j) {
-            PhraseRelation p = r->phrases[j];
+        for (unsigned j = 0; j < avant && poursuivre(e); ++j) {
+            if (induites && e->reserve[j].source.origine != INDUCTION) continue;
+            PhraseRelation p = induites ? e->reserve[j].phrase : r->phrases[j];
             if (!p.n || p.conclusion.n < 2 || strcmp(p.conclusion.mots[1], a->mots[2]) ||
                 !traduire(r, a, &p.conclusion)) continue;
             unsigned k = 0;
             while (k < p.n && traduire(r, a, &p.conditions[k])) ++k;
-            if (k == p.n) essayer(e, &p, ANALOGIE, j, i);
+            if (k == p.n) essayer(e, &p, induites ? TRANSFERT : ANALOGIE, j, i);
         }
     }
 }
 
 enum { PROFONDEUR = 6 };
 
-static void remonter(Exploration *e, Motif *chemin, unsigned niveau);
+typedef struct {
+    Exploration *e;
+    const Relations *modele;
+    Motif chemin[PROFONDEUR];
+    Motif *faits;
+    unsigned n;
+} Parcours;
 
-/* Joindre toutes les autres prémisses. Les variables de la prémisse absente
-   doivent déjà être déterminées par le but ou par les faits établis. */
-static void completer(Exploration *e, Motif *chemin, unsigned niveau,
-                      unsigned regle, unsigned trou, unsigned k, Liens *liens)
+static void remonter(Parcours *parcours, unsigned niveau);
+
+/* Le but et les prémisses établies donnent les valeurs possibles. La
+   collecte multiple peut laisser d'autres prémisses en attente. Aucun
+   mot nouveau n'est inventé pour compléter une variable libre. */
+static void completer(Parcours *parcours, unsigned niveau, unsigned regle,
+                      unsigned trou, unsigned k, Liens *liens)
 {
-    const Relations *r = e->base;
+    Exploration *e = parcours->e;
+    const Relations *r = parcours->modele;
     const PhraseRelation *p = &r->phrases[regle];
     if (k == trou) ++k;
     if (k == p->n) {
         Motif m = p->conditions[trou];
-        if (!instancier(&m, liens) || indice_fait(r, &m) != FAITS) return;
+        if (!instancier(&m, liens) || statut_relation(r, m)) return;
         Motif oppose = m;
         oppose.negatif = !m.negatif;
-        if (indice_fait(r, &oppose) != FAITS) return;
         for (unsigned i = 0; i <= niveau; ++i)
-            if (meme_motif(&chemin[i], &m) || meme_motif(&chemin[i], &oppose)) return;
+            if (meme_motif(&parcours->chemin[i], &m) ||
+                meme_motif(&parcours->chemin[i], &oppose)) return;
         for (unsigned i = 0; i < r->n; ++i) {
             const PhraseRelation *q = &r->phrases[i];
             if (q->question && (meme_motif(&q->conclusion, &m) ||
                                 meme_motif(&q->conclusion, &oppose))) return;
         }
-        if (niveau + 1 < PROFONDEUR) {
-            chemin[niveau + 1] = m;
-            remonter(e, chemin, niveau + 1);
+        if (parcours->faits) {
+            for (unsigned i = 0; i < parcours->n; ++i)
+                if (meme_motif(&parcours->faits[i], &m)) return;
+            if (parcours->n == RESERVE) { e->tronque = true; return; }
+            parcours->faits[parcours->n++] = m;
         }
-        PhraseRelation fait = {.conclusion = m};
-        essayer(e, &fait, LACUNE, regle, 0);
+        if (niveau + 1 < PROFONDEUR) {
+            parcours->chemin[niveau + 1] = m;
+            remonter(parcours, niveau + 1);
+        }
+        if (!parcours->faits) {
+            PhraseRelation fait = {.conclusion = m};
+            essayer(e, &fait, LACUNE, regle, 0);
+        }
         return;
     }
     const Motif *c = &p->conditions[k];
@@ -86,30 +106,35 @@ static void completer(Exploration *e, Motif *chemin, unsigned niveau,
         const Motif *f = &r->etapes[i].fait;
         liens->n = n;
         if (c->negatif == f->negatif && lier_mots(c, f, liens))
-            completer(e, chemin, niveau, regle, trou, k + 1, liens);
+            completer(parcours, niveau, regle, trou, k + 1, liens);
     }
     liens->n = n;
+    if (parcours->faits && poursuivre(e))
+        completer(parcours, niveau, regle, trou, k + 1, liens);
 }
 
-static void remonter(Exploration *e, Motif *chemin, unsigned niveau)
+static void remonter(Parcours *parcours, unsigned niveau)
 {
-    const Relations *r = e->base;
-    for (unsigned i = 0; i < r->n && poursuivre(e); ++i) {
+    const Relations *r = parcours->modele;
+    const Motif *but = &parcours->chemin[niveau];
+    for (unsigned i = 0; i < r->n && poursuivre(parcours->e); ++i) {
         const PhraseRelation *p = &r->phrases[i];
         Liens liens = {0};
-        if (!p->n || (niveau && p->conclusion.negatif != chemin[niveau].negatif) ||
-            !lier_mots(&p->conclusion, &chemin[niveau], &liens)) continue;
-        for (unsigned j = 0; j < p->n && poursuivre(e); ++j)
-            completer(e, chemin, niveau, i, j, 0, &liens);
+        if (!p->n || (niveau && p->conclusion.negatif != but->negatif) ||
+            !lier_mots(&p->conclusion, but, &liens)) continue;
+        for (unsigned j = 0; j < p->n && poursuivre(parcours->e); ++j)
+            completer(parcours, niveau, i, j, 0, &liens);
     }
 }
 
-void chercher_lacunes(Exploration *e)
+unsigned relever_lacunes(Exploration *e, const Relations *modele, Motif *faits)
 {
     const Relations *r = e->base;
+    Parcours parcours = {.e = e, .modele = modele, .faits = faits};
     for (unsigned i = 0; i < r->total && poursuivre(e); ++i) {
         if (!ouverte(r, i)) continue;
-        Motif chemin[PROFONDEUR] = {r->phrases[r->reponses[i].question].conclusion};
-        remonter(e, chemin, 0);
+        parcours.chemin[0] = r->phrases[r->reponses[i].question].conclusion;
+        if (!statut_relation(modele, parcours.chemin[0])) remonter(&parcours, 0);
     }
+    return parcours.n;
 }

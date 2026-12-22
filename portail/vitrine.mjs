@@ -4,11 +4,17 @@ import {mkdirSync, writeFileSync, readFileSync} from "node:fs";
 import {declaration, style} from "./page.mjs";
 
 const origine = process.argv[2];
-if (!/^https:\/\/uklean\.[a-z0-9-]+\.workers\.dev$/.test(origine))
+const apercu = origine === "--apercu";
+if (!apercu && !/^https:\/\/uklean\.[a-z0-9-]+\.workers\.dev$/.test(origine))
   throw new Error("Indiquer l’origine HTTPS du portail uklean sur workers.dev, sans barre finale.");
-const dossier = "build/vitrine";
+const dossier = apercu ? "build/vitrine-apercu" : "build/vitrine";
 mkdirSync("build", {recursive: true});
 mkdirSync(dossier);
+const avertissement = {
+  "README.md": "Aperçu de la page d’accès. Les inscriptions sont désactivées dans cet aperçu.",
+  "README.uk.md": "Попередній перегляд. Реєстрацію в цьому зразку вимкнено.",
+  "README.en.md": "Access page preview. Registration is disabled in this preview."
+};
 const langues = [
   ["README.md", "S’inscrire et télécharger uklean",
     "Confirmez votre adresse avec GitHub, connectez-vous à LinkedIn puis confirmez votre numéro avec Telegram. Signez la déclaration d’usage exclusivement positif avec votre nom complet. L’accès est automatique, sans approbation manuelle.",
@@ -31,8 +37,9 @@ for (const [fichier, titre, invitation, contenu, sousTitre, auteur] of langues) 
   const lignes = [
     "<!-- Author : Dmytro Shytyi , date 22:12:2026 -->",
     "[Українська](README.uk.md) | [Français](README.md) | [English](README.en.md)",
-    "# uklean", resume, auteur + " — Dmytro Shytyi", "## [" + titre + "](" + origine + "/)", invitation, contenu,
-    "## " + sousTitre, "> " + declaration + "\n"
+    "# uklean", resume, auteur + " — Dmytro Shytyi",
+    apercu ? "**" + avertissement[fichier] + "**" : "## [" + titre + "](" + origine + "/)",
+    invitation, contenu, "## " + sousTitre, "> " + declaration + "\n"
   ];
   writeFileSync(dossier + "/" + fichier, lignes.join("\n\n"), {flag: "wx"});
 }
@@ -51,7 +58,8 @@ writeFileSync(dossier + "/docs/index.html", `<!-- Author : Dmytro Shytyi , date 
 <p>uklean аналізує український текст і перевіряє формальні твердження за допомогою Lean 4.</p>
 <p>${langues[1][2]}</p>
 <h2>Декларація про використання</h2><blockquote>${declaration}</blockquote>
-<a class="action" href="${origine}/">Перейти до реєстрації</a>
+${apercu ? '<p role="status"><strong>' + avertissement["README.uk.md"] + '</strong></p>'
+    : '<a class="action" href="' + origine + '/">Перейти до реєстрації</a>'}
 <p>Після підписання можна клонувати код для читання, завантажити ZIP-архів або програму для Linux x86-64.</p>
 <footer>uklean | Автор — Dmytro Shytyi</footer></main></html>
 `, {flag: "wx"});

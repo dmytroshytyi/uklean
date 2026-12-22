@@ -9,6 +9,7 @@ import {tmpdir} from "node:os";
 import {once} from "node:events";
 import {chromium} from "playwright-core";
 import service from "../portail/worker.mjs";
+import "./activation.mjs";
 import {declaration} from "../portail/page.mjs";
 
 const fournisseurs = {

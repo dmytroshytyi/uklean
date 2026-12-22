@@ -1,0 +1,54 @@
+# Author : Dmytro Shytyi , date 22:12:2026
+name: Publication Linux
+on:
+  push:
+    branches: [main]
+    paths: [distribution/version]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-linux
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Lire la révision à publier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Vérifier les dépendances et préparer le compilateur
+        run: |
+          git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libssl-dev libzstd-dev zlib1g-dev zstd
+          sh scripts/lean.sh
+          sh scripts/cbmc.sh
+          make vesum
+          echo "$PWD/build/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Construire et tester le fichier unique hors du dépôt
+        run: make -j2 test-distribution
+      - name: Publier le binaire et son empreinte sur GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(tail -n1 distribution/version)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -z "$(git ls-remote --tags origin "refs/tags/$version")"
+          fichier=build/uklean-linux-x86_64
+          {
+            cat distribution/publication.md
+            printf '\nRévision `%s`\n\nSHA-256 `%s`\n' "$GITHUB_SHA" "$(sha256sum "$fichier" | cut -d' ' -f1)"
+          } > build/notes.md
+          gh release create "$version" "$fichier" --target "$GITHUB_SHA" --title "uklean $version" --notes-file build/notes.md
+          gh release download "$version" --pattern uklean-linux-x86_64 --dir build/controle
+          cmp "$fichier" build/controle/uklean-linux-x86_64

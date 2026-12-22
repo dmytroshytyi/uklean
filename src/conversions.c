@@ -279,6 +279,12 @@ static bool question(GrapheUnites *g, const Lecture *l, int q, int fin)
     }
     if (i>=fin) return false;
     g->cible=nom(g,mot(l,i));
+    /* Une capacité impose un nombre entier de contenants. Laisser le
+       registre vérifier les deux bornes avant de donner un résultat. */
+    if (g->cible>=0 && est(mot(l,i+1),"потрібно треба необхідно можна"))
+        for (int j=1;j<l->n;++j)
+            if (est(mot(l,j),"вміщує вміщують містить містять") &&
+                nom(g,mot(l,j-1))==g->cible) return false;
     /* Un verbe devant une quantité précise la question. Seuls les rapports
        déclarés entre les deux noms autorisent ensuite le calcul. */
     bool produit=false;

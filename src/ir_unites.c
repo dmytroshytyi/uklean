@@ -41,6 +41,14 @@ Grandeur ir_unite(const char *forme)
         {"євро €",ARGENT_IR,1,1,EUR}
     };
     if (!forme || !*forme) return (Grandeur){0};
+    /* Le volume est une longueur au cube. Le mètre cube est son unité
+       de base, sans ajouter de colonne dans les traces existantes. */
+    if (!strcmp(forme,"л") || !strcmp(forme,"літр") || !strcmp(forme,"літри") ||
+        !strcmp(forme,"літра") || !strcmp(forme,"літрів"))
+        return (Grandeur){rat(1,1000),{.exposant={[LONGUEUR_IR]=3}}};
+    if (!strcmp(forme,"мл") || !strcmp(forme,"мілілітр") || !strcmp(forme,"мілілітри") ||
+        !strcmp(forme,"мілілітра") || !strcmp(forme,"мілілітрів"))
+        return (Grandeur){rat(1,1000000),{.exposant={[LONGUEUR_IR]=3}}};
     size_t n=strlen(forme);
     for (size_t i=0;i<sizeof table/sizeof *table;++i) {
         const char *s=table[i].formes;

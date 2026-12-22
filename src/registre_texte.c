@@ -122,7 +122,7 @@ bool ir_lecture(RecitIR *t, const char *texte, size_t n)
     /* La question peut précéder la condition. Repartir du texte initial
        pour ne conserver aucune hypothèse de la lecture interrompue. */
     for (unsigned i=0;i<t->n;++i) {
-        if (strcmp(t->mots[i].texte,"скільки")) continue;
+        if (!ir_est(t->mots[i].texte,"скільки чи")) continue;
         memset(t,0,sizeof *t);
         return ir_tokeniser(t,texte,n) && ir_repetitions(t);
     }

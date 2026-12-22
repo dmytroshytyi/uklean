@@ -225,6 +225,15 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
 {
     if (!f || r->erreur || !cible || cible>r->n) return false;
     graphe(f,r);
+    if (r->disponible && r->requis) {
+        fprintf(f,"def compatible : Bool := decide (q%u ≤ q%u)\n"
+                  "theorem controle : compatible = %s := by decide +kernel\n"
+                  "theorem reponseUnique : ∃ x : Bool, x = compatible ∧ ∀ y, y = compatible → y = x :=\n"
+                  "  ⟨compatible, rfl, fun _ h => h⟩\n"
+                  "#eval compatible\nend Registre\n",
+                  r->requis,r->disponible,r->noeuds[cible].q.valeur.n?"true":"false");
+        return !ferror(f);
+    }
     return conclure(f,r,cible);
 }
 

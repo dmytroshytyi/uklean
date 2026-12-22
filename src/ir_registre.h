@@ -33,6 +33,8 @@ typedef struct {
     unsigned n, nb_etats, nb_controles;
     /* Une inconnue au plus par récit. La preuve conserve son équation. */
     RefIR coefficient, fixe, total, racine;
+    /* Une question de faisabilité compare directement ces deux nœuds. */
+    RefIR disponible, requis;
     bool erreur;
 } RegistreIR;
 

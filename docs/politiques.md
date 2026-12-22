@@ -300,3 +300,29 @@ Le champ `fidele` relie cet arbre à l’énoncé du théorème. Le lecteur
 une variable libre, une ponctuation incomplète ou du texte résiduel.
 Les trois lectures portent sur la grammaire contrôlée de ce module.
 La rédaction d’une traduction libre demande une validation linguistique.
+
+## Comparer des langues différentes
+
+Chaque version peut employer l’une des quatre syntaxes de `traduire`.
+Les deux fichiers peuvent utiliser des langues différentes. Après avoir
+créé `build/v1.txt` avec l’exemple du début, exécuter les commandes suivantes.
+
+~~~sh
+build/uklean politique traduire < build/v1.txt > build/langues.txt
+sed -n '3p' build/langues.txt | sed 's/1500/1200/' > build/v2.en.txt
+build/uklean politique comparer build/v1.txt build/v2.en.txt > build/Langues.lean
+lean build/Langues.lean
+~~~
+
+La version anglaise abaisse le plafond à 1 200 octets. Le premier écart
+a un TTL de 2 et une longueur de 1 201 octets. Le module conserve les deux
+lignes originales, sans la fin de ligne du transport. Dans chaque espace
+`Version1` et `Version2`, Lean relit les octets selon la langue indiquée.
+La preuve `traduction` relie ce prédicat au texte ukrainien contrôlé avec
+les lemmes VESUM. Les deux théorèmes de direction transportent les
+inclusions vers les lignes d’origine. Le noyau vérifie aussi l’équivalence
+ou la minimalité du premier désaccord sur ces deux lignes.
+
+Le [diagramme UML](comparaison-langues.puml) montre les deux parcours.
+La syntaxe Lean admise est le littéral à quatre bornes. Le lecteur
+n’exécute aucune déclaration fournie dans une version.

@@ -1,0 +1,21 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+start
+fork
+  :Lire les octets et la langue de v1;
+  :Vérifier le retour vers l’arbre v1;
+fork again
+  :Lire les octets et la langue de v2;
+  :Vérifier le retour vers l’arbre v2;
+end fork
+:Contrôler les formes ukrainiennes et VESUM;
+:Comparer les deux ensembles de paquets;
+if (Premier écart ?) then (oui)
+  :Prouver sa minimalité sur les deux textes;
+else (non)
+  :Prouver les deux implications sur les textes;
+endif
+:Publier le module après vérification;
+stop
+@enduml

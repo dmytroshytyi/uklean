@@ -1,0 +1,18 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+start
+:Recevoir le tampon et sa taille;
+:Appliquer la politique et vérifier le fragment;
+if (Fragment valide ?) then (oui)
+  if (Charge vide ?) then (oui)
+    :Rendre une vue vide valide;
+  else (non)
+    :Emprunter les octets entre la fin de l’en-tête
+    et la longueur déclarée;
+  endif
+else (non)
+  :Rendre un rejet sans pointeur;
+endif
+stop
+@enduml

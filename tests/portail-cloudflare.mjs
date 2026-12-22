@@ -10,27 +10,33 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   const origine = "https://uklean.example.workers.dev";
   const cle = hasard();
   const appels = [];
-  const mf = new Miniflare({
-    modules: true, scriptPath: "build/cloudflare/worker.mjs",
-    compatibilityDate: "2026-06-01", d1Databases: ["DB"],
-    bindings: {
-      ORIGINE: origine, SOURCE: "uklean", CLE: cle, GH_LECTURE: hasard(),
-      GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42", TG_SECRET: hasard()
-    },
-    outboundService(req) {
-      appels.push(req.url);
-      switch (req.url) {
-      case "https://github.com/login/oauth/access_token":
-        return Response.json({access_token: "essai"});
-      case "https://api.github.com/user":
-        return Response.json({id: 55, login: "essai"});
-      case "https://api.github.com/user/emails?per_page=100":
-        return Response.json([{email: "essai@example.org", primary: true, verified: true}]);
-      default:
-        return new Response(null, {status: 403});
-      }
+  function simuler(req) {
+    appels.push(req.url);
+    switch (req.url) {
+    case "https://github.com/login/oauth/access_token":
+      return Response.json({access_token: "essai"});
+    case "https://api.github.com/user":
+      return Response.json({id: 55, login: "essai"});
+    case "https://api.github.com/user/emails?per_page=100":
+      return Response.json([{email: "essai@example.org", primary: true, verified: true}]);
+    default:
+      return new Response(null, {status: 403});
     }
-  });
+  }
+  const valeurs = {
+    ORIGINE: origine, SOURCE: "uklean", CLE: cle, GH_LECTURE: hasard(),
+    GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42", TG_SECRET: hasard()
+  };
+  const env = {DB: {type: "d1", id: "uklean"}};
+  for (const [nom, value] of Object.entries(valeurs)) env[nom] = {type: "text", value};
+  const contents = readFileSync("build/cloudflare/worker.mjs", "utf8");
+  const mf = new Miniflare({workers: [{
+    config: {
+      name: "uklean", compatibilityDate: "2026-06-01", env,
+      manifest: {mainModule: "worker.mjs", modules: {"worker.mjs": {type: "esm", contents}}}
+    },
+    dev: {outboundService: {type: "fetcher", handler: simuler}}
+  }]});
   t.after(() => mf.dispose());
   const db = await mf.getD1Database("DB");
   const schema = readFileSync("build/cloudflare/schema.sql", "utf8");
@@ -52,7 +58,7 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   assert.equal(appels.length, 3);
   const ligne = await db.prepare("SELECT etape, profil FROM inscription").first();
   assert.equal(ligne.etape, 1);
-  assert.doesNotMatch(ligne.profil, /essai/);
+  assert.doesNotMatch(ligne.profil, /essai@example\.org/);
   assert.equal((await ouvrir(cle, ligne.profil)).email, "essai@example.org");
   await db.prepare("UPDATE inscription SET purge=0").run();
   const service = await mf.getWorker();

@@ -1,0 +1,24 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+start
+fork
+  :Lire la demande en UTF-8;
+  if (Deux bornes admissibles ?) then (oui)
+    :Calculer le premier couple distinctif;
+    :Reconstituer et vérifier le reçu;
+  else (non)
+    :Exiger l’absence de reçu;
+  endif
+fork again
+  :Lire la proposition ukrainienne;
+  :Vérifier la grammaire et les analyses VESUM;
+end fork
+if (Les deux lectures donnent le même arbre ?) then (oui)
+  :Prouver l’équivalence sur tous les couples;
+  :Publier la preuve;
+else (non)
+  :Refuser sans publier;
+endif
+stop
+@enduml

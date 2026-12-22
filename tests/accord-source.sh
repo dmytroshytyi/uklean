@@ -1,0 +1,48 @@
+#!/bin/sh
+# Author : Dmytro Shytyi , date 22:12:2026
+set -eu
+app=${1:-build/uklean}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+garantir() {
+    "$app" politique garantir "$tmp/source" "$tmp/candidat" "$@" > "$tmp/Accord.lean"
+    lean -DwarningAsError=true --run "$tmp/Accord.lean" "$tmp/source" "$tmp/candidat" "$@"
+}
+refuser() {
+    code=0
+    "$app" politique garantir "$tmp/source" "$tmp/candidat" "$@" > "$tmp/vide" 2> "$tmp/log" || code=$?
+    case $code in 2|4) test ! -s "$tmp/vide" ;; *) cat "$tmp/log"; exit 1 ;; esac
+}
+texte='Пропусти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів'
+printf '%s включно.\r\n' "$texte" > "$tmp/source"
+"$app" politique proposer < "$tmp/source" > "$tmp/candidat"
+garantir
+cp "$tmp/candidat" "$tmp/inclus"
+cp "$tmp/candidat" "$tmp/source"
+garantir
+printf '%s.\n' "$texte" > "$tmp/source"
+refuser
+for choix in oui non; do
+    "$app" politique choisir "$choix" < "$tmp/source" > "$tmp/recu"
+    if test "$choix" = non; then
+        refuser "$tmp/recu"
+        sed 's/1500/1499/' "$tmp/inclus" > "$tmp/candidat"
+    fi
+    garantir "$tmp/recu"
+    sed 's/2 1500/2 1499/' "$tmp/recu" > "$tmp/faux"
+    if lean --run "$tmp/Accord.lean" "$tmp/source" "$tmp/candidat" "$tmp/faux" 2>/dev/null; then exit 1; fi
+    refuser "$tmp/faux"
+done
+printf '%s включно.\n' "$texte" > "$tmp/source"
+refuser
+cp "$tmp/inclus" "$tmp/candidat"
+refuser "$tmp/recu"
+printf '%s і порт 443.\n' "$texte" > "$tmp/source"
+refuser
+printf '%s включно.\n' "$texte" > "$tmp/source"
+printf '#eval 7\n' >> "$tmp/candidat"
+refuser
+printf '\0' >> "$tmp/source"
+refuser
+echo 'Consigne, candidat, décisions et refus vérifiés.'

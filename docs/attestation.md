@@ -63,3 +63,49 @@ Lean. Un certificat modifié doit provoquer un échec.
 La lecture des fichiers, le passage aux littéraux et les quatre entrées
 de référence restent à contrôler. Ce protocole ne certifie ni l’auteur
 du document ni la provenance du dictionnaire.
+
+## Vérifier aussi la demande qui précède une proposition
+
+Une phrase contrôlée peut être correcte en elle-même et différer de la demande.
+La commande `politique garantir` vérifie les deux textes. Elle accepte une
+règle ukrainienne canonique ou la construction suivante, avec « Пропусти »
+ou « Прийняти ». La langue du candidat est l’ukrainien contrôlé.
+
+~~~sh
+printf '%s\n' 'Пропусти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів включно.' > build/demande.txt
+build/uklean politique proposer < build/demande.txt > build/candidat.txt
+build/uklean politique garantir build/demande.txt build/candidat.txt > build/Accord.lean
+lean --run build/Accord.lean build/demande.txt build/candidat.txt
+~~~
+
+Le [lecteur Lean](../politique/AccordSource.lean) analyse la demande
+directement sur les octets. Il transforme la comparaison stricte du TTL en
+borne inférieure et contrôle les limites des deux champs. Il relit aussi
+la proposition avec l’attestation VESUM. Le théorème `memeSens` établit
+l’équivalence pour tout TTL et toute longueur. Une borne modifiée, une
+condition inconnue ou des octets supplémentaires provoquent un refus.
+
+### Relire une décision
+
+Sans « включно », une borne supérieure qui autorise deux intervalles
+non vides demande une décision. Le témoin minimal est le premier TTL
+admis et la longueur contestée. Le théorème `Accord.distinction` le
+démontre pour toute règle de cette forme. Lean reconstruit le reçu entier
+à partir de la consigne et des deux arbres. Il accepte la réponse
+seulement si le candidat correspond à la branche choisie.
+
+~~~sh
+sed 's/ включно//g' build/demande.txt > build/ambigu.txt
+build/uklean politique choisir non < build/ambigu.txt > build/decision.txt
+sed 's/1500/1499/' build/candidat.txt > build/exclu.txt
+build/uklean politique garantir build/ambigu.txt build/exclu.txt build/decision.txt > build/Accord.lean
+lean --run build/Accord.lean build/ambigu.txt build/exclu.txt build/decision.txt
+~~~
+
+Le [parcours UML](accord-source.puml) sépare les trois entrées.
+Le reçu conserve la ligne de la demande sans sa fin de ligne de transport.
+Le module vérifie ensuite chaque fichier complet, fins de ligne comprises.
+Un reçu exprime une décision modifiable, sans attester l’identité du lecteur.
+Le proposeur peut être externe. Les textes et les reçus sont traités comme
+des données. Conserver un générateur de confiance pour le module Lean.
+Lancer `make test-accord` pour vérifier les refus.

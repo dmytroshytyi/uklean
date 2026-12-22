@@ -3,7 +3,8 @@
 
 Auteur — Dmytro Shytyi
 
-Linux et Node.js 24 à jour suffisent pour le service. Git et OpenSSL sont
+Utiliser Linux et une version maintenue de Node.js disposant de SQLite et de
+`import.meta.main` (22.18+ sur la branche 22, ou 24.2+). Git et OpenSSL sont
 également nécessaires pour les tests. Aucune installation npm, aucun compte
 ChatGPT et aucun compte Cloudflare ne sont requis pour ce déploiement.
 L’exploitant doit contrôler un domaine HTTPS et les applications d’identité.

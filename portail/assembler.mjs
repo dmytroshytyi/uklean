@@ -20,8 +20,8 @@ import {dirname,join} from "node:path";
 import {tmpdir} from "node:os";
 import {pathToFileURL} from "node:url";
 import {gunzipSync} from "node:zlib";
-if (process.platform !== "linux" || Number(process.versions.node.split(".")[0])<24) {
-  console.error("Linux et Node.js 24 ou ultérieur sont requis.");
+if (process.platform !== "linux" || typeof import.meta.main!=="boolean") {
+  console.error("Linux et Node.js avec import.meta.main sont requis (22.18+ dans la branche 22 ou 24.2+).");
   process.exit(1);
 }
 process.umask(0o077);

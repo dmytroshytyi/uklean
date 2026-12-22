@@ -1,0 +1,26 @@
+# Author : Dmytro Shytyi , date 22:12:2026
+name: Service Linux
+on:
+  pull_request:
+    paths: [install-service.sh, tests/service.sh, .github/workflows/service.yml]
+  push:
+    branches: [main]
+    paths: [install-service.sh, tests/service.sh, .github/workflows/service.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  systemd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Lire les sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Vérifier les scripts Bash
+        run: shellcheck install-service.sh tests/service.sh
+      - name: Installer et vérifier le service avec la publication officielle
+        run: bash tests/service.sh

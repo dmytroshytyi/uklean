@@ -1,0 +1,30 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+hide footbox
+title Installation de l’atelier local
+participant "Script Bash" as Script
+participant "GitHub Releases" as Depot
+participant "systemd" as Systeme
+participant "Atelier C17" as Atelier
+
+alt Fichier local fourni
+  Script -> Script : Copier dans un dossier privé
+else Première installation par Internet
+  Script -> Depot : Télécharger le binaire de la version fixée
+  Depot --> Script : Fichier Linux x86-64
+end
+Script -> Script : Vérifier SHA-256
+break Empreinte incorrecte
+  Script -> Script : Refuser le fichier
+end
+Script -> Systeme : Activer et démarrer uklean.service
+Systeme -> Systeme : Préparer le compte et le cache privés
+Systeme -> Atelier : Lancer uklean atelier
+Atelier -> Atelier : Préparer Lean et les données
+Systeme -> Atelier : Vérifier la page sur 127.0.0.1:8765
+Atelier --> Systeme : Page disponible
+Systeme --> Script : Service actif
+@enduml

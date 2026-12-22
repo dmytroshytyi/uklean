@@ -11,6 +11,11 @@ ou consulter le [guide du fichier unique](docs/distribution.md).
 Le terminal et l’atelier utilisent les mêmes outils embarqués.
 Prévoir 2 Gio libres pour le cache privé au premier démarrage.
 
+Pour démarrer l’atelier automatiquement sous Linux avec systemd, lancer
+`sudo bash install-service.sh` depuis le dépôt. Le [script](install-service.sh)
+télécharge le binaire et vérifie son empreinte. Le [guide du service](docs/distribution.md#service-linux)
+décrit aussi l’installation hors ligne et le retrait.
+
 ## L’arithmétique du soir
 
 [![Une fenêtre s’allume, puis trois de plus, puis cinq, puis sept… Les cent fenêtres restent allumées. Le regard en retient une seule.](demo/ArithmetiqueDuSoir.svg#fr)](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#fr)

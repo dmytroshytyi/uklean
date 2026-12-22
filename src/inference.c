@@ -23,6 +23,7 @@ typedef struct {
     unsigned premiere[CLAUSES], derniere[CLAUSES];
     const char *sujets[CLAUSES], *candidats[CLAUSES];
     bool choses[CLAUSES];
+    const char *tetes[CLAUSES];
     unsigned nb_atomes, nb_regles, nb_faits, nb_questions, nb_sujets;
     bool partiel;
 } Programme;
@@ -55,6 +56,7 @@ static void sujet_cite(Programme *p, const Proposition *t)
     for (unsigned i=0;i<p->nb_sujets;++i)
         if (!strcmp(sujet,p->sujets[i])) return;
     p->choses[p->nb_sujets]=t->chose;
+    p->tetes[p->nb_sujets]=t->tete;
     p->sujets[p->nb_sujets++]=sujet;
 }
 
@@ -156,7 +158,8 @@ static void traduire(Programme *p, const Proposition *ts, unsigned n, const Proj
             unsigned nombre=recherche ? 0 : 1;
             if (recherche)
                 for (unsigned j=0;j<cites;++j)
-                    if (p->choses[j]==ts[debut].chose) sujets[nombre++]=p->sujets[j];
+                    if (*ts[debut].tete ? !strcmp(p->tetes[j],ts[debut].tete) :
+                        p->choses[j]==ts[debut].chose) sujets[nombre++]=p->sujets[j];
             if (!lisible || !nombre) {
                 if (p->nb_questions==CLAUSES) { p->partiel=true; return; }
                 unsigned q=p->nb_questions++;

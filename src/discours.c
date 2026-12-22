@@ -16,7 +16,7 @@ typedef enum { SUJET, OBJET, LIEU, GENITIF, INSTRUMENT, DATIF, CIRCONSTANCE, INF
 typedef struct {
     char forme[64], lemme[64], preposition[16];
     Role role;
-    bool sujet, objet, prenom;
+    bool sujet, objet, prenom, groupe;
 } Argument;
 
 typedef struct {
@@ -24,7 +24,7 @@ typedef struct {
     Emploi emploi;
     Role cible;
     bool question, negatif, incertain, quantifie;
-    bool anime, direction, origine, reprise, elliptique;
+    bool anime, direction, origine, reprise, elliptique, concurrence;
     char verbe[64], forme[64], filtre[64];
     Argument args[MOTS_PHRASE];
 } Clause;
@@ -184,7 +184,12 @@ static void attribuer(Clause *c)
             sujet=i;
         }
     }
-    if (solutions!=1) { c->incertain=true; return; }
+    if (solutions!=1) {
+        c->concurrence=!c->incertain && !c->question && solutions==2 && c->n==2 &&
+                       strcmp(c->args[0].forme,c->args[1].forme)!=0;
+        c->incertain=true;
+        return;
+    }
     for (unsigned i=0;i<c->n;++i)
         if (c->args[i].role==ALTERNATIVE) c->args[i].role=i==sujet ? SUJET : OBJET;
 }
@@ -245,6 +250,7 @@ static unsigned groupe(Argument *a, const Mots *p, unsigned i, unsigned v)
         if ((!s && !o) || longueur>=sizeof a->forme || (s && o && strcmp(sujet,objet))) continue;
         a->sujet=s;
         a->objet=o;
+        a->groupe=true;
         a->role=ALTERNATIVE;
         strcpy(a->lemme,s?sujet:objet);
         for (unsigned j=i+1;j<=i+n;++j) {
@@ -619,7 +625,7 @@ static void deplacer_question(Mots *m)
     unsigned cible=m->n;
     for (unsigned i=0;i<m->n;++i) {
         const char *mot=m->mot[i];
-        bool epithete=nom_vesum(mot,'?',NULL);
+        bool epithete=nom_vesum(mot,'?',NULL) || nom_vesum(mot,'!',NULL);
         if (place(mot)==INCONNU && !est(mot,"хто") && !epithete) continue;
         if (cible!=m->n || (i && preposition(m->mot[i-1]))) {
             m->incomplet=true;
@@ -627,12 +633,17 @@ static void deplacer_question(Mots *m)
         }
         if (epithete) {
             char nom[64];
-            if (i+1>=m->n || !accord_epithete(mot,m->mot[i+1],'?',nom)) {
+            if (i+1>=m->n) { m->incomplet=true; return; }
+            /* Sans autre participant explicite, demander le sujet.
+               Une flexion exclusivement nominative impose aussi ce rôle. */
+            bool court=m->n==3 || (m->n==4 && est(m->mot[i?0:2],"не"));
+            bool objet=!court && accord_epithete(mot,m->mot[i+1],'?',nom);
+            if (!objet && !accord_epithete(mot,m->mot[i+1],'!',nom)) {
                 m->incomplet=true;
                 return;
             }
             strcpy(m->filtre,m->mot[i+1]);
-            strcpy(m->mot[i],"що");
+            strcpy(m->mot[i],objet?"що":"хто");
             --m->n;
             memmove(m->mot+i+1,m->mot+i+2,(m->n-i-1)*sizeof *m->mot);
             memmove(m->debut+i+1,m->debut+i+2,(m->n-i-1)*sizeof *m->debut);
@@ -750,6 +761,8 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
             c->origine=est(m->mot[0],"звідки");
         }
         normaliser(c,p,&extrait,&l->variable);
+        if (!c->incertain && c->n && c->args[0].role==SUJET && c->args[0].groupe)
+            strcpy(p->tete,strrchr(c->args[0].forme,' ')+1);
         p->chose=chose || (!question && !c->incertain && c->n && c->args[0].role==SUJET &&
                           nom_vesum(c->args[0].lemme,'o',NULL));
         if (cible!=INCONNU) {
@@ -760,6 +773,7 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         }
         if (recherche) {
             p->recherche=true;
+            strcpy(p->tete,m->filtre);
             if (p->litteral || p->variable || c->incertain || strcmp(p->sujet,"хтось"))
                 p->incertain=true;
         }
@@ -800,6 +814,16 @@ static void reprendre(Mots *m)
     }
 }
 
+static bool interrogation_explicite(const Mots *m)
+{
+    for (unsigned i=1;i<m->n;++i) {
+        const char *mot=m->mot[i];
+        if (place(mot)!=INCONNU || est(mot,"хто") || (i==1 && est(mot,"чи")) ||
+            nom_vesum(mot,'?',NULL) || nom_vesum(mot,'!',NULL)) return true;
+    }
+    return false;
+}
+
 /* Une condition finale est placée avant sa conséquence dans le graphe.
    Les intervalles continuent à désigner les extraits du texte initial. */
 static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
@@ -811,7 +835,7 @@ static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
            devant une interrogation explicite. */
         if (m->n>=3 && ((!virgule && est(m->mot[0],"а")) ||
             (virgule==1 && est(m->mot[0],"підкажи підкажіть скажи скажіть поясни поясніть"))) &&
-            (place(m->mot[1])!=INCONNU || est(m->mot[1],"чи хто") || nom_vesum(m->mot[1],'?',NULL))) {
+            interrogation_explicite(m)) {
             --m->n;
             memmove(m->mot,m->mot+1,m->n*sizeof *m->mot);
             memmove(m->debut,m->debut+1,m->n*sizeof *m->debut);
@@ -1187,6 +1211,9 @@ int discours(FILE *sortie, const char *texte, size_t n)
             fprintf(sortie,"-- %s %u %s %s\n",cs[i].incertain?"Уточніть займенник":"Займенник",
                     i+1,cs[i].args[0].forme,cs[i].incertain?"?":texte_logique[i].sujet);
         if (cs[i].elliptique) fprintf(sortie,"-- Reprise de la question %u\n",i);
+        if (cs[i].concurrence)
+            fprintf(sortie,"-- Уточніть підмет %u «%s» «%s» «%s»\n",
+                    i+1,cs[i].forme,cs[i].args[0].forme,cs[i].args[1].forme);
     }
     free(cs);
     fputs("\n"

@@ -108,8 +108,7 @@ def extraire(source):
                 classe = {"anim": 1, "inanim": 2}.get(traits[1], 3)
                 animation[lemme] = animation.get(lemme, 0) | classe
             lieu = nom and "geo" in traits and "prop" in traits
-            interrogatif = (balises.startswith(b"adj:") and b":v_zna" in balises
-                            and b":pron:int:rel:def" in balises)
+            interrogatif = (balises.startswith(b"adj:") and b":pron:int:rel:def" in balises)
             exclus = EXCLUS - {"geo"} if lieu else EXCLUS - {"pron"} if interrogatif else EXCLUS
             if exclus.intersection(traits):
                 continue
@@ -127,9 +126,9 @@ def extraire(source):
                 if PREFERENCE.get(cle) == lemme:
                     priorite = -1
                 code = marque_accord(usage, traits)
-                # Les six flexions interrogatives ont le même accord que M à R.
+                # Deux séries interrogatives distinctes pour le sujet et l'objet.
                 if interrogatif and code:
-                    code = "123456"[ord(code) - ord("M")]
+                    code = "STUV123456"[ord(code) - ord("I")]
                 rang, ancien, accord = index.get(cle, (2, None, None))
                 if priorite < rang:
                     if usage in candidats:
@@ -166,23 +165,30 @@ def extraire(source):
     for forme in [f for (f, r), (_, l, _) in index.items() if r == "m" and not l]:
         index[forme, "c"] = (0, forme, "c")
 
+    del animation, ambigus, noms
+
     def priorite_role(ligne):
-        forme = ligne.partition(b"\t")[0]
+        forme, sep, reste = ligne.partition(b"\t")
         usage = ligne[-2:-1]
         if usage.isupper() or usage.isdigit() or usage in b"jtbdzqcwx":
-            return forme, 3, ligne
-        rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
-        return forme, rang, ligne
+            rang = 3
+        else:
+            rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
+        return forme + sep + bytes([rang]) + reste
 
-    lignes = [f"{forme}\t{lemme}\t{code or usage}\n".encode("utf-8")
-              for (forme, usage), (_, lemme, code) in index.items()
-              if lemme and (code or usage != "J")]
+    # Libérer les entrées au fil de la conversion avant le tri.
+    lignes = []
+    while index:
+        (forme, usage), (_, lemme, code) = index.popitem()
+        if lemme and (code or usage != "J"):
+            lignes.append(f"{forme}\t{lemme}\t{code or usage}\n".encode("utf-8"))
+    del index
     # Ces listes servent à confirmer un lemme lu ailleurs dans la phrase.
     # Leur ordre de tri ne donne aucune préférence à un candidat.
     for usage, marque in (("i", "w"), ("f", "x")):
         lignes.extend(f"{forme}\t{lemme}\t{marque}\n".encode("utf-8")
                       for forme, choix in candidats[usage].items() for lemme in choix)
-    del index, animation, ambigus, noms, candidats
+    del candidats
     lignes.sort(key=priorite_role)
     return lignes
 

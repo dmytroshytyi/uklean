@@ -56,6 +56,8 @@ mots et compare des modules natifs et WebAssembly avant leur contrôle par Lean.
 | --- | --- |
 | Марина купила зелену сукню. Яку сукню вона купила? | зелену сукню |
 | Марина купила зелену сукню. Яку сорочку вона купила? | Le texte ne décrit pas une chemise. |
+| Червона лампа працює. Резервний насос працює. Яка лампа працює? | червона лампа |
+| Резервний насос зупиняє головний двигун. Що зупиняє резервний насос? | Préciser lequel des deux arrête l’autre. |
 | Петро працює. Резервний насос працює. Хто працює? Що працює? | петро, puis резервний насос |
 | Ірина їде з Києва до Львова. Звідки Ірина їде до Львова? | з києва |
 | Якщо червона лампа блимає, резервний насос працює. Червона лампа блимає. Резервний насос працює? | oui |
@@ -73,8 +75,12 @@ mots et compare des modules natifs et WebAssembly avant leur contrôle par Lean.
 4. Dans une question courte sans autre argument, « що » demande un sujet
    identifié comme inanimé. « Хто » exclut ces sujets. Devant un verbe
    accompagné d'un sujet explicite, « що » peut demander l'objet.
+5. Une épithète interrogative au nominatif peut sélectionner le sujet.
+   Avec deux participants dont chacun peut être sujet ou objet, l’atelier
+   demande qui accomplit l’action. Il faut reformuler le texte pour lever
+   le doute. Aucune des deux attributions ne devient un fait par défaut.
 
-Le premier index occupe 133 239 193 octets contre 99 465 841 auparavant.
+Le premier index occupe 133 239 327 octets contre 99 465 841 auparavant.
 Une reconstruction avec `make` remplace les anciennes données. La page
 autonome inclut l'index compressé. Le service doit utiliser la même révision.
 
@@ -88,7 +94,7 @@ une question ouverte. Une forme citée mot à mot ne prouve aucun rôle.
 L'accord grammatical ne démontre ni l'identité des objets ni le sens
 d'un mot dans le monde réel.
 
-Les 34 exemples ajoutés à `tests/discours.tsv` complètent la matrice de
+Les 50 exemples ajoutés à `tests/discours.tsv` complètent la matrice de
 `tests/analyse.js`. Cette matrice combine quatre groupes, quatre sujets,
 trois verbes et deux ordres du récit. Chaque récit produit trois questions
 positives et deux contrôles négatifs. Ces tests de comportement ne mesurent
@@ -140,4 +146,20 @@ Un second contrôle exige une proposition complète avec la fonction de
 sujet ou d'objet attendue. Il ne retrouve que 2 des 248 cas annotés
 `nsubj` ou `obj` dans cet échantillon. La priorité suivante est de séparer
 les propositions enchâssées et de résoudre le rattachement au verbe avant
-de conclure. Conserver un jeu indépendant pour mesurer les progrès.
+de conclure.
+
+Le même contrôle sur les transcriptions de
+[UD Ukrainian-ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-test.conllu)
+(SHA-256 `fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628`)
+donne 201 correspondances sur 277 références en 792 phrases, pour
+339 propositions de groupes. Aucune des 131 fonctions attendues n'est
+retrouvée dans une proposition complète. Les groupes isolés facilitent
+la relecture. Ces mesures ne permettent pas d'annoncer un taux de
+compréhension des phrases ou d'exactitude des réponses.
+
+Pour la suite, comparer le rattachement de chaque nom à son verbe avec
+les annotations de dépendances, y compris les coordinations et les
+subordonnées. Mesurer séparément la fonction et le verbe gouverneur.
+Un analyseur tel qu'[UDPipe](https://aclanthology.org/K17-3009/) peut
+servir de comparaison hors ligne. Ses suggestions doivent rester hors des
+prémisses de la preuve. Réserver de nouveaux textes pour la validation.

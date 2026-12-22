@@ -80,7 +80,7 @@ La grammaire ukrainienne refuse un index non vérifié.
 ## Index de la lecture libre
 
 La construction de `build/uklean` génère aussi `build/noms.tsv` et
-`build/lemmes.tsv` à partir de l’export vérifié. Le premier contient 2 806 291 entrées.
+`build/lemmes.tsv` à partir de l’export vérifié. Le premier contient 2 806 298 entrées.
 Le rôle `c` conserve le génitif pluriel ambigu sous sa forme originale.
 Le rôle `w` associe un instrumental ambigu à ses lemmes possibles.
 Le rôle `x` conserve aussi 1 476 candidats de 733 pluriels ambigus après

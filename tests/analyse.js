@@ -119,6 +119,10 @@ module.exports = async compiler => {
   await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");
   const ambigu = await analyser("Олена дала Марії книжку. Вона співає. Чи співає Марія?", "ouvert");
   assert.match(ambigu, /^-- Уточніть займенник 2 вона \?$/m);
+  const deux = await analyser("Резервний насос зупиняє головний двигун. Що зупиняє резервний насос?", "ouvert");
+  assert.match(deux, /^-- Уточніть підмет 1 «зупиняє» «резервний насос» «головний двигун»$/m);
+  const choisi = await analyser("Червона лампа працює. Резервний насос працює. Яка лампа працює?", "червона лампа = affirmé");
+  assert.doesNotMatch(choisi, /^-- Уточніть підмет/m);
   const phrase = "Зранку, попри негоду, далеко за містом блимає червона лампа. Чи працює насос?";
   const partiel = await analyser(phrase, "ouvert");
   const position = partiel.match(/^  \((\d+), (\d+), "лампа", true, false\)/m);

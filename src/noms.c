@@ -13,8 +13,8 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 133239193, "build/noms.tsv",
-    "337fe475c7b52d2caa9774d124e36c65160cc58aad39a6d63c52a5d4b5782f9e"
+    NULL, 133239327, "build/noms.tsv",
+    "bdfb13f1bc9c45efdc08a7910b27b26483844635d5a2af3e1542a361b29aa589"
 };
 static Index verbes = {
     NULL, 56230719, "build/lemmes.tsv",
@@ -98,6 +98,7 @@ static const char *premiere_ligne(Index *d, const char *forme, size_t n)
 static char usage(char code)
 {
     if (code>='1' && code<='6') return '?';
+    if (code>='S' && code<='V') return '!';
     if (code<'A' || code>'R') return code;
     return "qqqqzzzzjjjjJJJJJJ"[code-'A'];
 }
@@ -116,7 +117,7 @@ unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
             /* Les propriétés du lemme et les marques de conjugaison
                répètent une entrée déjà présente dans le même index. */
             if (strchr("aoeykx", role)) continue;
-            char categorie = strchr("vhjb", role) ? role : strchr("J?",role) ? 'j' : role == 't' ? 'v' : 'n';
+            char categorie = strchr("vhjb", role) ? role : strchr("J?!",role) ? 'j' : role == 't' ? 'v' : 'n';
             size_t k = strchr("huc", role) ? 0 : (size_t)(sep - mot);
             if (k >= sizeof liste[0].lemme) continue;
             unsigned i = 0;
@@ -143,7 +144,7 @@ static char chercher(const char *forme, char role, char lemme[64], const char *a
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
         char type = usage(sep[1]);
-        if (role ? type!=role : strchr("iraogujtbdzqcwxJ?XYZ",type)!=NULL)
+        if (role ? type!=role : strchr("iraogujtbdzqcwxJ?!XYZ",type)!=NULL)
             continue;
         if (attendu && ((size_t)(sep-mot)!=strlen(attendu) || memcmp(mot,attendu,strlen(attendu))))
             continue;
@@ -168,11 +169,13 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
 
 bool accord_epithete(const char *adj, const char *nom, char cas, char lemme[64])
 {
-    if (!lemme || (cas!='q' && cas!='z' && cas!='?')) return false;
+    if (!lemme || (cas!='q' && cas!='z' && cas!='?' && cas!='!')) return false;
     char type=cas=='q' ? 'j' : 'J';
     if (cas=='?') { type='?'; cas='z'; }
+    if (cas=='!') { type='!'; cas='q'; }
     char a=chercher(adj,type,NULL,NULL);
     if (a>='1' && a<='6') a=(char)(a-'1'+'M');
+    if (a>='S' && a<='V') a=(char)(a-'S'+'I');
     if (a<'I' || a>'R') return false;
     char n=chercher(nom,cas,lemme,NULL);
     if (n<'A' || n>'H') return false;

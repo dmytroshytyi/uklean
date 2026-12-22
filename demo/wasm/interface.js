@@ -78,13 +78,18 @@ async function initialiserAtelier() {
   const {instance} = await WebAssembly.instantiate(binaire, {wasi_snapshot_preview1: systeme});
   api = instance.exports;
   api._initialize();
-  await chargerLexique(api, false);
-  let verbes;
+  let noms, verbes;
 
   // Un appel synchrone possède les tampons jusqu’à la copie de son résultat.
   return async (texte, dernier, suggestions) => {
-    // Les mouvements et les groupes consultent aussi les lemmes verbaux.
-    if ([4, 5, 6, 7].includes(suggestions)) await (verbes ??= chargerLexique(api, true));
+    // Une relation explicite peut être le premier calcul de la page.
+    // Dans ce cas, éviter aussi la décompression des deux index.
+    const libre = (suggestions === 7 && /^[ \t\n\r]*Відношення\./u.test(texte)) ||
+      (suggestions === 5 && /^\?discours\r?\n[ \t\n\r]*Відношення\./u.test(texte));
+    if (!libre) {
+      await (noms ??= chargerLexique(api, false));
+      if ([4, 5, 6, 7].includes(suggestions)) await (verbes ??= chargerLexique(api, true));
+    }
     diagnostic = "";
     decodeur = new TextDecoder("utf-8", {fatal: true});
     const donnees = new TextEncoder().encode(texte);

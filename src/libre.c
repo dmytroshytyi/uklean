@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "relations.h"
 #include "libre.h"
 #include "discours.h"
 #include "noms.h"
@@ -199,5 +200,6 @@ int compiler_texte(FILE *sortie, const char *texte, size_t taille)
 
 int compiler_discours(FILE *sortie, const char *texte, size_t taille)
 {
+    if (est_relations(texte, taille)) return compiler_relations(sortie, texte, taille);
     return compiler(sortie, texte, taille, false);
 }

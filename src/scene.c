@@ -985,6 +985,13 @@ int scene(const char *texte, size_t taille, Ligne *f, FILE *sortie)
     Scene s={0};
     Bilan b={0};
     if (!decouper_scene(&s,texte,taille,&p)) return 2;
+    /* « Щоб V un objet, il faut ... » donne une norme de production.
+       Cet objet ne fait pas partie du stock à compter. */
+    for (unsigned i=0;i<s.q;++i) {
+        if (!parmi(s.m[i],"щоб аби")) continue;
+        for (unsigned j=i+1;j<s.q;++j)
+            if (parmi(s.m[j],"потрібно треба необхідно")) return 2;
+    }
     /* Une reprise explicite interdit de cumuler les mêmes individus,
        même si un autre lecteur reconnaît ensuite une addition. */
     for (unsigned i=1;i<s.q;++i)

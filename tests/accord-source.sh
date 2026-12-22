@@ -5,13 +5,23 @@ app=${1:-build/uklean}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
+# Le destinataire utilise seulement le vérificateur de son dépôt.
+independant() (
+    export UKLEAN_DEMANDE="$tmp/source" UKLEAN_CANDIDAT="$tmp/candidat"
+    unset UKLEAN_DECISION
+    if test "$#" = 1; then export UKLEAN_DECISION="$1"; fi
+    lean -DwarningAsError=true build/ControleAccord.lean
+)
 garantir() {
     "$app" politique garantir "$tmp/source" "$tmp/candidat" "$@" > "$tmp/Accord.lean"
+    independant "$@"
     lean -DwarningAsError=true --run "$tmp/Accord.lean" "$tmp/source" "$tmp/candidat" "$@"
 }
 refuser() {
     code=0
     "$app" politique garantir "$tmp/source" "$tmp/candidat" "$@" > "$tmp/vide" 2> "$tmp/log" || code=$?
+    if independant "$@" > "$tmp/second" 2>&1; then exit 1; fi
+    grep -q 'error:' "$tmp/second"
     case $code in 2|4) test ! -s "$tmp/vide" ;; *) cat "$tmp/log"; exit 1 ;; esac
 }
 texte='Пропусти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів'

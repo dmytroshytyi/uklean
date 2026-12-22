@@ -10,7 +10,7 @@ participant "Portail" as Service
 participant "GitHub OAuth" as GitHub
 participant "LinkedIn OIDC" as LinkedIn
 participant "Telegram Login" as Telegram
-database "D1" as Base
+database "SQLite local ou D1" as Base
 participant "Dépôt privé" as Depot
 
 Visiteur -> Accueil : Lire le projet et la déclaration

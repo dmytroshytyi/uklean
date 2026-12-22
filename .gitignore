@@ -6,5 +6,7 @@ __pycache__/
 /portail/wrangler.toml
 /portail/.dev.vars*
 /portail/.env*
+/portail/*.env
+/portail/*.sqlite*
 /portail/node_modules/
 /node_modules/

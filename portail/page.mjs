@@ -110,8 +110,8 @@ export function page(origine, version, etape = 0, profil = {}, acces = {}) {
   <ol aria-label="Етапи реєстрації">${suivi.join("")}</ol>
   ${contenu(etape, profil, version, origine, acces)}
   <details><summary>Як обробляються дані</summary>
-  <p>Власник uklean використовує ім’я, ідентифікатори GitHub, LinkedIn і Telegram, пошту й номер для підтвердження підпису. Запис містить текст декларації та час підписання. Дані зберігаються зашифрованими в Cloudflare D1 до 90 днів. Незавершені реєстрації діють 15 хвилин. Очищення відбувається щогодини.</p>
-  <p>Не публікуйте контакти чи паролі в GitHub Issues. Керувати дозволами можна в налаштуваннях GitHub і Telegram.</p></details>
+  <p>Власник uklean використовує ім’я, ідентифікатори GitHub, LinkedIn і Telegram, пошту й номер для підтвердження підпису. Запис містить текст декларації та час підписання. Дані зберігаються зашифрованими в базі порталу до 90 днів. Незавершені реєстрації діють 15 хвилин. Очищення відбувається щогодини.</p>
+  <p>Не публікуйте контакти чи паролі в GitHub Issues. Керувати дозволами можна в налаштуваннях GitHub, LinkedIn і Telegram.</p></details>
   <footer>uklean · Доступ для читання ${etape ? '<form method="post" action="/sortir"><button>Вийти</button></form>' : ""}</footer>
   </main></html>`, 200, {"Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "same-origin"});
 }

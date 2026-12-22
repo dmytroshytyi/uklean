@@ -119,5 +119,14 @@ module.exports = async compiler => {
   await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");
   const ambigu = await analyser("Олена дала Марії книжку. Вона співає. Чи співає Марія?", "ouvert");
   assert.match(ambigu, /^-- Уточніть займенник 2 вона \?$/m);
+  const phrase = "Зранку, попри негоду, далеко за містом блимає червона лампа. Чи працює насос?";
+  const partiel = await analyser(phrase, "ouvert");
+  const position = partiel.match(/^  \((\d+), (\d+), "лампа", true, false\)/m);
+  assert.ok(position);
+  assert.equal(Array.from(phrase).slice(+position[1],+position[2]).join(""), "червона лампа");
+  for (const saisie of ["Червона, лампа.", "Червона. Лампа.", "Червоний лампа."]) {
+    const sansAccord = await compiler("?discours\n" + saisie, false, 5);
+    assert.doesNotMatch(sansAccord, /^  \(\d+, \d+, "лампа",/m);
+  }
   console.log("Analyse libre, lectures concurrentes et restitution UTF-8 vérifiées.");
 };

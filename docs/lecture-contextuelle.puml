@@ -4,6 +4,7 @@ footer uklean | Auteur — Dmytro Shytyi
 skinparam monochrome true
 start
 :Conserver le texte et découper les propositions;
+:Relever les groupes nominaux sans ajouter de fait;
 :Identifier la question et ses arguments avec VESUM;
 :Accorder les épithètes et le nom avec les cas VESUM;
 :Conserver le groupe entier et vérifier le lieu ou le trajet;

@@ -98,8 +98,8 @@ pas la précision sur un corpus représentatif.
 
 - [Universal Dependencies pour l'ukrainien](https://universaldependencies.org/uk/)
   décrit les arguments et les cas. [Shvedova et al., 2025](https://aclanthology.org/2025.unlp-1.7/)
-  étudient les ambiguïtés de VESUM. Prochaine mesure utile, confronter les
-  groupes extraits à des annotations indépendantes de la parole ukrainienne.
+  étudient les ambiguïtés de VESUM. La comparaison ci-dessous confronte les
+  groupes extraits à des annotations indépendantes de textes ukrainiens.
 - [He et al., 2015](https://aclanthology.org/D15-1076/) représentent les
   arguments par des questions et réponses. Ici, une question détermine
   une place dans la proposition. Les autres arguments restent contraints.
@@ -108,3 +108,36 @@ pas la précision sur un corpus représentatif.
 - [CheckList](https://aclanthology.org/2020.acl-main.442/) distingue tests
   fonctionnels, invariance et changement attendu. Nous changeons l'ordre
   des mots, puis la tête du groupe ou son accord.
+
+## Lire un fragment d'une phrase difficile
+
+La segmentation locale suit l'idée de [Tjong Kim Sang et Buchholz, 2000](https://aclanthology.org/W00-0726/).
+Elle s'applique aussi quand le lecteur ne sait pas relier tous les verbes.
+Chaque paire contiguë retenue donne deux positions Unicode, le lemme du nom
+et les deux cas possibles. La borne finale est exclue. Les deux cas peuvent
+rester possibles. La liste `Discours.groupesNominaux` conserve au plus 128
+paires sans chevauchement. Elle n'ajoute aucune prémisse au raisonnement.
+L'atelier affiche l'extrait du texte original.
+
+Pour reproduire la mesure, utiliser le fichier de test
+[UD Ukrainian-IU](https://github.com/UniversalDependencies/UD_Ukrainian-IU/blob/master/uk_iu-ud-test.conllu)
+dont la somme SHA-256 est `5538dec31c89b0cd0e5141d8a9c6bdc0099103eab3c5c6b9078ab95e67be1286`.
+Le diagnostic prend uniquement le texte de chaque phrase comme entrée du
+lecteur. Les annotations servent à comparer les résultats après lecture.
+
+```sh
+node tests/groupes-ud.cjs build/uk_iu-ud-test.conllu
+```
+
+Sur 898 phrases, 427 paires associent un adjectif immédiatement suivi de
+son nom au nominatif ou à l'accusatif par la relation `amod`. Le moteur
+propose 379 paires. Parmi elles, 323 correspondent à une référence par la
+forme dans la même phrase, le lemme et un cas admis. Le contrôle consomme
+chaque correspondance une seule fois. La mesure concerne les groupes,
+sans valider les relations de la phrase entière.
+
+Un second contrôle exige une proposition complète avec la fonction de
+sujet ou d'objet attendue. Il ne retrouve que 2 des 248 cas annotés
+`nsubj` ou `obj` dans cet échantillon. La priorité suivante est de séparer
+les propositions enchâssées et de résoudre le rattachement au verbe avant
+de conclure. Conserver un jeu indépendant pour mesurer les progrès.

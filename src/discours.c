@@ -532,11 +532,36 @@ static void normaliser(Clause *c, Proposition *p, const Mots *m, bool *variable)
 }
 
 typedef struct {
+    unsigned debut, fin;
+    char lemme[64];
+    bool nominatif, accusatif;
+} Groupe;
+
+typedef struct {
     Clause *clauses;
     Proposition *texte;
     unsigned n, phrase;
     bool partiel, variable;
+    Groupe groupes[CLAUSES];
+    unsigned ng;
 } Lecture;
+
+/* Lecture locale indépendante des règles. Conserver les positions
+   originales, sans attribuer de verbe ni créer de proposition. */
+static void relever_groupe(Lecture *l, const Mots *m, unsigned fin)
+{
+    if (m->n<2 || l->ng==CLAUSES) return;
+    unsigned i=m->n-2;
+    if (l->ng && l->groupes[l->ng-1].fin>m->debut[i]) return;
+    Groupe g={.debut=m->debut[i],.fin=fin};
+    char objet[64];
+    g.nominatif=accord_epithete(m->mot[i],m->mot[i+1],'q',g.lemme);
+    g.accusatif=accord_epithete(m->mot[i],m->mot[i+1],'z',objet);
+    if (!g.nominatif && !g.accusatif) return;
+    if (g.nominatif && g.accusatif && strcmp(g.lemme,objet)) return;
+    if (!g.nominatif) strcpy(g.lemme,objet);
+    l->groupes[l->ng++]=g;
+}
 
 /* Un groupe nominal ou un complément coordonné ne suffit pas pour créer
    deux faits. Exiger un prédicat de chaque côté de la liaison. */
@@ -853,7 +878,7 @@ static int decouper(const char *s, size_t n, Lecture *l)
     Mots mots={0};
     size_t i=0,k=0;
     unsigned debut=0,position=0,debut_mot=0;
-    bool suite=false, relatif_en_cours=false, negatif=false;
+    bool suite=false, relatif_en_cours=false, negatif=false, adjacent=false, tronque=false;
     unsigned virgule=0;
     for (;;) {
         wchar_t c=L'.';
@@ -867,6 +892,7 @@ static int decouper(const char *s, size_t n, Lecture *l)
         }
         if (c==0x2019 || c==0x02bc) c=39;
         if (c && wcschr(L"«\"“",c)) {
+            adjacent=false;
             size_t apres=i;
             unsigned ouverture=position-1;
             char nom[64];
@@ -883,14 +909,19 @@ static int decouper(const char *s, size_t n, Lecture *l)
             if (!k) debut_mot=position-1;
             char octets[16];
             size_t len=wcrtomb(octets,c,&sortie);
-            if (len>4 || mots.n==MOTS_PHRASE || k+len>=64) mots.incomplet=true;
+            if (len>4 || mots.n==MOTS_PHRASE || k+len>=64) mots.incomplet=tronque=true;
             else { memcpy(mots.mot[mots.n]+k,octets,len); k+=len; }
             continue;
         }
         bool si=!suite && mots.n && est(mots.mot[0],"якщо коли");
         bool alors=si && k && mots.n<MOTS_PHRASE && iswspace((wint_t)c) &&
                    est(mots.mot[mots.n],"то тоді");
-        if (k && !alors) mots.debut[mots.n++]=debut_mot;
+        if (k && !alors) {
+            mots.debut[mots.n++]=debut_mot;
+            if (adjacent && !tronque) relever_groupe(l,&mots,fin?position:position-1);
+        }
+        adjacent=!tronque && !alors && iswspace((wint_t)c) && (k || adjacent);
+        tronque=false;
         k=0;
         bool aucun=mots.n && est(mots.mot[0],"ніхто");
         bool nouvelle_relative=c==',' && !suite && relatif(&mots);
@@ -1136,6 +1167,15 @@ int discours(FILE *sortie, const char *texte, size_t n)
         ecrire_clause(sortie,cs+i);
     }
     fprintf(sortie,"\n]\n\ndef partiel := %s\n\n",partiel?"true":"false");
+    fputs("-- Indices Unicode, lemme, nominatif possible, accusatif possible.\n"
+          "-- Un groupe isolé ne constitue pas un fait.\n"
+          "def groupesNominaux : List (Nat × Nat × String × Bool × Bool) := [\n",sortie);
+    for (unsigned i=0;i<lecture.ng;++i) {
+        const Groupe *g=lecture.groupes+i;
+        fprintf(sortie,"%s  (%u, %u, \"%s\", %s, %s)",i?",\n":"",g->debut,g->fin,g->lemme,
+                g->nominatif?"true":"false",g->accusatif?"true":"false");
+    }
+    fputs("\n]\n\n",sortie);
     fputs("-- Les indices commencent à zéro. Un lien indique un lemme partagé.\n"
           "structure Lien where\n  origine : Nat\n  cible : Nat\n  lemme : String\n"
           "  deriving Repr\n\n"

@@ -173,7 +173,7 @@ export async function main(args) {
     for (const sig of ["SIGINT","SIGTERM"]) process.once(sig,()=>void service.fermer());
   };
   if (args[0]==="--serve" || existsSync(config(dossier))) return lancer(lire(dossier));
-  const {origine,cle}=await preparer(lancer);
+  const {origine,cle}=await preparer(dossier,lancer);
   console.log("Відкрийте на цьому комп’ютері. Приватне посилання діє 15 хвилин. Не надсилайте його іншим.\n"+origine+"/#"+cle);
 }
 

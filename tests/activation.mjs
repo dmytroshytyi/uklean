@@ -2,7 +2,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {mkdtempSync,rmSync,statSync,readFileSync,chmodSync,existsSync} from "node:fs";
-import {execFileSync} from "node:child_process";
+import {createInterface} from "node:readline";
+import {once} from "node:events";
+import {spawn,execFileSync} from "node:child_process";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {request} from "node:https";
@@ -124,10 +126,41 @@ if (process.env.UKLEAN_CHROME==="1") {
       await page.context().close();
     }
   });
-  test("Le paquet distribué se teste depuis un dossier sans sources", t=>{
+  test("Première configuration du paquet distribué puis redémarrage sans assistant",{timeout:30000},async t=>{
     const d=dossier(t),script=join(d,"uklean-access.mjs");
     execFileSync(process.execPath,["portail/assembler.mjs",script]);
     const env={...process.env};delete env.NODE_TEST_CONTEXT;
+    env.UKLEAN_HOME=join(d,"etat");
+    delete env.UKLEAN_CERT;
+    delete env.UKLEAN_KEY;
     execFileSync(process.execPath,[script,"--test"],{cwd:d,env,stdio:"pipe"});
+    const lancer=(...args)=>{
+      const p=spawn(process.execPath,[script,...args],{env,cwd:d,stdio:["ignore","pipe","pipe"]});
+      t.after(()=>{if(p.exitCode===null)p.kill()});
+      return p;
+    };
+    const premiere=lancer();
+    const lignes=createInterface({input:premiere.stdout});
+    let lien;
+    for await(const ligne of lignes) {
+      if(ligne.startsWith("http://127.0.0.1:")) {lien=new URL(ligne);break;}
+    }
+    assert.ok(lien);
+    const r=await fetch(lien.origin+"/setup",{method:"POST",headers:{Origin:lien.origin,
+      "X-Setup":lien.hash.slice(1),"Content-Type":"application/json"},body:JSON.stringify(donnees)});
+    assert.equal(r.status,200);
+    assert.equal(lire(env.UKLEAN_HOME).ORIGINE,donnees.ORIGINE);
+    const fin=once(premiere,"exit");
+    premiere.kill();
+    await fin;
+    const seconde=lancer("--serve");
+    let pret=false;
+    for await(const ligne of createInterface({input:seconde.stdout})) {
+      if(ligne.includes("127.0.0.1:8787")) {pret=true;break;}
+    }
+    assert.ok(pret);
+    const arret=once(seconde,"exit");
+    seconde.kill();
+    await arret;
   });
 }

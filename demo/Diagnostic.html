@@ -14,17 +14,33 @@ label{max-width:100%}button,select{cursor:pointer}button:disabled{border-style:d
 a{color:inherit}article{border-top:1px solid;margin:1.4rem 0}article p{margin:.5rem 0}
 h2{font-size:1.1rem}code{overflow-wrap:anywhere}p[lang=uk]{font:1.2rem/1.5 Georgia,serif}
 summary{cursor:pointer;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin:1.2rem 0}
+caption,th{text-align:left;font-weight:bold}caption{font-size:1.1rem;padding-bottom:.5rem}
+td,th{border-bottom:1px solid;padding:.5rem .3rem}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody th{font-weight:normal}tbody tr:first-child{font-weight:bold}
+table button{text-align:left;padding:.3rem .5rem}table button:hover{background:black;color:white}
 details{margin:.75rem 0;padding:.6rem;border:1px solid}
 blockquote{margin:.5rem 0;font:1.2rem/1.5 Georgia,serif}
 output{display:block;font-weight:bold;margin:1.2rem 0}
 </style>
 <h1>Examen des 786 cas du cahier ukrainien</h1>
+<table id="bilan">
+<caption>Accords numériques avec le corrigé sur les 1 319 textes initiaux</caption>
+<thead><tr><th scope="col">Conditions cumulées</th><th scope="col">Total</th></tr></thead>
+<tbody></tbody>
+</table>
+<p>Seule la première ligne mesure le résultat autonome. Les modifications peuvent
+changer le sens de la question. Les deux valeurs absentes de l’énoncé viennent du
+corrigé (0,25 km par tour et 5 dollars par heure).</p>
+<details><summary>Origine des 786 fiches</summary>
 <p>Au départ, le lecteur autonome retrouve 533 résultats sur 1 319.
 Cette page examine les 786 autres énoncés. Après les nouvelles règles,
 <span id="gains"></span></p>
 <p>Le motif indique où le lecteur de prose s’est arrêté. Un autre lecteur peut résoudre le cas.
 Le calcul annoté sert à la relecture. Chaque lien vers l’atelier transmet uniquement
 l’énoncé ukrainien. Dans l’atelier, insérer l’énoncé du lien puis lancer le calcul.</p>
+</details>
 <form id="filtres">
 <label>Numéro ou texte<input type="text" id="recherche" placeholder="1310 ou яблук"></label>
 <label>Relation principale<select id="famille"><option value="">Toutes</option></select></label>
@@ -72,6 +88,32 @@ lire("gains").textContent+=" Parmi eux, "+guides+" attendent une décision et "+
 const scolaires=cas.filter(r=>r[23]).length;
 const restants=cas.length-seuls-scolaires;
 lire("gains").textContent+=" Le profil scolaire retrouve "+scolaires+" références supplémentaires sous hypothèse. Il reste "+restants+" écarts avec ce profil.";
+// Une fiche peut contribuer à un seul gain. Le filtre montre les cas ajoutés.
+const modifications=cas.filter(r=>r[25]).length;
+const inconnues=cas.filter(r=>r[17]==="variable").length;
+let total=1319-cas.length+seuls;
+function ligne(texte, gain, filtre) {
+  const ligne=ajouter(lire("bilan").tBodies[0],"tr","");
+  const titre=ajouter(ligne,"th","");
+  titre.scope="row";
+  if (filtre) {
+    const bouton=ajouter(titre,"button","+ "+gain+" "+texte);
+    bouton.type="button";
+    bouton.dataset.etat=filtre;
+    bouton.onclick=()=>{
+      for(const id of ["famille","etape","recherche"]) lire(id).value="";
+      lire("etat").value=filtre;
+      filtrer();
+      lire("etat").focus();
+    };
+  } else titre.textContent=texte;
+  total+=gain;
+  ajouter(ligne,"td",total.toLocaleString("fr-FR"));
+}
+ligne("Lecture autonome",0);
+ligne("conventions scolaires",scolaires,"scolaire");
+ligne("modifications de prémisses",modifications,"examen");
+ligne("données du corrigé",inconnues,"variable");
 const taille = 20;
 let debut = 0;
 const version = "7233bcee147f4a23cd2a9e4cbcacbca8d3cab601";
@@ -166,7 +208,7 @@ lire("filtres").onsubmit=e=>e.preventDefault();
 lire("filtres").onreset=()=>setTimeout(()=>filtrer(),0);
 lire("avant").onclick=()=>filtrer(debut-taille);
 lire("apres").onclick=()=>filtrer(debut+taille);
-if(["#guidage","#reserve","#reste","#scolaire","#restant","#examen","#revision"].includes(location.hash))
+if(["#guidage","#reserve","#reste","#scolaire","#restant","#examen","#variable","#revision"].includes(location.hash))
   lire("etat").value=location.hash.slice(1);
 filtrer();
 </script>

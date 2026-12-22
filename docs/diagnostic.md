@@ -21,6 +21,11 @@ Les [deux mesures](corpus.md#comparer-les-deux-éditions) restent séparées.
 
 ## Comparer les modes
 
+Le tableau en tête de page reprend les [quatre mesures](corpus.md#rejouer-les-textes-initiaux-sans-formule-annotée).
+Chaque bouton affiche les fiches ajoutées à cette étape et efface les
+filtres précédents. On peut ainsi vérifier les 32 conventions, les
+14 modifications de prémisses et les [deux données externes](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#variable).
+
 Le filtre [Accord sous hypothèse](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#scolaire)
 réunit les 32 énoncés pour lesquels une convention change la réponse.
 Chaque fiche précise la règle et le résultat. Essayer le numéro 369.

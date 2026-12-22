@@ -4,7 +4,8 @@ CFLAGS ?= -O2 -g -D_FORTIFY_SOURCE=2 -fstack-protector-strong
 CPPFLAGS += -Isrc -Ibuild -D_POSIX_C_SOURCE=200809L
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Werror
 OUT ?= build
-COMPILE = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c %.o,$^) $(LDFLAGS) $(LDLIBS) -o $@
+LIER = $(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c %.o,$^) $(LDFLAGS) $(LDLIBS)
+COMPILE = $(LIER) -o $@
 LDLIBS += -lcrypto
 
 .PHONY: test
@@ -177,8 +178,13 @@ POLITIQUE = $(wildcard politique/*.c politique/*.h)
 # Le premier passage fournit les fichiers générés. Les fichiers .d gardent
 # ensuite la liste précise des dépendances de chaque source.
 $(OBJETS): | $(INCLUSIONS)
+# Le serveur et les tests peuvent lancer la version en place pendant la liaison.
+# Publier par renommage sur le même système de fichiers, après succès.
 $(OUT)/uklean: $(POLITIQUE) build/politique.inc src/main.c $(wildcard src/*.h) $(OBJETS) | $(OUT) build/noms.tsv build/lemmes.tsv
-	$(COMPILE)
+	@set -eu; tmp=$$(mktemp -d "$(@D)/.edition.XXXXXXXX"); \
+	trap 'rm -rf "$$tmp"' EXIT; trap 'exit 1' HUP INT TERM; \
+	$(LIER) -o "$$tmp/uklean"; \
+	mv -f "$$tmp/uklean" "$@"
 
 .PHONY: integration verification
 integration: dictionnaire $(OUT)/uklean
@@ -363,3 +369,8 @@ test-examen:
 test-accord: $(OUT)/uklean build/ControleAccord.lean
 	sh tests/accord-source.sh $(OUT)/uklean
 verification: test-accord
+
+.PHONY: test-publication
+test-publication: $(OUT)/uklean
+	+sh tests/publication.sh
+verification: test-publication

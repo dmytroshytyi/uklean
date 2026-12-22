@@ -43,6 +43,30 @@ bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b)
     return true;
 }
 
+/* Les deux mesures ont la même dimension. Le nombre de lots est sans
+   dimension. Vérifier la borne demandée et celle de l'entier voisin. */
+RefIR ir_lots(RegistreIR *g, RefIR besoin, RefIR taille, RefIR zero, RefIR un, bool plafond)
+{
+    if (!ir_controle(g,zero,'L',besoin) || !ir_controle(g,zero,'<',taille)) return 0;
+    Rat t=rat_div(g->noeuds[besoin].q.valeur,g->noeuds[taille].q.valeur);
+    if (!t.d) return 0;
+    int64_t n=t.n/t.d;
+    if (plafond && t.n%t.d) ++n;
+    RefIR k=ir_constante(g,rat(n,1));
+    RefIR quantite=ir_calcul(g,k,'*',taille);
+    if (plafond) {
+        if (!ir_controle(g,besoin,'L',quantite)) return 0;
+        if (!n) return k;
+        RefIR avant=ir_calcul(g,k,'-',un);
+        if (!ir_controle(g,ir_calcul(g,avant,'*',taille),'<',besoin)) return 0;
+    } else {
+        if (!ir_controle(g,quantite,'L',besoin)) return 0;
+        RefIR apres=ir_calcul(g,k,'+',un);
+        if (!ir_controle(g,besoin,'<',ir_calcul(g,apres,'*',taille))) return 0;
+    }
+    return k;
+}
+
 /* Résoudre x * coefficient + fixe = total, puis substituer le résultat.
    Une pente nulle ne détermine jamais une solution unique. */
 RefIR ir_affine(RegistreIR *r, RefIR coefficient, RefIR fixe, RefIR total, bool entier)

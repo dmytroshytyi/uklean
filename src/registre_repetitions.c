@@ -1,0 +1,212 @@
+/* Author : Dmytro Shytyi , date 22:12:2026 */
+#include "registre_texte.h"
+#include "noms.h"
+#include "numeraux.h"
+#include <string.h>
+
+/* Une proposition donne deux mesures liées. La question fournit une
+   mesure et désigne l'autre. Leur ordre dans le texte est indifférent. */
+static bool segment(RecitIR *t, unsigned debut, unsigned fin)
+{
+    if (debut>=fin || fin>t->n) return false;
+    t->i=debut;
+    t->fin=fin;
+    t->graphe.ancre=(AncreIR){t->mots[debut].ancre.debut,t->mots[fin-1].ancre.fin};
+    return true;
+}
+
+/* Sans nombre, seul le singulier vaut une unité. Ne pas transformer
+   « за хвилини » ou « за кілька хвилин » en une minute. */
+static RefIR mesure(RecitIR *t)
+{
+    unsigned debut=t->i;
+    bool genitif=debut && ir_est(t->mots[debut-1].texte,"для з із зі протягом");
+    if (genitif) {
+        for (unsigned j=debut;j<t->fin && j<debut+5;++j) {
+            char *forme=t->mots[j].texte;
+            const char *cardinal=cardinal_normalise(forme);
+            if (cardinal==forme) break;
+            strcpy(forme,cardinal);
+        }
+    }
+    RefIR x=ir_mesure(t,true);
+    if (x || t->i!=debut || t->graphe.erreur) return x;
+    const char *s=ir_mot(t);
+    if (!ir_est(s,"с сек хв год кг км см мм грн") && !nom_vesum(s,genitif?'g':'s',NULL)) return 0;
+    return ir_mesure(t,false);
+}
+
+static const char *const durees="триває тривають триватиме триватимуть займає займають займе займуть";
+static const char *const besoins="треба потрібно необхідно";
+static const char *const possibles="можна можливо встигну встигнеш встигне встигнемо встигнуть зможу зможе зможемо";
+static const char *const execution="зробити виконати здійснити завершити повторити провести";
+
+static bool fait(RecitIR *t)
+{
+    if (t->nb_etapes>=IR_PHRASES-1) return false;
+    EtapeIR *e=&t->etapes[t->nb_etapes];
+    e->ancre=t->graphe.ancre;
+    e->action="proportion";
+    bool prefixe=ir_prendre(t,"на для з із за");
+    if (ir_prendre(t,"кожен кожна кожне кожну кожний")) e->valeur=ir_mesure(t,false);
+    else e->valeur=mesure(t);
+    if (!e->valeur) return false;
+    bool temps=ir_prendre(t,durees);
+    bool prix=!temps && ir_prendre(t,"коштує коштують");
+    if (!temps && !prix && !ir_prendre(t,"вміщує вміщують містить містять потребує потребують важить важать") &&
+        !(prefixe && ir_prendre(t,"потрібно треба необхідно йде іде витрачають виходить отримують виготовляють виробляють"))) return false;
+    e->facteur=mesure(t);
+    if (!e->facteur || t->i!=t->fin) return false;
+    Grandeur a=t->graphe.noeuds[e->valeur].q, b=t->graphe.noeuds[e->facteur].q;
+    if (a.valeur.n<=0 || b.valeur.n<=0 || ir_meme_dim(a.dim,b.dim) ||
+        (a.dim.objet && a.valeur.d!=1) || (b.dim.objet && b.valeur.d!=1) ||
+        (prix && !b.dim.devise) || (temps && (!a.dim.objet || !b.dim.exposant[TEMPS_IR]))) return false;
+    e->objet=a.dim.objet;
+    ++t->nb_etapes;
+    return true;
+}
+
+/* VESUM donne les lemmes, pas les liens entre noms et verbes.
+   Pour une formulation nominale, l'identité des deux lemmes suffit. */
+static bool meme_action(const char *v, const char *nom)
+{
+    static const struct { const char *verbes, *noms; } familles[]={
+        {"стрибати стрибнути підстрибнути підстрибувати","стрибок підстрибування"},
+        {"присідати присісти","присідання присід"},
+        {"відтиснутися відтискатися віджиматися","відтискання віджимання"},
+        {"підтягнутися підтягуватися","підтягування"},
+        {"обернутися обертатися","оберт обертання"},
+        {"плеснути плескати","оплеск плескання"},
+        {"натиснути натискати","натискання натиск"},
+        {"крокувати ступити","крок"}
+    };
+    for (unsigned j=0;j<sizeof familles/sizeof *familles;++j)
+        if (ir_est(v,familles[j].verbes) && ir_est(nom,familles[j].noms)) return true;
+    return false;
+}
+
+static RefIR action(RecitIR *t)
+{
+    if (ir_prendre(t,execution)) return ir_mesure(t,false);
+    char v[64];
+    if (!nom_vesum(ir_mot(t),'v',v)) return 0;
+    ++t->i;
+    unsigned objet=0;
+    for (unsigned i=1;i<=t->nb_noms;++i) {
+        if (!meme_action(v,t->noms[i])) continue;
+        if (objet) return 0;
+        objet=i;
+    }
+    if (!objet) return 0;
+    return ir_nombre(&t->graphe,(Grandeur){rat(1,1),ir_dimension(COMPTE_IR,objet,0)});
+}
+
+/* Le graphe exprime le coût d'une unité dans la dimension disponible.
+   Les deux inégalités bornent le résultat, même s'il vaut zéro. */
+static RefIR lots(RecitIR *t, RefIR disponible, RefIR unite, bool plafond)
+{
+    RegistreIR *g=&t->graphe;
+    Dim d=g->noeuds[disponible].q.dim;
+    RefIR cout=ir_propager(t,unite,d);
+    if (!cout) return 0;
+    RefIR zero=ir_nombre(g,(Grandeur){rat(0,1),d});
+    RefIR un=ir_constante(g,rat(1,1));
+    return ir_lots(g,disponible,cout,zero,un,plafond);
+}
+
+static RefIR reste(RecitIR *t, RefIR total, RefIR unite)
+{
+    if (t->nb_etapes!=1) return 0;
+    RegistreIR *g=&t->graphe;
+    const EtapeIR *e=t->etapes;
+    RefIR objet=e->valeur, cout=e->facteur;
+    if (!ir_meme_dim(g->noeuds[total].q.dim,g->noeuds[cout].q.dim)) {
+        objet=e->facteur;
+        cout=e->valeur;
+    }
+    Grandeur piece=g->noeuds[objet].q;
+    if (!piece.dim.objet || !rat_egal(piece.valeur,rat(1,1))) return 0;
+    RefIR n=lots(t,total,objet,false);
+    RefIR pris=ir_calcul(g,n,'*',cout);
+    return ir_convertir(g,ir_calcul(g,total,'-',pris),unite);
+}
+
+static bool question(RecitIR *t)
+{
+    RegistreIR *g=&t->graphe;
+    EtapeIR *e=&t->etapes[t->nb_etapes];
+    e->ancre=g->ancre;
+    if (!ir_prendre(t,"скільки")) return false;
+    bool maximum=ir_prendre(t,possibles);
+    bool minimum=!maximum && ir_prendre(t,"щонайменше мінімум");
+    bool fois=ir_prendre(t,"разів раз");
+    if (fois && !maximum && !minimum) maximum=ir_prendre(t,possibles);
+    if (ir_prendre(t,"часу")) {
+        /* Sans unité demandée, garder celle de la durée déclarée. */
+        if (t->nb_etapes!=1) return false;
+        const CalculIR *d=&g->noeuds[t->etapes[0].facteur];
+        if (!d->q.dim.exposant[TEMPS_IR]) return false;
+        e->facteur=d->op=='*'?d->b:t->etapes[0].facteur;
+    } else e->facteur=fois?action(t):ir_mesure(t,false);
+    if (!e->facteur) return false;
+    if (!maximum && !minimum) maximum=ir_prendre(t,possibles);
+    bool solde=!maximum && !minimum && ir_prendre(t,"залишиться лишиться");
+    bool exact=!maximum && !minimum && !solde && ir_prendre(t,durees);
+    bool requis=!maximum && !solde && !exact && ir_prendre(t,besoins);
+    if (!fois && !solde && !exact && !ir_prendre(t,execution))
+        ir_prendre(t,"купити придбати виготовити отримати нарізати вирізати наповнити зібрати прочитати спекти приготувати");
+    if (!exact && !ir_prendre(t,"за на для з із зі протягом")) return false;
+    e->valeur=mesure(t);
+    if (!e->valeur || t->i!=t->fin) return false;
+    Grandeur donnee=g->noeuds[e->valeur].q, cible=g->noeuds[e->facteur].q;
+    if (donnee.valeur.n<0 || (donnee.dim.objet && donnee.valeur.d!=1)) return false;
+    if (solde) {
+        e->action="reste";
+        e->resultat=reste(t,e->valeur,e->facteur);
+    } else {
+        if (ir_meme_dim(donnee.dim,cible.dim) || (exact && !cible.dim.exposant[TEMPS_IR])) return false;
+        e->objet=cible.dim.objet;
+        if (cible.dim.objet && (maximum || minimum || requis || fois)) {
+            e->action=maximum || fois?"capacite":"minimum";
+            e->resultat=lots(t,e->valeur,e->facteur,!maximum && !fois);
+        } else {
+            if (minimum) return false;
+            e->action="proportionFinale";
+            RefIR y=ir_propager(t,e->valeur,cible.dim);
+            if (!y || (cible.dim.objet && g->noeuds[y].q.valeur.d!=1)) return false;
+            e->resultat=ir_convertir(g,y,e->facteur);
+        }
+    }
+    t->cible=e->resultat;
+    ++t->nb_etapes;
+    return t->cible && !g->erreur;
+}
+
+/* Séparer la question et ses prémisses sans supprimer de qualificatif.
+   Une proposition non consommée ou un lien déconnecté interdit le calcul. */
+bool ir_repetitions(RecitIR *t)
+{
+    unsigned fin=t->n;
+    if (fin && ir_est(t->mots[fin-1].texte,"? . !")) --fin;
+    if (fin<4) return false;
+    unsigned debut=0, q=0, limite=fin, fin_question=fin;
+    if (ir_est(t->mots[0].texte,"скільки")) {
+        while (debut<fin && !ir_est(t->mots[debut].texte,"якщо")) ++debut;
+        if (debut==fin) return false;
+        fin_question=debut++;
+        if (fin_question && ir_est(t->mots[fin_question-1].texte,",")) --fin_question;
+    } else {
+        if (ir_est(t->mots[0].texte,"якщо")) ++debut;
+        while (q<fin && !ir_est(t->mots[q].texte,"скільки")) ++q;
+        if (q==fin || !q) return false;
+        limite=q;
+        if (ir_est(t->mots[q-1].texte,". , ;")) --limite;
+    }
+    while (debut<limite) {
+        unsigned i=debut;
+        while (i<limite && !ir_est(t->mots[i].texte,". ; ,")) ++i;
+        if (!segment(t,debut,i) || !fait(t)) return false;
+        debut=i+1;
+    }
+    return t->nb_etapes && segment(t,q,fin_question) && question(t);
+}

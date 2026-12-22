@@ -89,7 +89,7 @@ static bool decouper(EnonceLibre *p, const char *s, size_t taille)
 
 /* Les formes obliques sont normalisées uniquement pour lire un cardinal.
    Le nom et le verbe qui le gouvernent restent disponibles. */
-static bool relever(EnonceLibre *p)
+const char *cardinal_normalise(const char *mot)
 {
     static const char *const cas[][2] = {
         {"одного однієї одному одній","один"}, {"двох двом двоє","два"},
@@ -101,9 +101,14 @@ static bool relever(EnonceLibre *p)
         {"тридцяти","тридцять"}, {"сорока","сорок"}, {"п'ятдесяти","п'ятдесят"},
         {"ста","сто"}, {"двохсот","двісті"}, {"трьохсот","триста"}
     };
-    for (int i=0;i<p->n;++i)
-        for (size_t j=0;j<sizeof cas/sizeof *cas;++j)
-            if (est(p->m[i],cas[j][0])) { p->m[i]=cas[j][1]; break; }
+    for (size_t j=0;j<sizeof cas/sizeof *cas;++j)
+        if (est(mot,cas[j][0])) return cas[j][1];
+    return mot;
+}
+
+static bool relever(EnonceLibre *p)
+{
+    for (int i=0;i<p->n;++i) p->m[i]=cardinal_normalise(p->m[i]);
     int k=0, slot=0;
     for (int i=0;i<p->n;) {
         const char *s=p->m[i];

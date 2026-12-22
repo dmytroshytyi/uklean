@@ -40,6 +40,7 @@ RefIR ir_nombre(RegistreIR *r, Grandeur q);
 RefIR ir_constante(RegistreIR *r, Rat x);
 RefIR ir_calcul(RegistreIR *r, RefIR a, char op, RefIR b);
 bool ir_controle(RegistreIR *r, RefIR a, char relation, RefIR b);
+RefIR ir_lots(RegistreIR *g, RefIR besoin, RefIR taille, RefIR zero, RefIR un, bool plafond);
 RefIR ir_affine(RegistreIR *r, RefIR coefficient, RefIR fixe, RefIR total, bool entier);
 RefIR ir_resoudre(RegistreIR *r, RefIR a, RefIR b, RefIR c, RefIR d);
 RefIR ir_solde(const RegistreIR *r, unsigned agent, unsigned objet);

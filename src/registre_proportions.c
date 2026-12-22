@@ -49,7 +49,7 @@ static RefIR atteindre(const RegistreIR *r, const RefIR *connus, unsigned n, Dim
 /* Parcours en largeur depuis la donnée de la question. Pour un lien
    a vers b et une quantité x connue, calculer y = (x/a)*b. Si y existe
    déjà, prouver son accord. Un cycle incohérent provoque un refus. */
-static RefIR propager(RecitIR *t, RefIR source, Dim cible)
+RefIR ir_propager(RecitIR *t, RefIR source, Dim cible)
 {
     RegistreIR *r=&t->graphe;
     RefIR connus[IR_PHRASES+1]={source};
@@ -116,7 +116,7 @@ bool ir_proportion(RecitIR *t, EtapeIR *e, bool dernier)
     Dim cible=r->noeuds[e->facteur].q.dim;
     if (donnee.valeur.n<=0 || (donnee.dim.objet && donnee.valeur.d!=1) ||
         ir_meme_dim(donnee.dim,cible)) return false;
-    RefIR y=propager(t,e->valeur,cible);
+    RefIR y=ir_propager(t,e->valeur,cible);
     if (!y || (cible.objet && r->noeuds[y].q.valeur.d!=1)) return false;
     e->action="proportionFinale";
     e->resultat=ir_convertir(r,y,e->facteur);

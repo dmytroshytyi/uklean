@@ -71,9 +71,8 @@ static bool borne(const RecitIR *t, unsigned i)
            ir_est(t->mots[i+1].texte,"а але потім далі згодом після скільки");
 }
 
-bool ir_lecture(RecitIR *t, const char *texte, size_t n)
+static bool lecture_par_etapes(RecitIR *t)
 {
-    if (!ir_tokeniser(t,texte,n) || !lexique_texte()) return false;
     bool rythme=false, age=false, travail=false, proportions=false;
     while (t->i<t->n) {
         if (t->nb_etapes==IR_PHRASES || t->cible) return false;
@@ -114,6 +113,20 @@ bool ir_lecture(RecitIR *t, const char *texte, size_t n)
         t->i=t->fin+1;
     }
     return t->cible!=0;
+}
+
+bool ir_lecture(RecitIR *t, const char *texte, size_t n)
+{
+    if (!ir_tokeniser(t,texte,n) || !lexique_texte()) return false;
+    if (lecture_par_etapes(t)) return true;
+    /* La question peut précéder la condition. Repartir du texte initial
+       pour ne conserver aucune hypothèse de la lecture interrompue. */
+    for (unsigned i=0;i<t->n;++i) {
+        if (strcmp(t->mots[i].texte,"скільки")) continue;
+        memset(t,0,sizeof *t);
+        return ir_tokeniser(t,texte,n) && ir_repetitions(t);
+    }
+    return false;
 }
 
 int registre_texte(const char *texte, size_t n, Ligne *formule, FILE *sortie)

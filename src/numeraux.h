@@ -8,6 +8,7 @@
    L'appelant doit contrôler la suite, même après un préfixe valide. */
 unsigned lire_numeral(const char *const *mots, unsigned n, unsigned *valeur);
 
+const char *cardinal_normalise(const char *mot);
 unsigned prefixe_numeral(const char *texte, unsigned *valeur);
 
 #endif

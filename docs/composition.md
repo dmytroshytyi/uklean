@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Composer les relations d'un récit
 
+uklean | Auteur — Dmytro Shytyi
+
 Le dernier lecteur des grandeurs construit une expression par quantité.
 Il utilise le même [registre](../src/ir_registre.c) dans le terminal et
 l'atelier. Le [diagramme UML](composition.svg) montre les décisions.

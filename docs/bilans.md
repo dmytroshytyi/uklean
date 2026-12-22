@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Retrouver la quantité manquante
 
+uklean | Auteur — Dmytro Shytyi
+
 Chaque [observation](../src/releve.h) contient une valeur, une position dans
 le texte, une forme et le nom proposé par VESUM. Une devise éventuelle est
 conservée. Le [lecteur](../src/registre_releve.c) reçoit le texte seul

@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="uk" class="chargement">
 <meta charset="utf-8">
+<meta name="author" content="Dmytro Shytyi">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>uklean / Від тексту до Lean 4</title>
 <style>
@@ -53,7 +54,9 @@ summary{padding:8px 0}
  #voir{display:block;width:100%;margin-top:8px;overflow-wrap:anywhere;border:0;text-align:left;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
 }
 #etat{white-space:pre-wrap;overflow-wrap:anywhere}
-#console{color:white;background:black;font-size:16px;min-height:68px}
+.terminal{color:white;background:black;padding:10px 14px}
+.terminal .sous{border-bottom:1px solid #999;padding-bottom:6px}
+#console{color:inherit;background:inherit;border:0;padding:8px 0 0;font-size:16px;min-height:42px}
 #execution{min-height:125px}
 #cadre iframe{filter:grayscale(1);width:100%;height:min(78vh,810px);min-height:460px;margin:16px 0;border:1px solid}
 details{margin-top:10px}
@@ -70,7 +73,7 @@ select{max-width:100%}
 .chargement nav,.chargement select,.chargement #uk ~ *,.chargement section:not(:first-child),.chargement footer{display:none}
 </style>
 <header>
-<b>uklean</b>
+<div><b>uklean</b> <span class="sous" data-t="auteur">Автор — Dmytro Shytyi</span></div>
 <nav aria-label="Language">
 <button lang="uk" data-lang="uk">Українська мова</button>
 <button lang="fr" data-lang="fr">La langue française</button>
@@ -165,7 +168,10 @@ select{max-width:100%}
 <div class="ligne"><h2><i>03</i><span data-t="executer"></span></h2>
 <button class="noir" id="lancer" disabled></button></div>
 <p class="sous" id="prive"></p>
+<div class="terminal">
+<div class="sous">uklean | <span data-t="auteur">Автор — Dmytro Shytyi</span></div>
 <pre id="console" role="status"></pre>
+</div>
 
 <p class="sous" id="legende" hidden></p>
 <a id="autre" target="_blank" rel="noopener noreferrer" data-t="autre" hidden></a>
@@ -190,6 +196,7 @@ make atelier</pre>
 <script>
 const messages={
  uk:{
+ auteur:"Автор — Dmytro Shytyi",
  lu:"Обчислення за правилами з тексту",
  precisions:["Приблизна тривалість у хвилинах.", "Приблизний заряд у відсотках.", "У запитанні про монети «центрах» прочитано як «центах». Перевірте одиницю.", "У сумах у доларах кома відокремлює тисячі.", "У руках залишаються тільки м’ячі, якими жонглюють. М’ячі у глядачів не враховано.", "До знижки другий товар у переліку цін коштував менше за перший. Показано абсолютну різницю.", "До знижки другий товар у переліку цін коштував більше за перший.", "До знижки обидва товари коштували однаково.", "Різниця у відсоткових пунктах за умови рівноймовірних граней та незалежних кидків.", "У цій моделі взято 50 штатів США."],
  indetermine:"Єдиної числової відповіді немає",
@@ -278,6 +285,7 @@ const messages={
  traduction:"Уточніть формулювання.",longueurs:"У трьох текстах має бути однакова кількість речень."
  },
  fr:{
+ auteur:"Auteur — Dmytro Shytyi",
  lu:"Calcul déduit du texte par les règles",
  precisions:["Durée estimée en minutes.", "Charge estimée en pourcentage.", "Dans cette question sur les pièces, « центрах » est lu comme « центах ». Vérifier l’unité.", "Dans les montants en dollars, la virgule sépare les milliers.", "Objets encore en main. Les objets rattrapés par le public en sont exclus.", "Avant remise, le deuxième article de la liste des prix coûtait moins cher que le premier. Le résultat donne la valeur absolue de l’écart.", "Avant remise, le deuxième article de la liste des prix coûtait plus cher que le premier.", "Les deux articles avaient le même prix avant remise.", "Écart en points de pourcentage pour un dé équilibré et des lancers indépendants.", "Le modèle suppose que les États-Unis comptent 50 États."],
  indetermine:"Aucune valeur unique",
@@ -365,6 +373,7 @@ const messages={
  traduction:"Préciser la formulation.",longueurs:"Les trois blocs doivent contenir le même nombre de phrases."
  },
  en:{
+ auteur:"Author — Dmytro Shytyi",
  lu:"Calculation derived from the text by rules",
  precisions:["Estimated duration in minutes.", "Estimated charge as a percentage.", "In this question about coins, the reader interprets « центрах » as « центах ». Check the unit.", "Commas separate thousands in dollar amounts.", "Only objects still in hand count. Those caught by the audience are excluded.", "Before the discount, the second item in the price list cost less than the first. The result is the absolute difference.", "Before the discount, the second item in the price list cost more than the first.", "Both items had the same price before the discount.", "Difference in percentage points assuming a fair die and independent rolls.", "This model counts 50 US states."],
  indetermine:"No unique numerical answer",

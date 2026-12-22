@@ -1,5 +1,6 @@
 ' Author : Dmytro Shytyi , date 21:12:2026
 @startuml
+footer uklean | Auteur — Dmytro Shytyi
 skinparam monochrome true
 skinparam arrowColor black
 skinparam componentBorderColor black

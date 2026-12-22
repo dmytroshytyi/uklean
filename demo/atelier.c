@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #define _GNU_SOURCE
 #include "ressources.h"
+#include "entete.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <signal.h>
@@ -311,7 +312,7 @@ int main(void)
         return 1;
     }
     signal(SIGPIPE, SIG_IGN);
-    fputs("Atelier disponible sur http://127.0.0.1:8765/\n", stderr);
+    fputs(SIGNATURE_UKLEAN " | Atelier disponible sur http://127.0.0.1:8765/\n", stderr);
     for (;;) {
         int fd = accept4(ecoute, NULL, NULL, SOCK_CLOEXEC);
         if (fd < 0) {

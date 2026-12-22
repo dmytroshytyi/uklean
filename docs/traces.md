@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Comparer les traces de deux automates
 
+uklean | Auteur — Dmytro Shytyi
+
 ```sh
 echo 'Старт A. A + X -> B. B + Y -> A. B + Z -> B.' > build/avant.txt
 echo 'Старт A. A + X -> B. B + Y -> A.' > build/apres.txt

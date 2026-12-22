@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # L’arithmétique du soir et l’atelier
 
+uklean | Auteur — Dmytro Shytyi
+
 Depuis la racine du dépôt, exécuter `make demonstration` avec Make et Python 3.
 Les deux pages de `build/demo/` fonctionnent hors ligne dans un navigateur.
 

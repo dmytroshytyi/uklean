@@ -6,6 +6,8 @@
 
 The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from the relations it recognises. Lean 4 checks the properties expressed in the model.
 
+Author — Dmytro Shytyi
+
 [Registration and downloads](docs/inscription.md) | [Linux installation](docs/distribution.md)
 
 The portal requires a verified GitHub email, LinkedIn sign-in and a phone number confirmed by Telegram.

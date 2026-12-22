@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Ce que le compilateur vérifie
 
+uklean | Auteur — Dmytro Shytyi
+
 L'ukrainien est la langue de référence. Les deux traductions servent à repérer une différence de sens dans les limites de la grammaire. Le compilateur s'arrête dès qu'il ne peut plus justifier un choix.
 
 ## Suivre une phrase

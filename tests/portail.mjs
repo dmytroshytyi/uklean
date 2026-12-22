@@ -185,6 +185,7 @@ async function inscrire(ctx) {
   const essais = await Promise.all([appel("/signer", accord), appel("/signer", accord)]);
   assert.deepEqual(essais.map(r => r.status).sort(), [303, 403]);
   const html = await (await appel("/")).text();
+  assert.ok(html.includes("Автор — Dmytro Shytyi"));
   assert.ok(!html.includes(ctx.env.GH_LECTURE));
   const mot = /<pre>([\w-]{43})<\/pre>/.exec(html)[1];
   return "Basic " + btoa("uklean:" + mot);
@@ -204,6 +205,7 @@ test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déco
   assert.equal(preuve.declaration, declaration);
   assert.equal(preuve.recu, ligne.recu);
   const recu = await (await appel("/declaration.txt")).text();
+  assert.ok(recu.includes("Автор програми uklean — Dmytro Shytyi"));
   for (const valeur of [accord.nom, declaration, accord.version, ligne.recu]) assert.ok(recu.includes(valeur));
   assert.equal((await appel("/declaration.txt", undefined, {Cookie: ""})).status, 403);
   for (const [url, type] of [["/uklean.zip","ZIP"], [binaire,"ELF"]]) {

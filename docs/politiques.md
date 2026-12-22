@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Une règle de réception IPv4
 
+uklean | Auteur — Dmytro Shytyi
+
 Le filtre porte sur deux champs de l’en-tête. Le TTL va de 0 à 255 et la
 longueur totale de 0 à 65 535 octets. Les intervalles incluent leurs bornes.
 Une règle de filtrage ne décrit pas à elle seule un routeur.

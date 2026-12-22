@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 # Un fichier pour le terminal et l’atelier
 
+uklean | Auteur — Dmytro Shytyi
+
 Obtenir `uklean-linux-x86_64` via [le portail du projet](inscription.md).
 Le fichier est destiné à Linux x86-64. La cible de référence est Ubuntu
 24.04 avec glibc et les bibliothèques système de GNU C++. La commande
@@ -12,6 +14,11 @@ chmod +x uklean-linux-x86_64
 ./uklean-linux-x86_64 --version
 ./uklean-linux-x86_64 atelier
 ~~~
+
+Le terminal affiche `uklean | Auteur : Dmytro Shytyi` au démarrage.
+La signature passe par la sortie d’erreur lorsqu’elle est reliée au terminal.
+La sortie standard reste réservée au résultat de la commande. Les options
+`--help` et `--version` indiquent aussi l’auteur, même avec une redirection.
 
 Ouvrir [l’atelier local](http://127.0.0.1:8765/) dans le navigateur.
 Le serveur écoute uniquement sur l’adresse locale. Pour l’arrêter, taper

@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Validation avant déploiement
 
+uklean | Auteur — Dmytro Shytyi
+
 ## Périmètre
 
 Le programme traite un seul triplet ou un seul graphe par processus. Il vise le traitement local de textes contrôlés sur Linux. L'interface attend une entrée standard fermée à la fin de l'enregistrement. Les diagnostics et la trace empruntent la sortie d'erreur.

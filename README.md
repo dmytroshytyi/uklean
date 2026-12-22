@@ -6,6 +6,8 @@
 
 Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les mots et construit un modèle à partir des relations reconnues. Lean 4 vérifie les propriétés formulées dans ce modèle.
 
+Auteur — Dmytro Shytyi
+
 [Inscription et accès au projet](docs/inscription.md) | [Installer le binaire Linux x86-64](docs/distribution.md)
 
 Le portail exige une adresse GitHub confirmée, une connexion LinkedIn et un numéro vérifié par Telegram.

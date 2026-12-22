@@ -24,6 +24,7 @@ async function tester() {
   await require("./scolaire.js")(compiler);
   await require("./relectures.js")(compiler);
   await require("./donnees.js")(compiler);
+  await require("./examen.js")(compiler);
   await require("./ferme.js")(compiler);
   await require("./don.js")(compiler);
   await require("./variantes_registre.js")(compiler);

@@ -93,6 +93,7 @@ bool appliquer_taux(const Releve *r);
 bool mesures_composees(const Releve *r);
 bool capacite_discrete(const Releve *r);
 bool relire_grandeurs(Composition *c);
+const char *examiner_relations(const Releve *r, RefIR *a, RefIR *b, const char **motif);
 RefIR donnees_explicites(const Releve *r);
 RefIR duree_explicite(const Releve *r);
 RefIR condition_explicite(const Releve *r);

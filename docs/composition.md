@@ -196,3 +196,36 @@ les noms et la portée des comparaisons. Les [tests](../tests/wasm/donnees.js)
 comparent les modules natifs et WebAssembly, puis la valeur vérifiée
 dans Lean avec celle attendue. La grammaire reste limitée aux constructions
 décrites par les lecteurs. Lean vérifie leurs conséquences arithmétiques.
+
+## Comparer deux calculs contestés
+
+Dans l’atelier, cocher « Comparer les calculs contestés ». Cette option
+est désactivée au départ. Elle intervient avant les conventions scolaires.
+Elle sert à discuter une modification de la consigne. Le second calcul
+peut contredire un fait explicite. Le premier peut aussi dépendre d’une
+hypothèse commune, par exemple deux hausses de salaire de même taux.
+
+~~~sh
+printf '%s\n' '?examen' "Іван та його сусідка Оля їдять по 5 груш на день. Скільки груш вони з'їдять за 12 днів?" | build/uklean formule > build/Examen.lean
+lean build/Examen.lean
+~~~
+
+Le premier calcul donne 120 poires. Attribuer une seule poire par jour
+à la seconde personne donne 72. Cette modification est arbitraire.
+Le [lecteur C17](../src/registre_examen.c) expose les deux calculs avec
+leurs prémisses. Il ne consulte ni le numéro ni les réponses du cahier.
+Le [diagramme UML](examen.puml) montre les deux branches du graphe.
+
+Dans le terminal, remplacer la première ligne par `?examen oui` pour
+garder la première relation ou `?examen non` pour retenir la seconde.
+Sans choix, le module montre la différence sans définir de solution.
+Dans l’atelier, les boutons affichent les deux valeurs. Le choix reste
+lié au texte et au témoin dans l’onglet. Une modification du texte
+déclenche un nouvel examen. La page autonome génère le module. Le serveur
+local et les tests le vérifient dans Lean.
+
+Les [tests](../tests/wasm/examen.js) vérifient les lectures natives et
+WebAssembly sur les 14 cas et sur des quantités modifiées. La grammaire
+repère des relations locales. Elle peut encore se tromper sur un nom,
+une unité ou une négation. Le noyau vérifie les calculs des deux graphes.
+Il ne certifie pas l’intention du rédacteur.

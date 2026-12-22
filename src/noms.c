@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "ressources.h"
 #include "noms.h"
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +36,7 @@ char *reserver_noms(size_t octets, int verbal)
 
 static bool charger(Index *d)
 {
-    FILE *f = fopen(d->chemin, "rb");
+    FILE *f = fopen(RESSOURCE(d->chemin), "rb");
     if (!f) {
         perror(d->chemin);
         return false;

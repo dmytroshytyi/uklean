@@ -343,3 +343,5 @@ test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
 	python3 -B tests/parcours.py
 	python3 -B scripts/suivi.py
 verification: test-diagnostic
+
+include distribution/distribution.mk

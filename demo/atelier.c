@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #define _GNU_SOURCE
+#include "ressources.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <signal.h>
@@ -50,7 +51,7 @@ static void repondre(int fd, const char *statut, const char *texte, bool html)
 static void page(int fd)
 {
     static char html[PAGE + 1];
-    FILE *f = fopen("demo/Atelier.html", "rb");
+    FILE *f = fopen(RESSOURCE("demo/Atelier.html"), "rb");
     size_t n = f ? fread(html, 1, sizeof html, f) : 0;
     bool ok = n && n <= PAGE && !ferror(f);
     if (f) fclose(f);
@@ -88,7 +89,11 @@ static int lancer(bool lean, const char *mode, const char *entree, char *sortie)
             execlp("lean", "lean", "--stdin", "-j1", "-M1024", "-T2000000",
                    "-DwarningAsError=true", (char *)NULL);
         else
+#ifdef UKLEAN_MONOFICHIER
+            execl("/proc/self/exe", "uklean", mode, (char *)NULL);
+#else
             execl("./build/uklean", "uklean", mode, (char *)NULL);
+#endif
         _exit(5);
     }
     while (waitpid(pid, &statut, 0) < 0)

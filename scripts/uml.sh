@@ -33,4 +33,5 @@ dessiner revisions revisions
 dessiner parcours-scolaire parcours-scolaire
 dessiner diagnostic diagnostic
 dessiner verification verification
+dessiner distribution distribution
 cp "$dossier"/*.svg docs/

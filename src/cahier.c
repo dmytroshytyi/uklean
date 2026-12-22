@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "ressources.h"
 #include "cahier.h"
 #include <stdlib.h>
 #include <string.h>
@@ -7,7 +8,7 @@
    Chaque clé désigne au plus une ligne. */
 static int chercher(const char *chemin, const char *cle, bool revue, Fiche *fiche)
 {
-    FILE *f = fopen(chemin, "r");
+    FILE *f = fopen(RESSOURCE(chemin), "r");
     if (!f) return 5;
     char *ligne = NULL;
     size_t capacite = 0;

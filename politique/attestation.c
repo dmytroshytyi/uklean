@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "ressources.h"
 #include "modele.h"
 #include "morpho.h"
 #include <string.h>
@@ -16,7 +17,7 @@ int attester_vesum(FILE *f)
                                       "noun:inanim:f:v_naz","noun:inanim:p:v_rod"};
     static const char *const lemmes[]={"прийняти","пакет","довжина","байт"};
     static const unsigned positions[]={0,1,10,15};
-    Morpho *d=vesum_load("build/dict_corp_vis.txt",formes,4);
+    Morpho *d=vesum_load(RESSOURCE("build/dict_corp_vis.txt"),formes,4);
     if (!d) return 5;
     fwrite(attestation,1,sizeof attestation,f);
     fputs("\ndef analyses : List Attestation.Analyse := [\n",f);

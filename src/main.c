@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "ressources.h"
 #include "ancrage.h"
 #include "cahier.h"
 #include "../politique/modele.h"
@@ -378,8 +379,10 @@ int main(int argc, char **argv)
         return 5;
     }
     t.trace = trace;
+    /* Le chemin doit rester valide pendant toutes les étapes du traitement. */
+    const char *dictionnaire = RESSOURCE("build/dict_corp_vis.txt");
     if (!mode_graphe && !t.chemin)
-        t.chemin = "build/dict_corp_vis.txt";
+        t.chemin = dictionnaire;
     t.sortie = tmpfile();
     if (!t.sortie) {
         perror("Fichier temporaire");
@@ -427,7 +430,7 @@ int main(int argc, char **argv)
             if (!code) code = verifier(t.sortie);
             if (!code) code = publier(t.sortie);
         } else if (!code)
-            code = semantique(texte, t.sortie, regles ? regles : "regles/recits.tsv",
+            code = semantique(texte, t.sortie, regles ? regles : RESSOURCE("regles/recits.tsv"),
                               t.chemin, dernier, trace);
         if (auto_traduire && texte && fclose(texte))
             code = 5;

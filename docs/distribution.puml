@@ -1,0 +1,38 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+title Démarrage du fichier unique
+start
+:Lire la commande;
+if (Aide ou version ?) then (oui)
+  :Afficher la réponse;
+  stop
+endif
+if (Cache privé de cette version disponible ?) then (non)
+  :Contrôler le flux intégré par SHA-256;
+  :Décompresser les ressources\ndans un dossier privé temporaire;
+  if (Installation complète ?) then (oui)
+    :Publier le dossier en une opération;
+  else (non)
+    :Signaler l'erreur;
+    stop
+  endif
+endif
+if (Commande atelier ?) then (oui)
+  :Écouter sur 127.0.0.1;
+  :Recevoir une demande locale;
+endif
+:Lire le texte avec le compilateur C17;
+:Vérifier le module dans Lean;
+if (Commande c-verifie ?) then (oui)
+  :Contrôler le C17 avec CBMC;
+endif
+if (Contrôles réussis ?) then (oui)
+  :Renvoyer le résultat;
+else (non)
+  :Signaler le refus;
+endif
+stop
+@enduml

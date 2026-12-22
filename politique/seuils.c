@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "ressources.h"
 #include "seuils.h"
 #include "dag.h"
 #include "entete.h"
@@ -64,7 +65,7 @@ static int lexique(void *contexte, size_t voie)
             Phrase *p=&c->version[j].phrases[k];
             for (size_t i=0;i<p->n;++i) formes[n++]=p->texte[i];
         }
-    c->dico=vesum_load("build/dict_corp_vis.txt",formes,n);
+    c->dico=vesum_load(RESSOURCE("build/dict_corp_vis.txt"),formes,n);
     return c->dico ? 0 : 5;
 }
 

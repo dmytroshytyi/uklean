@@ -1,0 +1,82 @@
+<!-- Author : Dmytro Shytyi , date 22:12:2026 -->
+# Un fichier pour le terminal et l’atelier
+
+Télécharger [uklean-linux-x86_64](https://github.com/dmytroshytyi/uklean/releases/latest/download/uklean-linux-x86_64).
+Le fichier est destiné à Linux x86-64. La cible de référence est Ubuntu
+24.04 avec glibc et les bibliothèques système de GNU C++. La commande
+suivante affiche l’empreinte à comparer à celle de la [publication](https://github.com/dmytroshytyi/uklean/releases/latest).
+
+~~~sh
+sha256sum uklean-linux-x86_64
+chmod +x uklean-linux-x86_64
+./uklean-linux-x86_64 --version
+./uklean-linux-x86_64 atelier
+~~~
+
+Ouvrir [l’atelier local](http://127.0.0.1:8765/) dans le navigateur.
+Le serveur écoute uniquement sur l’adresse locale. Pour l’arrêter, taper
+Ctrl+C dans le terminal.
+
+## Calculer depuis le terminal
+
+~~~sh
+printf '%s\n' 'В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?' > recit.txt
+./uklean-linux-x86_64 semantique --auto < recit.txt > Don.lean
+./uklean-linux-x86_64 don verifier Don.lean < recit.txt
+~~~
+
+La première commande du compilateur écrit le module Lean dans `Don.lean`.
+La seconde contrôle ce certificat et affiche 17. Les chemins fournis par
+l’utilisateur partent du dossier courant. La commande `--help` présente
+les autres entrées.
+
+## Premier démarrage
+
+Le [lanceur C17](../distribution/lanceur.c) et le compilateur font partie
+du même exécutable. L’aide et la version sont disponibles immédiatement.
+Pour les autres commandes, prévoir 2 Gio libres dans un dossier privé où
+l’exécution est permise. Le lanceur place les outils et données dans
+`$XDG_CACHE_HOME/uklean` ou, par défaut, dans `$HOME/.cache/uklean`.
+Il ne télécharge rien. Il vérifie l’empreinte du contenu intégré avant
+de le décompresser puis renomme le dossier complet en une seule opération.
+Une nouvelle exécution réutilise le dossier de cette version.
+
+![Démarrage du fichier unique](distribution.svg)
+
+Conserver ce cache sous le contrôle du compte local. En cas de fichier
+manquant ou endommagé, arrêter les processus uklean puis déplacer le
+dossier du cache. Le prochain lancement le recrée depuis l’exécutable.
+Pour désinstaller le logiciel, supprimer le binaire et son cache.
+
+Les modules générés importent Init et Std. Le fichier contient les
+composants de Lean nécessaires à ces modules. Pour `c-verifie`, CBMC
+utilise le préprocesseur Clang fourni par la même distribution de Lean.
+Le fichier `assert.h` transforme chaque assertion en une propriété CBMC.
+Les [conditions propres aux composants](dependances.md) restent applicables.
+La commande `--licences` donne les mentions incluses. Les index dérivés de
+VESUM conservent la licence CC BY-NC-SA 4.0 des données.
+
+## Construire et vérifier
+
+Sur Ubuntu 24.04, installer les outils de compilation de C17, Python 3,
+Git, curl, bzip2, zstd et les paquets de développement de zlib, Zstandard
+et OpenSSL. Depuis une copie neuve du dépôt, exécuter les commandes suivantes.
+
+~~~sh
+git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+sh scripts/lean.sh
+sh scripts/cbmc.sh
+make vesum
+make -j2 test-distribution
+~~~
+
+Le [test](../tests/distribution.py) copie seulement le fichier livré dans
+un dossier temporaire vide. Il teste le terminal, le certificat, les
+deux générateurs de C17, le serveur local et plusieurs refus avec un
+`PATH` initialement vide. Il utilise le port local 8765.
+
+La [publication](../.github/workflows/publication.yml) est déclenchée par
+une modification de [version](../distribution/version) fusionnée dans
+`main`. Elle associe le tag à la révision testée, joint un seul fichier
+et inscrit son empreinte dans les notes. Le dernier contrôle télécharge
+ce fichier depuis GitHub et le compare octet par octet à celui testé.

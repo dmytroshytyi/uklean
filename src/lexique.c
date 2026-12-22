@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "ressources.h"
 #include "lexique.h"
 #include "empreinte.h"
 #include <string.h>
@@ -41,7 +42,7 @@ static size_t compter_sens(char *champ, const char *categorie)
 static int taxonomie(const char *chemin, const char *lemme, const char *categorie,
                      const char *empreinte)
 {
-    FILE *f = fopen(chemin, "rb");
+    FILE *f = fopen(RESSOURCE(chemin), "rb");
     if (!f) {
         perror("Tables VESUM absentes. Initialiser les sous-modules");
         return 5;

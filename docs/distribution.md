@@ -6,7 +6,7 @@ uklean | Auteur — Dmytro Shytyi
 Obtenir `uklean-linux-x86_64` via [le portail du projet](inscription.md).
 Le fichier est destiné à Linux x86-64. La cible de référence est Ubuntu
 24.04 avec glibc et les bibliothèques système de GNU C++. La commande
-suivante affiche l’empreinte à comparer à celle de la publication v0.1.0, `4146fb196444cb590728d4e04a48ad1883361814922721f376f6786f11bc8a6a`.
+suivante affiche l’empreinte à comparer à celle de la publication v0.1.1, `daa0b963a230576cba2ffdb1ce92308f8a3dc6f1f347df8564d399d8edf1627b`.
 
 ~~~sh
 sha256sum uklean-linux-x86_64
@@ -28,7 +28,7 @@ Ctrl+C dans le terminal.
 
 Sur Ubuntu 24.04 x86-64 avec systemd, installer `curl` et `iproute2` si
 nécessaire. Arrêter toute instance manuelle sur le port 8765. Prévoir
-environ 350 Mio dans `/usr/local` et 2 Gio libres dans `/var/cache`.
+environ 400 Mio dans `/usr/local` et 2 Gio libres dans `/var/cache`.
 Le système doit autoriser l’exécution des outils dans ce cache.
 
 Après inscription, obtenir les sources et le binaire dans la même session.
@@ -40,9 +40,16 @@ less install-service.sh
 sudo bash install-service.sh ./uklean-linux-x86_64
 ~~~
 
-Le script vérifie l’empreinte SHA-256 de **v0.1.0** avant d’installer
+Le script vérifie l’empreinte SHA-256 de **v0.1.1** avant d’installer
 `/usr/local/bin/uklean` et `/etc/systemd/system/uklean.service`.
 Aucune donnée d’inscription n’est transmise à systemd.
+
+Pour passer de v0.1.0 à v0.1.1, lancer la même commande avec le nouveau
+script et le nouveau binaire. Le script contrôle les deux fichiers de
+l’installation précédente avant de les remplacer. Il redémarre le service
+et restaure les anciens fichiers en cas d’échec. Prévoir la place pour les
+deux versions pendant cette opération. La commande `uklean --version`
+doit ensuite afficher `v0.1.1` et `Dmytro Shytyi`.
 
 Ouvrir [l’atelier](http://127.0.0.1:8765/) depuis la machine qui exécute
 le service. Les comptes locaux peuvent y accéder. Pour utiliser un serveur

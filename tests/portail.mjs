@@ -82,7 +82,7 @@ function contexte(t, site = origine) {
     if (hostname === "api.github.com") {
       assert.equal(headers.Authorization, "Bearer " + env.GH_LECTURE);
       const chemin = "/repos/dmytroshytyi/uklean-source";
-      if (pathname === chemin + "/releases/tags/v0.1.0")
+      if (pathname === chemin + "/releases/tags/v0.1.1")
         return Response.json({assets: [{id: 6, state: "uploaded", name: binaire.slice(1)}]});
       assert.ok([chemin + "/releases/assets/6", chemin + "/zipball/main"].includes(pathname));
       const hote = pathname.endsWith("main") ? "codeload.github.com" : "release-assets.githubusercontent.com";
@@ -342,6 +342,7 @@ test("La vitrine Pages ne publie que les trois README et une page sans identifia
   assert.deepEqual(readdirSync(join(dossier, "docs")), ["index.html"]);
   for (const fichier of [...fichiers, "docs/index.html"]) {
     const s = readFileSync(join(dossier, fichier), "utf8");
+    assert.match(s, /(?:Auteur|Автор|Author) — Dmytro Shytyi/);
     assert.ok(s.includes(adresse) && s.includes(declaration) && s.includes("LinkedIn"));
     assert.ok(!s.includes(cle));
     assert.doesNotMatch(s, /<form|<script|\/releases\/|uklean-source|\.git\b/);

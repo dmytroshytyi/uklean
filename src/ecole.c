@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 21:12:2026 */
+#include "relations.h"
 #include "prose.h"
 #include "composition.h"
 #include "registre_texte.h"
@@ -156,6 +157,10 @@ static int explicite(const char *texte, size_t taille, Ligne *f)
 
 int ecole(const char *texte, size_t taille, Ligne *f)
 {
+    if (texte && f && est_relations(texte, taille)) {
+        strcpy(f->texte, "?discours");
+        return 0;
+    }
     if (!texte || !f || !taille || taille>=LIGNE || memchr(texte,0,taille) ||
         memchr(texte,'#',taille)) return 2;
     static int (*const lire[])(const char *,size_t,Ligne *) = {

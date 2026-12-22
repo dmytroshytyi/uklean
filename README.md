@@ -35,6 +35,17 @@ La saisie est libre. Les raisonnements disponibles dépendent des règles implé
 
 [Analyse trilingue](docs/ancrage.md) | [Protocoles et politiques](docs/politiques.md) | [Mesure de couverture](docs/corpus.md)
 
+Pour [définir ses propres relations](docs/relations.md), commencer par
+`Відношення.`. Une règle peut relier plusieurs faits et prendre un verbe
+inconnu comme variable. Le moteur suit aussi les chaînes de relations,
+sans consulter VESUM pour ce bloc. Si un but reste ouvert, il peut
+[proposer une règle à partir des exemples](docs/relations.md#construire-une-règle-qui-manque-pour-atteindre-un-but)
+et en démontrer les conséquences sous hypothèse.
+[Quatre exemples](docs/exploration.md) montrent comment chercher un fait
+manquant, départager deux hypothèses, généraliser plusieurs conditions et
+transférer une règle entre domaines. Les règles peuvent aussi être exportées
+et réutilisées dans une autre tâche.
+
 [Décisions à examiner](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage) | [Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md) | [Quantités et preuves de calcul](docs/bilans.md)
 
 Sur les 1 319 exercices, le lecteur retrouve 1 271 références de manière

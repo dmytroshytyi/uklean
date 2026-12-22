@@ -1,0 +1,45 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+footer uklean | Auteur — Dmytro Shytyi
+skinparam monochrome true
+start
+:Lire le texte ukrainien;
+if (Préambule Відношення. ?) then (oui)
+  :Contrôler la bibliothèque éventuelle de règles;
+  :Conserver le texte complet et découper les motifs;
+  if (Syntaxe et variables valides ?) then (oui)
+    repeat
+      :Joindre les conditions sur les faits du tour précédent;
+      :Ajouter les nouveaux faits signés et leurs témoins;
+    repeat while (Nouveau fait ?) is (oui) not (non)
+    :Interroger les deux signes de chaque réponse;
+    if (Question fermée indéterminée ?) then (oui)
+      :Transposer les règles par correspondances explicites;
+      :Généraliser les exemples par paires de valeurs;
+      :Remonter les règles pour isoler un fait manquant;
+      :Tester séparément chaque ajout avec le texte;
+      :Conserver les solutions sans conflit nouveau;
+      :Démontrer chaque résultat sous hypothèse;
+      if (Règles concurrentes ?) then (oui)
+        :Comparer les prédictions hors des questions initiales;
+        :Proposer un témoin si les modèles diffèrent;
+      endif
+    endif
+    :Émettre les preuves dans l'ordre des dépendances;
+    fork
+      :Vérifier les témoins dans le noyau Lean;
+    fork again
+      :Relire les mots et la ponctuation;
+      :Recalculer et contrôler la saturation et les réponses;
+    end fork
+    :Publier après accord de tous les contrôles;
+    :Permettre un export des règles explicites;
+    :Relancer la lecture à chaque ajout confirmé;
+  else (non)
+    :Refuser tout le bloc;
+  endif
+else (non)
+  :Conserver le parcours linguistique existant;
+endif
+stop
+@enduml

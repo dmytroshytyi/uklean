@@ -23,7 +23,7 @@ const maintenant = Math.floor(Date.now()/1000);
 const binaire = "/uklean-linux-x86_64";
 const infos = "/uklean.git/info/refs?service=git-upload-pack";
 
-function contexte(t) {
+function contexte(t, site = origine) {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync("portail/schema.sql", "utf8"));
   t.after(() => sql.close());
@@ -31,7 +31,7 @@ function contexte(t) {
     first: () => sql.prepare(s).get(...params),
     run: () => ({meta: sql.prepare(s).run(...params)})
   })})};
-  const env = {DB, ORIGINE: origine, GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42",
+  const env = {DB, ORIGINE: site, GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42",
     TG_SECRET: hasard(), CLE: hasard(), GH_LECTURE: hasard()};
   const cookies = new Map();
   const options = {membre: "li-123", liens: [], verifie: true, erreurs: [], claims: {}, git: null};
@@ -47,7 +47,7 @@ function contexte(t) {
     if (url === "https://www.linkedin.com/oauth/v2/accessToken") {
       assert.equal(body.get("client_id"), "li");
       assert.equal(body.get("client_secret"), env.LI_SECRET);
-      assert.equal(body.get("redirect_uri"), origine + "/retour/linkedin");
+      assert.equal(body.get("redirect_uri"), site + "/retour/linkedin");
       assert.equal(body.get("grant_type"), "authorization_code");
       return Response.json({access_token: "membre"});
     }
@@ -134,7 +134,10 @@ const accord = {version: await empreinte(declaration), nom: "Марія Кова
 
 test("Aucune autorisation par défaut, même en cas de configuration absente", async t => {
   const {appel, env} = contexte(t);
-  assert.match(await (await appel("/")).text(), /Увійти через GitHub/);
+  const accueil = await appel("/");
+  assert.match(await accueil.text(), /Увійти через GitHub/);
+  assert.equal(accueil.headers.get("Referrer-Policy"), "same-origin");
+  assert.equal((await appel("/entree/github", {}, {Origin: "null"})).status, 403);
   assert.equal((await appel(infos)).status, 401);
   assert.equal((await appel("/entree/github", {}, {Origin: "https://autre.example"})).status, 403);
   for (const url of [binaire, "/uklean.zip", "/declaration.txt", "/retour/telegram?code=x"])
@@ -322,6 +325,16 @@ test("La vitrine Pages ne publie que les trois README et une page sans identifia
     {cwd, env: {...process.env, LI_SECRET: cle}, stdio: "pipe"});
   assert.throws(() => produire("https://uklean.demo.workers.dev@exemple.org"));
   const adresse = "https://uklean.demo.workers.dev";
+  produire("--apercu");
+  const apercu = join(cwd, "build/vitrine-apercu");
+  assert.deepEqual(readdirSync(apercu).sort(), [...fichiers, "docs"].sort());
+  assert.deepEqual(readdirSync(join(apercu, "docs")), ["index.html"]);
+  for (const fichier of [...fichiers, "docs/index.html"]) {
+    const s = readFileSync(join(apercu, fichier), "utf8");
+    assert.match(s, /вимкнено|désactivées|disabled/);
+    assert.ok(s.includes(declaration) && !s.includes(cle));
+    assert.doesNotMatch(s, /<form|<script|workers\.dev|--apercu|uklean-source|\.git\b/);
+  }
   produire(adresse);
   assert.throws(() => produire(adresse));
   const dossier = join(cwd, "build/vitrine");
@@ -334,3 +347,8 @@ test("La vitrine Pages ne publie que les trois README et une page sans identifia
     assert.doesNotMatch(s, /<form|<script|\/releases\/|uklean-source|\.git\b/);
   }
 });
+
+if (process.env.UKLEAN_CHROME === "1") {
+  const {verifierNavigateur} = await import("./portail-navigation.mjs");
+  test("Parcours dans Chrome sur téléphone et ordinateur", t => verifierNavigateur(t, contexte));
+}

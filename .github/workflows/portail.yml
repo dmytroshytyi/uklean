@@ -1,0 +1,69 @@
+# Author : Dmytro Shytyi , date 22:12:2026
+name: Portail uklean
+on:
+  pull_request:
+    paths:
+      - "portail/**"
+      - "tests/portail*.mjs"
+      - "README*.md"
+      - ".github/workflows/portail.yml"
+  push:
+    branches: [main]
+    paths:
+      - "portail/**"
+      - "tests/portail*.mjs"
+      - "README*.md"
+      - ".github/workflows/portail.yml"
+  workflow_dispatch:
+    inputs:
+      origine:
+        description: "Origine HTTPS du portail uklean sur workers.dev. Laisser vide pour un aperçu sans inscription."
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Lire les sources sans conserver de jeton
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Préparer le pilote du navigateur de test
+        run: npm install --ignore-scripts --no-save --no-package-lock --no-fund --no-audit playwright-core@1.61.1
+      - name: Vérifier les accès, Git et les formulaires dans Chrome
+        run: UKLEAN_CHROME=1 node --test tests/portail.mjs
+      - name: Préparer la vitrine sans la publier
+        env:
+          ORIGINE: ${{ inputs.origine }}
+        run: |
+          if [ -z "$ORIGINE" ]; then
+            node portail/vitrine.mjs --apercu
+            echo "dossier=build/vitrine-apercu" >> "$GITHUB_OUTPUT"
+          else
+            node portail/vitrine.mjs "$ORIGINE"
+            echo "dossier=build/vitrine" >> "$GITHUB_OUTPUT"
+          fi
+        id: vitrine
+      - name: Conserver uniquement les fichiers publics de présentation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uklean-vitrine
+          path: |
+            ${{ steps.vitrine.outputs.dossier }}/README.md
+            ${{ steps.vitrine.outputs.dossier }}/README.uk.md
+            ${{ steps.vitrine.outputs.dossier }}/README.en.md
+            ${{ steps.vitrine.outputs.dossier }}/docs/index.html
+          if-no-files-found: error
+          retention-days: 7
+      - name: Conserver séparément les captures sur données fictives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uklean-chrome
+          path: build/apercus/*.png
+          if-no-files-found: error
+          retention-days: 7

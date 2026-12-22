@@ -1,4 +1,5 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
+#include "relations.h"
 #include "ressources.h"
 #include "ancrage.h"
 #include "cahier.h"
@@ -250,7 +251,7 @@ static int lecture_libre(char *texte, size_t n, FILE *sortie, bool *rationnel, b
     return proposer_calcul(sortie, &e);
 }
 
-static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politique)
+static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *module_direct)
 {
     char texte[65536];
     size_t n = fread(texte, 1, sizeof texte, stdin);
@@ -260,8 +261,12 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *politiq
         return 2;
     }
     texte[n] = 0;
+    if (est_relations(texte, n)) {
+        *module_direct = true;
+        return compiler_relations(sortie, texte, n);
+    }
     if (!strncmp(texte,"Прийняти пакет IPv4,",strlen("Прийняти пакет IPv4,"))) {
-        *politique=true;
+        *module_direct=true;
         return compiler_politique(texte,n,sortie);
     }
     if (!cahier) return lecture_libre(texte, n, sortie, rationnel, true);
@@ -313,8 +318,9 @@ static void usage(FILE *flux)
           "  uklean ferme verifier candidat.txt < question.txt\n"
           "  uklean formule < formule-et-enonce.txt\n"
           "  uklean texte < original.txt\n"
-          "  uklean analyser < original.txt\n"
+          "  uklean analyser [--bibliotheque regles.txt | --exporter-regles] < original.txt\n"
           "  analyser conserve le texte, relève les lectures possibles et interroge les faits.\n"
+          "  Le préambule Відношення. active les relations libres dans analyser et semantique --auto.\n"
           "  uklean miroir [--developper mot profondeur] [--trace] < graphe.tsv\n"
           "La sortie standard reçoit le module Lean après vérification.\n", flux);
 }
@@ -339,7 +345,10 @@ int main(int argc, char **argv)
     const char *regles = NULL;
     bool formule = argc == 2 && !strcmp(argv[1], "formule");
     bool registre = argc == 2 && !strcmp(argv[1], "registre");
-    bool analyser = argc == 2 && !strcmp(argv[1], "analyser");
+    bool analyse = argc >= 2 && !strcmp(argv[1], "analyser");
+    bool exporter = analyse && argc == 3 && !strcmp(argv[2], "--exporter-regles");
+    bool importer = analyse && argc == 4 && !strcmp(argv[2], "--bibliotheque");
+    bool analyser = analyse && (argc == 2 || exporter || importer);
     bool libre = registre || analyser || (argc == 2 && !strcmp(argv[1], "texte"));
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool classes = argc > 1 && !strcmp(argv[1], "ancrage");
@@ -348,7 +357,8 @@ int main(int argc, char **argv)
         usage(stdout);
         return 0;
     }
-    for (int i = mode_graphe || classes || recit || libre || formule ? 2 : 1; i < argc; ++i) {
+    int debut_options = mode_graphe || classes || recit || libre || formule ? 2 : 1;
+    for (int i = analyser ? argc : debut_options; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)
             trace = true;
         else if (mode_graphe && !strcmp(argv[i], "--developper") && !t.depart && i + 2 < argc) {
@@ -399,26 +409,32 @@ int main(int argc, char **argv)
     } else if (libre) {
         char original[65537];
         size_t n = fread(original, 1, sizeof original, stdin);
-        if (ferror(stdin)) code = 5;
+        FILE *bibliotheque = exporter ? tmpfile() : NULL;
+        if (ferror(stdin) || (exporter && !bibliotheque)) code = 5;
+        else if (importer) {
+            code = importer_regles(argv[3], original, &n, sizeof original);
+            if (!code) code = compiler_relations(t.sortie, original, n);
+        } else if (exporter) code = compiler_bibliotheque(t.sortie, original, n, bibliotheque);
         else if (registre) code = registre_texte(original,n,NULL,t.sortie);
         else if (analyser) code = compiler_discours(t.sortie, original, n);
         else code = compiler_texte(t.sortie, original, n);
         if (code == 2 && registre)
             fputs("Registre incomplet, ambigu ou incompatible.\n",stderr);
-        else if (code == 2)
+        else if (code == 2 && !(analyser && est_relations(original, n)))
             fputs("Texte UTF-8 non vide attendu, au plus 16 000 unités UTF-16.\n", stderr);
         if (!code) code = verifier(t.sortie);
-        if (!code) code = publier(t.sortie);
+        if (!code) code = publier(exporter ? bibliotheque : t.sortie);
+        if (bibliotheque && fclose(bibliotheque)) code = 5;
     } else if (recit) {
-        bool rationnel = false, politique = false;
+        bool rationnel = false, module_direct = false;
         FILE *texte = auto_traduire ? tmpfile() : stdin;
         code = texte ? 0 : 5;
         if (!code && auto_traduire) {
-            code = automatique(texte, &rationnel, cahier, &politique);
-            if (!code && !politique && fseek(texte, 0, SEEK_SET))
+            code = automatique(texte, &rationnel, cahier, &module_direct);
+            if (!code && !module_direct && fseek(texte, 0, SEEK_SET))
                 code = 5;
         }
-        if (!code && politique) {
+        if (!code && module_direct) {
             code=verifier(texte);
             if (!code) code=publier(texte);
         } else if (!code && rationnel) {

@@ -119,7 +119,8 @@ static bool sortie_valide(const char *s, bool question, bool rationnel, const ch
 {
     if (rationnel && strstr(source, "\n#eval compatible\n"))
         return !strcmp(s, "true\n") || !strcmp(s, "false\n");
-    if (rationnel && strstr(source, "\n  IO.println Discours.statut\n"))
+    if (rationnel && (strstr(source, "\n  IO.println Discours.statut\n") ||
+                      strstr(source, "\n  IO.println reponse\n\nend Relations\n")))
     {
         const char *p = strstr(source, "\n-- Statut proposé ");
         if (!p) return false;

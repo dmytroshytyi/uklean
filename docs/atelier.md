@@ -30,6 +30,10 @@ Le bouton « Produire le code Lean 4 » permet de revenir à la compilation.
 
 ## Interroger les faits du texte
 
+Pour relier plusieurs sujets et compléments ou raisonner sur des mots
+inventés, ouvrir un bloc [de relations libres](relations.md) avec
+`Відношення.`. La lecture ordinaire ci-dessous reste inchangée sans ce préambule.
+
 Les déclarations alimentent un graphe. Le statut `description` indique
 l’absence de question. Pour une interrogation fermée, le moteur recherche
 une justification et la justification contraire. Lean recalcule les

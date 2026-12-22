@@ -146,6 +146,14 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         requete("/formule", 422, trajet.replace(b" 1 1", b" 1 0"))
         regles = "?discours\nЯкщо Олена читає, то Петро спить. Олена читає. Чи спить Петро?"
         assert requete("/executer-formule", 200, regles.encode()) == "affirmé\n".encode()
+        libre = "?discours\nВідношення. A r B. B r C. Якщо $x r $y і $y r $z, то $x r $z. Чи A r $хто?"
+        assert requete("/executer-formule", 200, libre.encode()) == "$хто→B = affirmé / $хто→C = affirmé\n".encode()
+        requete("/formule", 422, libre.replace("то $x", "то $w").encode())
+        but = "?discours\nВідношення. A p B. A q B. C p D. C q D. E p F. Чи E q F?"
+        proposition = "Якщо $x p $y, то $x q $y."
+        assert proposition.encode() in requete("/formule", 200, but.encode())
+        assert requete("/executer-formule", 200, but.encode()) == b"ouvert\n"
+        assert requete("/executer-formule", 200, (but + " " + proposition).encode()) == "affirmé\n".encode()
         noms = "?discours\nРобот RX7 працює. Робот RX8 не працює. Хто працює?"
         assert requete("/executer-formule", 200, noms.encode()) == "робот rx7 = affirmé / робот rx8 = nié\n".encode()
         requete("/formule", 422, b"a/b\n1 0")

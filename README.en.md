@@ -22,6 +22,14 @@ Free text is welcome. The available reasoning depends on the implemented rules. 
 
 [Trilingual analysis](docs/ancrage.md) | [Protocols and policies](docs/politiques.md) | [Coverage](docs/corpus.md)
 
+Start a block with `Відношення.` to [define your own relations](docs/relations.md).
+Rules can join several facts, follow chains and bind an unfamiliar verb to a
+variable. This mode runs without querying VESUM. For an unresolved goal,
+the engine can suggest a rule from examples and prove what follows if the rule holds.
+[Worked examples](docs/exploration.md) show how to find a missing fact,
+distinguish competing hypotheses, generalize several premises, transfer a
+rule through explicit domain correspondences and reuse rules in another task.
+
 ## Architecture
 
 The Ukrainian statement determines the rule to be proved. The C17 compiler uses VESUM to analyse the words and a controlled grammar to interpret the sentence. It then looks for a witness, a set of values that satisfies all the hypotheses.

@@ -7,6 +7,10 @@ Le mode `semantique` traite les questions arithmétiques, les problèmes en plus
 
 ## Interroger le texte avec ses propres règles
 
+Pour relier plusieurs sujets et compléments ou raisonner sur des mots
+inventés, ouvrir un bloc [de relations libres](relations.md) avec
+`Відношення.`. La lecture ordinaire ci-dessous reste inchangée sans ce préambule.
+
 Le lecteur de discours reconnaît les déclarations, les questions et les règles
 ukrainiennes de la forme « Якщо A, то B ». Une règle peut relier plusieurs conditions
 à une conséquence. Chaque proposition peut contenir une négation.

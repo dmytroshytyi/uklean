@@ -11,9 +11,12 @@ participant "Utilisateur local" as Depot
 participant "systemd" as Systeme
 participant "Atelier C17" as Atelier
 
+opt Service déjà installé
+  Script -> Script : Vérifier l’unité et le binaire en place
+end
 alt Fichier local fourni
   Script -> Script : Copier dans un dossier privé
-else Première installation sans fichier
+else Installation ou migration sans fichier
   Script -> Depot : Demander le fichier après inscription
   Depot --> Script : Relance avec fichier
 end
@@ -21,11 +24,22 @@ Script -> Script : Vérifier SHA-256
 break Empreinte incorrecte
   Script -> Script : Refuser le fichier
 end
-Script -> Systeme : Activer et démarrer uklean.service
+alt Passage de v0.1.0 à v0.1.1
+  Script -> Script : Garder une copie des deux fichiers
+  Script -> Systeme : Redémarrer le service actif
+else Installation
+  Script -> Systeme : Activer et démarrer uklean.service
+end
 Systeme -> Systeme : Préparer le compte et le cache privés
 Systeme -> Atelier : Lancer uklean atelier
 Atelier -> Atelier : Préparer Lean et les données
 Systeme -> Atelier : Vérifier la page sur 127.0.0.1:8765
-Atelier --> Systeme : Page disponible
-Systeme --> Script : Service actif
+alt Page disponible
+  Atelier --> Systeme : Page disponible
+  Systeme --> Script : Service actif
+else Échec de la migration
+  Systeme --> Script : Échec du démarrage
+  Script -> Script : Restaurer les deux fichiers
+  Script -> Systeme : Relancer la version précédente si elle était active
+end
 @enduml

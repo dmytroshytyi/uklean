@@ -65,7 +65,7 @@ function contexte(t) {
     if (hostname === "api.github.com") {
       assert.equal(headers.Authorization, "Bearer " + env.GH_LECTURE);
       const chemin = "/repos/dmytroshytyi/uklean-source";
-      if (pathname === chemin + "/releases/tags/v0.1.0")
+      if (pathname === chemin + "/releases/tags/v0.1.1")
         return Response.json({assets: [{id: 6, state: "uploaded", name: binaire.slice(1)}]});
       assert.ok([chemin + "/releases/assets/6", chemin + "/zipball/main"].includes(pathname));
       const hote = pathname.endsWith("main") ? "codeload.github.com" : "release-assets.githubusercontent.com";

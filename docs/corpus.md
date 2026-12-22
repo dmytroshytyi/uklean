@@ -37,7 +37,7 @@ de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 
 ## Rejouer les textes initiaux sans formule annotée
 
-La commande `make test-examen` reproduit trois mesures dans Chromium et
+La commande `make test-examen` reproduit quatre mesures dans Chromium et
 Lean 4. Chaque passage conserve les 1 319 textes initiaux. La dernière
 colonne mesure uniquement l’égalité numérique avec le corrigé.
 
@@ -45,7 +45,8 @@ colonne mesure uniquement l’égalité numérique avec le corrigé.
 | --- | ---: | ---: | ---: | ---: |
 | Autonome | 0 | 0 | 0 | 1 271 |
 | Scolaire | 32 | 0 | 0 | 1 303 |
-| Examen conditionnel | 32 | 14 | 2 | 1 319 |
+| Examen sans complément | 32 | 14 | 0 | 1 317 |
+| Examen avec complément | 32 | 14 | 2 | 1 319 |
 
 Le banc active les deux cases de l’atelier. Lorsqu’une paire contestée
 apparaît, il choisit systématiquement la deuxième branche avant de voir la
@@ -59,7 +60,7 @@ Le navigateur reçoit les questions et les deux paramètres, sans numéro,
 sans formule et sans solution. Le [lecteur](../src/registre_examen.c)
 construit deux graphes à partir des quantités et des unités. Lean vérifie
 leur écart et la valeur retenue. Le [contrôle](../tests/examen.py)
-compare les journaux après les trois passages et vérifie que chaque
+compare les journaux après les quatre passages et vérifie que chaque
 réussite antérieure a été conservée. Le journal complet est
 `build/corpus-uk/examen.jsonl`. Il conserve les deux valeurs, le motif
 et la question pour les [14 désaccords](examen.tsv).
@@ -68,12 +69,10 @@ Au numéro 707, l’objectif est de 6 300 dollars et la collecte rapporte
 2 100 dollars en trois heures. Le temps restant est de six heures.
 Le corrigé donne neuf heures, la durée totale. [Ouvrir les deux calculs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#examen).
 Le même [parcours](composition.md#comparer-deux-calculs-contestés)
-est disponible en ligne de commande. Pour contrôler le rôle des données
-manquantes après `make test-examen`, relancer sans complément.
-
-~~~sh
-python3 -B scripts/evaluer.py --examen build/corpus-uk/gsm8k.jsonl build/corpus-uk/sans-complement.jsonl
-~~~
+est disponible en ligne de commande. Comparer les journaux
+`build/corpus-uk/sans-complement.jsonl` et `build/corpus-uk/examen.jsonl`.
+Le test exige que seules les [questions 513 et 975](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#variable)
+passent d’une expression à une inconnue à une réponse numérique.
 
 ## Comparer les deux éditions
 

@@ -13,7 +13,19 @@ with sync_playwright() as outil:
     navigateur = outil.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     contexte = navigateur.new_context(viewport={"width": 390, "height": 830})
     page = contexte.new_page()
+    page.goto(diagnostic + "#variable")
+    assert page.inner_text("#compte") == "1 à 2 sur 2"
+    assert page.eval_on_selector("#bilan", "e => e.getBoundingClientRect().right <= innerWidth")
+    assert [int("".join(v.split())) for v in page.locator("#bilan td").all_text_contents()] == [
+        1271, 1303, 1317, 1319]
+    for filtre, n in [("scolaire", 32), ("examen", 14), ("variable", 2)]:
+        page.fill("#recherche", "455")
+        page.click(f'#bilan button[data-etat="{filtre}"]')
+        assert page.input_value("#etat") == filtre and not page.input_value("#recherche")
+        assert page.inner_text("#compte") == f"1 à {min(n,20)} sur {n}"
+    assert "N° 513 " in page.inner_text("#liste") and "N° 975 " in page.inner_text("#liste")
     page.goto(diagnostic + "#guidage")
+    page.reload()
     assert page.inner_text("#compte") == "1 à 20 sur 26"
     page.click("#apres")
     assert page.inner_text("#compte") == "21 à 26 sur 26"

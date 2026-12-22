@@ -110,6 +110,31 @@ Le proposeur peut être externe. Les textes et les reçus sont traités comme
 des données. Conserver un générateur de confiance pour le module Lean.
 Lancer `make test-accord` pour vérifier les refus.
 
+### Contrôler deux réponses indépendantes
+
+La construction « Прийми пакет IPv4 з TTL від … до … та довжиною від … до … байтів. »
+demande si la longueur maximale est comprise, puis si le TTL maximal
+est compris. Chaque intervalle doit contenir au moins deux valeurs.
+Les intervalles de la phrase canonique restent fermés.
+
+~~~sh
+printf '%s\n' 'Прийми пакет IPv4 з TTL від 2 до 10 та довжиною від 20 до 1500 байтів.' > build/deux.txt
+build/uklean politique choisir oui,non < build/deux.txt > build/deux.choix
+printf '%s\n' 'Прийняти пакет IPv4, якщо TTL від 2 до 9 і довжина від 20 до 1500 байтів.' > build/lu.txt
+build/uklean politique garantir build/deux.txt build/lu.txt build/deux.choix > build/Accord.lean
+~~~
+
+| Question | TTL | Longueur | Réponse | Plafond retenu |
+| --- | ---: | ---: | --- | ---: |
+| Accepter cette longueur ? | 2 | 1 500 | oui | 1 500 octets |
+| Accepter ce TTL ? | 10 | 20 | non | 9 |
+
+Lean reconstruit les quatre propositions et les deux témoins du reçu.
+Le théorème `independance` établit que chaque témoin ne dépend que de
+sa propre réponse. Les théorèmes `distinction` et `premierTTL` justifient
+le premier écart dans l’ordre TTL puis longueur. Une réponse manquante
+ou une proposition qui contredit l’un des choix interrompt le contrôle.
+
 ## Vérifier sans exécuter le compilateur
 
 Pour contrôler une proposition reçue, partir de sa propre copie du dépôt

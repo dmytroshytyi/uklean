@@ -4,7 +4,11 @@ skinparam monochrome true
 start
 fork
   :Lire la demande en UTF-8;
-  if (Deux bornes admissibles ?) then (oui)
+  if (Deux plafonds ambigus ?) then (oui)
+    :Reconstituer les quatre lectures;
+    :Vérifier les témoins de longueur et de TTL;
+    :Relire les deux réponses du reçu;
+  elseif (Un plafond ambigu ?) then (oui)
     :Calculer le premier couple distinctif;
     :Reconstituer et vérifier le reçu;
   else (non)

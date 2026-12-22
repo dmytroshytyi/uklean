@@ -56,3 +56,23 @@ refuser
 printf '\0' >> "$tmp/source"
 refuser
 echo 'Consigne, candidat, décisions et refus vérifiés.'
+
+# Chaque témoin doit rester valable quelle que soit l’autre réponse.
+printf '%s\n' 'Прийми пакет IPv4 з TTL від 2 до 10 та довжиною від 20 до 1500 байтів.' > "$tmp/source"
+for longueur in oui non; do
+    for ttl in oui non; do
+        t=10
+        b=1500
+        if test "$longueur" = non; then b=1499; fi
+        if test "$ttl" = non; then t=9; fi
+        "$app" politique choisir "$longueur,$ttl" < "$tmp/source" > "$tmp/recu"
+        printf 'Прийняти пакет IPv4, якщо TTL від 2 до %s і довжина від 20 до %s байтів.\n' "$t" "$b" > "$tmp/candidat"
+        garantir "$tmp/recu"
+    done
+done
+refuser
+for substitution in 's/^2 1500$/2 1499/' 's/^10 20$/10 21/' 's/^non,non$/oui,non/' 's/^non,non$/non/'; do
+    sed "$substitution" "$tmp/recu" > "$tmp/faux"
+    refuser "$tmp/faux"
+done
+echo 'Les quatre décisions sur deux bornes et les reçus modifiés ont été contrôlés.'

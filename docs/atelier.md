@@ -60,8 +60,8 @@ de coût fixe ou d'obligation de commander un groupe entier. Un mois civil
 ne donne pas une durée fixe en secondes. Si le texte demande « скільки
 часу », la réponse garde l'unité de l'unique durée déclarée.
 
-La question peut précéder la condition, suivre la condition ou former
-une phrase distincte. « За хвилину скільки разів можна стрибнути, якщо
+La question peut précéder, séparer ou suivre les conditions. Elle peut
+former une phrase distincte. « За хвилину скільки разів можна стрибнути, якщо
 стрибок триває 15 секунд? » et « Якщо один стрибок триває 15 секунд,
 то скільки разів ти зможеш стрибнути за хвилину? » donnent le même
 résultat. La durée peut aussi être exprimée en millisecondes.
@@ -70,7 +70,9 @@ Le [lecteur](../src/registre_repetitions.c) rapproche les formes d'un nom
 avec VESUM. Il accepte aussi le même verbe dans les deux propositions,
 comme « Щоб свиснути, потрібно 10 секунд. Скільки разів можна свиснути за хвилину? ».
 Le passage d'un verbe à un nom différent, par exemple de « стрибнути »
-à « стрибок », nécessite un lien linguistique connu. Deux activités
+à « стрибок », nécessite un lien linguistique connu. Le lecteur rapproche
+aussi les formes régulières « сканувати » et « сканування » quand le
+dictionnaire atteste les deux lemmes. Deux activités
 différentes, une durée nulle, des devises incompatibles ou une condition
 incomplète empêchent cette lecture. La preuve vérifie le calcul issu
 de la lecture retenue.
@@ -83,6 +85,45 @@ lancer `make test-atelier`. Dans le terminal, une question seule suffit.
 printf '%s\n' 'Скільки можна разів стрибнути за хвилину якщо 1 стрибок займає 15 секунд?' |
     build/uklean semantique --auto > build/Sauts.lean && lean build/Sauts.lean
 ~~~
+
+## Combiner plusieurs ressources
+
+> На один набір потрібно 2 олівці та 3 зошити. Є 9 олівців і 17 зошитів. Скільки наборів можна зібрати?
+
+Quatre ensembles utilisent huit crayons et douze cahiers. Le cinquième
+exigerait dix crayons. En gardant les deux premières phrases, on peut
+changer la question sans changer les données.
+
+| Question | Réponse |
+| --- | --- |
+| Скільки олівців залишиться? | 1 |
+| Скільки зошитів залишиться? | 5 |
+| Чи можна зібрати 5 наборів? | Ні |
+| Скільки олівців бракує для 6 наборів? | 3 |
+
+Le [lecteur](../src/registre_repetitions.c) crée une demande à partir du
+texte. Le [solveur](../src/registre_ressources.c) reçoit les mesures et leurs
+dimensions. Il propage les rapports une fois dans les deux sens. Pour chaque
+ressource, il divise la quantité disponible par la consommation unitaire.
+La plus petite limite détermine le maximum réalisable. À l'inverse, pour
+acheter assez de kits afin de couvrir plusieurs besoins, la plus grande
+limite détermine le minimum nécessaire. Seuls les objets comptés imposent
+un arrondi entier. Lean vérifie toutes les inégalités pour l'entier retenu
+et l'impossibilité de l'entier voisin dans le sens demandé.
+
+Une action peut être définie dans le texte, puis reprise par son lemme.
+« За 5 хвилин сканують 3 сторінки. Скільки сторінок можна сканувати за
+20 хвилин? » donne 12. Remplacer « сканувати » par « друкувати » empêche
+le calcul. La construction « Щоб надрукувати один плакат, потрібно
+3 аркуші та 2 хвилини » relie de même une action à son produit.
+
+Les limites portent sur un seul produit à la fois, avec des rapports
+constants entre dimensions distinctes. Pour un maximum, chaque ressource
+terminale doit avoir une borne. Une conversion intermédiaire peut relier
+des pièces à leur coût. Deux stocks de même dimension, une alternative
+avec « або » ou un cycle contradictoire provoquent un refus. Le modèle
+ne planifie pas les tâches parallèles et ne répartit pas un stock partagé
+entre plusieurs produits concurrents.
 
 ## Interroger les faits du texte
 

@@ -12,6 +12,8 @@ module.exports = async function(compiler) {
     "Якщо один стрибок триває 15 секунд, то скільки разів ти зможеш стрибнути за хвилину?",
     "Скільки стрибків можна зробити за 60 секунд, якщо кожен із них триває 15 секунд?",
     "Одна коробка вміщує 6 яблук. Скільки коробок потрібно для 25 яблук?",
+    "Щоб надрукувати один плакат, потрібно 3 аркуші та 2 хвилини. Є 10 аркушів і 9 хвилин. Скільки плакатів можна надрукувати?",
+    "На один набір потрібно 2 олівці й 3 зошити. Є 4 олівці та 12 зошитів. Чи можна зібрати 3 набори?",
     "Чи вистачить хвилини на 4 стрибки, якщо один стрибок триває 15 секунд?",
     "Якщо один стрибок триває 15 секунд, чи вистачить хвилини на 5 стрибків?"
   ]) {
@@ -23,6 +25,9 @@ module.exports = async function(compiler) {
   }
   for (const texte of [
     "Скільки разів можна стрибнути за хвилину, якщо одне присідання триває 15 секунд?",
+    "За 5 хвилин сканують 3 сторінки. Скільки сторінок можна друкувати за 20 хвилин?",
+    "Один стрибок триває 15 секунд. Один стрибок триває 20 секунд. Скільки секунд потрібно на 0 стрибків?",
+    "Щоб надрукувати один плакат, потрібно 3 аркуші та 2 хвилини. Є 10 аркушів. Скільки плакатів можна надрукувати?",
     "За дві хвилини скільки разів можна стрибнути за хвилину, якщо стрибок триває 15 секунд?",
     "Скільки разів можна стрибнути за хвилину, якщо кожен із них триває 15 секунд?"
   ]) await assert.rejects(compiler(texte,false,7),{code:2},texte);
@@ -42,6 +47,29 @@ module.exports = async function(compiler) {
         assert.match(code,/theorem controle\d+ : q\d+ ≤ q\d+/);
         assert.match(code,/theorem controle\d+ : q\d+ < q\d+/);
       }
+    }
+  }
+  // Énumérer les solutions sans utiliser les quotients du solveur.
+  // Chaque ressource peut limiter la production, y compris à égalité.
+  for (const x of [0,5,8,12,17]) for (const y of [0,7,9,12,18]) {
+    let maximum=0, minimum=0;
+    while (2*(maximum+1)<=x && 3*(maximum+1)<=y) ++maximum;
+    while (2*minimum<x || 3*minimum<y) ++minimum;
+    const besoin="На один набір потрібно 2 олівці та 3 зошити.";
+    const stock="Є "+x+" олівців і "+y+" зошитів.";
+    const demande="Скільки наборів можна зібрати?";
+    for (const [texte,valeur] of [
+      [besoin+" "+stock+" "+demande,maximum],
+      [stock+" "+besoin+" "+demande,maximum],
+      [besoin+" "+stock+" Скільки зошитів залишиться?",y-3*maximum],
+      ["Один комплект містить 3 зошити й 2 олівці. Скільки комплектів потрібно для "+x+" олівців та "+y+" зошитів?",minimum]
+    ]) {
+      const relation=await compiler(texte,false,7);
+      assert.equal(relation,"?registre",texte);
+      const code=await compiler(relation+"\n"+texte,false,5);
+      assert.ok(code.includes("def solution : Rat := (("+valeur+" : Rat) / 1)"),texte);
+      assert.match(code,/def admissible .* ∧ .* ∧ /);
+      assert.match(code,/theorem optimalite : .* ∧ ¬ admissible /);
     }
   }
   let n=0, refus=0;

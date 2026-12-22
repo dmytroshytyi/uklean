@@ -21,7 +21,7 @@ export async function comparer(compte, valeur) {
   try {
     const r = await fetch("https://api.github.com/users/" + encodeURIComponent(compte) + "/social_accounts", {
       headers: {"User-Agent": "uklean-inscription", Accept: "application/vnd.github+json"},
-      redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4000)
+      redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(4000)
     });
     if (r.ok) {
       const liens = await r.json();

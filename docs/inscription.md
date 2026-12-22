@@ -44,6 +44,32 @@ Le clonage expose l’historique Git accessible au compte de lecture. En vérifi
 le contenu avant la mise en service. Les copies et forks publics existants
 restent hors du contrôle du portail. Les licences restent inchangées.
 
+## Vérifier la vitrine et les formulaires
+
+Le [workflow Portail uklean](../.github/workflows/portail.yml) lance Chrome sur
+un serveur HTTPS local avec des comptes et fichiers fictifs. Il vérifie les
+cinq écrans à 360 et 1280 pixels, la signature, les téléchargements et le
+refus après déconnexion. Les appels aux fournisseurs sont simulés. Le test
+ne requiert aucun secret et ne valide pas les comptes de production.
+
+GitHub Actions conserve pendant sept jours les captures dans `uklean-chrome`
+et les quatre fichiers de présentation dans `uklean-vitrine`. Par défaut,
+`node portail/vitrine.mjs --apercu` crée `build/vitrine-apercu` sans lien
+d’inscription. Pour préparer les liens après vérification du portail, lancer
+le workflow manuellement avec son origine HTTPS dans le champ `origine`.
+Le workflow ne publie rien sur Pages et ne modifie aucun droit d’accès.
+
+L’archive séparée `uklean-worker` contient le module autonome `worker.mjs`,
+le schéma D1 et la configuration d’exemple, sans secret. Miniflare teste
+ce module avec une base D1 locale, depuis le refus anonyme jusqu’à la
+création et la purge d’une inscription fictive. Pour déployer cette archive,
+utiliser son répertoire extrait à la place du dossier `portail/` dans la
+procédure suivante. Vérifier la révision source du workflow avant utilisation.
+
+Pour reproduire le test avec Chrome et OpenSSL installés, exécuter la commande
+d’installation de Playwright Core du workflow depuis la racine, puis
+`UKLEAN_CHROME=1 node --test tests/portail.mjs`.
+
 ## Déployer sans changer la visibilité
 
 Depuis la racine, utiliser Node.js 24 et Git. Le test utilise SQLite en mémoire,

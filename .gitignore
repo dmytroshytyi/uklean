@@ -7,3 +7,4 @@ __pycache__/
 /portail/.dev.vars*
 /portail/.env*
 /portail/node_modules/
+/node_modules/

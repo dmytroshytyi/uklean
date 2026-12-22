@@ -106,7 +106,7 @@ if ! systemctl is-active --quiet "$service"; then
 fi
 
 # Valider la copie privée avant de rendre le programme exécutable.
-mkdir -p /usr/local/bin
+[[ -d /usr/local/bin ]] || install -d -m 0755 /usr/local/bin
 travail=$(mktemp -d /usr/local/bin/.uklean.XXXXXXXX)
 annuler=0
 nettoyer() {

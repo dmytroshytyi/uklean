@@ -17,6 +17,66 @@ Ouvrir [l’atelier local](http://127.0.0.1:8765/) dans le navigateur.
 Le serveur écoute uniquement sur l’adresse locale. Pour l’arrêter, taper
 Ctrl+C dans le terminal.
 
+## Service Linux
+
+Sur Ubuntu 24.04 x86-64 avec systemd, installer `curl` et `iproute2` si
+nécessaire. Arrêter toute instance manuelle sur le port 8765. Prévoir
+environ 350 Mio dans `/usr/local` et 2 Gio libres dans `/var/cache`.
+Le système doit autoriser l’exécution des outils dans ce cache.
+
+Télécharger et lire le [script d’installation](../install-service.sh).
+Depuis un clone du dépôt, seule la dernière commande est nécessaire.
+
+~~~sh
+curl -fSLO https://raw.githubusercontent.com/dmytroshytyi/uklean/main/install-service.sh
+less install-service.sh
+sudo bash install-service.sh
+~~~
+
+Le script installe la version **v0.1.0**. Il vérifie l’empreinte SHA-256
+de la [publication](https://github.com/dmytroshytyi/uklean/releases/tag/v0.1.0)
+avant d’installer `/usr/local/bin/uklean` et `/etc/systemd/system/uklean.service`.
+Avec une copie du même fichier, la commande suivante fonctionne hors ligne.
+
+~~~sh
+sudo bash install-service.sh ./uklean-linux-x86_64
+~~~
+
+Ouvrir [l’atelier](http://127.0.0.1:8765/) depuis la machine qui exécute
+le service. Les comptes locaux peuvent y accéder. Pour utiliser un serveur
+distant, ouvrir un tunnel depuis le poste de travail avec
+`ssh -L 8765:127.0.0.1:8765 utilisateur@serveur`.
+
+systemd active le service à chaque démarrage. Il lance le programme sous
+un compte dynamique sans privilèges et réserve `/var/cache/uklean-atelier`
+au service. Le premier lancement décompresse les outils. Le démarrage
+se termine lorsque la page répond. Une nouvelle installation de la même
+version conserve le processus actif. Le script refuse de remplacer une unité
+modifiée ou un exécutable étranger.
+
+![Installation du service](service.svg)
+
+Pour lire l’unité avant installation, vérifier le service, consulter ses
+journaux ou le redémarrer, utiliser la commande correspondante.
+
+~~~sh
+bash install-service.sh --unit
+systemctl status uklean.service
+sudo journalctl -u uklean.service -n 50 --no-pager
+sudo systemctl restart uklean.service
+~~~
+
+Pour arrêter le service et supprimer son activation, son cache, son unité
+et son binaire, exécuter la commande suivante. Les caches des utilisateurs
+et la copie téléchargée restent disponibles.
+
+~~~sh
+sudo bash install-service.sh --uninstall
+~~~
+
+Le [test du service](../tests/service.sh) utilise une machine temporaire
+Ubuntu 24.04. Il vérifie notamment une réponse de Lean après le redémarrage.
+
 ## Calculer depuis le terminal
 
 ~~~sh

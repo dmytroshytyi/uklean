@@ -13,7 +13,7 @@ controle() {
     systemctl is-enabled --quiet uklean.service
     systemctl is-active --quiet uklean.service
     pid=$(systemctl show -p MainPID --value uklean.service)
-    [[ $(ps -o uid= -p "$pid" | tr -d ' ') != 0 ]]
+    [[ $(ps -o uid= -p "$pid" | tr -d ' ') =~ ^[1-9][0-9]*$ ]]
     [[ $(ss -H -ltn 'sport = :8765' | awk '{print $4}') == 127.0.0.1:8765 ]]
     local adresse=http://127.0.0.1:8765
     local question='В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?'
@@ -24,6 +24,10 @@ controle() {
 }
 
 trap 'sudo journalctl -u uklean.service --no-pager -n 40' ERR
+sudo ln -s /bin/false "$programme"
+refuser
+[[ $(readlink "$programme") == /bin/false ]]
+sudo unlink "$programme"
 refuser README.md
 [[ ! -e $programme && ! -e $unite ]]
 installer
@@ -42,4 +46,9 @@ installer --uninstall
 [[ ! -e $programme && ! -e $unite && ! -L $cache ]]
 sudo test ! -e /var/cache/private/uklean-atelier
 if systemctl is-active --quiet uklean.service; then exit 1; fi
-echo "Installation, preuve, réinstallation, redémarrage et retrait vérifiés."
+
+# Le script est privé de réseau. Le gestionnaire systemd conserve la boucle locale.
+sudo unshare --net bash install-service.sh "$RUNNER_TEMP/copie locale"
+controle
+installer --uninstall
+echo "Installation en ligne et hors ligne, preuve, redémarrage et retrait vérifiés."

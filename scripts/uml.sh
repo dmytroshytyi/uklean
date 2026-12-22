@@ -34,4 +34,5 @@ dessiner parcours-scolaire parcours-scolaire
 dessiner diagnostic diagnostic
 dessiner verification verification
 dessiner distribution distribution
+dessiner service service
 cp "$dossier"/*.svg docs/

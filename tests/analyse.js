@@ -51,5 +51,35 @@ module.exports = async compiler => {
     assert.ok(source.includes('"статтю", "стать", "n"'));
     assert.match(source, /^-- Statut proposé ouvert$/m);
   }
+  // La matrice historique inclut les refus. Garder la même réponse avec
+  // ou sans déplacement des groupes, sans inscrire les verbes dans le code.
+  const corpus = require("node:fs").readFileSync("tests/discours.tsv", "utf8");
+  async function statut(input, attendu) {
+    const code = await compiler("?discours\n" + input, false, 5);
+    assert.equal(code.match(/^-- Statut proposé (.+)$/m)?.[1], attendu, input);
+  }
+  for (const ligne of corpus.trim().split("\n")) {
+    if (!ligne || ligne.startsWith("#")) continue;
+    const [attendu, input] = ligne.split("\t");
+    await statut(input, attendu);
+  }
+  for (const [qui, action, objet] of [
+    ["Марта", "малює", "квітку"], ["Олена", "читає", "книжку"], ["Марія", "слухає", "музику"]
+  ]) {
+    const debut = [qui, action, objet].join(" ") + ". ";
+    for (const mots of [[qui, action], [action, qui]]) {
+      for (let i=0; i<=2; ++i) {
+        const q = [...mots];
+        q.splice(i, 0, "що");
+        await statut(debut + q.join(" ") + "?", objet + " = affirmé");
+      }
+    }
+    await statut(debut + objet + " хто " + action + "?", qui.toLowerCase() + " = affirmé");
+  }
+  await analyser("Петро бачить Марію. Кого Петро бачить?", "марію = affirmé");
+  await analyser("Олена читає книжку. Вона слухає музику. Олена що слухає?", "музику = affirmé");
+  await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");
+  const ambigu = await analyser("Олена дала Марії книжку. Вона співає. Чи співає Марія?", "ouvert");
+  assert.match(ambigu, /^-- Уточніть займенник 2 вона \?$/m);
   console.log("Analyse libre, lectures concurrentes et restitution UTF-8 vérifiées.");
 };

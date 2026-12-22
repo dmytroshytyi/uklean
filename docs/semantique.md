@@ -718,3 +718,9 @@ règles locales pour cette question sans l’ajouter aux faits de départ.
 Dans le fragment verbal, après une négation, le génitif d’un objet est
 prioritaire sur un accusatif pluriel homographe. Cette convention exige
 une vérification humaine quand les deux lectures sont possibles.
+
+## Questions en contexte
+
+Le [guide des questions en contexte](lecture-contextuelle.md) explique
+la reprise des prénoms, les questions courtes et la distinction entre
+la position, la provenance et la destination.

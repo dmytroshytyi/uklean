@@ -2,6 +2,7 @@
 #include "discours.h"
 #include "noms.h"
 #include "inference.h"
+#include "ir_comparer.h"
 #include "classes.h"
 #include <stdlib.h>
 #include <string.h>
@@ -23,6 +24,7 @@ typedef struct {
     Emploi emploi;
     Role cible;
     bool question, negatif, incertain, quantifie;
+    bool anime, direction, origine, reprise, elliptique;
     char verbe[64], forme[64];
     Argument args[MOTS_PHRASE];
 } Clause;
@@ -534,11 +536,70 @@ static bool possession(Lecture *l, const Mots *m, unsigned a, unsigned debut,
    sont analysés comme dans une déclaration, quel que soit leur ordre. */
 static Role place(const char *mot)
 {
-    if (est(mot,"що")) return OBJET;
-    if (est(mot,"де")) return LIEU;
+    if (est(mot,"що кого")) return OBJET;
+    if (est(mot,"де куди")) return LIEU;
+    if (est(mot,"звідки")) return GENITIF;
     if (est(mot,"кому")) return DATIF;
     if (est(mot,"чим")) return INSTRUMENT;
     return INCONNU;
+}
+
+/* Une seule place interrogative peut être déplacée. Garder la portée
+   des coordinations et ne jamais détacher un mot de sa préposition. */
+static void deplacer_question(Mots *m)
+{
+    if (m->incomplet || m->n<2 || est(m->mot[0],"чи")) return;
+    unsigned cible=m->n;
+    for (unsigned i=0;i<m->n;++i) {
+        const char *mot=m->mot[i];
+        if (place(mot)==INCONNU && !est(mot,"хто")) continue;
+        if (cible!=m->n || (i && preposition(m->mot[i-1]))) {
+            m->incomplet=true;
+            return;
+        }
+        cible=i;
+    }
+    if (!cible || cible==m->n) return;
+    for (unsigned i=0;i<m->n;++i)
+        if (est(m->mot[i],"і й та а але проте однак чи або якщо коли")) {
+            m->incomplet=true;
+            return;
+        }
+    char mot[64];
+    strcpy(mot,m->mot[cible]);
+    unsigned position=m->debut[cible];
+    memmove(m->mot+1,m->mot,cible*sizeof *m->mot);
+    memmove(m->debut+1,m->debut,cible*sizeof *m->debut);
+    strcpy(m->mot[0],mot);
+    m->debut[0]=position;
+}
+
+/* « А Марія ? » reprend une question polaire simple. On ne reprend
+   ni une condition, ni une question multiple, ni une lecture opaque. */
+static bool suite_question(Lecture *l, const Mots *m, unsigned debut, unsigned fin)
+{
+    if (m->incomplet || m->n!=2 || !est(m->mot[0],"а") ||
+        !nom_vesum(m->mot[1],'n',NULL) || !l->n || l->n==CLAUSES) return false;
+    unsigned i=l->n-1;
+    const Clause *c=l->clauses+i;
+    const Proposition *p=l->texte+i;
+    if (!p->question || p->emploi!=LIBRE || p->incertain || p->variable ||
+        p->litteral || p->complement || p->recherche || c->incertain ||
+        !c->n || c->args[0].role!=SUJET || !nom_vesum(p->sujet,'n',NULL) ||
+        (i && l->texte[i-1].phrase==p->phrase)) return false;
+    Clause *suivant=l->clauses+l->n;
+    Proposition *demande=l->texte+l->n++;
+    *suivant=*c;
+    suivant->debut=debut;
+    suivant->fin=fin;
+    suivant->elliptique=true;
+    suivant->reprise=false;
+    strcpy(suivant->args[0].forme,m->mot[1]);
+    strcpy(suivant->args[0].lemme,m->mot[1]);
+    *demande=*p;
+    demande->phrase=l->phrase;
+    strcpy(demande->sujet,m->mot[1]);
+    return true;
 }
 
 static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
@@ -597,6 +658,11 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
            les faits. Une lecture littérale ne justifie aucune substitution. */
         if (recherche && a==0) strcpy(extrait.mot[0],"хтось");
         c->cible=cible;
+        if (cible!=INCONNU) {
+            c->anime=est(m->mot[0],"кого");
+            c->direction=est(m->mot[0],"куди");
+            c->origine=est(m->mot[0],"звідки");
+        }
         normaliser(c,p,&extrait,&l->variable);
         if (cible!=INCONNU) {
             p->complement=true;
@@ -651,6 +717,19 @@ static void reprendre(Mots *m)
 static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
                      unsigned virgule, Emploi emploi, bool question)
 {
+    if (question && emploi==LIBRE) {
+        if (!virgule && suite_question(l,m,debut,fin)) return;
+        /* Une incise de demande n'est pas un fait. Une virgule et une
+           interrogation explicite sont nécessaires pour la détacher. */
+        if (virgule==1 && m->n>=3 && est(m->mot[0],"підкажи підкажіть скажи скажіть поясни поясніть") &&
+            (place(m->mot[1])!=INCONNU || est(m->mot[1],"чи хто"))) {
+            --m->n;
+            memmove(m->mot,m->mot+1,m->n*sizeof *m->mot);
+            memmove(m->debut,m->debut+1,m->n*sizeof *m->debut);
+            virgule=0;
+        }
+        deplacer_question(m);
+    }
     if (virgule && virgule<m->n) {
         const char *liaison=m->mot[virgule];
         if (!question && emploi==LIBRE && est(liaison,"якщо коли")) {
@@ -784,6 +863,57 @@ static int decouper(const char *s, size_t n, Lecture *l)
     }
 }
 
+/* Les pronoms sujets restent locaux au récit. Conserver tous les prénoms
+   compatibles, même à l'objet ou au datif. Un homonyme ou une rupture du
+   contexte interdit de choisir arbitrairement le dernier sujet cité. */
+static void resoudre(Lecture *l)
+{
+    for (unsigned i=0;i<l->n;++i) {
+        Clause *c=l->clauses+i;
+        Proposition *p=l->texte+i;
+        if (p->emploi==CONDITION || p->variable || p->litteral || p->incertain ||
+            c->incertain || !c->n || c->args[0].role!=SUJET || !est(p->sujet,"він вона")) continue;
+        const char *noms[CLAUSES];
+        MentionIR mentions[CLAUSES];
+        unsigned n=0;
+        bool bloque=false;
+        for (unsigned j=i;j && !bloque;--j) {
+            const Clause *avant=l->clauses+j-1;
+            const Proposition *q=l->texte+j-1;
+            if (p->emploi==CONSEQUENCE && q->phrase!=p->phrase) break;
+            if (q->question) {
+                if (strcmp(q->sujet,p->sujet) && *q->sujet && !avant->reprise) break;
+                continue;
+            }
+            if (q->emploi!=(p->emploi==CONSEQUENCE?CONDITION:LIBRE) ||
+                q->variable || q->incertain || q->litteral || avant->incertain) break;
+            for (unsigned k=0;k<avant->n;++k) {
+                const Argument *a=avant->args+k;
+                if (a->role==INFINITIF || a->role==CIRCONSTANCE) continue;
+                if (!nom_vesum(a->lemme,'n',NULL)) {
+                    if (a->role==SUJET || nom_vesum(a->lemme,'a',NULL) ||
+                        etiquette(a->forme) || !*a->lemme) bloque=true;
+                    continue;
+                }
+                char genre=ir_genre(a->lemme);
+                if (!genre || n==CLAUSES) { bloque=true; break; }
+                unsigned id=0;
+                while (id<n && strcmp(noms[id],a->lemme)) ++id;
+                if (id==n) {
+                    noms[n]=a->lemme;
+                    mentions[n]=(MentionIR){(uint16_t)(n+1),genre,false,SUJET_IR};
+                    ++n;
+                }
+            }
+        }
+        unsigned choix=bloque?0:ir_pronom(mentions,n,p->sujet);
+        c->reprise=true;
+        if (!choix) { c->incertain=p->incertain=true; continue; }
+        strcpy(p->sujet,noms[choix-1]);
+        strcpy(c->args[0].lemme,p->sujet);
+    }
+}
+
 static void ecrire_clause(FILE *f, const Clause *c)
 {
     static const char *const roles[]={
@@ -837,7 +967,9 @@ static const Argument *extraire(const Clause *question, const Clause *source)
     unsigned j=1;
     for (unsigned i=1;i<source->n;++i) {
         const Argument *a=source->args+i;
-        if (a->role==question->cible) {
+        if ((a->role==question->cible && (!question->origine || est(a->preposition,"з із зі від"))) ||
+            (question->direction && a->role==GENITIF &&
+            est(a->preposition,"до"))) {
             if (trouve) return NULL;
             trouve=a;
         } else if (j==question->n || ordre(a,question->args+j++)) return NULL;
@@ -845,10 +977,21 @@ static const Argument *extraire(const Clause *question, const Clause *source)
     if (!trouve || j!=question->n) return NULL;
     /* Un lieu exige un locatif. Une direction à l’accusatif reste distincte.
        Les questions « що » et « чим » demandent un référent inanimé. */
-    if (trouve->role==LIEU && !nom_vesum(trouve->forme,'l',NULL) &&
-        !nom_vesum(trouve->forme,'r',NULL)) return NULL;
-    if ((trouve->role==OBJET || trouve->role==INSTRUMENT) &&
-        !nom_vesum(trouve->lemme,'o',NULL)) return NULL;
+    if (trouve->role==LIEU) {
+        bool lieu=nom_vesum(trouve->forme,'l',NULL) || nom_vesum(trouve->forme,'r',NULL);
+        if (question->direction ? lieu || !est(trouve->preposition,"у в на") ||
+            !nom_vesum(trouve->forme,'z',NULL) : !lieu) return NULL;
+    }
+    if (question->anime) {
+        if (!nom_vesum(trouve->lemme,'n',NULL) && !nom_vesum(trouve->lemme,'a',NULL)) return NULL;
+    } else if (trouve->role==OBJET && !nom_vesum(trouve->lemme,'o',NULL)) {
+        /* Un homonyme propre peut supprimer la marque inanimée. Accepter
+           la lecture commune seulement si les deux index de cas concordent. */
+        char commun[64];
+        if (nom_vesum(trouve->lemme,'a',NULL) || nom_vesum(trouve->lemme,'n',NULL) ||
+            !analyser(trouve->forme,'s',commun) || strcmp(commun,trouve->lemme) ||
+            !nom_vesum(trouve->lemme,'q',NULL)) return NULL;
+    } else if (trouve->role==INSTRUMENT && !nom_vesum(trouve->lemme,'o',NULL)) return NULL;
     if (trouve->role==INSTRUMENT && *trouve->preposition) return NULL;
     return trouve;
 }
@@ -890,6 +1033,7 @@ int discours(FILE *sortie, const char *texte, size_t n)
     Lecture lecture={.clauses=cs,.texte=texte_logique};
     int code=decouper(texte,n,&lecture);
     if (code) { free(texte_logique); free(cs); return code; }
+    resoudre(&lecture);
     unsigned nombre=lecture.n;
     Projections choix={0};
     bool partiel=lecture.partiel || !projeter(&lecture,&choix);
@@ -922,8 +1066,15 @@ int discours(FILE *sortie, const char *texte, size_t n)
           "  deriving Repr\n\n"
           "def liens : List Lien := [\n",sortie);
     liens(sortie,cs,nombre);
+    fputs("\n]\n",sortie);
+    for (unsigned i=0;i<nombre;++i) {
+        if (cs[i].reprise)
+            fprintf(sortie,"-- %s %u %s %s\n",cs[i].incertain?"Уточніть займенник":"Займенник",
+                    i+1,cs[i].args[0].forme,cs[i].incertain?"?":texte_logique[i].sujet);
+        if (cs[i].elliptique) fprintf(sortie,"-- Reprise de la question %u\n",i);
+    }
     free(cs);
-    fputs("\n]\n\n"
+    fputs("\n"
           "-- Un indice strictement croissant à chaque pas exclut tout cycle.\n"
           "theorem grapheOrdonne : liens.all (fun l =>\n"
           "    decide (l.origine < l.cible ∧ l.cible < clauses.length)) = true := by\n"

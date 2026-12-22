@@ -15,7 +15,7 @@ $(DIST)/%.o: src/%.c distribution/distribution.mk | $(DIST) $(INCLUSIONS)
 $(DIST)/terminal.o: src/main.c $(wildcard src/*.h) $(POLITIQUE) | $(DIST) $(INCLUSIONS)
 	$(CC) $(DRAPEAUX) -Dmain=uklean_cli -c $< -o $@
 
-$(DIST)/atelier.o: demo/atelier.c src/ressources.h | $(DIST)
+$(DIST)/atelier.o: demo/atelier.c src/entete.h src/ressources.h | $(DIST)
 	$(CC) $(DRAPEAUX) -Dmain=uklean_serveur -c $< -o $@
 
 $(DIST)/preprocesseur: distribution/preprocesseur.c distribution/distribution.mk | $(DIST)

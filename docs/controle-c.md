@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Contrôler le C17 produit par Lean
 
+uklean | Auteur — Dmytro Shytyi
+
 Lean génère une fonction et son programme de contrôle dans le même fichier.
 Seul CBMC active ce dernier avec `UKLEAN_CBMC`. La compilation ordinaire
 conserve uniquement le code de production.

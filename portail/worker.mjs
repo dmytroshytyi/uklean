@@ -79,7 +79,7 @@ async function traiter(requete, env) {
     exiger(ligne?.etape === 3);
     const p = await ouvrir(env.CLE, ligne.profil);
     exiger(p.id === id && p.recu === ligne.recu && p.version === version);
-    const document = ["uklean · Декларація про використання", "", p.declaration, "",
+    const document = ["uklean · Декларація про використання", "Автор програми uklean — Dmytro Shytyi", "", p.declaration, "",
       "Підпис  " + p.nom, "GitHub  @" + p.compte, "Пошта  " + p.email, "Телефон  " + p.numero,
       "Час  " + new Date(p.signe * 1000).toISOString(), "Номер  " + p.recu,
       "SHA-256 (base64url)  " + p.version, ""].join("\n");

@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Comparer deux barèmes
 
+uklean | Auteur — Dmytro Shytyi
+
 Un barème décrit les valeurs admises pour trois entiers naturels x, y et z.
 Dans cet exemple, x est le montant et y le forfait exigé. La première version
 impose un forfait de 10 dès 500. La seconde l’impose seulement à partir de 501.

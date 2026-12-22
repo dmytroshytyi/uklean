@@ -1,5 +1,6 @@
 ' Author : Dmytro Shytyi , date 22:12:2026
 @startuml
+footer uklean | Auteur — Dmytro Shytyi
 skinparam monochrome true
 hide footbox
 title Accès en lecture au projet uklean

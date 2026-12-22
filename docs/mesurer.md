@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Mesurer les réponses de l’atelier
 
+uklean | Auteur — Dmytro Shytyi
+
 Le script compare le statut affiché par la page avec une annotation d’inférence
 en langue naturelle (NLI). Une prémisse est suivie d’une hypothèse transformée
 en question. La mesure porte sur l’interface avant toute exécution de Lean.

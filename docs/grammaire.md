@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Grammaire contrôlée
 
+uklean | Auteur — Dmytro Shytyi
+
 Chaque ligne exprime un fait simple ou une implication. Le sujet et le complément de chaque comparaison sont obligatoires. Les trois phrases doivent garder le même ordre des hypothèses et le même nom pour chaque variable.
 
 ## Structures possibles

@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 22:12:2026 */
 #define _XOPEN_SOURCE 700
 #include "empreinte.h"
+#include "entete.h"
 #include "ressources.h"
 #include <errno.h>
 #include <ftw.h>
@@ -129,20 +130,20 @@ static bool preparer(void)
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "--version")) {
-        puts("uklean " VERSION " | Linux x86-64 | Lean 4.37.1 | VESUM 6.8.6 | CBMC 6.11.0");
+        puts("uklean " VERSION " | Auteur : " NOM_AUTEUR " | Linux x86-64 | Lean 4.37.1 | VESUM 6.8.6 | CBMC 6.11.0");
         return 0;
     }
-    if (argc == 2 && !strcmp(argv[1], "--help")) {
-        puts("  uklean atelier             Serveur local sur http://127.0.0.1:8765/");
-        puts("  uklean --version           Versions intégrées");
-        puts("  uklean --licences          Conditions des composants et des données");
+    if (argc == 2 && (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")))
         return uklean_cli(argc, argv);
-    }
+    bool atelier = argc == 2 && !strcmp(argv[1], "atelier");
+    bool licences = argc == 2 && !strcmp(argv[1], "--licences");
+    if (!atelier && !licences && isatty(STDERR_FILENO))
+        fputs(SIGNATURE_UKLEAN "\n", stderr);
     if (!preparer()) {
         perror("Impossible de préparer le cache privé de uklean");
         return 5;
     }
-    if (argc == 2 && !strcmp(argv[1], "--licences")) {
+    if (licences) {
         FILE *f = fopen(RESSOURCE("LICENCES"), "r");
         if (!f) return 5;
         int c;
@@ -153,6 +154,6 @@ int main(int argc, char **argv)
     if (setenv("UKLEAN_OUTILS", racine_uklean, 1) ||
         setenv("PATH", RESSOURCE("bin"), 1) || setenv("CBMC", RESSOURCE("bin/cbmc"), 1) ||
         unsetenv("LEAN_PATH") || unsetenv("LEAN_SYSROOT") || unsetenv("LEAN_SRC_PATH")) return 5;
-    if (argc == 2 && !strcmp(argv[1], "atelier")) return uklean_serveur();
+    if (atelier) return uklean_serveur();
     return uklean_cli(argc, argv);
 }

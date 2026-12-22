@@ -1,4 +1,6 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
+**uklean | Auteur — Dmytro Shytyi**
+
 Le fichier `uklean-linux-x86_64` réunit le compilateur C17, l’atelier local, les données ukrainiennes, Lean 4.37.1 et le contrôle du C17. Il fonctionne hors ligne sur Linux x86-64. La construction et les essais de publication utilisent Ubuntu 24.04.
 
 Télécharger le fichier, puis lancer les commandes suivantes.

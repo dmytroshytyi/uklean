@@ -59,6 +59,13 @@ d’inscription. Pour préparer les liens après vérification du portail, lance
 le workflow manuellement avec son origine HTTPS dans le champ `origine`.
 Le workflow ne publie rien sur Pages et ne modifie aucun droit d’accès.
 
+L’archive séparée `uklean-worker` contient le module autonome `worker.mjs`,
+le schéma D1 et la configuration d’exemple, sans secret. Miniflare teste
+ce module avec une base D1 locale, depuis le refus anonyme jusqu’à la
+création et la purge d’une inscription fictive. Pour déployer cette archive,
+utiliser son répertoire extrait à la place du dossier `portail/` dans la
+procédure suivante. Vérifier la révision source du workflow avant utilisation.
+
 Pour reproduire le test avec Chrome et OpenSSL installés, exécuter la commande
 d’installation de Playwright Core du workflow depuis la racine, puis
 `UKLEAN_CHROME=1 node --test tests/portail.mjs`.

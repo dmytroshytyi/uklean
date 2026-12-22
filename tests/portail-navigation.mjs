@@ -78,7 +78,7 @@ export async function verifierNavigateur(t, contexte) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.match(await page.locator("header").innerText(), /Dmytro Shytyi/);
       if (numero < 5) assert.equal(await page.locator('a[href="/uklean.zip"]').count(), 0);
-      await page.screenshot({path: `build/apercus/${width}-${numero}.png`, fullPage: true,
+      await page.screenshot({path: `build/apercus/${width}-${numero}.png`, fullPage: true, maskColor: "#e5e5e5",
         mask: [page.locator("main > p").filter({hasText: /@|Номер підписаної/})]});
     }
     const cliquer = name => page.getByRole("button", {name, exact: true}).click();

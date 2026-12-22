@@ -13,3 +13,8 @@ CREATE TABLE IF NOT EXISTS inscription (
     OR (etape<4 AND git IS NULL AND recu IS NULL))
 );
 CREATE INDEX IF NOT EXISTS expiration ON inscription(purge);
+-- Une seule date de maintenance, sans identifiant de visiteur.
+CREATE TABLE IF NOT EXISTS entretien (
+  service TEXT PRIMARY KEY,
+  derniere_purge INTEGER NOT NULL
+);

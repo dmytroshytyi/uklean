@@ -10,6 +10,7 @@ import {join} from "node:path";
 import {promisify} from "node:util";
 import {generateKeyPairSync, sign} from "node:crypto";
 import {test} from "node:test";
+import {noticeTest} from "./portail-notice.mjs";
 import service from "../portail/worker.mjs";
 import {empreinte, hasard, ouvrir} from "../portail/identite.mjs";
 import {profilLinkedIn} from "../portail/linkedin.mjs";
@@ -32,7 +33,8 @@ function contexte(t, site = origine) {
     first: () => sql.prepare(s).get(...params),
     run: () => ({meta: sql.prepare(s).run(...params)})
   })})};
-  const env = {DB, ORIGINE: site, GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42",
+  sql.prepare("INSERT INTO entretien VALUES ('inscription',?)").run(maintenant);
+  const env = {...noticeTest, DB, ORIGINE: site, GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42",
     TG_SECRET: hasard(), CLE: hasard(), GH_LECTURE: hasard()};
   const cookies = new Map();
   const options = {membre: "li-123", liens: [], verifie: true, erreurs: [], claims: {}, git: null};
@@ -203,9 +205,10 @@ test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déco
   assert.ok(!JSON.stringify(ligne).includes("380500000001"));
   const preuve = await ouvrir(env.CLE, ligne.profil);
   assert.equal(preuve.nom, accord.nom);
-  assert.equal(preuve.linkedin, "li-123");
-  assert.equal(preuve.numero, "+380500000001");
-  assert.equal(preuve.email, "a@example.org");
+  assert.ok(preuve.linkedinConfirme && preuve.courrielConfirme && preuve.numeroConfirme);
+  for (const champ of ["email", "numero", "telegram", "linkedin", "github"]) assert.ok(!(champ in preuve));
+  assert.equal(ligne.purge, ligne.fin);
+  assert.equal(ligne.fin, preuve.signe + 3600);
   assert.equal(preuve.declaration, declaration);
   assert.equal(preuve.recu, ligne.recu);
   const recu = await (await appel("/declaration.txt")).text();
@@ -226,10 +229,73 @@ test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déco
   sql.prepare("UPDATE inscription SET fin=?").run(ligne.fin);
   await appel("/sortir", {});
   assert.equal((await appel(infos, undefined, {Authorization})).status, 401);
+  assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 0);
+});
+
+test("Notice préalable, maintenance et tâche de purge obligatoire", async t => {
+  const {appel, env, sql, identite} = contexte(t);
+  env.RESPONSABLE = "<b>Essai</b>";
+  const notice = await appel("/confidentialite");
+  assert.equal(notice.status, 200);
+  assert.equal(notice.headers.has("Set-Cookie"), false);
+  const html = await notice.text();
+  assert.ok(html.includes("&lt;b&gt;Essai&lt;/b&gt;") && html.includes("mailto:droits@example.org"));
+  assert.ok(html.includes("CNIL") && !html.includes(env.CLE));
+  for (const cle of Object.keys(noticeTest)) {
+    const avant = env[cle];
+    env[cle] = "";
+    assert.equal((await appel("/entree/github", {})).status, 503);
+    assert.equal((await appel("/retour/github?code=essai")).status, 503);
+    env[cle] = avant;
+  }
+  env.CONTACT_RGPD = "x?body=bonjour@example.org";
+  assert.equal((await appel("/")).status, 503);
+  env.CONTACT_RGPD = noticeTest.CONTACT_RGPD;
+  sql.exec("UPDATE entretien SET derniere_purge=1");
+  assert.equal((await appel("/entree/github", {})).status, 503);
+  sql.exec("DELETE FROM entretien");
+  assert.equal((await appel("/entree/github", {})).status, 503);
   await service.scheduled(null, env);
-  assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 1);
-  sql.exec("UPDATE inscription SET purge=1");
+  assert.equal(await identite("github"), 303);
+  const ligne = sql.prepare("SELECT * FROM inscription").get();
+  const profil = await ouvrir(env.CLE, ligne.profil);
+  assert.deepEqual(Object.keys(profil).sort(), ["compte","courrielConfirme","id"]);
+  assert.equal(ligne.fin, profil.courrielConfirme + 900);
+  assert.equal(ligne.purge, ligne.fin);
+  assert.equal((await (await appel("/mes-donnees.json")).json()).step, 1);
+  sql.exec("UPDATE inscription SET fin=1");
+  assert.equal((await appel("/mes-donnees.json")).status, 403);
   await service.scheduled(null, env);
+  assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 0);
+});
+
+test("Copie limitée à la session, effacement et révocation immédiate du clone", async t => {
+  const ctx = contexte(t);
+  const {appel, env, sql, cookies} = ctx;
+  const Authorization = await inscrire(ctx);
+  const ancien = [...cookies].map(([k,v]) => k+"="+v).join("; ");
+  const ligne = sql.prepare("SELECT * FROM inscription").get();
+  assert.equal((await appel("/mes-donnees.json", undefined, {Cookie:""})).status, 403);
+  const reponse = await appel("/mes-donnees.json");
+  assert.match(reponse.headers.get("Content-Disposition"), /attachment/);
+  const copie = await reponse.text();
+  for (const valeur of [ligne.git, ligne.id, ligne.profil, env.CLE, env.GH_LECTURE, "li-123", "380500000001", "a@example.org"])
+    assert.ok(!copie.includes(valeur));
+  assert.equal(JSON.parse(copie).name, accord.nom);
+  assert.equal(JSON.parse(copie).receipt, ligne.recu);
+  assert.equal((await appel("/effacer", {}, {Origin:"https://autre.example"})).status, 403);
+  assert.equal((await appel("/effacer")).status, 404);
+  assert.equal((await appel("/uklean.zip")).status, 200);
+  env.BASE_RGPD += " révisée";
+  assert.equal((await appel("/uklean.zip")).status, 403);
+  assert.equal((await appel("/mes-donnees.json")).status, 200);
+  delete env.GH_SECRET;
+  assert.equal((await appel("/effacer", {})).status, 303);
+  assert.equal(cookies.size, 0);
+  env.GH_SECRET = hasard();
+  env.BASE_RGPD = noticeTest.BASE_RGPD;
+  assert.equal((await appel(infos, undefined, {Authorization})).status, 401);
+  assert.equal((await appel("/mes-donnees.json", undefined, {Cookie: ancien})).status, 403);
   assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 0);
 });
 
@@ -345,7 +411,8 @@ test("Serveur autonome, cookies distincts, reprise SQLite et purge après redém
   await fermer();
   const stockage = new DatabaseSync(fichier);
   try {
-    assert.equal(stockage.prepare("UPDATE inscription SET purge=0").run().changes, 2);
+    assert.equal(stockage.prepare("SELECT count(*) n FROM inscription").get().n, 0);
+    stockage.exec("INSERT INTO inscription VALUES('inacheve',1,'ancienne',1,1,'chiffre',NULL,NULL)");
     serveur = await lancer();
     assert.equal(stockage.prepare("SELECT count(*) n FROM inscription").get().n, 0);
   } finally { stockage.close(); }

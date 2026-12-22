@@ -5,8 +5,7 @@ export const declaration = "Я зобов’язуюся використову�
   + "виключно в позитивних цілях. Я не використовуватиму їх для завдання шкоди людям, "
   + "порушення їхніх прав або пошкодження чужих систем.";
 
-const texte = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
-  .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+import {texte, notice} from "./confidentialite.mjs";
 const etapes = ["GitHub", "LinkedIn", "Телефон", "Підпис", "Доступ"];
 const marque = "<span>uklean <small>Автор — Dmytro Shytyi</small></span>";
 export const style = `
@@ -57,18 +56,20 @@ function reseau(resultat) {
     <small>uklean не зберігає посилання чи результат звірки.</small></details>`;
 }
 
-function contenu(etape, p, version, origine, acces) {
+function contenu(etape, p, version, origine, acces, responsable) {
   switch (etape) {
   case 0:
     return `<h1>Завантажити uklean</h1>
     <p>Підтвердьте пошту в GitHub, увійдіть у LinkedIn, підтвердьте номер через Telegram і підпишіть декларацію. Ви одразу отримаєте доступ до клонування, ZIP-архіву та програми для Linux.</p>
+    <p>За обробку даних відповідає ${texte(responsable)}. Для підпису збережемо логін GitHub, ім’я й час перевірок на строк сеансу.
+    Пошта й телефон потрібні лише для перевірки. <a href="/confidentialite">Як обробляються дані та які у вас права</a></p>
     <form method="post" action="/entree/github"><button>Увійти через GitHub</button></form>
     <small>Використаємо ваш обліковий запис і підтверджену основну адресу.</small>
     <details><summary>Прочитати декларацію</summary><blockquote>${declaration}</blockquote></details>`;
   case 1:
     return `<h1>Увійдіть у LinkedIn</h1>
     <p>GitHub підтвердив пошту для <strong>@${texte(p.compte)}</strong>.</p>
-    <p>Вхід у LinkedIn обов’язковий. У записі про підпис збережемо лише ідентифікатор вашого облікового запису LinkedIn.</p>
+    <p>Вхід у LinkedIn обов’язковий. Після перевірки збережемо лише час входу в LinkedIn.</p>
     <form method="post" action="/entree/linkedin"><button>Увійти через LinkedIn</button></form>`;
   case 2:
     return `<h1>Підтвердьте номер</h1>
@@ -78,8 +79,9 @@ function contenu(etape, p, version, origine, acces) {
     ${reseau(p.comparaison)}`;
   case 3:
     return `<h1>Декларація про використання</h1>
-    <p>@${texte(p.compte)} · ${texte(p.email)} · ${texte(p.numero)}</p>
+    <p>@${texte(p.compte)} · Пошту, вхід у LinkedIn і номер телефону підтверджено.</p>
     <blockquote>${declaration}</blockquote>
+    <p>Підпис стосується доступу через портал. Ліцензії проєкту й сторонніх компонентів залишаються чинними.</p>
     <form method="post" action="/signer">
     <input type="hidden" name="version" value="${version}">
     <label for="nom">Ім’я та прізвище для підпису</label>
@@ -101,25 +103,35 @@ function contenu(etape, p, version, origine, acces) {
   }
 }
 
-export function page(origine, version, etape = 0, profil = {}, acces = {}) {
+export function page(env, version, etape = 0, profil = {}, acces = {}) {
   const suivi = etapes.map((e, i) => `<li ${i === etape ? 'aria-current="step"' : i < etape ? 'class="fait"' : ""}>${e}</li>`);
   return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="author" content="Dmytro Shytyi">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>uklean · ${etapes[etape]}</title><style>${style}</style>
   <main><header>${marque}<a href="https://github.com/dmytroshytyi/uklean">README на GitHub</a></header>
   <ol aria-label="Етапи реєстрації">${suivi.join("")}</ol>
-  ${contenu(etape, profil, version, origine, acces)}
-  <details><summary>Як обробляються дані</summary>
-  <p>Власник uklean використовує ім’я, ідентифікатори GitHub, LinkedIn і Telegram, пошту й номер для підтвердження підпису. Запис містить текст декларації та час підписання. Дані зберігаються зашифрованими в базі порталу до 90 днів. Незавершені реєстрації діють 15 хвилин. Очищення відбувається щогодини.</p>
-  <p>Не публікуйте контакти чи паролі в GitHub Issues. Керувати дозволами можна в налаштуваннях GitHub, LinkedIn і Telegram.</p></details>
-  <footer>uklean · Доступ для читання ${etape ? '<form method="post" action="/sortir"><button>Вийти</button></form>' : ""}</footer>
+  ${contenu(etape, profil, version, env.ORIGINE, acces, env.RESPONSABLE)}
+  ${etape ? `<details><summary>Мої дані та видалення</summary>
+  <p><a href="/mes-donnees.json">Завантажити мої дані (JSON)</a></p>
+  <p>Вихід і видалення одразу стирають цей запис із робочої бази та закривають доступ. Спочатку збережіть потрібні копії.</p>
+  <form method="post" action="/effacer"><button>Видалити мій запис і вийти</button></form></details>` : ""}
+  <footer><a href="/confidentialite">Приватність і правова інформація</a> uklean · Доступ для читання ${etape ? '<form method="post" action="/sortir"><button>Вийти</button></form>' : ""}</footer>
   </main></html>`, 200, {"Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "same-origin"});
+}
+
+export function confidentialite(env) {
+  return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>uklean · Приватність</title><style>${style}</style>
+  <main><header>${marque}<a href="/">До реєстрації</a></header>${notice(env)}
+  <footer><a href="/">До реєстрації</a></footer></main></html>`, 200,
+  {"Content-Type": "text/html; charset=utf-8"});
 }
 
 export function erreur(message, statut) {
   return reponse(`<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="author" content="Dmytro Shytyi">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>uklean</title>
     <style>${style}</style><main><header>${marque}</header><h1>Доступ не відкрито</h1>
-    <p role="alert">${texte(message)}</p><a href="/">Повернутися до реєстрації</a></main></html>`,
+    <p role="alert">${texte(message)}</p><a href="/">Повернутися до реєстрації</a><p><a href="/confidentialite">Приватність і звернення</a></p></main></html>`,
     statut, {"Content-Type": "text/html; charset=utf-8"});
 }

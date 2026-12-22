@@ -84,6 +84,10 @@ export async function verifierNavigateur(t, contexte) {
     const cliquer = name => page.getByRole("button", {name, exact: true}).click();
     await page.goto(origine + "/");
     await ecran(1, "GitHub");
+    await page.locator("main > p a[href='/confidentialite']").click();
+    await page.getByText("Захист персональних даних", {exact: true}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator("header a").click();
     await cliquer("Увійти через GitHub");
     await ecran(2, "LinkedIn");
     await cliquer("Увійти через LinkedIn");
@@ -111,7 +115,12 @@ export async function verifierNavigateur(t, contexte) {
       const [copie] = await Promise.all([page.waitForEvent("download"), page.locator(`a[href="/${chemin}"]`).click()]);
       assert.ok(readFileSync(await copie.path(), "utf8").includes(attendu));
     }
-    await cliquer("Вийти");
+    if (width === 360) {
+      await page.getByText("Мої дані та видалення", {exact:true}).click();
+      const [copie] = await Promise.all([page.waitForEvent("download"), page.locator('a[href="/mes-donnees.json"]').click()]);
+      assert.equal(JSON.parse(readFileSync(await copie.path(), "utf8")).step, 4);
+      await cliquer("Видалити мій запис і вийти");
+    } else await cliquer("Вийти");
     await page.getByRole("button", {name: "Увійти через GitHub"}).waitFor();
     assert.equal((await page.goto(origine + "/uklean.zip")).status(), 403);
     assert.deepEqual(externes, []);

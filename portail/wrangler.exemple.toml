@@ -15,6 +15,15 @@ GH_ID = "IDENTIFIANT_OAUTH_GITHUB"
 LI_ID = "IDENTIFIANT_OIDC_LINKEDIN"
 TG_ID = "IDENTIFIANT_LOGIN_TELEGRAM"
 
+# Voir docs/confidentialite.md avant toute collecte.
+RESPONSABLE = ""
+CONTACT_RGPD = ""
+BASE_RGPD = ""
+HEBERGEMENT = ""
+TRANSFERTS = ""
+MENTIONS_LEGALES = ""
+VALIDATION_RGPD = ""
+
 [[d1_databases]]
 binding = "DB"
 database_name = "uklean"

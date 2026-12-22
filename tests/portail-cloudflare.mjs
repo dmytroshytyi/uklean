@@ -4,6 +4,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {Miniflare, Response} from "miniflare";
+import {noticeTest} from "./portail-notice.mjs";
 import {hasard, ouvrir} from "../portail/identite.mjs";
 
 test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t => {
@@ -26,7 +27,7 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
     }
   }
   const valeurs = {
-    ORIGINE: origine, SOURCE: "uklean", CLE: cle, GH_LECTURE: hasard(),
+    ...noticeTest, ORIGINE: origine, SOURCE: "uklean", CLE: cle, GH_LECTURE: hasard(),
     GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42", TG_SECRET: hasard()
   };
   const env = {DB: {type: "d1", id: "uklean"}};
@@ -49,6 +50,9 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   assert.equal((await requete("/uklean-linux-x86_64")).status, 403);
   assert.equal((await requete("/uklean.git/info/refs?service=git-upload-pack")).status, 401);
   assert.deepEqual(appels, []);
+  assert.equal((await requete("/entree/github", {method:"POST", headers:{Origin: origine}})).status, 503);
+  const service = await mf.getWorker();
+  await service.scheduled({cron: "17 * * * *"});
   const depart = await requete("/entree/github", {method: "POST", headers: {Origin: origine}});
   assert.equal(depart.status, 303);
   const url = new URL(depart.headers.get("Location"));
@@ -67,9 +71,10 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   const ligne = await db.prepare("SELECT etape, profil FROM inscription").first();
   assert.equal(ligne.etape, 1);
   assert.doesNotMatch(ligne.profil, /essai@example\.org/);
-  assert.equal((await ouvrir(cle, ligne.profil)).email, "essai@example.org");
+  const profil = await ouvrir(cle, ligne.profil);
+  assert.equal(profil.compte, "essai");
+  assert.ok(!("email" in profil));
   await db.prepare("UPDATE inscription SET purge=0").run();
-  const service = await mf.getWorker();
   await service.scheduled({cron: "17 * * * *"});
   assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM inscription").first("n"), 0);
 });

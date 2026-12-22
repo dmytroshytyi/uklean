@@ -47,7 +47,7 @@ async function github(jeton) {
   exiger(Number.isSafeInteger(utilisateur.id) && utilisateur.id > 0 && utilisateur.login);
   exiger(courriel && typeof courriel.email === "string" && courriel.email.includes("@"),
     "Спочатку підтвердьте основну адресу пошти в налаштуваннях GitHub.");
-  return {github: utilisateur.id, compte: utilisateur.login, email: courriel.email};
+  return {compte: utilisateur.login};
 }
 
 // Seul le fournisseur configuré peut attester le numéro. Aucun champ libre de la
@@ -74,7 +74,8 @@ async function mobile(jwt, client, maintenant) {
   exiger(typeof p.phone_number === "string" && /^\+?[1-9]\d{6,14}$/.test(p.phone_number)
     && p.phone_number_verified === true,
     "Дозвольте Telegram підтвердити номер телефону, щоб продовжити.");
-  return {telegram: p.sub, numero: "+" + p.phone_number.replace(/^\+/, "")};
+  // Valider la preuve sans conserver le numéro ni le sujet.
+  return {};
 }
 
 function parametres(env, service) {
@@ -116,7 +117,7 @@ export async function retour(env, service, session, verifier, requete, maintenan
       headers: {Authorization: "Bearer " + reponse.access_token}});
     exiger(typeof membre.sub === "string" && /^[a-zA-Z0-9._~-]{1,255}$/.test(membre.sub),
       "Не вдалося підтвердити обліковий запис LinkedIn.");
-    return {linkedin: membre.sub};
+    return {};
   }
   const params = {...parametres(env, service), code, code_verifier: verifier};
   if (service === "github") {

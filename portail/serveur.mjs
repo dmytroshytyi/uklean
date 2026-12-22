@@ -6,6 +6,7 @@ import {readFileSync, statSync, writeFileSync} from "node:fs";
 import {parseEnv} from "node:util";
 import {pipeline} from "node:stream/promises";
 import service from "./worker.mjs";
+import {champsPublics, noticePrete} from "./confidentialite.mjs";
 import {hasard} from "./identite.mjs";
 import {origineValide} from "./origine.mjs";
 
@@ -52,7 +53,8 @@ export function serveurLocal(env) {
 export function configurer(fichier, origine) {
   if (!origineValide(origine)) throw new Error("Indiquer une origine HTTPS sans barre finale.");
   const lignes = ["# uklean | Auteur — Dmytro Shytyi", "ORIGINE=" + origine, "SOURCE=uklean",
-    "CLE=" + hasard(), "GH_ID=", "GH_SECRET=", "LI_ID=", "LI_SECRET=", "TG_ID=", "TG_SECRET=", "GH_LECTURE=", ""];
+    "CLE=" + hasard(), "GH_ID=", "GH_SECRET=", "LI_ID=", "LI_SECRET=", "TG_ID=", "TG_SECRET=", "GH_LECTURE=",
+    ...champsPublics.map(nom => nom + "="), "VALIDATION_RGPD=", ""];
   writeFileSync(fichier, lignes.join("\n"), {mode: 0o600, flag: "wx"});
   for (const nom of ["github", "linkedin", "telegram"]) console.log(origine + "/retour/" + nom);
 }
@@ -67,6 +69,7 @@ export function configuration(fichier) {
     if (!env[cle]?.trim()) throw new Error("Paramètre manquant : " + cle);
   if (!/^[\w-]{43}$/.test(env.CLE) || !/^\d+$/.test(env.TG_ID))
     throw new Error("Vérifier CLE et TG_ID.");
+  if (!noticePrete(env)) throw new Error("Compléter la notice et la revue RGPD.");
   return env;
 }
 

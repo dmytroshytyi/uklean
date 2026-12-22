@@ -36,11 +36,13 @@ for (const [fichier, titre, invitation, contenu, sousTitre, auteur] of langues) 
   const source = readFileSync(fichier, "utf8");
   const resume = source.split("\n# uklean\n\n")[1]?.split("\n\n")[0];
   if (!resume || /[[\]<>`]|https?:/.test(resume)) throw new Error("Vérifier le résumé public.");
+  const confidentialite = {"README.md": "Confidentialité et mentions légales",
+    "README.uk.md": "Приватність і правова інформація", "README.en.md": "Privacy and legal information"};
   const lignes = [
     "<!-- Author : Dmytro Shytyi , date 22:12:2026 -->",
     "[Українська](README.uk.md) | [Français](README.md) | [English](README.en.md)",
     "# uklean", resume, auteur + " — Dmytro Shytyi",
-    apercu ? "**" + avertissement[fichier] + "**" : "## [" + titre + "](" + origine + "/)",
+    apercu ? "**" + avertissement[fichier] + "**" : "## [" + titre + "](" + origine + "/)\n\n[" + confidentialite[fichier] + "](" + origine + "/confidentialite)",
     invitation, contenu, "## " + sousTitre, "> " + declaration + "\n"
   ];
   writeFileSync(dossier + "/" + fichier, lignes.join("\n\n"), {flag: "wx"});
@@ -61,7 +63,7 @@ writeFileSync(dossier + "/docs/index.html", `<!-- Author : Dmytro Shytyi , date 
 <p>${langues[1][2]}</p>
 <h2>Декларація про використання</h2><blockquote>${declaration}</blockquote>
 ${apercu ? '<p role="status"><strong>' + avertissement["README.uk.md"] + '</strong></p>'
-    : '<a class="action" href="' + origine + '/">Перейти до реєстрації</a>'}
+    : '<a class="action" href="' + origine + '/">Перейти до реєстрації</a><p><a href="' + origine + '/confidentialite">Приватність і правова інформація</a></p>'}
 <p>Після підписання можна клонувати код для читання, завантажити ZIP-архів або програму для Linux x86-64.</p>
 <footer>uklean | Автор — Dmytro Shytyi</footer></main></html>
 `, {flag: "wx"});

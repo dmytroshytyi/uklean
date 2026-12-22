@@ -19,6 +19,9 @@ L’atelier lit uniquement la saisie. Dans le terminal, l’option `--cahier`
 permet de consulter les [annotations](cahier.md#vérifier-une-annotation)
 pour un énoncé identique. Elle reste désactivée pendant la mesure.
 
+Le [rejeu conditionnel sans formule annotée](#rejouer-les-textes-initiaux-sans-formule-annotée)
+retrouve 1 319 références avec 32 conventions, 14 modifications et deux données externes.
+
 Une [édition révisée](#comparer-les-deux-éditions) donne **1 319 réponses
 conformes sur 1 319** après adaptation de 48 énoncés. Le résultat autonome
 sur les questions initiales reste de **1 271 sur 1 319**.
@@ -31,6 +34,46 @@ Nous avons [examiné chaque échec](diagnostic.md) pour écrire les règles, pui
 Ce diagnostic sert à choisir les prochains travaux. Le [second jeu
 de 6 301 exercices](kmit.md) mesure séparément les variantes générées
 à partir de constructions scolaires.
+
+## Rejouer les textes initiaux sans formule annotée
+
+La commande `make test-examen` reproduit trois mesures dans Chromium et
+Lean 4. Chaque passage conserve les 1 319 textes initiaux. La dernière
+colonne mesure uniquement l’égalité numérique avec le corrigé.
+
+| Lecture | Conventions scolaires | Modifications supplémentaires | Données fournies | Accords |
+| --- | ---: | ---: | ---: | ---: |
+| Autonome | 0 | 0 | 0 | 1 271 |
+| Scolaire | 32 | 0 | 0 | 1 303 |
+| Examen conditionnel | 32 | 14 | 2 | 1 319 |
+
+Le banc active les deux cases de l’atelier. Lorsqu’une paire contestée
+apparaît, il choisit systématiquement la deuxième branche avant de voir la
+réponse. Cette branche peut changer le sens du problème. Les règles ont
+été écrites après étude du lot. Deux données viennent du corrigé, à savoir
+0,25 km par tour et 5 dollars par heure. Aucune valeur par défaut ne les
+remplace dans le moteur. Sans ces données, les deux expressions restent
+à une inconnue. Les paramètres du banc sont réservés à ce lot connu.
+
+Le navigateur reçoit les questions et les deux paramètres, sans numéro,
+sans formule et sans solution. Le [lecteur](../src/registre_examen.c)
+construit deux graphes à partir des quantités et des unités. Lean vérifie
+leur écart et la valeur retenue. Le [contrôle](../tests/examen.py)
+compare les journaux après les trois passages et vérifie que chaque
+réussite antérieure a été conservée. Le journal complet est
+`build/corpus-uk/examen.jsonl`. Il conserve les deux valeurs, le motif
+et la question pour les [14 désaccords](examen.tsv).
+
+Au numéro 707, l’objectif est de 6 300 dollars et la collecte rapporte
+2 100 dollars en trois heures. Le temps restant est de six heures.
+Le corrigé donne neuf heures, la durée totale. [Ouvrir les deux calculs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#examen).
+Le même [parcours](composition.md#comparer-deux-calculs-contestés)
+est disponible en ligne de commande. Pour contrôler le rôle des données
+manquantes après `make test-examen`, relancer sans complément.
+
+~~~sh
+python3 -B scripts/evaluer.py --examen build/corpus-uk/gsm8k.jsonl build/corpus-uk/sans-complement.jsonl
+~~~
 
 ## Comparer les deux éditions
 

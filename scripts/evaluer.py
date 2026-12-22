@@ -64,23 +64,42 @@ def essayer_proposition(question):
     return valeur, "registre " + ",".join(e["action"] for e in candidat["etapes"])
 
 
-def evaluer(page, cas, pool, propositions=False):
+def evaluer(page, cas, pool, propositions=False, examen=None):
     # Le navigateur ne reçoit ni les solutions ni les identifiants.
     # Une restitution de texte et un refus ne sont pas des réponses numériques.
-    reponses = page.evaluate("""async questions => {
+    reponses = page.evaluate("""async ([questions, examen]) => {
       const lot = [];
       for (const texte of questions) {
         const champ = document.getElementById("uk");
         champ.value = texte;
         champ.dispatchEvent(new Event("input"));
         await compiler();
+        let modification = false, donnee = null;
+        if (examen) {
+          const panneau = document.getElementById("bases");
+          if (!panneau.hidden && panneau.dataset.mode === "?examen") {
+            // Le banc choisit la seconde branche pour chaque conflit, avant toute notation.
+            await document.getElementById("solde").onclick();
+            if (relationLue !== "?examen non") throw Error("Décision non appliquée.");
+            modification = true;
+          } else if (!document.getElementById("manque").hidden) {
+            const grandeur = /кілометр/iu.test(texte) && /мілілітр|мл/iu.test(texte) ? "km_tour" :
+                             /долар/iu.test(texte) && /годин/iu.test(texte) ? "salaire_horaire" : null;
+            if (grandeur && examen[grandeur]) {
+              const valeur = examen[grandeur];
+              await compiler(false, false, valeur);
+              if (parametre !== valeur) throw Error("Donnée non appliquée.");
+              donnee = {grandeur, valeur};
+            }
+          }
+        }
         const code = document.getElementById("code").textContent;
         const nature = !code ? "refus" : code.includes("namespace Texte") ? "texte" : "calcul";
-        lot.push({nature, scolaire: typeof relationLue !== "undefined" && relationLue === "?scolaire",
+        lot.push({nature, modification, donnee, scolaire: typeof relationLue !== "undefined" && relationLue === "?scolaire",
                   code: nature === "calcul" ? code : ""});
       }
       return lot;
-    }""", [x["question"] for x in cas])
+    }""", [[x["question"] for x in cas], examen])
     calculs = [(x["id"], "règles", r["code"]) for x, r in zip(cas, reponses, strict=True)
                if r["nature"] == "calcul"]
     lots = [calculs[i:i+32] for i in range(0, len(calculs), 32)]
@@ -102,6 +121,15 @@ def evaluer(page, cas, pool, propositions=False):
             raise ValueError(f"Convention sans provenance pour {entree['id']}.")
         if motif:
             origine = "scolaire"
+        changement = re.search(r"^-- Modification examinée[.] (.+)$", sortie["code"], re.M)
+        if sortie["modification"] != bool(changement) or (changement and motif):
+            raise ValueError(f"Modification sans provenance pour {entree['id']}.")
+        if changement:
+            motif, origine = changement, "modification"
+        if sortie["donnee"]:
+            if motif or not examen or not commande:
+                raise ValueError("Origine de la donnée incohérente.")
+            origine = "complément"
         if propositions and nature == "refus":
             lecture = essayer_proposition(entree["question"])
             if lecture:
@@ -124,6 +152,11 @@ def evaluer(page, cas, pool, propositions=False):
                 if len(set(lectures.values())) != 2 or str(valeur) not in lectures.values():
                     raise ValueError(f"Lecture incohérente pour {entree['id']}.")
                 ligne["lectures"] = lectures
+        if changement and (not question or not paire or lectures.get("seconde") != str(valeur)
+                           or "theorem lecture : Registre.solution = Registre.seconde " not in sortie["code"]):
+            raise ValueError(f"Seconde lecture sans preuve pour {entree['id']}.")
+        if sortie["donnee"]:
+            ligne["donnee"] = sortie["donnee"]
         if origine:
             ligne["origine"] = origine
         yield ligne
@@ -142,13 +175,23 @@ def main():
                         help="Autoriser les conventions scolaires, consignées dans le journal.")
     profil.add_argument("--propositions", action="store_true",
                         help="Essayer le proposeur externe après un refus du lecteur autonome.")
+    profil.add_argument("--examen", action="store_true",
+                        help="Activer les conventions et la seconde branche des calculs contestés.")
+    parser.add_argument("--km-tour", help="Distance d’un tour en kilomètres, fournie séparément.")
+    parser.add_argument("--salaire-horaire", help="Rémunération horaire en dollars, fournie séparément.")
     opts = parser.parse_args()
+    complements = {"km_tour": opts.km_tour, "salaire_horaire": opts.salaire_horaire}
+    for texte in complements.values():
+        if texte is not None and (not opts.examen or not re.fullmatch(r"[0-9]{1,6}(?:[.][0-9]{1,2})?", texte)
+                                  or Fraction(texte) <= 0):
+            parser.error("Réserver les données positives à deux décimales au mode --examen.")
     cas = [json.loads(l) for l in opts.corpus.read_text(encoding="utf-8").splitlines()]
     if not cas or len({x["id"] for x in cas}) != len(cas):
         parser.error("Corpus vide ou identifiants dupliqués.")
     if opts.corpus.resolve() == opts.journal.resolve() or opts.page.resolve() == opts.journal.resolve():
         parser.error("Le journal doit être distinct des entrées.")
     bilan = Counter()
+    origines = Counter()
     conventions = Counter()
     groupes = {k: Counter() for k in INDICES}
     annotations = Counter()
@@ -169,13 +212,17 @@ def main():
             page.evaluate("""() => {
                 if (typeof proposerCahier === "function") proposerCahier = async () => {};
             }""")
-            if opts.scolaire:
+            if opts.examen:
+                page.check("#examen")
+            if opts.scolaire or opts.examen:
                 page.check("#scolaire")
-            for r in evaluer(page, cas[i:i + 128], pool, opts.propositions):
+            for r in evaluer(page, cas[i:i + 128], pool, opts.propositions,
+                             complements if opts.examen else None):
                 if r.get("origine") == "scolaire":
-                    if not opts.scolaire:
+                    if not (opts.scolaire or opts.examen):
                         raise ValueError("Convention inattendue en mode strict.")
                     conventions[r["statut"]] += 1
+                origines[r.get("origine", "ordinaire")] += 1
                 journal.write(json.dumps(r) + "\n")
                 bilan[r["statut"]] += 1
                 if r["annotations"] is not None and r["annotations"] >= 4:
@@ -185,6 +232,8 @@ def main():
             journal.flush()
             navigateur.close()
     print(len(cas), "questions", dict(bilan))
+    if opts.examen:
+        print("Origines du rejeu conditionnel", dict(origines))
     if opts.scolaire:
         print("Dont conventions scolaires", dict(conventions))
     for nom, groupe in groupes.items():

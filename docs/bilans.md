@@ -1050,3 +1050,14 @@ de 60 feuilles, puis utilise le nombre de semaines du texte, ici six.
 La réponse est 360. L’[architecture](composition.md#prendre-en-compte-une-précision-donnée-par-lauteur)
 conserve la même distinction entre la cadence et l’intervalle pour le
 salaire, les livraisons et le coût de location.
+
+## Identifier la relation qui change le résultat
+
+Dans une collecte à rythme constant, diviser l’objectif par le montant
+horaire donne la durée totale. Pour répondre à « скільки годин їм потрібно
+ще збирати », il faut aussi retrancher le temps écoulé. Au numéro 707
+les deux lectures donnent respectivement neuf et six heures.
+Le [mode d’examen](composition.md#comparer-deux-calculs-contestés)
+indique la modification avant la sélection. Son
+[rejeu conditionnel](corpus.md#rejouer-les-textes-initiaux-sans-formule-annotée)
+reste séparé des lectures scolaires et autonomes.

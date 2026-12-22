@@ -1,0 +1,16 @@
+# Author : Dmytro Shytyi , date 22:12:2026
+# Numéro, première lecture, modification, motif, question.
+94	400/11	36	Remplacer la hausse de vitesse par une baisse de même taux sur la durée.	Чи обчислити час за збільшеною швидкістю на тій самій дистанції?
+120	1288000/13	95200	Supposer deux hausses de même taux et calculer l’écart initial sur le salaire supérieur.	За однакових відсотків підвищення чи рахувати початкову різницю від меншої зарплати?
+183	30	23	Recalculer l’âge déjà donné. Deux valeurs différentes révèlent une contradiction.	Чи залишити прямо вказаний вік замість повторного обчислення?
+256	176	192	Supposer les enclos choisis occupés et limiter la répartition aux enclos initiaux.	Якщо вибрані стійла були зайняті, чи розподілити нових корів між усіма двадцятьма?
+291	39/10	390	Inverser le rapport. Un quotient non entier signale un effectif impossible.	Чи поділити спільну кількість медалей на множник із тексту?
+404	135	81	En kWh, prendre la réduction annoncée pour la nouvelle durée quotidienne.	Чи вказано, на скільки годин скоротять роботу приладу?
+455	240	150	Attribuer arbitrairement une seule unité par jour à la seconde personne.	Чи обидві людини щодня з’їдають однакову кількість?
+676	21	33	Ajouter encore l’effectif initial après application du multiplicateur.	Чи множник задає нову кількість собак, а не приріст?
+707	6	9	Donner la durée totale de la collecte au lieu du temps restant.	Чи відняти вже витрачений час?
+750	6	3	Prendre le nombre de groupes pour le nombre d’élèves par groupe.	Чи задано саме кількість груп однакового розміру?
+815	17	11	En pièces de 25 cents, ne facturer qu’un seul des deux joueurs plus lents.	Чи врахувати плату за гру для обох друзів, які грають менше часу?
+824	18	14	Remplacer le premier score du joueur demandé par celui de son adversaire.	Чи додати очки тієї самої людини в обох іграх?
+1043	7/2	3	Omettre le supplément du deuxième gain dans la base de la troisième perte.	Чи обчислити третій програш від повного виграшу в другій гонці?
+1310	2180	2280	Remplacer le dernier don par l’écart entre les deux derniers dons.	Чи врахувати внесок останньої людини замість різниці між внесками?

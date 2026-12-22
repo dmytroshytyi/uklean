@@ -72,6 +72,15 @@ def donnees(texte, bilan):
         if numero in conventions or not motif.strip():
             raise ValueError(f"Vérifier la convention pour {numero}.")
         conventions[numero] = valeur, motif
+    examens = {}
+    for ligne in Path("docs/examen.tsv").read_text(encoding="utf-8").splitlines():
+        if ligne.startswith("#"):
+            continue
+        numero, premier, second, raison, question = ligne.split("\t")
+        if (numero in examens or premier == second or not raison or not question.endswith("?")
+                or not re.fullmatch(r"[0-9]+(?:/[1-9][0-9]*)?", premier)):
+            raise ValueError(f"Vérifier la paire de calculs du numéro {numero}.")
+        examens[numero] = premier, second, raison, question
     variantes = revisions()
     lignes = []
     for ligne in texte.splitlines():
@@ -98,7 +107,13 @@ def donnees(texte, bilan):
         variante = variantes.pop(int(identifiant), None)
         if bool(variante) != (r[17] != "exact") or (variante and variante[2] == cas[1]):
             raise ValueError(f"Vérifier la révision du numéro {identifiant}.")
-        lignes.append([*r, cas[1], guidage, motif, variante])
+        paire = examens.pop(identifiant, None)
+        if bool(paire) != (r[17] in {"refus", "erreur"} and not motif) or (
+                paire and (paire[1] != r[20] or (r[17] == "erreur" and paire[0] != r[19]))):
+            raise ValueError(f"Vérifier les deux lectures du numéro {identifiant}.")
+        lignes.append([*r, cas[1], guidage, motif, variante, paire])
+    if examens:
+        raise ValueError("Paire de calculs sans fiche de diagnostic.")
     if variantes:
         raise ValueError("Révision sans fiche de diagnostic.")
     if choix or conventions:

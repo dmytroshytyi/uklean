@@ -22,6 +22,7 @@ typedef struct {
     Fait initiaux[CLAUSES], questions[CLAUSES];
     unsigned premiere[CLAUSES], derniere[CLAUSES];
     const char *sujets[CLAUSES], *candidats[CLAUSES];
+    bool choses[CLAUSES];
     unsigned nb_atomes, nb_regles, nb_faits, nb_questions, nb_sujets;
     bool partiel;
 } Programme;
@@ -47,11 +48,13 @@ static Fait instancier(Programme *p, const Proposition *t, const char *sujet)
     return atomiser(p,t->variable ? sujet : t->sujet,t->predicat,t->negatif);
 }
 
-static void sujet_cite(Programme *p, const char *sujet)
+static void sujet_cite(Programme *p, const Proposition *t)
 {
+    const char *sujet=t->sujet;
     if (!*sujet) return;
     for (unsigned i=0;i<p->nb_sujets;++i)
         if (!strcmp(sujet,p->sujets[i])) return;
+    p->choses[p->nb_sujets]=t->chose;
     p->sujets[p->nb_sujets++]=sujet;
 }
 
@@ -120,11 +123,11 @@ static void traduire(Programme *p, const Proposition *ts, unsigned n, const Proj
     /* Seuls les sujets cités hors des questions sont candidats. Le
        domaine des règles conserve aussi les noms à vérifier explicitement. */
     for (unsigned i=0;i<n;++i)
-        if (!ts[i].question && !ts[i].variable && !ts[i].incertain) sujet_cite(p,ts[i].sujet);
+        if (!ts[i].question && !ts[i].variable && !ts[i].incertain) sujet_cite(p,ts+i);
     unsigned cites=p->nb_sujets;
     for (unsigned i=0;i<n;++i)
         if (ts[i].question && !ts[i].recherche && !ts[i].variable && !ts[i].incertain)
-            sujet_cite(p,ts[i].sujet);
+            sujet_cite(p,ts+i);
     for (unsigned i=0;i<n && !p->partiel;++i) {
         if (ts[i].question) {
             unsigned debut=i;
@@ -149,7 +152,11 @@ static void traduire(Programme *p, const Proposition *ts, unsigned n, const Proj
                 if (avant!=p->nb_questions) continue;
                 lisible=false;
             }
-            unsigned nombre=recherche ? cites : 1;
+            const char *sujets[CLAUSES]={NULL};
+            unsigned nombre=recherche ? 0 : 1;
+            if (recherche)
+                for (unsigned j=0;j<cites;++j)
+                    if (p->choses[j]==ts[debut].chose) sujets[nombre++]=p->sujets[j];
             if (!lisible || !nombre) {
                 if (p->nb_questions==CLAUSES) { p->partiel=true; return; }
                 unsigned q=p->nb_questions++;
@@ -163,7 +170,7 @@ static void traduire(Programme *p, const Proposition *ts, unsigned n, const Proj
                 unsigned q=p->nb_questions++;
                 p->premiere[q]=debut+1;
                 p->derniere[q]=i+1;
-                p->candidats[q]=recherche ? p->sujets[k] : NULL;
+                p->candidats[q]=sujets[k];
                 p->questions[q]=interroger(p,ts+debut,i-debut+1,p->candidats[q]);
             }
         } else if (ts[i].emploi==LIBRE) {

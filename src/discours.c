@@ -25,11 +25,12 @@ typedef struct {
     Role cible;
     bool question, negatif, incertain, quantifie;
     bool anime, direction, origine, reprise, elliptique;
-    char verbe[64], forme[64];
+    char verbe[64], forme[64], filtre[64];
     Argument args[MOTS_PHRASE];
 } Clause;
 typedef struct {
     char mot[MOTS_PHRASE][64];
+    char filtre[64];
     unsigned n;
     unsigned debut[MOTS_PHRASE];
     bool incomplet;
@@ -72,6 +73,11 @@ static bool analyser(const char *forme, char role, char lemme[64])
 static Role complement(Argument *a)
 {
     const char *p=a->preposition;
+    /* Les noms de lieux ne participent jamais au comptage. Le cas est
+       imposé par la préposition, y compris pour un homonyme de prénom. */
+    if (est(p,"із з зі до від біля") && analyser(a->forme,'X',a->lemme)) return GENITIF;
+    if (est(p,"у в на") && (analyser(a->forme,'Y',a->lemme) ||
+        analyser(a->forme,'Z',a->lemme))) return LIEU;
     if (est(p,"у в на при по") &&
         (analyser(a->forme,'l',a->lemme) || analyser(a->forme,'r',a->lemme))) return LIEU;
     if (est(p,"із з зі до від для без біля після") &&
@@ -218,6 +224,38 @@ static unsigned choisir_verbe(const Mots *p)
     return meilleur;
 }
 
+/* Chercher une tête commune à une ou deux épithètes contiguës.
+   Conserver la forme entière pour ne pas confondre deux objets
+   de même nature. Un désaccord interdit la lecture composée. */
+static unsigned groupe(Argument *a, const Mots *p, unsigned i, unsigned v)
+{
+    for (unsigned n=2;n>0;--n) {
+        if (i+n>=p->n || (i<v && v<=i+n)) continue;
+        const char *nom=p->mot[i+n];
+        char sujet[64], objet[64];
+        bool s=true, o=true;
+        size_t longueur=strlen(nom);
+        for (unsigned j=i;j<i+n;++j) {
+            const char *adj=p->mot[j];
+            longueur+=strlen(adj)+1;
+            s=s && accord_epithete(adj,nom,'q',sujet);
+            o=o && accord_epithete(adj,nom,'z',objet);
+            if (!s && !o) break;
+        }
+        if ((!s && !o) || longueur>=sizeof a->forme || (s && o && strcmp(sujet,objet))) continue;
+        a->sujet=s;
+        a->objet=o;
+        a->role=ALTERNATIVE;
+        strcpy(a->lemme,s?sujet:objet);
+        for (unsigned j=i+1;j<=i+n;++j) {
+            strcat(a->forme," ");
+            strcat(a->forme,p->mot[j]);
+        }
+        return n;
+    }
+    return 0;
+}
+
 static void interpreter(Clause *c, const Mots *p)
 {
     const char *prep="";
@@ -236,6 +274,10 @@ static void interpreter(Clause *c, const Mots *p)
         if (!*prep && preposition(s)) { prep=s; continue; }
         Argument *a=c->args+c->n++;
         strcpy(a->forme,s);
+        if (!*prep && i+1<p->n) {
+            unsigned n=groupe(a,p,i,v);
+            if (n) { i+=n; continue; }
+        }
         strcpy(a->preposition,prep);
         prep="";
         relever(a);
@@ -552,10 +594,23 @@ static void deplacer_question(Mots *m)
     unsigned cible=m->n;
     for (unsigned i=0;i<m->n;++i) {
         const char *mot=m->mot[i];
-        if (place(mot)==INCONNU && !est(mot,"хто")) continue;
+        bool epithete=nom_vesum(mot,'?',NULL);
+        if (place(mot)==INCONNU && !est(mot,"хто") && !epithete) continue;
         if (cible!=m->n || (i && preposition(m->mot[i-1]))) {
             m->incomplet=true;
             return;
+        }
+        if (epithete) {
+            char nom[64];
+            if (i+1>=m->n || !accord_epithete(mot,m->mot[i+1],'?',nom)) {
+                m->incomplet=true;
+                return;
+            }
+            strcpy(m->filtre,m->mot[i+1]);
+            strcpy(m->mot[i],"що");
+            --m->n;
+            memmove(m->mot+i+1,m->mot+i+2,(m->n-i-1)*sizeof *m->mot);
+            memmove(m->debut+i+1,m->debut+i+2,(m->n-i-1)*sizeof *m->debut);
         }
         cible=i;
     }
@@ -609,8 +664,13 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
     if (m->n && ((question && est(m->mot[0],"чи")) ||
         (emploi==CONDITION && est(m->mot[0],"якщо коли")) ||
         (emploi==CONSEQUENCE && est(m->mot[0],"то тоді")))) ++a;
-    bool recherche=question && emploi==LIBRE && a==0 && m->n>1 && est(m->mot[0],"хто");
-    Role cible=question && emploi==LIBRE && !a && m->n>=3 ? place(m->mot[0]) : INCONNU;
+    /* Dans « що блимає ? », il manque le sujet, sans autre groupe
+       nominal qui puisse le remplir. Ne pas deviner dans les cas mixtes. */
+    bool chose=question && emploi==LIBRE && !a && !*m->filtre &&
+        (m->n==2 || (m->n==3 && est(m->mot[1],"не"))) &&
+        est(m->mot[0],"що") && nom_vesum(m->mot[m->n-1],'v',NULL);
+    bool recherche=chose || (question && emploi==LIBRE && !a && m->n>1 && est(m->mot[0],"хто"));
+    Role cible=question && emploi==LIBRE && !a && !recherche && m->n>=3 ? place(m->mot[0]) : INCONNU;
     if (cible!=INCONNU) ++a;
     bool tronque=m->incomplet;
     /* Une alternative ne permet pas de retenir une branche comme un fait. */
@@ -659,11 +719,14 @@ static void separer(Lecture *l, const Mots *m, unsigned debut, unsigned fin,
         if (recherche && a==0) strcpy(extrait.mot[0],"хтось");
         c->cible=cible;
         if (cible!=INCONNU) {
+            strcpy(c->filtre,m->filtre);
             c->anime=est(m->mot[0],"кого");
             c->direction=est(m->mot[0],"куди");
             c->origine=est(m->mot[0],"звідки");
         }
         normaliser(c,p,&extrait,&l->variable);
+        p->chose=chose || (!question && !c->incertain && c->n && c->args[0].role==SUJET &&
+                          nom_vesum(c->args[0].lemme,'o',NULL));
         if (cible!=INCONNU) {
             p->complement=true;
             if (p->litteral || p->variable || c->incertain || !c->n ||
@@ -723,7 +786,7 @@ static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
            devant une interrogation explicite. */
         if (m->n>=3 && ((!virgule && est(m->mot[0],"а")) ||
             (virgule==1 && est(m->mot[0],"підкажи підкажіть скажи скажіть поясни поясніть"))) &&
-            (place(m->mot[1])!=INCONNU || est(m->mot[1],"чи хто"))) {
+            (place(m->mot[1])!=INCONNU || est(m->mot[1],"чи хто") || nom_vesum(m->mot[1],'?',NULL))) {
             --m->n;
             memmove(m->mot,m->mot+1,m->n*sizeof *m->mot);
             memmove(m->debut,m->debut+1,m->n*sizeof *m->debut);
@@ -983,9 +1046,15 @@ static const Argument *extraire(const Clause *question, const Clause *source)
     /* Un lieu exige un locatif. Une direction à l’accusatif reste distincte.
        Les questions « що » et « чим » demandent un référent inanimé. */
     if (trouve->role==LIEU) {
-        bool lieu=nom_vesum(trouve->forme,'l',NULL) || nom_vesum(trouve->forme,'r',NULL);
+        bool lieu=nom_vesum(trouve->forme,'Y',NULL) || nom_vesum(trouve->forme,'l',NULL) ||
+                  nom_vesum(trouve->forme,'r',NULL);
         if (question->direction ? lieu || !est(trouve->preposition,"у в на") ||
-            !nom_vesum(trouve->forme,'z',NULL) : !lieu) return NULL;
+            (!nom_vesum(trouve->forme,'z',NULL) && !nom_vesum(trouve->forme,'Z',NULL)) : !lieu)
+            return NULL;
+    }
+    const char *tete=strrchr(trouve->forme,' ');
+    if (*question->filtre) {
+        return trouve->role==OBJET && tete && !strcmp(tete+1,question->filtre) ? trouve : NULL;
     }
     if (question->anime) {
         if (!nom_vesum(trouve->lemme,'n',NULL) && !nom_vesum(trouve->lemme,'a',NULL)) return NULL;
@@ -994,7 +1063,8 @@ static const Argument *extraire(const Clause *question, const Clause *source)
            la lecture commune seulement si les deux index de cas concordent. */
         char commun[64];
         if (nom_vesum(trouve->lemme,'a',NULL) || nom_vesum(trouve->lemme,'n',NULL) ||
-            !analyser(trouve->forme,'s',commun) || strcmp(commun,trouve->lemme) ||
+            !analyser(tete?tete+1:trouve->forme,'s',commun) ||
+            strcmp(commun,trouve->lemme) ||
             !nom_vesum(trouve->lemme,'q',NULL)) return NULL;
     } else if (trouve->role==INSTRUMENT && !nom_vesum(trouve->lemme,'o',NULL)) return NULL;
     if (trouve->role==INSTRUMENT && *trouve->preposition) return NULL;

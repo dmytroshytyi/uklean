@@ -20,6 +20,11 @@ bool lexique_texte(void);
    au nominatif, t une forme verbale impersonnelle en -но ou -то, b un adverbe. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 
+/* J désigne un adjectif à l'accusatif, ? une épithète interrogative.
+   X, Y, Z désignent des lieux au génitif, au locatif et à l'accusatif.
+   En cas d'accord, lemme reçoit la tête du groupe nominal. */
+bool accord_epithete(const char *adj, const char *nom, char cas, char lemme[64]);
+
 /* Accord du nom après un cardinal. Le rôle x conserve les candidats
    du pluriel ambigu. Un lemme unique de l'autre groupe doit les départager. */
 char accord_nombre(uint64_t n);

@@ -5,6 +5,8 @@ skinparam monochrome true
 start
 :Conserver le texte et découper les propositions;
 :Identifier la question et ses arguments avec VESUM;
+:Accorder les épithètes et le nom avec les cas VESUM;
+:Conserver le groupe entier et vérifier le lieu ou le trajet;
 if (Pronom sujet ?) then (oui)
   if (Un seul prénom compatible ?) then (oui)
     :Afficher la reprise proposée;

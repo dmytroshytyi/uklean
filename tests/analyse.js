@@ -94,6 +94,26 @@ module.exports = async compiler => {
       }
     }
   }
+  // Vérifier l'accord sur quatre paradigmes. Les permutations ne
+  // changent pas la cible. Un autre nom et un mauvais accord la bloquent.
+  for (const [objet, question, erreur, autre] of [
+    ["вузьку стежку", "яку стежку", "який стежку", "яку дорогу"],
+    ["кам’яний міст", "який міст", "яку міст", "який будинок"],
+    ["глибоке озеро", "яке озеро", "які озеро", "яке море"],
+    ["високі дерева", "які дерева", "яке дерева", "які будинки"]
+  ]) {
+    for (const sujet of ["Леся","Сергій","Ірина","Павло"]) {
+      for (const verbe of ["бачить","фотографує","малює"]) {
+        for (const fait of [[sujet,verbe,objet],[objet,verbe,sujet]]) {
+          const debut = fait.join(" ") + ". ";
+          for (const mots of [[question,verbe,sujet],[sujet,verbe,question],["що",sujet,verbe]])
+            await statut(debut + mots.join(" ") + "?", objet.replace("’", "'") + " = affirmé");
+          for (const filtre of [erreur,autre])
+            await statut(debut + filtre + " " + verbe + " " + sujet + "?", "ouvert");
+        }
+      }
+    }
+  }
   await analyser("Петро бачить Марію. Кого Петро бачить?", "марію = affirmé");
   await analyser("Олена читає книжку. Вона слухає музику. Олена що слухає?", "музику = affirmé");
   await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");

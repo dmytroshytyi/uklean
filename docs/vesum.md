@@ -80,7 +80,7 @@ La grammaire ukrainienne refuse un index non vérifié.
 ## Index de la lecture libre
 
 La construction de `build/uklean` génère aussi `build/noms.tsv` et
-`build/lemmes.tsv` à partir de l’export vérifié. Le premier contient 2 153 554 entrées.
+`build/lemmes.tsv` à partir de l’export vérifié. Le premier contient 2 806 291 entrées.
 Le rôle `c` conserve le génitif pluriel ambigu sous sa forme originale.
 Le rôle `w` associe un instrumental ambigu à ses lemmes possibles.
 Le rôle `x` conserve aussi 1 476 candidats de 733 pluriels ambigus après
@@ -88,7 +88,8 @@ un nombre tel que deux, trois ou quatre. Ils servent à relier un prix à
 un article dans [une commande](bilans.md#relier-deux-formes-du-même-article).
 Une recherche par lemme vérifie si le nom de la question figure parmi
 ces candidats. Leur ordre ne sert jamais à choisir un sens. Le nominatif, l’accusatif et le datif sont distingués.
-Il inclut les adjectifs au nominatif, les adverbes et les formes verbales
+Il inclut les adjectifs au nominatif et à l’accusatif, les noms de lieux aux cas utiles,
+les adverbes et les formes verbales
 impersonnelles en -но et -то. Un mot peut avoir plusieurs rôles.
 Le second contient 934 971
 formes verbales à lemme unique. Le script [lemmes.py](../scripts/lemmes.py)

@@ -46,7 +46,8 @@ def verifier(nom, corps, attendu):
 
 with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
     try:
-        if b"127.0.0.1:8765/" not in serveur.stderr.readline():
+        annonce = serveur.stderr.readline()
+        if b"127.0.0.1:8765/" not in annonce or b"Dmytro Shytyi" not in annonce:
             raise RuntimeError("Atelier indisponible. Vérifier le port local 8765.")
         verifier_refus()
         # La page transmet le texte, sans montant ni signe dans le marqueur.

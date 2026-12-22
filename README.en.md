@@ -4,6 +4,8 @@
 
 # uklean
 
+Author — Dmytro Shytyi
+
 The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from the relations it recognises. Lean 4 checks the properties expressed in the model.
 
 ## The Arithmetic of Dusk

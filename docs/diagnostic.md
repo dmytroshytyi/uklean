@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Examiner chaque échec
 
+uklean | Auteur — Dmytro Shytyi
+
 [Ouvrir les 786 fiches](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html)
 ou ouvrir le [fichier local](../demo/Diagnostic.html) dans un navigateur.
 La recherche accepte un numéro, un mot ukrainien, une partie du commentaire

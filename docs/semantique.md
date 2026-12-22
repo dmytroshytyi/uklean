@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Construire des règles à partir d’exemples
 
+uklean | Auteur — Dmytro Shytyi
+
 Dans « Ще п’ять. » et « Ще сім. », le nombre change. Un rédacteur indique que les deux phrases ajoutent un lot. Le compilateur en déduit le patron `ще #.` et peut alors interpréter « Ще 11. » sans nouvelle règle. Le signe `#` représente la quantité.
 
 Le mode `semantique` traite les questions arithmétiques, les problèmes en plusieurs phrases et les récits de comptage. Le fichier [recits.tsv](../regles/recits.tsv) donne le sens des actions et les exemples. Le programme C17 construit les patrons, vérifie les trois lectures et prépare les preuves. Lean 4 vérifie le module avant sa publication.

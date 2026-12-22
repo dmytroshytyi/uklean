@@ -7,6 +7,8 @@ import subprocess as sp
 import sys
 from tempfile import TemporaryDirectory
 
+from auteur import verifier_auteur
+
 don = "В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?"
 politique = "Прийняти пакет IPv4, якщо TTL від 2 до 255 і довжина від 20 до 1500 байтів."
 
@@ -22,7 +24,8 @@ def lancer(*args, texte="", code=0):
 def atelier():
     with sp.Popen([app, "atelier"], env=env, cwd=base, stderr=sp.PIPE) as serveur:
         try:
-            assert b"127.0.0.1:8765/" in serveur.stderr.readline()
+            annonce = serveur.stderr.readline()
+            assert b"127.0.0.1:8765/" in annonce and b"Dmytro Shytyi" in annonce
             for route, corps, attendu in [
                 ("/", None, Path("demo/Atelier.html").read_bytes()),
                 ("/executer-formule", ("?don\n" + don).encode(), b"17\n"),
@@ -50,18 +53,22 @@ with TemporaryDirectory() as dossier:
     env = dict(PATH="", HOME=str(base), XDG_CACHE_HOME=str(cache), LC_ALL="C")
     assert Path("distribution/version").read_text().splitlines()[-1] in lancer("--version")
     assert "atelier" in lancer("--help") and not cache.exists()
+    verifier_auteur(app, cwd=base, env=env)
     module = lancer("semantique", "--auto", texte=don)
-    assert "theorem lecture" in module
+    assert "theorem lecture" in module and "Dmytro Shytyi" in module.splitlines()[0]
     certificat = base / "preuve locale.lean"
     certificat.write_text(module, encoding="utf-8")
     assert lancer("don", "verifier", certificat.name, texte=don) == "17\n"
     certificat.write_text(module + "#eval 17\n", encoding="utf-8")
     assert not lancer("don", "verifier", certificat.name, texte=don, code=3)
     assert "theorem certificat" in lancer(texte=Path("exemples/transitivite.txt").read_text())
-    assert "uklean_accepte" in lancer("politique", "c-verifie", texte=politique)
+    filtre = lancer("politique", "c-verifie", texte=politique)
+    assert "uklean_accepte" in filtre and "Dmytro Shytyi" in filtre.splitlines()[0]
     automate = Path("exemples/recits/automate.txt").read_text()
-    assert "uklean_transition" in lancer("automate", "c-verifie", texte=automate)
-    assert "CC BY-NC-SA 4.0" in lancer("--licences")
+    transition = lancer("automate", "c-verifie", texte=automate)
+    assert "uklean_transition" in transition and "Dmytro Shytyi" in transition.splitlines()[0]
+    licences = lancer("--licences")
+    assert "CC BY-NC-SA 4.0" in licences and "Dmytro Shytyi" in licences
     atelier()
     # La seconde exécution reprend le cache complet sans réinstallation.
     racine, = (cache / "uklean").iterdir()

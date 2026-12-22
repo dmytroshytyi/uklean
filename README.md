@@ -4,6 +4,8 @@
 
 # uklean
 
+Auteur — Dmytro Shytyi
+
 Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les mots et construit un modèle à partir des relations reconnues. Lean 4 vérifie les propriétés formulées dans ce modèle.
 
 [Télécharger le binaire Linux x86-64](https://github.com/dmytroshytyi/uklean/releases/latest/download/uklean-linux-x86_64)

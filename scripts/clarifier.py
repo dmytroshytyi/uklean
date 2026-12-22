@@ -42,6 +42,7 @@ def page(source, app):
     questions_html = "".join(f"<h2>{escape(s)}</h2>" for s in demandes)
     return f"""<!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 <!doctype html><html lang="uk"><meta charset="utf-8">
+<meta name="author" content="Dmytro Shytyi">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Уточнення правила IPv4</title>
 <style>
@@ -50,7 +51,7 @@ h2{{line-height:1.2;font-size:1.6rem}} a{{display:block;border:2px solid black;
 border-radius:.7rem;padding:1rem;margin:1rem 0;text-decoration:none;color:inherit}}
 a:hover,a:focus{{color:white;background:black}}strong{{display:block}}
 </style>
-<p>uklean · IPv4</p><blockquote>{escape(initial)}</blockquote>
+<p>uklean · IPv4 | Автор — Dmytro Shytyi</p><blockquote>{escape(initial)}</blockquote>
 {questions_html}
 <p>Виберіть відповідь, щоб зберегти рішення для цієї умови.</p>
 {''.join(liens)}</html>"""

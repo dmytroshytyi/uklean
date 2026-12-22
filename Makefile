@@ -180,14 +180,15 @@ POLITIQUE = $(wildcard politique/*.c politique/*.h)
 $(OBJETS): | $(INCLUSIONS)
 # Le serveur et les tests peuvent lancer la version en place pendant la liaison.
 # Publier par renommage sur le même système de fichiers, après succès.
-$(OUT)/uklean: $(POLITIQUE) build/politique.inc src/main.c $(wildcard src/*.h) $(OBJETS) | $(OUT) build/noms.tsv build/lemmes.tsv
+$(OUT)/uklean: distribution/version $(POLITIQUE) build/politique.inc src/main.c $(wildcard src/*.h) $(OBJETS) | $(OUT) build/noms.tsv build/lemmes.tsv
 	@set -eu; tmp=$$(mktemp -d "$(@D)/.edition.XXXXXXXX"); \
 	trap 'rm -rf "$$tmp"' EXIT; trap 'exit 1' HUP INT TERM; \
-	$(LIER) -o "$$tmp/uklean"; \
+	$(LIER) -DVERSION_UKLEAN='"$(shell tail -n 1 distribution/version)"' -o "$$tmp/uklean"; \
 	mv -f "$$tmp/uklean" "$@"
 
 .PHONY: integration verification
 integration: dictionnaire $(OUT)/uklean
+	python3 -B tests/auteur.py $(OUT)/uklean
 	python3 -B tests/propositions_ir.py $(OUT)/uklean
 	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean
@@ -225,7 +226,7 @@ test-comparaisons: dictionnaire build/uklean
 	python3 tests/comparaisons.py
 
 # Le serveur écoute uniquement sur l'interface locale.
-build/atelier: demo/atelier.c
+build/atelier: demo/atelier.c src/entete.h src/ressources.h
 	mkdir -p build
 	$(COMPILE)
 

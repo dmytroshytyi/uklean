@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="uk">
 <meta charset="utf-8">
+<meta name="author" content="Dmytro Shytyi">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Арифметика вечора</title>
 <style>
@@ -107,7 +108,7 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
  #suivant{min-width:92px;padding:10px 12px}
  footer{padding-top:10px}
 }
-@media print{header,footer,details,figure,#liaisons,#film{display:none}#livre{display:block}#lecture{display:block}main{padding:0}#vers,.entier #vers{font-size:14pt}h1{font-size:26pt}}
+@media print{article::after{content:"uklean | Dmytro Shytyi"}header,footer,details,figure,#liaisons,#film{display:none}#livre{display:block}#lecture{display:block}main{padding:0}#vers,.entier #vers{font-size:14pt}h1{font-size:26pt}}
 </style>
 <main>
 <header>
@@ -123,7 +124,7 @@ pre{margin:0;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow
 <section id="lecture">
 <article><h1 id="titre"></h1><div id="vers" aria-live="polite"></div></article>
 <figure>
-<div id="nuit" aria-hidden="true"><div id="credit"><b>uklean</b>, autor: Dmytro Shytyi</div></div>
+<div id="nuit" role="img" aria-labelledby="credit"><div id="credit"><b>uklean</b>, autor: Dmytro Shytyi</div></div>
 <figcaption><span id="objet"></span><span id="calcul"></span></figcaption>
 </figure>
 </section>

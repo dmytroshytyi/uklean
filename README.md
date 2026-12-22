@@ -6,6 +6,11 @@
 
 Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les mots et construit un modèle à partir des relations reconnues. Lean 4 vérifie les propriétés formulées dans ce modèle.
 
+[Télécharger le binaire Linux x86-64](https://github.com/dmytroshytyi/uklean/releases/latest/download/uklean-linux-x86_64)
+ou consulter le [guide du fichier unique](docs/distribution.md).
+Le terminal et l’atelier utilisent les mêmes outils embarqués.
+Prévoir 2 Gio libres pour le cache privé au premier démarrage.
+
 ## L’arithmétique du soir
 
 [![Une fenêtre s’allume, puis trois de plus, puis cinq, puis sept… Les cent fenêtres restent allumées. Le regard en retient une seule.](demo/ArithmetiqueDuSoir.svg#fr)](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#fr)

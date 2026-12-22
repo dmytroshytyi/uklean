@@ -328,8 +328,8 @@ static int comparer(const char *texte, size_t n, NatureChoix mode, Decision deci
             RefIR choisi=decision==PREMIERE?a:decision==SECONDE_LECTURE?b:0;
             if (decision==SCOLAIRE && profil.motif) choisi=profil.premiere?a:b;
             if (decision!=SCOLAIRE || choisi) {
-                if (examen) fprintf(sortie,"-- Modification examinée. %s\n",profil.motif);
                 code=ir_alternative(sortie,g,a,b,choisi,mode,question)?0:5;
+                if (!code && examen && fprintf(sortie,"-- Modification examinée. %s\n",profil.motif)<0) code=5;
                 if (!code && decision==SCOLAIRE &&
                     fprintf(sortie,"-- Convention scolaire. %s\n",profil.motif)<0) code=5;
             }

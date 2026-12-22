@@ -7,7 +7,6 @@ umask 077
 
 version=v0.1.0
 empreinte=4146fb196444cb590728d4e04a48ad1883361814922721f376f6786f11bc8a6a
-url=https://github.com/dmytroshytyi/uklean/releases/download/$version/uklean-linux-x86_64
 programme=/usr/local/bin/uklean
 service=uklean.service
 unite=/etc/systemd/system/$service
@@ -92,6 +91,11 @@ if [[ ${1:-} == --uninstall ]]; then
     exit 0
 fi
 
+if (( ! existant && ! $# )); then
+    [[ -f ./uklean-linux-x86_64 ]] ||
+        erreur "Après inscription, fournir le fichier téléchargé : sudo bash install-service.sh ./uklean-linux-x86_64"
+    set -- ./uklean-linux-x86_64
+fi
 [[ -x /usr/bin/curl ]] || erreur "Installer curl."
 if (( ! existant )); then
     if present "$programme" || systemctl cat "$service" >/dev/null 2>&1 ||
@@ -120,9 +124,6 @@ trap nettoyer EXIT
 trap 'exit 1' HUP INT TERM
 if (( $# )); then
     cp -- "$1" "$travail/uklean"
-elif (( ! existant )); then
-    curl --disable --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
-        --output "$travail/uklean" "$url"
 fi
 if [[ -f $travail/uklean ]]; then verifier "$travail/uklean"; fi
 if (( ! existant )); then

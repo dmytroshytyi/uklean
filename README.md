@@ -6,15 +6,18 @@
 
 Le compilateur C17 lit un texte ukrainien. Il utilise VESUM pour identifier les mots et construit un modèle à partir des relations reconnues. Lean 4 vérifie les propriétés formulées dans ce modèle.
 
-[Télécharger le binaire Linux x86-64](https://github.com/dmytroshytyi/uklean/releases/latest/download/uklean-linux-x86_64)
-ou consulter le [guide du fichier unique](docs/distribution.md).
-Le terminal et l’atelier utilisent les mêmes outils embarqués.
-Prévoir 2 Gio libres pour le cache privé au premier démarrage.
+Auteur — Dmytro Shytyi
 
-Pour démarrer l’atelier automatiquement sous Linux avec systemd, lancer
-`sudo bash install-service.sh` depuis le dépôt. Le [script](install-service.sh)
-télécharge le binaire et vérifie son empreinte. Le [guide du service](docs/distribution.md#service-linux)
-décrit aussi l’installation hors ligne et le retrait.
+[Inscription et accès au projet](docs/inscription.md) | [Installer le binaire Linux x86-64](docs/distribution.md)
+
+Le portail vérifie l’adresse du compte GitHub et le numéro confirmé par Telegram.
+La déclaration signée ouvre automatiquement le clonage en lecture seule et les téléchargements.
+La restriction générale prendra effet après le passage des sources en privé.
+
+Pour démarrer l’atelier avec systemd, fournir le fichier téléchargé à
+`sudo bash install-service.sh ./uklean-linux-x86_64`.
+Le [guide du service](docs/distribution.md#service-linux) décrit le contrôle
+de l’empreinte, les 2 Gio de cache privé et la désinstallation.
 
 ## L’arithmétique du soir
 

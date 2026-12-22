@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 21:12:2026 -->
 # Évaluation de Kmit Math 5
 
+uklean | Auteur — Dmytro Shytyi
+
 Le champ « Texte libre » retrouve les **6 301 valeurs de référence** des
 35 compétences. Lean 4.37.1 a vérifié puis exécuté chaque module. Les
 énoncés et leurs réponses restent en dehors de la page distribuée.

@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 # Définir des relations en ukrainien
 
+uklean | Auteur — Dmytro Shytyi
+
 Écrire `Відношення.` au début du texte pour donner un sens local à des mots,
 des identifiants ou des verbes inventés. Le moteur rapproche des suites de
 mots de même longueur. Chaque mot précédé de `$` représente une place libre.

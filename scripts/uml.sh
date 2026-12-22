@@ -35,4 +35,10 @@ dessiner diagnostic diagnostic
 dessiner verification verification
 dessiner distribution distribution
 dessiner service service
+dessiner choix-base choix-base
+dessiner composition composition
+dessiner couverture couverture
+dessiner ferme ferme
+dessiner livraison livraison
+dessiner parcours parcours
 cp "$dossier"/*.svg docs/

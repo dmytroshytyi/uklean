@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 # Explorer une question ouverte
 
+uklean | Auteur — Dmytro Shytyi
+
 Coller chaque bloc séparément dans l’atelier, ou enregistrer un bloc dans
 une entrée du terminal et lancer la commande suivante.
 

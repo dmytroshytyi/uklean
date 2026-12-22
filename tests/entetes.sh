@@ -13,3 +13,21 @@ while IFS= read -r fichier; do
         exit 1
     fi
 done
+
+# Le commentaire de la première ligne reste invisible dans la documentation.
+for page in README*.md docs/*.md distribution/publication.md; do
+    sed -n '2,10p' "$page" | grep -Fq 'Dmytro Shytyi' || {
+        echo "Signature invisible dans $page" >&2
+        exit 1
+    }
+done
+python3 -B - <<'PY'
+from pathlib import Path
+from xml.etree import ElementTree
+
+for fichier in Path("docs").glob("*.svg"):
+    dessin = ElementTree.parse(fichier)
+    textes = dessin.iter("{http://www.w3.org/2000/svg}text")
+    if not any("Dmytro Shytyi" in "".join(t.itertext()) for t in textes):
+        raise SystemExit(f"Signature absente du dessin {fichier}.")
+PY

@@ -27,6 +27,7 @@ skinparam ranksep 24
   !endif
 !endfunction
 
+footer uklean | $texte("Auteur", "Автор", "Author") — Dmytro Shytyi
 title uklean   /   $texte("De la phrase ukrainienne à la preuve", "Від українського речення до доведення", "From a Ukrainian sentence to a proof")
 
 package "$texte("Langue de référence", "Основна мова", "Source language")" {

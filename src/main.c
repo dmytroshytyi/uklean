@@ -1,6 +1,7 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "relations.h"
 #include "ressources.h"
+#include "entete.h"
 #include "ancrage.h"
 #include "cahier.h"
 #include "../politique/modele.h"
@@ -21,6 +22,7 @@
 #include "semantique.h"
 #include <locale.h>
 #include <string.h>
+#include <unistd.h>
 
 typedef struct {
     Phrase phrases[LANGUES];
@@ -289,7 +291,15 @@ static int automatique(FILE *sortie, bool *rationnel, bool cahier, bool *module_
 
 static void usage(FILE *flux)
 {
+    if (flux == stdout || !isatty(STDERR_FILENO))
+        fputs(SIGNATURE_UKLEAN "\n", flux);
     fputs("Usage\n"
+          "  uklean --help              Aide\n"
+          "  uklean --version           Version\n"
+#ifdef UKLEAN_MONOFICHIER
+          "  uklean atelier             Serveur local sur http://127.0.0.1:8765/\n"
+          "  uklean --licences          Conditions des composants et des données\n"
+#endif
           "  uklean seuils comparer v1.txt v2.txt\n"
           "  uklean registre < question.txt\n"
           "  uklean proposer [coupure ...] < question.txt > trace.json\n"
@@ -327,6 +337,18 @@ static void usage(FILE *flux)
 
 int main(int argc, char **argv)
 {
+    if (argc == 2 && (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h"))) {
+        usage(stdout);
+        return 0;
+    }
+#ifndef UKLEAN_MONOFICHIER
+    if (argc == 2 && !strcmp(argv[1], "--version")) {
+        puts("uklean " VERSION_UKLEAN " | Auteur : " NOM_AUTEUR);
+        return 0;
+    }
+    /* Le lanceur du fichier unique affiche déjà la signature avant l’extraction. */
+    if (isatty(STDERR_FILENO)) fputs(SIGNATURE_UKLEAN "\n", stderr);
+#endif
     if (argc==5 && !strcmp(argv[1],"seuils") && !strcmp(argv[2],"comparer"))
         return comparer_seuils(argv[3],argv[4]);
     if (argc >= 2 && !strcmp(argv[1], "proposer")) return proposition_ir(NULL,argc-2,argv+2);
@@ -353,10 +375,6 @@ int main(int argc, char **argv)
     bool recit = argc > 1 && !strcmp(argv[1], "semantique");
     bool classes = argc > 1 && !strcmp(argv[1], "ancrage");
     bool mode_graphe = argc > 1 && !strcmp(argv[1], "miroir");
-    if (argc == 2 && !strcmp(argv[1], "--help")) {
-        usage(stdout);
-        return 0;
-    }
     int debut_options = mode_graphe || classes || recit || libre || formule ? 2 : 1;
     for (int i = analyser ? argc : debut_options; i < argc; ++i) {
         if (!strcmp(argv[i], "--trace") && !trace)

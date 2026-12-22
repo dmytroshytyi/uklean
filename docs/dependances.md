@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Sources et droits des tiers
 
+uklean | Auteur — Dmytro Shytyi
+
 Les liens Git fixent les révisions. Chaque projet garde sa propre licence. Les répertoires tiers restent séparés du code C de uklean.
 
 | Source | Révision | Usage | Conditions à consulter |

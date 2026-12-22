@@ -1,10 +1,12 @@
 <!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 # Un fichier pour le terminal et l’atelier
 
-Télécharger [uklean-linux-x86_64](https://github.com/dmytroshytyi/uklean/releases/latest/download/uklean-linux-x86_64).
+uklean | Auteur — Dmytro Shytyi
+
+Obtenir `uklean-linux-x86_64` via [le portail du projet](inscription.md).
 Le fichier est destiné à Linux x86-64. La cible de référence est Ubuntu
 24.04 avec glibc et les bibliothèques système de GNU C++. La commande
-suivante affiche l’empreinte à comparer à celle de la [publication](https://github.com/dmytroshytyi/uklean/releases/latest).
+suivante affiche l’empreinte à comparer à celle de la publication v0.1.0, `4146fb196444cb590728d4e04a48ad1883361814922721f376f6786f11bc8a6a`.
 
 ~~~sh
 sha256sum uklean-linux-x86_64
@@ -12,6 +14,11 @@ chmod +x uklean-linux-x86_64
 ./uklean-linux-x86_64 --version
 ./uklean-linux-x86_64 atelier
 ~~~
+
+Le terminal affiche `uklean | Auteur : Dmytro Shytyi` au démarrage.
+La signature passe par la sortie d’erreur lorsqu’elle est reliée au terminal.
+La sortie standard reste réservée au résultat de la commande. Les options
+`--help` et `--version` indiquent aussi l’auteur, même avec une redirection.
 
 Ouvrir [l’atelier local](http://127.0.0.1:8765/) dans le navigateur.
 Le serveur écoute uniquement sur l’adresse locale. Pour l’arrêter, taper
@@ -24,23 +31,18 @@ nécessaire. Arrêter toute instance manuelle sur le port 8765. Prévoir
 environ 350 Mio dans `/usr/local` et 2 Gio libres dans `/var/cache`.
 Le système doit autoriser l’exécution des outils dans ce cache.
 
-Télécharger et lire le [script d’installation](../install-service.sh).
-Depuis un clone du dépôt, seule la dernière commande est nécessaire.
+Après inscription, obtenir les sources et le binaire dans la même session.
+Depuis les sources, lire le [script d’installation](../install-service.sh)
+et lui fournir le chemin du fichier déjà téléchargé. Adapter ce chemin au dossier choisi.
 
 ~~~sh
-curl -fSLO https://raw.githubusercontent.com/dmytroshytyi/uklean/main/install-service.sh
 less install-service.sh
-sudo bash install-service.sh
-~~~
-
-Le script installe la version **v0.1.0**. Il vérifie l’empreinte SHA-256
-de la [publication](https://github.com/dmytroshytyi/uklean/releases/tag/v0.1.0)
-avant d’installer `/usr/local/bin/uklean` et `/etc/systemd/system/uklean.service`.
-Avec une copie du même fichier, la commande suivante fonctionne hors ligne.
-
-~~~sh
 sudo bash install-service.sh ./uklean-linux-x86_64
 ~~~
+
+Le script vérifie l’empreinte SHA-256 de **v0.1.0** avant d’installer
+`/usr/local/bin/uklean` et `/etc/systemd/system/uklean.service`.
+Aucune donnée d’inscription n’est transmise à systemd.
 
 Ouvrir [l’atelier](http://127.0.0.1:8765/) depuis la machine qui exécute
 le service. Les comptes locaux peuvent y accéder. Pour utiliser un serveur

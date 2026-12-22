@@ -1,6 +1,8 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 # Atelier interactif
 
+uklean | Auteur — Dmytro Shytyi
+
 ## Saisir un texte quelconque
 
 [Ouvrir l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html) et saisir un texte en ukrainien.

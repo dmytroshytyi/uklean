@@ -2,3 +2,8 @@
 /build/
 /.codex/
 __pycache__/
+/portail/.wrangler/
+/portail/wrangler.toml
+/portail/.dev.vars*
+/portail/.env*
+/portail/node_modules/

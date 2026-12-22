@@ -43,8 +43,8 @@ def role_phrase(traits, forme):
     """Séparer le cas syntaxique des rôles de comptage historiques."""
     nature = traits[0]
     if nature == "adj":
-        if len(traits) >= 3 and traits[2] == "v_naz" and "prop" not in traits:
-            return "j"
+        if len(traits) >= 3 and "prop" not in traits:
+            return {"v_naz": "j", "v_zna": "J"}.get(traits[2])
     elif nature == "adv":
         return "b"
     elif nature == "verb":
@@ -58,6 +58,23 @@ def role_phrase(traits, forme):
             return "q"
         return {"v_dav": "d", "v_zna": "z"}.get(traits[3])
     return None
+
+
+# Un seul octet par lecture. Les quatre colonnes suivent m, f, n, pluriel.
+# Les noms propres de lieux restent hors des rôles du comptage.
+ACCORD = {"q": "ABCD", "z": "EFGH", "j": "IJKL", "J": "MNOP"}
+LIEUX = {"v_rod": "X", "v_mis": "Y", "v_zna": "Z"}
+
+
+def marque_accord(usage, traits):
+    if usage not in ACCORD:
+        return usage
+    genre = traits[1 if usage in ("j", "J") else 2]
+    if genre not in ("m", "f", "n", "p"):
+        return None
+    if usage == "J" and "ranim" in traits and genre in ("m", "p"):
+        return "Q" if genre == "m" else "R"
+    return ACCORD[usage]["mfnp".index(genre)]
 
 
 def extraire(source):
@@ -80,7 +97,7 @@ def extraire(source):
             mot, balises = ligne.split(maxsplit=2)[:2]
             if not balises.startswith((b"noun:", b"adv", b"adj:", b"verb:")):
                 continue
-            if (balises.startswith(b"adj:") and b":v_naz" not in balises) or (
+            if (balises.startswith(b"adj:") and b":v_naz" not in balises and b":v_zna" not in balises) or (
                 balises.startswith(b"verb:") and b":impers" not in balises
             ):
                 continue
@@ -90,12 +107,17 @@ def extraire(source):
             if nom:
                 classe = {"anim": 1, "inanim": 2}.get(traits[1], 3)
                 animation[lemme] = animation.get(lemme, 0) | classe
-            if EXCLUS.intersection(traits):
+            lieu = nom and "geo" in traits and "prop" in traits
+            interrogatif = (balises.startswith(b"adj:") and b":pron:int:rel:def" in balises)
+            exclus = EXCLUS - {"geo"} if lieu else EXCLUS - {"pron"} if interrogatif else EXCLUS
+            if exclus.intersection(traits):
                 continue
             forme = normaliser(mot)
             if not forme:
                 continue
-            for usage in (role(traits) if nom else None, role_phrase(traits, forme)):
+            usages = (LIEUX.get(traits[3]),) if lieu else (
+                role(traits) if nom else None, role_phrase(traits, forme))
+            for usage in usages:
                 if not usage:
                     continue
                 # À priorité égale, deux lemmes différents rendent le rôle ambigu.
@@ -103,56 +125,70 @@ def extraire(source):
                 priorite = 1 if VARIANTES.intersection(traits) else 0
                 if PREFERENCE.get(cle) == lemme:
                     priorite = -1
-                rang, ancien = index.get(cle, (2, None))
+                code = marque_accord(usage, traits)
+                # Deux séries interrogatives distinctes pour le sujet et l'objet.
+                if interrogatif and code:
+                    code = "STUV123456"[ord(code) - ord("I")]
+                rang, ancien, accord = index.get(cle, (2, None, None))
                 if priorite < rang:
                     if usage in candidats:
                         candidats[usage].pop(forme, None)
-                    index[cle] = (priorite, lemme)
+                    index[cle] = (priorite, lemme, code)
                 elif priorite == rang and ancien != lemme:
                     if usage in candidats:
                         candidats[usage].setdefault(forme, {ancien}).add(lemme)
-                    index[cle] = (priorite, None)
+                    index[cle] = (priorite, None, None)
+                elif priorite == rang and accord != code:
+                    index[cle] = (priorite, ancien, None)
 
     if empreinte.hexdigest() != EMPREINTE:
         raise ValueError("Empreinte de VESUM 6.8.6 incorrecte. Relancer make vesum.")
     # Le rôle 0 lit la première entrée de chaque forme. Conserver en tête
     # les rôles historiques dans leur ordre, puis les nouveaux cas et enfin
     # les propriétés lexicales. Le tri principal reste celui des formes.
-    noms = {lemme for (_, usage), (_, lemme) in index.items()
+    noms = {lemme for (_, usage), (_, lemme, _) in index.items()
             if lemme and usage in "sfligrm"}
     for lemme in noms:
         usage = {1: "a", 2: "o"}.get(animation.get(lemme))
         if usage:
-            index[lemme, usage] = (0, lemme)
+            index[lemme, usage] = (0, lemme, usage)
 
     # Un locatif ambigu peut encore désigner exactement le même lieu
     # dans deux propositions. Conserver la forme, sans choisir un lemme.
-    ambigus = {forme for (forme, usage), (_, lemme) in index.items()
+    ambigus = {forme for (forme, usage), (_, lemme, _) in index.items()
                if usage in ("l", "r") and not lemme}
     for forme in ambigus:
-        index[forme, "u"] = (0, forme)
+        index[forme, "u"] = (0, forme, "u")
 
     # Une quantité et sa question peuvent partager le même génitif
     # ambigu. Ne conserver que sa forme, sans choisir le sens.
-    for forme in [f for (f, r), (_, l) in index.items() if r == "m" and not l]:
-        index[forme, "c"] = (0, forme)
+    for forme in [f for (f, r), (_, l, _) in index.items() if r == "m" and not l]:
+        index[forme, "c"] = (0, forme, "c")
+
+    del animation, ambigus, noms
 
     def priorite_role(ligne):
-        forme = ligne.partition(b"\t")[0]
+        forme, sep, reste = ligne.partition(b"\t")
         usage = ligne[-2:-1]
-        if usage in b"jtbdzqcwx":
-            return forme, 3, ligne
-        rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
-        return forme, rang, ligne
+        if usage.isupper() or usage.isdigit() or usage in b"jtbdzqcwx":
+            rang = 3
+        else:
+            rang = 2 if usage in (b"a", b"o") else int(usage in (b"i", b"r", b"g", b"u"))
+        return forme + sep + bytes([rang]) + reste
 
-    lignes = [f"{forme}\t{lemme}\t{usage}\n".encode("utf-8")
-              for (forme, usage), (_, lemme) in index.items() if lemme]
+    # Libérer les entrées au fil de la conversion avant le tri.
+    lignes = []
+    while index:
+        (forme, usage), (_, lemme, code) = index.popitem()
+        if lemme and (code or usage != "J"):
+            lignes.append(f"{forme}\t{lemme}\t{code or usage}\n".encode("utf-8"))
+    del index
     # Ces listes servent à confirmer un lemme lu ailleurs dans la phrase.
     # Leur ordre de tri ne donne aucune préférence à un candidat.
     for usage, marque in (("i", "w"), ("f", "x")):
         lignes.extend(f"{forme}\t{lemme}\t{marque}\n".encode("utf-8")
                       for forme, choix in candidats[usage].items() for lemme in choix)
-    del index, animation, ambigus, noms, candidats
+    del candidats
     lignes.sort(key=priorite_role)
     return lignes
 

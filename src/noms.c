@@ -13,8 +13,8 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 99465841, "build/noms.tsv",
-    "126a3dc8a71c5a2f0adfb329e1fdddf1ad948bcf6de1c5e4649bc8d1a560fff7"
+    NULL, 133239327, "build/noms.tsv",
+    "bdfb13f1bc9c45efdc08a7910b27b26483844635d5a2af3e1542a361b29aa589"
 };
 static Index verbes = {
     NULL, 56230719, "build/lemmes.tsv",
@@ -93,6 +93,16 @@ static const char *premiere_ligne(Index *d, const char *forme, size_t n)
     return debut;
 }
 
+/* Les rôles historiques restent indépendants des traits d'accord.
+   Même ordre que dans scripts/noms.py. */
+static char usage(char code)
+{
+    if (code>='1' && code<='6') return '?';
+    if (code>='S' && code<='V') return '!';
+    if (code<'A' || code>'R') return code;
+    return "qqqqzzzzjjjjJJJJJJ"[code-'A'];
+}
+
 unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
 {
     const size_t n = strlen(forme);
@@ -103,11 +113,11 @@ unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
         if (!s) continue;
         for (; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
             const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-            char role = sep[1];
+            char role = usage(sep[1]);
             /* Les propriétés du lemme et les marques de conjugaison
                répètent une entrée déjà présente dans le même index. */
             if (strchr("aoeykx", role)) continue;
-            char categorie = strchr("vhjb", role) ? role : role == 't' ? 'v' : 'n';
+            char categorie = strchr("vhjb", role) ? role : strchr("J?!",role) ? 'j' : role == 't' ? 'v' : 'n';
             size_t k = strchr("huc", role) ? 0 : (size_t)(sep - mot);
             if (k >= sizeof liste[0].lemme) continue;
             unsigned i = 0;
@@ -124,7 +134,7 @@ unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
     return total;
 }
 
-static bool chercher(const char *forme, char role, char lemme[64], const char *attendu)
+static char chercher(const char *forme, char role, char lemme[64], const char *attendu)
 {
     Index *d = role && strchr("vheyk",role) ? &verbes : &noms;
     size_t n = strlen(forme);
@@ -133,7 +143,8 @@ static bool chercher(const char *forme, char role, char lemme[64], const char *a
         return false;
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-        if (role ? sep[1]!=role : strchr("iraogujtbdzqcwx",sep[1])!=NULL)
+        char type = usage(sep[1]);
+        if (role ? type!=role : strchr("iraogujtbdzqcwxJ?!XYZ",type)!=NULL)
             continue;
         if (attendu && ((size_t)(sep-mot)!=strlen(attendu) || memcmp(mot,attendu,strlen(attendu))))
             continue;
@@ -144,7 +155,7 @@ static bool chercher(const char *forme, char role, char lemme[64], const char *a
             memcpy(lemme, mot, k);
             lemme[k] = 0;
         }
-        return true;
+        return sep[1];
     }
     return false;
 }
@@ -154,6 +165,25 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
     /* L'ensemble des candidats ne fournit pas de premier choix. */
     if ((role=='w' || role=='x') && lemme) return false;
     return chercher(forme,role,lemme,NULL);
+}
+
+bool accord_epithete(const char *adj, const char *nom, char cas, char lemme[64])
+{
+    if (!lemme || (cas!='q' && cas!='z' && cas!='?' && cas!='!')) return false;
+    char type=cas=='q' ? 'j' : 'J';
+    if (cas=='?') { type='?'; cas='z'; }
+    if (cas=='!') { type='!'; cas='q'; }
+    char a=chercher(adj,type,NULL,NULL);
+    if (a>='1' && a<='6') a=(char)(a-'1'+'M');
+    if (a>='S' && a<='V') a=(char)(a-'S'+'I');
+    if (a<'I' || a>'R') return false;
+    char n=chercher(nom,cas,lemme,NULL);
+    if (n<'A' || n>'H') return false;
+    /* À l'accusatif masculin et pluriel, la forme dépend de l'animation. */
+    if (a=='Q' || a=='R')
+        return n==(a=='Q'?'E':'H') && nom_vesum(lemme,'a',NULL);
+    if ((a=='M' || a=='P') && !nom_vesum(lemme,'o',NULL)) return false;
+    return a-'I'==n-'A';
 }
 
 bool instrumental_possible(const char *forme, const char *lemme)

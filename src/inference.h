@@ -12,10 +12,10 @@ typedef enum { LIBRE, CONDITION, CONSEQUENCE } Emploi;
    lie le même sujet à toutes les occurrences de sa variable.
    Les questions consécutives d'une même phrase forment une conjonction. */
 typedef struct {
-    char sujet[64], predicat[4096], classe[68];
+    char sujet[64], predicat[4096], classe[68], tete[64];
     unsigned phrase;
     Emploi emploi;
-    bool question, negatif, incertain, variable, litteral, recherche, complement;
+    bool question, negatif, incertain, variable, litteral, recherche, complement, chose;
 } Proposition;
 
 /* Chaque réponse candidate désigne une proposition du texte. */

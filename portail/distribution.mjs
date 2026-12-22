@@ -70,7 +70,7 @@ export async function git(env, url, requete) {
   }
   const route = annonce ? "/info/refs?service=git-upload-pack" : "/git-upload-pack";
   const r = await fetch("https://github.com/" + depot(env) + ".git" + route, {
-    ...options, headers, method: requete.method, body: lecture ? requete.body : null
+    ...options, headers, method: requete.method, body: lecture ? requete.body : null, duplex: "half"
   });
   const type = "application/x-git-upload-pack-" + (annonce ? "advertisement" : "result");
   if (r.status !== 200 || r.headers.get("Content-Type") !== type) return indisponible();

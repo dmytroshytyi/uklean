@@ -2,9 +2,9 @@
 // Les services externes sont simulés. Le client et le serveur Git sont réels.
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
-import {createServer} from "node:http";
+import {request} from "node:http";
 import {execFile, execFileSync} from "node:child_process";
-import {readFileSync, mkdtempSync, rmSync, writeFileSync, copyFileSync, readdirSync} from "node:fs";
+import {readFileSync, mkdtempSync, rmSync, writeFileSync, copyFileSync, readdirSync, chmodSync, statSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {promisify} from "node:util";
@@ -14,6 +14,7 @@ import service from "../portail/worker.mjs";
 import {empreinte, hasard, ouvrir} from "../portail/identite.mjs";
 import {profilLinkedIn} from "../portail/linkedin.mjs";
 import {declaration} from "../portail/page.mjs";
+import {configuration, demarrer, serveurLocal} from "../portail/serveur.mjs";
 
 const origine = "https://uklean.example";
 const {privateKey, publicKey} = generateKeyPairSync("rsa", {modulusLength: 2048});
@@ -105,7 +106,7 @@ function contexte(t, site = origine) {
       headers["Content-Type"] = "application/x-www-form-urlencoded";
       headers["Content-Length"] = String(body.length);
     }
-    const r = await service.fetch(new Request(origine + chemin, {
+    const r = options.transport ? await options.transport(chemin, headers, body) : await service.fetch(new Request(origine + chemin, {
       method: champs ? "POST" : "GET", headers, body}), env);
     assert.match(r.headers.get("Cache-Control"), /no-store/);
     for (const c of r.headers.getSetCookie()) {
@@ -261,23 +262,93 @@ test("Clone Git réel en lecture seule, sans accès anonyme ni écriture", async
     const type = /Content-Type: ([^\r\n]+)/i.exec(retour.subarray(0,position).toString())[1];
     return new Response(retour.subarray(position+4), {headers: {"Content-Type": type}});
   };
-  const serveur = createServer(async (req, res) => {
-    const r = await service.fetch(new Request(origine + req.url, {
-      method: req.method, headers: req.headers, duplex: "half", body: req.method === "POST" ? req : null
-    }), ctx.env);
-    res.writeHead(r.status, Object.fromEntries(r.headers));
-    res.end(Buffer.from(await r.arrayBuffer()));
-  });
+  const serveur = serveurLocal(ctx.env);
   await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
   t.after(() => serveur.close());
   const url = "http://127.0.0.1:" + serveur.address().port + "/uklean.git";
   await assert.rejects(executer("ls-remote", url));
-  const authentifie = (...args) => executer("-c", "http.extraHeader=Authorization: " + authorization, ...args);
+  const authentifie = (...args) => executer("-c", "http.extraHeader=Host: uklean.example",
+    "-c", "http.extraHeader=Authorization: " + authorization, ...args);
   await authentifie("clone", url, "copie");
   assert.equal(readFileSync(join(racine, "copie", "exemple"), "utf8"), "uklean");
   await assert.rejects(authentifie("-C", "copie", "push", "origin", "HEAD:refs/heads/interdit"));
   await ctx.appel("/sortir", {});
   await assert.rejects(authentifie("ls-remote", url));
+});
+
+test("Serveur autonome, cookies distincts, reprise SQLite et purge après redémarrage", async t => {
+  const dossier = mkdtempSync(join(tmpdir(), "uklean-portail-"));
+  const parametres = join(dossier, "acces.env"), fichier = join(dossier, "base.sqlite");
+  let serveur;
+  const fermer = () => new Promise(ok => serveur.close(ok));
+  t.after(async () => {
+    if (serveur?.listening) await fermer();
+    rmSync(dossier, {recursive: true, force: true});
+  });
+  const preparer = () => execFileSync(process.execPath, ["portail/serveur.mjs", "--preparer", parametres, origine],
+    {encoding: "utf8", stdio: "pipe"});
+  const rappels = preparer();
+  const modele = readFileSync(parametres, "utf8");
+  assert.ok(rappels.includes(origine + "/retour/linkedin"));
+  assert.ok(!rappels.includes(modele.match(/CLE=(\S+)/)[1]));
+  assert.equal(statSync(parametres).mode & 0o777, 0o600);
+  assert.throws(preparer);
+  assert.equal(readFileSync(parametres, "utf8"), modele);
+  assert.throws(() => configuration(parametres), /GH_ID/);
+  const ctx = contexte(t);
+  const {DB, ...valeurs} = ctx.env;
+  const texte = Object.entries({...valeurs, SOURCE: "uklean-source"}).map(([k, v]) => k + "=" + v).join("\n");
+  writeFileSync(parametres, texte);
+  chmodSync(parametres, 0o644);
+  assert.throws(() => configuration(parametres), /chmod/);
+  chmodSync(parametres, 0o600);
+  for (const nom of ["GH_ID", "GH_SECRET", "LI_ID", "LI_SECRET", "TG_ID", "TG_SECRET", "GH_LECTURE", "CLE"]) {
+    writeFileSync(parametres, texte.replace(new RegExp("^" + nom + "=.*$", "m"), nom + "="));
+    assert.throws(() => configuration(parametres));
+  }
+  writeFileSync(parametres, texte);
+  const lancer = () => demarrer(configuration(parametres), fichier, 0);
+  serveur = await lancer();
+  assert.equal(serveur.address().address, "127.0.0.1");
+  ctx.options.transport = (path, headers, body) => new Promise((ok, erreur) => {
+    const requete = request({hostname: "127.0.0.1", port: serveur.address().port, path,
+      method: body === undefined ? "GET" : "POST", headers: {Host: "uklean.example", ...headers}}, r => {
+      const entetes = new Headers();
+      for (let i = 0; i < r.rawHeaders.length; i += 2) entetes.append(r.rawHeaders[i], r.rawHeaders[i+1]);
+      ok(new Response(r, {status: r.statusCode, headers: entetes}));
+    });
+    requete.once("error", erreur);
+    requete.end(body);
+  });
+  assert.equal((await ctx.options.transport("/", {Host: "autre.example"})).status, 400);
+  assert.equal((await ctx.appel("/uklean.zip")).status, 403);
+  assert.equal(await ctx.identite("github"), 303);
+  assert.equal((await ctx.appel("/signer", accord)).status, 403);
+  assert.equal(await ctx.identite("linkedin"), 303);
+  assert.equal((await ctx.appel("/signer", accord)).status, 403);
+  ctx.options.claims = {phone_number_verified: false};
+  assert.equal(await ctx.identite("telegram"), 403);
+  assert.equal((await ctx.appel("/uklean.zip")).status, 403);
+  assert.equal((await ctx.appel("/sortir", {})).status, 303);
+  ctx.options.claims = {};
+  const Authorization = await inscrire(ctx);
+  assert.ok(!ctx.cookies.has("__Host-parcours") && ctx.cookies.has("__Host-uklean"));
+  await fermer();
+  const avant = readFileSync(fichier);
+  for (const valeur of [ctx.env.CLE, "a@example.org", "380500000001", accord.nom])
+    assert.ok(!avant.includes(valeur));
+  serveur = await lancer();
+  assert.equal(await (await ctx.appel("/uklean.zip")).text(), "ZIP");
+  assert.ok((await (await ctx.appel("/declaration.txt")).text()).includes(accord.nom));
+  assert.equal((await ctx.appel("/sortir", {})).status, 303);
+  assert.equal((await ctx.appel(infos, undefined, {Authorization})).status, 401);
+  await fermer();
+  const stockage = new DatabaseSync(fichier);
+  try {
+    assert.equal(stockage.prepare("UPDATE inscription SET purge=0").run().changes, 2);
+    serveur = await lancer();
+    assert.equal(stockage.prepare("SELECT count(*) n FROM inscription").get().n, 0);
+  } finally { stockage.close(); }
 });
 
 test("LinkedIn obligatoire, comparaison facultative et recherche déclenchée par le visiteur", async t => {
@@ -321,9 +392,12 @@ test("La vitrine Pages ne publie que les trois README et une page sans identifia
   for (const nom of fichiers) copyFileSync(nom, join(cwd, nom));
   const cle = hasard();
   const script = join(process.cwd(), "portail/vitrine.mjs");
-  const produire = url => execFileSync(process.execPath, [script, url],
+  const produire = (...args) => execFileSync(process.execPath, [script, ...args],
     {cwd, env: {...process.env, LI_SECRET: cle}, stdio: "pipe"});
   assert.throws(() => produire("https://uklean.demo.workers.dev@exemple.org"));
+  for (const url of ["https://nom@autre.fr", "http://uklean.exemple.fr", "https://uklean.exemple.fr/",
+    "https://uklean.exemple.fr:4040", "https://a.org#url", "https://a.org\n", "https://a.org?x"])
+    assert.throws(() => produire("--serveur", url));
   const adresse = "https://uklean.demo.workers.dev";
   produire("--apercu");
   const apercu = join(cwd, "build/vitrine-apercu");
@@ -347,6 +421,9 @@ test("La vitrine Pages ne publie que les trois README et une page sans identifia
     assert.ok(!s.includes(cle));
     assert.doesNotMatch(s, /<form|<script|\/releases\/|uklean-source|\.git\b/);
   }
+  rmSync(dossier, {recursive: true});
+  produire("--serveur", "https://uklean.exemple.fr");
+  assert.ok(readFileSync(join(dossier, "docs/index.html"), "utf8").includes('href="https://uklean.exemple.fr/"'));
 });
 
 if (process.env.UKLEAN_CHROME === "1") {

@@ -2,11 +2,13 @@
 // Produire une vitrine sans historique et sans copier le dépôt source.
 import {mkdirSync, writeFileSync, readFileSync} from "node:fs";
 import {declaration, style} from "./page.mjs";
+import {origineValide} from "./origine.mjs";
 
-const origine = process.argv[2];
-const apercu = origine === "--apercu";
-if (!apercu && !/^https:\/\/uklean\.[a-z0-9-]+\.workers\.dev$/.test(origine))
-  throw new Error("Indiquer l’origine HTTPS du portail uklean sur workers.dev, sans barre finale.");
+const autonome = process.argv[2] === "--serveur";
+const origine = process.argv[autonome ? 3 : 2];
+const apercu = !autonome && origine === "--apercu";
+if (!apercu && (!origineValide(origine) || (!autonome && !/^https:\/\/uklean\.[a-z0-9-]+\.workers\.dev$/.test(origine))))
+  throw new Error("Indiquer l’origine HTTPS du portail. Pour un domaine personnel, préciser --serveur.");
 const dossier = apercu ? "build/vitrine-apercu" : "build/vitrine";
 mkdirSync("build", {recursive: true});
 mkdirSync(dossier);

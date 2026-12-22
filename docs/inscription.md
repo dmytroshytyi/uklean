@@ -29,7 +29,9 @@ GitHub дозволяє клонувати код і отримувати фай
 ## Exploitation
 
 Le compilateur C17 et Lean restent hors du circuit d’inscription. Le portail
-fonctionne sur Cloudflare Workers avec une base D1, dans les limites des
+peut fonctionner directement sur Linux avec SQLite, sans compte Cloudflare,
+sans Wrangler et sans dépendance npm. Il fonctionne aussi sur Cloudflare
+Workers avec une base D1, dans les limites des
 [quotas Workers](https://developers.cloudflare.com/workers/platform/limits/)
 et [D1](https://developers.cloudflare.com/d1/platform/pricing/). Le domaine
 workers.dev évite l’achat d’un domaine. Les visiteurs ont besoin de GitHub,
@@ -70,10 +72,61 @@ Pour reproduire le test avec Chrome et OpenSSL installés, exécuter la commande
 d’installation de Playwright Core du workflow depuis la racine, puis
 `UKLEAN_CHROME=1 node --test tests/portail.mjs`.
 
-## Déployer sans changer la visibilité
+## Héberger le portail sur Linux
 
-Depuis la racine, utiliser Node.js 24 et Git. Le test utilise SQLite en mémoire,
-des fournisseurs simulés, des signatures de test et un vrai clone Git local.
+Utiliser Node.js 24 à jour, installé dans `/usr/local/bin` ou `/usr/bin`,
+un serveur Linux avec systemd et un domaine HTTPS sous votre contrôle.
+Le service écoute seulement sur `127.0.0.1:8787`. Il ne demande aucun
+compte chez un hébergeur. Il faut configurer les applications des fournisseurs
+d’identité et le jeton de lecture GitHub décrits plus bas.
+
+1. Tester puis installer les modules. Remplacer le domaine par le vôtre.
+
+~~~sh
+make test-portail
+sudo install -d -m 755 /opt/uklean-portail
+sudo install -m 644 portail/*.mjs portail/schema.sql /opt/uklean-portail/
+sudo install -m 644 portail/uklean-portail.service /etc/systemd/system/
+sudo node /opt/uklean-portail/serveur.mjs --preparer /etc/uklean-portail.env https://uklean.exemple.fr
+~~~
+
+2. La préparation affiche les URL de rappel et crée un fichier privé
+   avec une clé aléatoire. Elle refuse de remplacer un fichier existant.
+   Compléter les identifiants et secrets avec `sudoedit /etc/uklean-portail.env`.
+   Utiliser les paramètres des fournisseurs indiqués ci-dessous. Conserver
+   `SOURCE=uklean` pendant la recette. Garder la clé hors du dépôt et des
+   sauvegardes de la base. Sa perte empêche de relire les reçus.
+3. Démarrer le service. Un paramètre absent ou un fichier de configuration
+   lisible par d’autres utilisateurs empêche le démarrage.
+
+~~~sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now uklean-portail.service
+sudo systemctl status uklean-portail.service
+~~~
+
+4. Configurer votre frontal HTTPS en conservant l’en-tête Host. Ne pas
+   journaliser les URL de retour, les cookies ou l’en-tête Authorization.
+   Exemple pour un site [Caddy](https://caddyserver.com/docs/automatic-https)
+   sur ce même serveur, avec le DNS configuré et les ports 80 et 443 ouverts.
+
+~~~caddyfile
+uklean.exemple.fr {
+    reverse_proxy 127.0.0.1:8787
+}
+~~~
+
+5. Tester le portail avant d’annoncer le lien. Générer les quatre fichiers
+   publics avec `node portail/vitrine.mjs --serveur https://uklean.exemple.fr`.
+   Pour un changement de dépôt, adapter `SOURCE` dans le fichier privé puis
+   exécuter `sudo systemctl restart uklean-portail`. Le service conserve
+   les inscriptions dans `/var/lib/uklean-portail/portail.sqlite` et purge
+   les enregistrements expirés au démarrage puis toutes les heures.
+
+## Hébergement facultatif sur Cloudflare
+
+Depuis la racine, utiliser Node.js 24 et Git. Le test utilise SQLite en mémoire
+et sur disque, des fournisseurs simulés, des signatures de test et un vrai clone Git local.
 
 ~~~sh
 make test-portail
@@ -87,6 +140,8 @@ Utiliser un nouveau Worker dédié. Choisir le sous-domaine dans Workers & Pages
 Renseigner `database_id` et `ORIGINE` dans `wrangler.toml`, par exemple
 `https://uklean.exemple.workers.dev` sans barre finale. Pendant la recette
 avec le dépôt actuel, régler `SOURCE = "uklean"`. Le fichier local est ignoré par Git.
+
+## Paramètres des fournisseurs
 
 1. Créer une [application OAuth GitHub](https://github.com/settings/applications/new).
    Indiquer l’origine du portail et le rappel `/retour/github` sur cette origine.
@@ -106,6 +161,8 @@ avec le dépôt actuel, régler `SOURCE = "uklean"`. Le fichier local est ignor�
    restreint au seul dépôt source, avec `Contents: Read-only` et les métadonnées
    obligatoires. Prévoir son renouvellement avant expiration. Ne donner aucun
    droit d’administration ou d’écriture.
+
+## Finaliser uniquement le déploiement Cloudflare
 
 Dans `portail/`, appliquer le schéma et déployer. Le service reste fermé
 tant qu’un secret manque. Saisir les quatre secrets dans les invites de Wrangler.
@@ -131,7 +188,8 @@ npx wrangler@4 secret put CLE
    et `/uklean.git/info/refs?service=git-upload-pack`. Vérifier les trois
    connexions, signer, tester un vrai clone et comparer l’empreinte du
    [binaire](distribution.md). Tester le refus de `git push` et la fermeture.
-2. Depuis la racine, générer la vitrine avec la véritable origine.
+2. Depuis la racine, générer la vitrine avec la véritable origine. Pour
+   le serveur Linux, utiliser la commande avec `--serveur`. Pour Cloudflare,
    `node portail/vitrine.mjs https://uklean.exemple.workers.dev` crée un
    nouveau répertoire `build/vitrine` et refuse un répertoire existant.
    Relire les quatre fichiers puis créer un dépôt public **neuf** sous un
@@ -145,7 +203,7 @@ npx wrangler@4 secret put CLE
    Aucun miroir du dépôt source ne doit être publié.
 3. Une fois la recette réussie, examiner les [effets du passage en privé](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
    Rendre le dépôt d’origine privé puis le renommer `uklean-source`.
-   Dans `portail/wrangler.toml`, rétablir `SOURCE = "uklean-source"` et
+   Sur Linux, appliquer la procédure ci-dessus. Sur Cloudflare, dans `portail/wrangler.toml`, rétablir `SOURCE = "uklean-source"` et
    relancer `npx wrangler@4 deploy` depuis `portail/`. Vérifier la portée
    du jeton après le renommage, puis refaire les tests sur la source privée.
 4. Renommer la vitrine publique `uklean`. Cette réutilisation volontaire du nom

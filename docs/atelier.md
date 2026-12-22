@@ -60,6 +60,12 @@ de coût fixe ou d'obligation de commander un groupe entier. Un mois civil
 ne donne pas une durée fixe en secondes. Si le texte demande « скільки
 часу », la réponse garde l'unité de l'unique durée déclarée.
 
+La question peut précéder la condition, suivre la condition ou former
+une phrase distincte. « За хвилину скільки разів можна стрибнути, якщо
+стрибок триває 15 секунд? » et « Якщо один стрибок триває 15 секунд,
+то скільки разів ти зможеш стрибнути за хвилину? » donnent le même
+résultat. La durée peut aussi être exprimée en millisecondes.
+
 Le [lecteur](../src/registre_repetitions.c) rapproche les formes d'un nom
 avec VESUM. Il accepte aussi le même verbe dans les deux propositions,
 comme « Щоб свиснути, потрібно 10 секунд. Скільки разів можна свиснути за хвилину? ».

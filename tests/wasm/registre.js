@@ -9,6 +9,8 @@ module.exports = async function(compiler) {
   // Une conversion rationnelle seule donnerait 25/6 au lieu de 5 boîtes.
   for (const texte of [
     "Скільки можна разів стрибнути за хвилину якщо 1 стрибок займає 15 секунд?",
+    "Якщо один стрибок триває 15 секунд, то скільки разів ти зможеш стрибнути за хвилину?",
+    "Скільки стрибків можна зробити за 60 секунд, якщо кожен із них триває 15 секунд?",
     "Одна коробка вміщує 6 яблук. Скільки коробок потрібно для 25 яблук?",
     "Чи вистачить хвилини на 4 стрибки, якщо один стрибок триває 15 секунд?",
     "Якщо один стрибок триває 15 секунд, чи вистачить хвилини на 5 стрибків?"
@@ -19,6 +21,11 @@ module.exports = async function(compiler) {
     const local=execFileSync("build/uklean",["semantique","--auto"],{input:texte,encoding:"utf8"});
     assert.equal(code,local,texte);
   }
+  for (const texte of [
+    "Скільки разів можна стрибнути за хвилину, якщо одне присідання триває 15 секунд?",
+    "За дві хвилини скільки разів можна стрибнути за хвилину, якщо стрибок триває 15 секунд?",
+    "Скільки разів можна стрибнути за хвилину, якщо кожен із них триває 15 секунд?"
+  ]) await assert.rejects(compiler(texte,false,7),{code:2},texte);
   // Faire varier les deux mesures indépendamment de l'ordre des propositions.
   for (const secondes of [1,7,15,17,60,61,125]) {
     for (const minutes of [0,1,2,7]) {

@@ -223,21 +223,26 @@ def appuis (ps : List Phrase) (fs : List Motif) (regle : Phrase) : List Motif :=
 
 -- La proposition doit résoudre une question initialement ouverte, sans
 -- ajouter de conflit, même indirect. Chaque modèle part du même texte.
-def utile (ps : List Phrase) (fs : List Motif) (regle : Phrase)
+def resout (ps : List Phrase) (fs : List Motif) (ajouts : List Phrase)
     (apres : List Motif) (indice : Nat) (annonce : String) : Bool :=
   match ps[indice]? with
   | none => false
   | some p =>
     let q := p.conclusion
-    bienFormee regle && !regle.question && p.question && !q.mots.any (·.startsWith "$") &&
+    ajouts.all (fun r => bienFormee r && !r.question) &&
+    p.question && !q.mots.any (·.startsWith "$") &&
     statut fs q == "ouvert" && (annonce == "affirmé" || annonce == "nié") &&
-    statut apres q == annonce && sature (ps ++ [regle]) apres &&
+    statut apres q == annonce && sature (ps ++ ajouts) apres &&
     apres.all fun f => fs.contains f || !apres.contains (contraire f)
+
+def inductionValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
+    (nombre : Nat) : Bool :=
+  (schema regle || schemaEtendu regle) &&
+  nombre >= 2 && (appuis ps fs regle).length == nombre
 
 def essaiValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
     (apres : List Motif) (indice nombre : Nat) (annonce : String) : Bool :=
-  utile ps fs regle apres indice annonce && (schema regle || schemaEtendu regle) &&
-  nombre >= 2 && (appuis ps fs regle).length == nombre
+  resout ps fs [regle] apres indice annonce && inductionValide ps fs regle nombre
 
 def horsQuestions (ps : List Phrase) (m : Motif) : Bool :=
   ps.all fun p => !p.question || p.conclusion.mots != m.mots
@@ -251,7 +256,7 @@ def faitValide (ps : List Phrase) (fs : List Motif) (fait : Phrase)
     let m := fait.conclusion
     fait.conditions.isEmpty && horsQuestions ps m && statut fs m == "ouvert" &&
     (produire [r] (m :: fs)).any (fun f => !fs.contains f) &&
-    utile ps fs fait apres indice annonce
+    resout ps fs [fait] apres indice annonce
 
 def carte (p : Phrase) : Bool :=
   let m := p.conclusion
@@ -269,20 +274,111 @@ def traduire (ps : List Phrase) (fs : List Motif) (a : Motif) (m : Motif) : Opti
     !fs.contains (contraire p.conclusion))
   return { m with mots := m.mots.set 1 cible }
 
-def analogieValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
-    (apres : List Motif) (indice origine correspondance : Nat) (annonce : String) : Bool :=
-  match ps[origine]?, ps[correspondance]? with
-  | some r, some a =>
+def transposition (ps : List Phrase) (fs : List Motif) (regle r : Phrase)
+    (correspondance : Nat) : Bool :=
+  match ps[correspondance]? with
+  | some a =>
     let adapter := traduire ps fs a.conclusion
     carte a && a.conclusion.mots[2]? == r.conclusion.mots[1]? &&
     !r.conditions.isEmpty && adapter r.conclusion == some regle.conclusion &&
-    r.conditions.mapM adapter == some regle.conditions &&
-    utile ps fs regle apres indice annonce
-  | _, _ => false
+    r.conditions.mapM adapter == some regle.conditions
+  | none => false
+
+def transfertValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
+    (origine correspondance : Nat) : Bool :=
+  match ps[origine]? with
+  | none => false
+  | some r => transposition ps fs regle r correspondance
+
+-- La règle apprise doit être compatible dans son propre domaine. Elle
+-- ne devient pas pour autant une prémisse de la preuve dans le domaine cible.
+def modeleValide (ps : List Phrase) (fs : List Motif) (regle apprise : Phrase)
+    (nombre correspondance tours : Nat) : Bool :=
+  let origine := ps ++ [apprise]
+  let faits := calcul origine tours
+  bienFormee apprise && !apprise.question && inductionValide ps fs apprise nombre &&
+  transposition ps fs regle apprise correspondance && sature origine faits &&
+  faits.all fun f => fs.contains f || !faits.contains (contraire f)
+
+def projectionValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
+    (apres : List Motif) (indice nombre correspondance tours : Nat)
+    (apprise : Phrase) (annonce : String) : Bool :=
+  resout ps fs [regle] apres indice annonce &&
+  modeleValide ps fs regle apprise nombre correspondance tours
+
+def analogieValide (ps : List Phrase) (fs : List Motif) (regle : Phrase)
+    (apres : List Motif) (indice origine correspondance : Nat) (annonce : String) : Bool :=
+  resout ps fs [regle] apres indice annonce &&
+  transfertValide ps fs regle origine correspondance
 
 def temoinValide (ps : List Phrase) (fs gauche droite : List Motif)
     (m : Motif) (a b : String) : Bool :=
   horsQuestions ps m && statut fs m == "ouvert" && a != b &&
   statut gauche m == a && statut droite m == b
+
+-- Les preuves d'origine ne voient que les observations initiales.
+inductive Origine where
+  | induction (nombre : Nat)
+  | analogie (regle carte : Nat)
+  | transfert (apprise : Phrase) (nombre carte tours : Nat)
+  | lacune
+
+def origineValide (ps : List Phrase) (fs : List Motif) (r : Phrase) : Origine → Bool
+  | .induction n => inductionValide ps fs r n
+  | .analogie i j => transfertValide ps fs r i j
+  | .transfert modele n i t => modeleValide ps fs r modele n i t
+  | .lacune => r.conditions.isEmpty && horsQuestions ps r.conclusion &&
+      statut fs r.conclusion == "ouvert"
+
+-- Une sous-théorie ne peut imposer une conséquence absente du plus
+-- petit modèle d'une théorie plus grande. Ce lemme justifie le contrôle
+-- des retraits individuels pour exclure tous les sous-ensembles propres.
+theorem sousEnsemble {ps qs : List Phrase} (inclusion : ∀ p ∈ qs, p ∈ ps)
+    (n : Nat) (ok : sature ps (calcul ps n) = true) (m : Motif)
+    (absent : m ∉ calcul ps n) : ¬ (∀ v, respecte v qs → v m) := by
+  intro consequence
+  apply absent
+  apply (clotureExacte ps n ok m).mpr
+  intro v h
+  exact consequence v (fun p hp => h p (inclusion p hp))
+
+def compositionValide (ps : List Phrase) (fs : List Motif) (ajouts : List Phrase)
+    (apres : List Motif) (indice : Nat) (annonce : String)
+    (sources : List Origine) (retraits : List Nat) : Bool :=
+  match ps[indice]? with
+  | none => false
+  | some q =>
+    ajouts.length >= 2 && ajouts.length <= 3 &&
+    sources.length == ajouts.length && retraits.length == ajouts.length &&
+    resout ps fs ajouts apres indice annonce &&
+    (List.range ajouts.length).all fun i =>
+      match ajouts[i]?, sources[i]?, retraits[i]? with
+      | some r, some source, some n =>
+        let sans := ps ++ ajouts.eraseIdx i
+        let reste := calcul sans n
+        origineValide ps fs r source && sature sans reste &&
+        statut reste q.conclusion == "ouvert"
+      | _, _, _ => false
+
+-- Une alternative explicite ne suppose jamais que le silence vaut négation.
+theorem duFait {v : Motif → Prop} {m : Motif} (h : v m) :
+    respecte v [⟨[], m, false⟩] := by
+  intro p hp _ e he
+  obtain rfl := List.mem_singleton.mp hp
+  cases he
+  simpa [remplacer] using h
+
+-- Rejouer le texte sans la phrase indiquée. Chaque indice désigne une
+-- occurrence précise, même si deux phrases sont identiques.
+def retraitValide (ps : List Phrase) (fs : List Motif) (q i n : Nat)
+    (avant apres : String) : Bool :=
+  match ps[q]?, ps[i]? with
+  | some question, some origine =>
+    let sans := ps.eraseIdx i
+    let reste := calcul sans n
+    question.question && !origine.question && !question.conclusion.mots.any (·.startsWith "$") &&
+    avant != apres && statut fs question.conclusion == avant &&
+    sature sans reste && statut reste question.conclusion == apres
+  | _, _ => false
 
 end Relations

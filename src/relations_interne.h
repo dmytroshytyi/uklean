@@ -47,19 +47,34 @@ unsigned indice_fait(const Relations *r, const Motif *m);
 bool saturer_relations(Relations *r, unsigned budget);
 bool instancier(Motif *m, const Liens *e);
 
-enum { HYPOTHESES = 4, SCHEMAS = 512 };
-typedef enum { INDUCTION, ANALOGIE, LACUNE } Origine;
+enum { HYPOTHESES = 4, SCHEMAS = 512, AJOUTS = 3, RESERVE = 24 };
+typedef enum { INDUCTION, ANALOGIE, LACUNE, TRANSFERT } Origine;
+
+typedef struct {
+    Origine origine;
+    unsigned indice, carte, tours;
+    const PhraseRelation *apprise;
+} SourceRelation;
+
+typedef struct {
+    PhraseRelation phrase;
+    SourceRelation source;
+} PropositionRelation;
 
 typedef struct {
     Relations *modele;
-    Origine origine;
-    unsigned question, fait, indice, carte;
+    unsigned question, fait, taille;
+    SourceRelation sources[AJOUTS];
+    unsigned retraits[AJOUTS];
 } Solution;
 
 typedef struct {
     const Relations *base;
     Solution solutions[HYPOTHESES];
     Relations *essai;
+    PropositionRelation reserve[RESERVE];
+    unsigned candidats;
+    bool tronque;
     unsigned nombre, budget, parcours, essais;
     bool limite;
     int erreur;
@@ -70,8 +85,13 @@ bool poursuivre(Exploration *e);
 bool meme_motif(const Motif *a, const Motif *b);
 void essayer(Exploration *e, const PhraseRelation *p, Origine origine, unsigned indice, unsigned carte);
 void generaliser_exemples(Exploration *e);
-void transferer_regles(Exploration *e);
-void chercher_lacunes(Exploration *e);
+void transferer_regles(Exploration *e, bool induites);
+unsigned relever_lacunes(Exploration *e, const Relations *modele, Motif *faits);
+bool compatible(const Relations *base, const Relations *essai);
+bool recalculer(Exploration *e, Relations *r);
+void composer_relations(Exploration *e);
+unsigned statut_relation(const Relations *r, Motif m);
+int examiner_retraits(FILE *s, const Relations *r);
 int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre);
 void ecrire_regle(FILE *s, const PhraseRelation *p);
 int emettre_hypothese(FILE *s, const Solution *solution, unsigned numero);

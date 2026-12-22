@@ -17,14 +17,19 @@ if (Préambule Відношення. ?) then (oui)
       :Transposer les règles par correspondances explicites;
       :Généraliser les exemples par paires de valeurs;
       :Remonter les règles pour isoler un fait manquant;
-      :Tester séparément chaque ajout avec le texte;
+      :Tester chaque ajout avec le texte;
+      :Transposer aussi les règles apprises;
+      :Combiner les règles avec les faits manquants;
+      :Rejouer les retraits pour vérifier la minimalité;
       :Conserver les solutions sans conflit nouveau;
       :Démontrer chaque résultat sous hypothèse;
+      :Prouver les conclusions communes par cas;
       if (Règles concurrentes ?) then (oui)
         :Comparer les prédictions hors des questions initiales;
         :Proposer un témoin si les modèles diffèrent;
       endif
     endif
+    :Recalculer les réponses sans chaque appui examiné;
     :Émettre les preuves dans l'ordre des dépendances;
     fork
       :Vérifier les témoins dans le noyau Lean;

@@ -45,6 +45,8 @@ et en démontrer les conséquences sous hypothèse.
 manquant, départager deux hypothèses, généraliser plusieurs conditions et
 transférer une règle entre domaines. Les règles peuvent aussi être exportées
 et réutilisées dans une autre tâche.
+Le [raisonnement combiné](docs/raisonnement.md) essaie plusieurs hypothèses
+ensemble, explique les étapes et vérifie l’effet du retrait d’une phrase.
 
 [Décisions à examiner](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage) | [Examen des 786 cas](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html) | [Calculs composés et modèle UML](docs/composition.md) | [Quantités et preuves de calcul](docs/bilans.md)
 

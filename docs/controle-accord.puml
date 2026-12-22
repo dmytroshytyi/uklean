@@ -1,0 +1,16 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+start
+fork
+  :Lire les octets de la demande;
+  :Analyser la demande et le reçu éventuel;
+fork again
+  :Lire les octets de la proposition;
+  :Rejouer les rôles et les lemmes;
+  :Vérifier trois langues et le littéral Lean;
+end fork
+:Exiger le même arbre;
+:Vérifier la preuve dans le noyau Lean;
+stop
+@enduml

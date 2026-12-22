@@ -109,3 +109,36 @@ Un reçu exprime une décision modifiable, sans attester l’identité du lecteu
 Le proposeur peut être externe. Les textes et les reçus sont traités comme
 des données. Conserver un générateur de confiance pour le module Lean.
 Lancer `make test-accord` pour vérifier les refus.
+
+## Vérifier sans exécuter le compilateur
+
+Pour contrôler une proposition reçue, partir de sa propre copie du dépôt
+et des fichiers de données. Le vérificateur suivant ne lance ni le
+compilateur C ni un module Lean remis par l’auteur de la proposition.
+
+~~~sh
+make -B build/ControleAccord.lean
+UKLEAN_DEMANDE=build/ambigu.txt UKLEAN_CANDIDAT=build/exclu.txt \
+  UKLEAN_DECISION=build/decision.txt lean -DwarningAsError=true build/ControleAccord.lean
+~~~
+
+Pour la première demande avec « включно », retirer la variable de décision.
+
+~~~sh
+unset UKLEAN_DECISION
+UKLEAN_DEMANDE=build/demande.txt UKLEAN_CANDIDAT=build/candidat.txt \
+  lean -DwarningAsError=true build/ControleAccord.lean
+~~~
+
+Le [lecteur d’octets](../politique/LireOctets.lean) construit uniquement
+des listes d’entiers à partir des fichiers de 1 à 2 047 octets. Seule
+l’absence du chemin de décision représente une liste vide. Le
+[contrôle](../politique/ControleAccord.lean) exige l’analyse complète
+de la proposition, vérifie les trois langues et le littéral Lean,
+puis réutilise la preuve d’accord sur la demande initiale.
+
+Le [diagramme UML](controle-accord.puml) sépare les données externes du
+vérificateur local. Le noyau vérifie les preuves sur les octets lus.
+Il reste à faire confiance à la lecture des fichiers, à la grammaire de
+référence et aux quatre entrées lexicales fixées par le projet. Un
+fichier de décision correct ne prouve pas l’identité de son auteur.

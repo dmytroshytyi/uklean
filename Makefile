@@ -158,7 +158,10 @@ build/attestation.inc: politique/Attestation.lean | build
 
 $(OUT)/uklean: build/attestation.inc
 .PHONY: test-attestation
-build/ControleDonnees.lean: politique/Certificat.lean politique/Attestation.lean politique/ControleDonnees.lean | build
+LECTURE_SURE = politique/Certificat.lean politique/Attestation.lean politique/LireOctets.lean
+build/ControleDonnees.lean: $(LECTURE_SURE) politique/ControleDonnees.lean | build
+build/ControleAccord.lean: $(LECTURE_SURE) politique/ControleAccord.lean politique/AccordSource.lean | build
+build/ControleDonnees.lean build/ControleAccord.lean:
 	{ echo '-- Author : Dmytro Shytyi , date 21:12:2026'; echo 'import Lean'; cat $^; } > $@.tmp
 	mv $@.tmp $@
 
@@ -357,6 +360,6 @@ test-examen:
 	python3 -B tests/examen.py
 
 .PHONY: test-accord
-test-accord: $(OUT)/uklean
+test-accord: $(OUT)/uklean build/ControleAccord.lean
 	sh tests/accord-source.sh $(OUT)/uklean
 verification: test-accord

@@ -22,5 +22,9 @@ jobs:
           persist-credentials: false
       - name: Vérifier les scripts Bash
         run: shellcheck install-service.sh tests/service.sh
+      - name: Lire la publication dans le dépôt de la CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --pattern uklean-linux-x86_64 --dir "$RUNNER_TEMP"
       - name: Installer et vérifier le service avec la publication officielle
         run: bash tests/service.sh

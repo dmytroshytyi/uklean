@@ -1,0 +1,248 @@
+// Author : Dmytro Shytyi , date 22:12:2026
+// Les services externes sont simulés. Le client et le serveur Git sont réels.
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {createServer} from "node:http";
+import {execFile, execFileSync} from "node:child_process";
+import {readFileSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {promisify} from "node:util";
+import {generateKeyPairSync, sign} from "node:crypto";
+import {test} from "node:test";
+import service from "../portail/worker.mjs";
+import {empreinte, hasard, ouvrir} from "../portail/identite.mjs";
+import {declaration} from "../portail/page.mjs";
+
+const origine = "https://uklean.example";
+const {privateKey, publicKey} = generateKeyPairSync("rsa", {modulusLength: 2048});
+const cle = {...publicKey.export({format: "jwk"}), alg: "RS256", kid: "local"};
+const encoder = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const maintenant = Math.floor(Date.now()/1000);
+const binaire = "/uklean-linux-x86_64";
+const infos = "/uklean.git/info/refs?service=git-upload-pack";
+
+function contexte(t) {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(readFileSync("portail/schema.sql", "utf8"));
+  t.after(() => sql.close());
+  const DB = {prepare: s => ({bind: (...params) => ({
+    first: () => sql.prepare(s).get(...params),
+    run: () => ({meta: sql.prepare(s).run(...params)})
+  })})};
+  const env = {DB, ORIGINE: origine, GH_ID: "gh", GH_SECRET: hasard(), TG_ID: "42",
+    TG_SECRET: hasard(), CLE: hasard(), GH_LECTURE: hasard()};
+  const cookies = new Map();
+  const options = {verifie: true, erreurs: [], claims: {}, git: null};
+  const profil = {iss: "https://oauth.telegram.org", aud: "42", sub: "7", phone_number: "380500000001", phone_number_verified: true,
+    exp: maintenant+3600, iat: maintenant};
+  async function fournisseur(url, {headers, body, method, redirect}) {
+    const {hostname, pathname} = new URL(url);
+    if (url === "https://github.com/login/oauth/access_token") {
+      assert.equal(body.get("client_secret"), env.GH_SECRET);
+      assert.equal(await empreinte(body.get("code_verifier")), options.defi);
+      return Response.json({access_token: "visiteur"});
+    }
+    if (url === "https://oauth.telegram.org/token") {
+      assert.equal(headers.Authorization, "Basic " + btoa("42:" + env.TG_SECRET));
+      assert.equal(await empreinte(body.get("code_verifier")), options.defi);
+      const texte = encoder({alg: "RS256", kid: cle.kid}) + "." + encoder({...profil, ...options.claims});
+      const signature = sign("sha256", Buffer.from(texte), privateKey).toString("base64url");
+      return Response.json({id_token: texte + "." + (options.faux ? "AAAA" : signature)});
+    }
+    if (url === "https://oauth.telegram.org/.well-known/jwks.json") return Response.json({keys: [cle]});
+    if (hostname === "api.github.com" && pathname.startsWith("/user")) {
+      assert.equal(headers.Authorization, "Bearer visiteur");
+      return Response.json(pathname === "/user" ? {id: 55, login: "test-uklean"}
+        : [{email: "a@example.org", primary: true, verified: options.verifie}]);
+    }
+    assert.equal(redirect, "manual");
+    assert.equal(headers.Cookie, undefined);
+    if (hostname === "github.com") {
+      assert.equal(headers.Authorization, "Basic " + btoa("x-access-token:" + env.GH_LECTURE));
+      return options.git(url, headers, method, body);
+    }
+    if (hostname === "api.github.com") {
+      assert.equal(headers.Authorization, "Bearer " + env.GH_LECTURE);
+      const chemin = "/repos/dmytroshytyi/uklean-source";
+      if (pathname === chemin + "/releases/tags/v0.1.0")
+        return Response.json({assets: [{id: 6, state: "uploaded", name: binaire.slice(1)}]});
+      assert.ok([chemin + "/releases/assets/6", chemin + "/zipball/main"].includes(pathname));
+      const hote = pathname.endsWith("main") ? "codeload.github.com" : "release-assets.githubusercontent.com";
+      return Response.redirect("https://" + (options.intrus || hote) + "/prive");
+    }
+    assert.ok(["codeload.github.com", "release-assets.githubusercontent.com"].includes(hostname));
+    assert.equal(headers.Authorization, undefined);
+    return new Response(hostname.startsWith("codeload") ? "ZIP" : "ELF");
+  }
+  t.mock.method(globalThis, "fetch", async (...args) => {
+    try { return await fournisseur(...args); }
+    catch (e) { options.erreurs.push(e); throw e; }
+  });
+  t.after(() => assert.deepEqual(options.erreurs, []));
+  async function appel(chemin, champs, entetes = {}) {
+    const headers = {Cookie: [...cookies].map(([k,v]) => k+"="+v).join("; "), ...entetes};
+    const body = champs && new URLSearchParams(champs).toString();
+    if (champs) {
+      headers.Origin ??= origine;
+      headers["Content-Type"] = "application/x-www-form-urlencoded";
+      headers["Content-Length"] = String(body.length);
+    }
+    const r = await service.fetch(new Request(origine + chemin, {
+      method: champs ? "POST" : "GET", headers, body}), env);
+    assert.match(r.headers.get("Cache-Control"), /no-store/);
+    for (const c of r.headers.getSetCookie()) {
+      assert.match(c, /Secure; HttpOnly; SameSite=Lax/);
+      const [k,v] = c.split(";")[0].split("=");
+      if (v) cookies.set(k,v);
+      else cookies.delete(k);
+    }
+    return r;
+  }
+  async function identite(nom, valide = true) {
+    const r = await appel("/entree/" + nom, {});
+    assert.equal(r.status, 303);
+    const params = new URL(r.headers.get("Location")).searchParams;
+    assert.equal(params.get("scope"), nom === "github" ? "user:email" : "openid phone");
+    assert.equal(params.get("code_challenge_method"), "S256");
+    options.defi = params.get("code_challenge");
+    const etat = valide ? params.get("state") : "autre";
+    return (await appel("/retour/" + nom + "?code=code&state=" + etat)).status;
+  }
+  return {sql, env, appel, identite, options, cookies};
+}
+
+const accord = {version: await empreinte(declaration), nom: "Марія Коваль", accord: "oui"};
+
+test("Aucune autorisation par défaut, même en cas de configuration absente", async t => {
+  const {appel, env} = contexte(t);
+  assert.match(await (await appel("/")).text(), /Увійти через GitHub/);
+  assert.equal((await appel(infos)).status, 401);
+  assert.equal((await appel("/entree/github", {}, {Origin: "https://autre.example"})).status, 403);
+  for (const url of [binaire, "/uklean.zip", "/declaration.txt", "/retour/telegram?code=x"])
+    assert.equal((await appel(url)).status, 403);
+  assert.equal((await appel("/signer", accord)).status, 403);
+  delete env.GH_LECTURE;
+  assert.equal((await appel("/")).status, 503);
+});
+
+test("Courriel, liaison au navigateur, signature Telegram et numéro obligatoires", async t => {
+  const {appel, identite, options} = contexte(t);
+  assert.equal(await identite("github", false), 403);
+  options.verifie = false;
+  assert.equal(await identite("github"), 403);
+  options.verifie = true;
+  assert.equal(await identite("github"), 303);
+  assert.equal((await appel("/signer", accord)).status, 403);
+  assert.equal(await identite("telegram", false), 403);
+  options.faux = true;
+  assert.equal(await identite("telegram"), 403);
+  options.faux = false;
+  for (const claims of [{iss: "autre"}, {aud: "43"}, {exp: 1}, {phone_number: undefined},
+      {phone_number_verified: false}, {phone_number_verified: undefined}, {phone_number_verified: "true"},
+      {iat: maintenant+800}]) {
+    options.claims = claims;
+    assert.equal(await identite("telegram"), 403);
+  }
+  assert.equal((await appel("/uklean.zip")).status, 403);
+});
+
+async function inscrire(ctx) {
+  const {appel, identite} = ctx;
+  assert.equal(await identite("github"), 303);
+  assert.equal(await identite("telegram"), 303);
+  assert.match(await (await appel("/")).text(), /Декларація про використання/);
+  assert.equal((await appel("/uklean.zip")).status, 403);
+  for (const faute of [{version: "ancienne"}, {nom: " "}, {accord: "non"}, {nom: "<script>"}])
+    assert.equal((await appel("/signer", {...accord, ...faute})).status, 403);
+  const essais = await Promise.all([appel("/signer", accord), appel("/signer", accord)]);
+  assert.deepEqual(essais.map(r => r.status).sort(), [303, 403]);
+  const html = await (await appel("/")).text();
+  assert.ok(!html.includes(ctx.env.GH_LECTURE));
+  const mot = /<pre>([\w-]{43})<\/pre>/.exec(html)[1];
+  return "Basic " + btoa("uklean:" + mot);
+}
+
+test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déconnexion", async t => {
+  const ctx = contexte(t);
+  const {appel, env, sql, options} = ctx;
+  const Authorization = await inscrire(ctx);
+  const ligne = sql.prepare("SELECT * FROM inscription").get();
+  assert.ok(!JSON.stringify(ligne).includes("380500000001"));
+  const preuve = await ouvrir(env.CLE, ligne.profil);
+  assert.equal(preuve.nom, accord.nom);
+  assert.equal(preuve.numero, "+380500000001");
+  assert.equal(preuve.email, "a@example.org");
+  assert.equal(preuve.declaration, declaration);
+  assert.equal(preuve.recu, ligne.recu);
+  const recu = await (await appel("/declaration.txt")).text();
+  for (const valeur of [accord.nom, declaration, accord.version, ligne.recu]) assert.ok(recu.includes(valeur));
+  assert.equal((await appel("/declaration.txt", undefined, {Cookie: ""})).status, 403);
+  for (const [url, type] of [["/uklean.zip","ZIP"], [binaire,"ELF"]]) {
+    const r = await appel(url);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("Location"), null);
+    assert.equal(await r.text(), type);
+  }
+  options.intrus = "autre.example";
+  assert.equal((await appel("/uklean.zip")).status, 502);
+  sql.exec("UPDATE inscription SET fin=1");
+  assert.equal((await appel(binaire)).status, 403);
+  assert.equal((await appel(infos, undefined, {Authorization})).status, 401);
+  sql.prepare("UPDATE inscription SET fin=?").run(ligne.fin);
+  await appel("/sortir", {});
+  assert.equal((await appel(infos, undefined, {Authorization})).status, 401);
+  await service.scheduled(null, env);
+  assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 1);
+  sql.exec("UPDATE inscription SET purge=1");
+  await service.scheduled(null, env);
+  assert.equal(sql.prepare("SELECT count(*) n FROM inscription").get().n, 0);
+});
+
+test("Clone Git réel en lecture seule, sans accès anonyme ni écriture", async t => {
+  const ctx = contexte(t);
+  const authorization = await inscrire(ctx);
+  const racine = mkdtempSync(join(tmpdir(), "uklean-git-"));
+  t.after(() => rmSync(racine, {recursive: true, force: true}));
+  const env = {...process.env, GIT_TERMINAL_PROMPT: "0", NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1",
+    GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1"};
+  const executer = (...args) => promisify(execFile)("git", args, {cwd: racine, env, timeout: 10000});
+  const depot = join(racine, "uklean.git");
+  await executer("init", "--initial-branch=main", "source");
+  writeFileSync(join(racine, "source", "exemple"), "uklean");
+  await executer("-C", "source", "add", "exemple");
+  await executer("-C", "source", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+    "commit", "-m", "Dépôt temporaire");
+  await executer("clone", "--bare", "source", depot);
+
+  ctx.options.git = async (url, headers, method, body) => {
+    const cible = new URL(url);
+    const prefixe = "/dmytroshytyi/uklean-source.git/";
+    assert.ok(cible.pathname.startsWith(prefixe));
+    const input = body ? Buffer.from(await new Response(body).arrayBuffer()) : Buffer.alloc(0);
+    const retour = execFileSync("git", ["http-backend"], {input, env: {...env, GIT_PROJECT_ROOT: racine,
+      GIT_HTTP_EXPORT_ALL: "1", REQUEST_METHOD: method, QUERY_STRING: cible.search.slice(1),
+      PATH_INFO: cible.pathname.replace(prefixe, "/uklean.git/"), HTTP_GIT_PROTOCOL: headers["Git-Protocol"] || "",
+      CONTENT_TYPE: headers["Content-Type"] || "", CONTENT_LENGTH: String(input.length)}});
+    const position = retour.indexOf("\r\n\r\n");
+    const type = /Content-Type: ([^\r\n]+)/i.exec(retour.subarray(0,position).toString())[1];
+    return new Response(retour.subarray(position+4), {headers: {"Content-Type": type}});
+  };
+  const serveur = createServer(async (req, res) => {
+    const r = await service.fetch(new Request(origine + req.url, {
+      method: req.method, headers: req.headers, duplex: "half", body: req.method === "POST" ? req : null
+    }), ctx.env);
+    res.writeHead(r.status, Object.fromEntries(r.headers));
+    res.end(Buffer.from(await r.arrayBuffer()));
+  });
+  await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
+  t.after(() => serveur.close());
+  const url = "http://127.0.0.1:" + serveur.address().port + "/uklean.git";
+  await assert.rejects(executer("ls-remote", url));
+  const authentifie = (...args) => executer("-c", "http.extraHeader=Authorization: " + authorization, ...args);
+  await authentifie("clone", url, "copie");
+  assert.equal(readFileSync(join(racine, "copie", "exemple"), "utf8"), "uklean");
+  await assert.rejects(authentifie("-C", "copie", "push", "origin", "HEAD:refs/heads/interdit"));
+  await ctx.appel("/sortir", {});
+  await assert.rejects(authentifie("ls-remote", url));
+});

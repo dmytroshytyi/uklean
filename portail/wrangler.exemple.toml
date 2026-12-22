@@ -1,0 +1,23 @@
+# Author : Dmytro Shytyi , date 22:12:2026
+name = "uklean"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+SOURCE = "uklean-source"
+ORIGINE = "https://uklean.SOUS-DOMAINE.workers.dev"
+GH_ID = "IDENTIFIANT_OAUTH_GITHUB"
+TG_ID = "IDENTIFIANT_LOGIN_TELEGRAM"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uklean"
+database_id = "IDENTIFIANT_D1"
+
+[triggers]
+crons = ["17 * * * *"]

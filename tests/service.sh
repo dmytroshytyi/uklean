@@ -30,7 +30,8 @@ refuser
 sudo unlink "$programme"
 refuser README.md
 [[ ! -e $programme && ! -e $unite ]]
-installer
+refuser
+installer "$RUNNER_TEMP/uklean-linux-x86_64"
 sudo systemd-analyze verify "$unite"
 controle
 "$programme" --version
@@ -51,4 +52,4 @@ if systemctl is-active --quiet uklean.service; then exit 1; fi
 sudo unshare --net bash install-service.sh "$RUNNER_TEMP/copie locale"
 controle
 installer --uninstall
-echo "Installation en ligne et hors ligne, preuve, redémarrage et retrait vérifiés."
+echo "Installation avec le binaire vérifié puis hors ligne, preuve, redémarrage et retrait vérifiés."

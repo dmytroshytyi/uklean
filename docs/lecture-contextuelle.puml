@@ -1,0 +1,20 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+footer uklean | Auteur — Dmytro Shytyi
+skinparam monochrome true
+start
+:Conserver le texte et découper les propositions;
+:Identifier la question et ses arguments avec VESUM;
+if (Pronom sujet ?) then (oui)
+  if (Un seul prénom compatible ?) then (oui)
+    :Afficher la reprise proposée;
+  else (non)
+    :Demander de préciser le prénom;
+    :Écarter cette lecture des faits;
+  endif
+endif
+:Projeter les réponses candidates;
+:Calculer les deux polarités;
+:Rejouer les déductions dans Lean 4;
+stop
+@enduml

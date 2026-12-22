@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {createServer} from "node:http";
 import {execFile, execFileSync} from "node:child_process";
-import {readFileSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {readFileSync, mkdtempSync, rmSync, writeFileSync, copyFileSync, readdirSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {promisify} from "node:util";
@@ -12,6 +12,7 @@ import {generateKeyPairSync, sign} from "node:crypto";
 import {test} from "node:test";
 import service from "../portail/worker.mjs";
 import {empreinte, hasard, ouvrir} from "../portail/identite.mjs";
+import {profilLinkedIn} from "../portail/linkedin.mjs";
 import {declaration} from "../portail/page.mjs";
 
 const origine = "https://uklean.example";
@@ -30,10 +31,10 @@ function contexte(t) {
     first: () => sql.prepare(s).get(...params),
     run: () => ({meta: sql.prepare(s).run(...params)})
   })})};
-  const env = {DB, ORIGINE: origine, GH_ID: "gh", GH_SECRET: hasard(), TG_ID: "42",
+  const env = {DB, ORIGINE: origine, GH_ID: "gh", GH_SECRET: hasard(), LI_ID: "li", LI_SECRET: hasard(), TG_ID: "42",
     TG_SECRET: hasard(), CLE: hasard(), GH_LECTURE: hasard()};
   const cookies = new Map();
-  const options = {verifie: true, erreurs: [], claims: {}, git: null};
+  const options = {membre: "li-123", liens: [], verifie: true, erreurs: [], claims: {}, git: null};
   const profil = {iss: "https://oauth.telegram.org", aud: "42", sub: "7", phone_number: "380500000001", phone_number_verified: true,
     exp: maintenant+3600, iat: maintenant};
   async function fournisseur(url, {headers, body, method, redirect}) {
@@ -42,6 +43,22 @@ function contexte(t) {
       assert.equal(body.get("client_secret"), env.GH_SECRET);
       assert.equal(await empreinte(body.get("code_verifier")), options.defi);
       return Response.json({access_token: "visiteur"});
+    }
+    if (url === "https://www.linkedin.com/oauth/v2/accessToken") {
+      assert.equal(body.get("client_id"), "li");
+      assert.equal(body.get("client_secret"), env.LI_SECRET);
+      assert.equal(body.get("redirect_uri"), origine + "/retour/linkedin");
+      assert.equal(body.get("grant_type"), "authorization_code");
+      return Response.json({access_token: "membre"});
+    }
+    if (url === "https://api.linkedin.com/v2/userinfo") {
+      assert.equal(headers.Authorization, "Bearer membre");
+      return Response.json({sub: options.membre});
+    }
+    if (url === "https://api.github.com/users/test-uklean/social_accounts") {
+      assert.equal(headers.Authorization, undefined);
+      assert.equal(body, undefined);
+      return options.liens ? Response.json(options.liens) : new Response(null, {status: 429});
     }
     if (url === "https://oauth.telegram.org/token") {
       assert.equal(headers.Authorization, "Basic " + btoa("42:" + env.TG_SECRET));
@@ -103,8 +120,9 @@ function contexte(t) {
     const r = await appel("/entree/" + nom, {});
     assert.equal(r.status, 303);
     const params = new URL(r.headers.get("Location")).searchParams;
-    assert.equal(params.get("scope"), nom === "github" ? "user:email" : "openid phone");
-    assert.equal(params.get("code_challenge_method"), "S256");
+    assert.equal(params.get("scope"), {github: "user:email", linkedin: "openid profile", telegram: "openid phone"}[nom]);
+    assert.equal(params.get("redirect_uri"), origine + "/retour/" + nom);
+    if (nom !== "linkedin") assert.equal(params.get("code_challenge_method"), "S256");
     options.defi = params.get("code_challenge");
     const etat = valide ? params.get("state") : "autre";
     return (await appel("/retour/" + nom + "?code=code&state=" + etat)).status;
@@ -134,6 +152,14 @@ test("Courriel, liaison au navigateur, signature Telegram et numéro obligatoire
   options.verifie = true;
   assert.equal(await identite("github"), 303);
   assert.equal((await appel("/signer", accord)).status, 403);
+  assert.equal((await appel("/entree/telegram", {})).status, 403);
+  assert.equal((await appel("/comparer", {profil: "test"})).status, 403);
+  assert.equal(await identite("linkedin", false), 403);
+  options.membre = "";
+  assert.equal(await identite("linkedin"), 403);
+  options.membre = "li-123";
+  assert.equal(await identite("linkedin"), 303);
+  assert.equal((await appel("/signer", accord)).status, 403);
   assert.equal(await identite("telegram", false), 403);
   options.faux = true;
   assert.equal(await identite("telegram"), 403);
@@ -150,6 +176,7 @@ test("Courriel, liaison au navigateur, signature Telegram et numéro obligatoire
 async function inscrire(ctx) {
   const {appel, identite} = ctx;
   assert.equal(await identite("github"), 303);
+  assert.equal(await identite("linkedin"), 303);
   assert.equal(await identite("telegram"), 303);
   assert.match(await (await appel("/")).text(), /Декларація про використання/);
   assert.equal((await appel("/uklean.zip")).status, 403);
@@ -172,6 +199,7 @@ test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déco
   assert.ok(!JSON.stringify(ligne).includes("380500000001"));
   const preuve = await ouvrir(env.CLE, ligne.profil);
   assert.equal(preuve.nom, accord.nom);
+  assert.equal(preuve.linkedin, "li-123");
   assert.equal(preuve.numero, "+380500000001");
   assert.equal(preuve.email, "a@example.org");
   assert.equal(preuve.declaration, declaration);
@@ -247,4 +275,63 @@ test("Clone Git réel en lecture seule, sans accès anonyme ni écriture", async
   await assert.rejects(authentifie("-C", "copie", "push", "origin", "HEAD:refs/heads/interdit"));
   await ctx.appel("/sortir", {});
   await assert.rejects(authentifie("ls-remote", url));
+});
+
+test("LinkedIn obligatoire, comparaison facultative et recherche déclenchée par le visiteur", async t => {
+  const {appel, identite, options, sql} = contexte(t);
+  assert.equal(await identite("github"), 303);
+  assert.match(await (await appel("/")).text(), /Увійти через LinkedIn/);
+  assert.equal((await appel("/signer", {...accord, linkedin: "inventé"})).status, 403);
+  assert.equal(await identite("linkedin"), 303);
+  const inscription = () => sql.prepare("SELECT * FROM inscription").get();
+  const avant = inscription();
+  const profil = "https://fr.linkedin.com/in/Olena-Test/?trk=prive#info";
+  const comparer = async () => (await appel("/comparer", {profil, compte: "autre"})).text();
+  for (const url of ["https://linkedin.com.example/in/test", "https://linkedin.com@exemple.org/in/test",
+    "https://linkedin.com/in/a%2Fb", "https://linkedin.com/company/test", "javascript:void(0)",
+    "https://www.linkedin.com/in/%22onclick", "https://linkedin.com/in/%zz"]) {
+    assert.equal(profilLinkedIn(url), null);
+  }
+  const refus = await (await appel("/comparer", {profil: "https://exemple.org/"})).text();
+  assert.match(refus, /Укажіть адресу/);
+  assert.doesNotMatch(refus, /google\.com/);
+  options.liens = [{url: "https://www.linkedin.com/in/olena-test"}];
+  const present = await comparer();
+  assert.match(present, /Таке посилання є/);
+  assert.match(present, /action="https:\/\/www\.google\.com\/search" method="get"/);
+  assert.match(present, /value="site:linkedin.com\/in\/olena-test"/);
+  assert.doesNotMatch(present, /trk=|#info|a@example.org/);
+  options.liens = [{url: "https://linkedin.com/in/olena-test-2"}];
+  assert.match(await comparer(), /такого посилання не знайдено/);
+  options.liens = null;
+  assert.match(await comparer(), /GitHub зараз не відповідає/);
+  assert.deepEqual(inscription(), avant);
+  assert.equal(await identite("telegram"), 303);
+  assert.equal((await appel("/signer", accord)).status, 303);
+  assert.equal((await appel("/uklean.zip")).status, 200);
+});
+
+test("La vitrine Pages ne publie que les trois README et une page sans identifiants", t => {
+  const cwd = mkdtempSync(join(tmpdir(), "uklean-pages-"));
+  t.after(() => rmSync(cwd, {recursive: true, force: true}));
+  const fichiers = ["README.md", "README.uk.md", "README.en.md"];
+  for (const nom of fichiers) copyFileSync(nom, join(cwd, nom));
+  const cle = hasard();
+  const script = join(process.cwd(), "portail/vitrine.mjs");
+  const produire = url => execFileSync(process.execPath, [script, url],
+    {cwd, env: {...process.env, LI_SECRET: cle}, stdio: "pipe"});
+  assert.throws(() => produire("https://uklean.demo.workers.dev@exemple.org"));
+  const adresse = "https://uklean.demo.workers.dev";
+  produire(adresse);
+  assert.throws(() => produire(adresse));
+  const dossier = join(cwd, "build/vitrine");
+  assert.deepEqual(readdirSync(dossier).sort(), [...fichiers, "docs"].sort());
+  assert.deepEqual(readdirSync(join(dossier, "docs")), ["index.html"]);
+  for (const fichier of [...fichiers, "docs/index.html"]) {
+    const s = readFileSync(join(dossier, fichier), "utf8");
+    assert.match(s, /(?:Auteur|Автор|Author) — Dmytro Shytyi/);
+    assert.ok(s.includes(adresse) && s.includes(declaration) && s.includes("LinkedIn"));
+    assert.ok(!s.includes(cle));
+    assert.doesNotMatch(s, /<form|<script|\/releases\/|uklean-source|\.git\b/);
+  }
 });

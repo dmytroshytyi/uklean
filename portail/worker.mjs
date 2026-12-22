@@ -1,6 +1,7 @@
 // Author : Dmytro Shytyi , date 22:12:2026
 import {depart, retour, ouvrir, sceller, empreinte, hasard, Refus, exiger} from "./identite.mjs";
 import {git, fichier, fichiers, lireMotDePasse, reponse} from "./distribution.mjs";
+import {comparer} from "./linkedin.mjs";
 import {page, erreur, declaration} from "./page.mjs";
 
 const session = "__Host-uklean", parcours = "__Host-parcours";
@@ -26,32 +27,36 @@ function unique(resultat) {
   exiger(resultat.meta.changes === 1, "Цей крок уже завершений або час вичерпано.");
 }
 
-async function signer(env, requete, ligne, id, jeton, version, t) {
-  exiger(ligne?.etape === 2, "Підтвердьте пошту та мобільний номер.");
+async function formulaire(requete) {
   const taille = Number(requete.headers.get("Content-Length"));
   exiger(taille > 0 && taille <= 4096 &&
     requete.headers.get("Content-Type")?.split(";")[0] === "application/x-www-form-urlencoded");
-  const champs = new URLSearchParams(await requete.text());
+  return new URLSearchParams(await requete.text());
+}
+
+async function signer(env, requete, ligne, id, jeton, version, t) {
+  exiger(ligne?.etape === 3, "Підтвердьте пошту, обліковий запис LinkedIn та мобільний номер.");
+  const champs = await formulaire(requete);
   exiger(champs.get("version") === version && champs.get("accord") === "oui",
     "Прочитайте та прийміть чинну декларацію.");
   const nom = (champs.get("nom") || "").normalize("NFC").trim().replace(/\s+/gu, " ");
   exiger(nom.length >= 2 && nom.length <= 120 && /^\p{L}[\p{L}\p{M} ’ʼ'.·-]*$/u.test(nom),
     "Уведіть своє повне ім’я для підпису.");
   const p = await ouvrir(env.CLE, ligne.profil);
-  exiger(p.id === id && p.github && p.email && p.telegram && p.numero);
+  exiger(p.id === id && p.github && p.email && p.linkedin && p.telegram && p.numero);
   const recu = crypto.randomUUID();
   const profil = await sceller(env.CLE, {...p, nom, declaration, version, recu, signe: t});
   const git = await empreinte(await motDePasse(jeton));
   // Une seule écriture atomique conserve la signature et ouvre les deux accès.
-  unique(await env.DB.prepare(`UPDATE inscription SET etape=3,profil=?,fin=?,purge=?,git=?,recu=?
-    WHERE id=? AND etape=2 AND fin>? AND version=?`)
+  unique(await env.DB.prepare(`UPDATE inscription SET etape=4,profil=?,fin=?,purge=?,git=?,recu=?
+    WHERE id=? AND etape=3 AND fin>? AND version=?`)
     .bind(profil, t+duree, t+conservation, git, recu, id, t, version).run());
   return rediriger("/", session, jeton, duree);
 }
 
 async function traiter(requete, env) {
   const url = new URL(requete.url);
-  if (!env.DB || ![env.GH_ID, env.GH_SECRET, env.TG_ID, env.TG_SECRET, env.GH_LECTURE, env.CLE].every(Boolean)
+  if (!env.DB || ![env.GH_ID, env.GH_SECRET, env.LI_ID, env.LI_SECRET, env.TG_ID, env.TG_SECRET, env.GH_LECTURE, env.CLE].every(Boolean)
       || !/^[\w-]{43}$/.test(env.CLE) || url.origin !== env.ORIGINE || url.protocol !== "https:")
     return erreur("Сервіс реєстрації ще не налаштовано.", 503);
   const chemin = url.pathname, methode = requete.method;
@@ -59,7 +64,7 @@ async function traiter(requete, env) {
   const version = await empreinte(declaration);
   if (chemin.startsWith("/uklean.git/")) {
     const mot = lireMotDePasse(requete);
-    if (!mot || !await env.DB.prepare(`SELECT 1 FROM inscription WHERE git=? AND etape=3
+    if (!mot || !await env.DB.prepare(`SELECT 1 FROM inscription WHERE git=? AND etape=4
       AND fin>? AND version=?`).bind(await empreinte(mot), t, version).first())
       return reponse("Потрібен тимчасовий пароль.", 401, {"WWW-Authenticate": 'Basic realm="uklean"'});
     return git(env, url, requete);
@@ -72,15 +77,15 @@ async function traiter(requete, env) {
     WHERE id=? AND fin>? AND version=?`).bind(id, t, version).first() : null;
 
   if (methode === "GET" && fichiers.has(chemin)) {
-    exiger(ligne?.etape === 3, "Спочатку зареєструйтеся й підпишіть декларацію.");
+    exiger(ligne?.etape === 4, "Спочатку зареєструйтеся й підпишіть декларацію.");
     return fichier(env, chemin);
   }
   if (methode === "GET" && chemin === "/declaration.txt") {
-    exiger(ligne?.etape === 3);
+    exiger(ligne?.etape === 4);
     const p = await ouvrir(env.CLE, ligne.profil);
     exiger(p.id === id && p.recu === ligne.recu && p.version === version);
     const document = ["uklean · Декларація про використання", "Автор програми uklean — Dmytro Shytyi", "", p.declaration, "",
-      "Підпис  " + p.nom, "GitHub  @" + p.compte, "Пошта  " + p.email, "Телефон  " + p.numero,
+      "Підпис  " + p.nom, "GitHub  @" + p.compte, "LinkedIn  " + p.linkedin, "Пошта  " + p.email, "Телефон  " + p.numero,
       "Час  " + new Date(p.signe * 1000).toISOString(), "Номер  " + p.recu,
       "SHA-256 (base64url)  " + p.version, ""].join("\n");
     return reponse(document, 200, {"Content-Type": "text/plain; charset=utf-8",
@@ -90,13 +95,22 @@ async function traiter(requete, env) {
     if (id) await env.DB.prepare("UPDATE inscription SET fin=0 WHERE id=?").bind(id).run();
     return rediriger("/", session, "", 0);
   }
+  if (methode === "POST" && chemin === "/comparer") {
+    exiger(ligne?.etape === 2);
+    const p = await ouvrir(env.CLE, ligne.profil);
+    exiger(p.id === id);
+    const champs = await formulaire(requete);
+    const comparaison = await comparer(p.compte, champs.get("profil"));
+    return page(env.ORIGINE, version, 2, {...p, comparaison});
+  }
   if (methode === "POST" && chemin === "/signer")
     return signer(env, requete, ligne, id, jeton, version, t);
 
-  const route = /^\/(entree|retour)\/(github|telegram)$/.exec(chemin);
+  const route = /^\/(entree|retour)\/(github|linkedin|telegram)$/.exec(chemin);
   if (route) {
     const service = route[2];
-    exiger(service === "github" ? !ligne : ligne?.etape === 1,
+    const etape = {github: 0, linkedin: 1, telegram: 2}[service];
+    exiger((ligne?.etape ?? 0) === etape,
       "Перевірте поточний етап реєстрації.");
     if (route[1] === "entree" && methode === "POST") {
       const verifier = hasard();
@@ -113,14 +127,15 @@ async function traiter(requete, env) {
     }
     const p = await ouvrir(env.CLE, ligne.profil);
     exiger(p.id === id);
-    const profil = await sceller(env.CLE, {...p, ...donnees, numeroConfirme: t});
-    unique(await env.DB.prepare(`UPDATE inscription SET etape=2,profil=?
-      WHERE id=? AND etape=1 AND fin>? AND version=?`).bind(profil, id, t, version).run());
+    const date = service === "linkedin" ? "linkedinConfirme" : "numeroConfirme";
+    const profil = await sceller(env.CLE, {...p, ...donnees, [date]: t});
+    unique(await env.DB.prepare(`UPDATE inscription SET etape=etape+1,profil=?
+      WHERE id=? AND etape=? AND fin>? AND version=?`).bind(profil, id, etape, t, version).run());
     return rediriger("/", parcours, "", 0);
   }
   if (methode === "GET" && chemin === "/") {
     if (!ligne) return page(env.ORIGINE, version);
-    if (ligne.etape === 3) return page(env.ORIGINE, version, 3, {},
+    if (ligne.etape === 4) return page(env.ORIGINE, version, 4, {},
       {fin: ligne.fin, mot: await motDePasse(jeton), recu: ligne.recu});
     return page(env.ORIGINE, version, ligne.etape, await ouvrir(env.CLE, ligne.profil));
   }

@@ -1,5 +1,5 @@
 // Author : Dmytro Shytyi , date 22:12:2026
-// Deux autorisations distinctes. Les jetons des visiteurs restent dans la requête.
+// Trois autorisations distinctes. Les jetons des visiteurs restent dans la requête.
 const telegram = "https://oauth.telegram.org";
 const octets = texte => new TextEncoder().encode(texte);
 const base64 = donnees => btoa(String.fromCharCode(...new Uint8Array(donnees)))
@@ -77,9 +77,8 @@ async function mobile(jwt, client, maintenant) {
 }
 
 function parametres(env, service) {
-  const gh = service === "github";
   return {
-    client_id: gh ? env.GH_ID : env.TG_ID,
+    client_id: {github: env.GH_ID, telegram: env.TG_ID, linkedin: env.LI_ID}[service],
     redirect_uri: env.ORIGINE + "/retour/" + service
   };
 }
@@ -87,11 +86,17 @@ function parametres(env, service) {
 const etat = (service, session, verifier) => empreinte([service, session, verifier].join("/"));
 
 export async function depart(env, service, session, verifier) {
-  const gh = service === "github";
-  const url = new URL(gh ? "https://github.com/login/oauth/authorize" : telegram + "/auth");
-  url.search = new URLSearchParams({...parametres(env, service), response_type: "code",
-    scope: gh ? "user:email" : "openid phone", state: await etat(service, session, verifier),
-    code_challenge_method: "S256", code_challenge: await empreinte(verifier)});
+  const urls = {github: "https://github.com/login/oauth/authorize",
+    linkedin: "https://www.linkedin.com/oauth/v2/authorization", telegram: telegram + "/auth"};
+  const scopes = {github: "user:email", linkedin: "openid profile", telegram: "openid phone"};
+  const url = new URL(urls[service]);
+  const params = new URLSearchParams({...parametres(env, service), response_type: "code",
+    scope: scopes[service], state: await etat(service, session, verifier)});
+  if (service !== "linkedin") {
+    params.set("code_challenge_method", "S256");
+    params.set("code_challenge", await empreinte(verifier));
+  }
+  url.search = params;
   return url.href;
 }
 
@@ -99,6 +104,19 @@ export async function retour(env, service, session, verifier, requete, maintenan
   const code = requete.get("code");
   exiger(verifier && code && requete.get("state") === await etat(service, session, verifier),
     "Авторизацію скасовано або час вичерпано. Поверніться до реєстрації.");
+  if (service === "linkedin") {
+    // Le navigateur ne fournit jamais l'identifiant du membre. Seul le serveur
+    // interroge UserInfo avec le jeton issu de cet échange de code.
+    const reponse = await json("https://www.linkedin.com/oauth/v2/accessToken", {method: "POST",
+      body: new URLSearchParams({...parametres(env, service), code,
+        grant_type: "authorization_code", client_secret: env.LI_SECRET})});
+    exiger(typeof reponse.access_token === "string" && reponse.access_token.length > 0);
+    const membre = await json("https://api.linkedin.com/v2/userinfo", {
+      headers: {Authorization: "Bearer " + reponse.access_token}});
+    exiger(typeof membre.sub === "string" && /^[a-zA-Z0-9._~-]{1,255}$/.test(membre.sub),
+      "Не вдалося підтвердити обліковий запис LinkedIn.");
+    return {linkedin: membre.sub};
+  }
   const params = {...parametres(env, service), code, code_verifier: verifier};
   if (service === "github") {
     const reponse = await json("https://github.com/login/oauth/access_token", {method: "POST",

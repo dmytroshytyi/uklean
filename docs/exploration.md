@@ -9,7 +9,7 @@ une entrée du terminal et lancer la commande suivante.
     build/uklean analyser < entree.txt > Probleme.lean
 
 Le statut initial reste « ouvert » jusqu’à ce que le texte suffise à décider.
-Le moteur essaie chaque ajout séparément et rejette tout conflit nouveau,
+Le moteur essaie chaque ajout seul, puis [les groupes](raisonnement.md). Il rejette tout conflit nouveau,
 même indirect. Chaque théorème nommé *siHypothese* précise ce qu’il faut
 admettre pour obtenir la réponse. Les essais ne se confirment pas entre eux.
 
@@ -27,7 +27,7 @@ En remontant les deux règles, le moteur identifie R2. La ligne
 « -- Lacune 4 2 affirmé R2 активний. » indique la question 4, la règle
 2 et la réponse conditionnelle. Ajouter ce fait suffit. Une autre solution
 est de confirmer directement que R1 est prêt. Aucune des deux observations
-n’est obligatoire. Le moteur cherche un fait à la fois sur un chemin de
+n’est obligatoire. Pour cette recherche simple, le moteur cherche un fait à la fois sur un chemin de
 six règles au plus. Il écarte les variables non résolues, les cycles, les
 questions elles-mêmes et les faits déjà décidés.
 
@@ -127,5 +127,5 @@ de modèles, de 500 000 étapes de parcours et de quatre millions de
 tentatives de jointure entre modèles. Un avertissement signale une
 interruption sur budget. Les [bornes de lecture et de déduction](relations.md)
 s’appliquent aussi. Les correspondances, puis les schémas binaires,
-les généralisations et enfin les lacunes se partagent le budget.
+les généralisations, les transferts de règles apprises, les lacunes et les combinaisons se partagent le budget.
 Voir le [diagramme UML](relations.puml) et lancer la cible make test-relations.

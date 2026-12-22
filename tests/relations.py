@@ -142,6 +142,56 @@ with tempfile.TemporaryDirectory() as dossier:
         bibliotheque.write_text(faux, encoding="utf-8")
         refus = lancer([app, "analyser", "--bibliotheque", bibliotheque], suite)
         assert refus.returncode == 2 and not refus.stdout
+    # Les groupes sont des hypothèses conjointes. Chaque retrait doit
+    # rouvrir le but et les propositions ne servent jamais d'observations.
+    guide3 = Path("docs/raisonnement.md").read_text(encoding="utf-8")
+    mixte, deux, appris, cas, revise = re.findall(r"~~~text\n(.*?)~~~", guide3, re.S)
+    plan = verifier(mixte, "ouvert")
+    assert "-- Composition 2 11 3 affirmé" in plan
+    morceaux = re.findall(r"^-- Élément 2 (\w+) \d+ (.*)$", plan, re.M)
+    assert [type_ for type_, _ in morceaux] == ["analogie", "induction", "lacune"]
+    assert "supposition : respecte v ajouts" in plan
+    assert "-- Déduction 2 " in plan and " | Пакет доставлено R1" in plan
+    hypotheses = [ligne for _, ligne in morceaux]
+    verifier(mixte + "\n".join(hypotheses), "affirmé")
+    for j in range(len(hypotheses)):
+        verifier(mixte + "\n".join(hypotheses[:j] + hypotheses[j+1:]), "ouvert")
+    alterer(plan, ".analogie 5 8, .induction 2", ".analogie 5 8, .induction 3")
+    alterer(plan, ".analogie 5 8, .induction 2", ".analogie 5 7, .induction 2")
+    alterer(plan, ".induction 2, .lacune] [2, 1, 2]", ".induction 2, .lacune] [0, 1, 2]")
+    # Même sans règle explicite du domaine source, il faut vérifier
+    # deux observations distinctes puis chacune des correspondances.
+    projection = verifier(appris, "ouvert")
+    assert "-- Modèle 1 1 Якщо $x обслуговує $y, то $x постачає $y." in projection
+    assert "-- Transfert 8 2 affirmé Якщо $x бачить $y, то $x досягає $y." in projection
+    alterer(projection, "regle apres 7 2 5 1", "regle apres 7 1 5 1")
+    alterer(projection, "regle apres 7 2 5 1", "regle apres 7 2 4 1")
+    for infonde in (appris.replace("Львів постачає Захід.", ""),
+                    appris + "Аналогія логістика постачає мережа інше.",
+                    appris + "Вінниця обслуговує Ринок. Не Вінниця постачає Ринок."):
+        assert "-- Transfert" not in verifier(infonde, "ouvert")
+    lacunes = verifier(deux, "ouvert")
+    assert "-- Composition 1 3 2 affirmé" in lacunes
+    assert "-- Élément 1 lacune 0 R2 активний." in lacunes
+    assert "-- Élément 1 lacune 0 не R2 заблокований." in lacunes
+    assert "-- Composition" not in verifier(deux + "R2 заблокований.", "ouvert")
+    assert "-- Composition" not in verifier(
+        deux + "Якщо $x працює, то $x онлайн. Не R1 онлайн.", "ouvert")
+    assert "-- Composition" not in verifier(
+        titre + "Якщо $x p і $x q і $x r і $x s, то $x t. Чи A t?", "ouvert")
+    # Les signes ne sont pas exhaustifs par défaut.
+    disjonction = verifier(cas, "ouvert")
+    assert "-- Cas 1 2 3 R1 онлайн" in disjonction and "theorem parCas1_2" in disjonction
+    alterer(disjonction, "· exact Essai2.siHypothese texte", "· exact Essai1.siHypothese texte")
+    contraire = cas.replace("не $x онлайн, то $x", "не $x онлайн, то не $x")
+    assert "-- Cas " not in verifier(contraire, "ouvert")
+    conflit = verifier(revise, "conflit")
+    assert "-- Retrait 5 1 conflit nié" in conflit and "-- Retrait 5 2 conflit affirmé" in conflit
+    alterer(conflit, '4 0 2 "conflit" "nié"', '4 0 2 "conflit" "affirmé"')
+    verifier(revise.replace("R1 активний.", ""), "nié")
+    verifier(revise.replace("R1 заблокований.", ""), "affirmé")
+    secours = verifier(titre + "A p. A q. Якщо $x p, то $x t. Якщо $x q, то $x t. Чи A t?", "affirmé")
+    assert "-- Retrait " not in secours
     verifier(titre + chemin, "affirmé / ouvert")
     # Une variable peut porter le nom de la relation elle-même.
     verifier(titre + "Симетричне флюкає. A флюкає B. A трілює B. "

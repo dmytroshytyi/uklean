@@ -118,7 +118,7 @@ bool ouverte(const Relations *r, unsigned i)
 
 /* Rejeter aussi un conflit qui n'apparaît qu'après plusieurs déductions.
    Une contradiction déjà présente dans un autre domaine ne bloque rien. */
-static bool compatible(const Relations *base, const Relations *essai)
+bool compatible(const Relations *base, const Relations *essai)
 {
     for (unsigned i = 0; i < essai->faits; ++i) {
         Motif m = essai->etapes[i].fait;
@@ -191,12 +191,26 @@ bool poursuivre(Exploration *e)
     return true;
 }
 
-/* Ne jamais réinjecter un essai dans le suivant. Garder les modèles retenus
-   pour comparer leurs prédictions sur des faits étrangers à la question. */
+bool recalculer(Exploration *e, Relations *r)
+{
+    if (!poursuivre(e)) return false;
+    ++e->essais;
+    bool ok = saturer_relations(r, e->budget);
+    e->budget -= r->essais;
+    if (!ok) e->tronque = true;
+    return ok;
+}
+
+/* Une règle qui ne suffit pas à elle seule peut compléter une autre règle.
+   Aucun fait hypothétique ne devient un exemple pour l’induction. */
 void essayer(Exploration *e, const PhraseRelation *p, Origine origine, unsigned indice, unsigned carte)
 {
     const Relations *r = e->base;
     if (!poursuivre(e)) return;
+    if (origine != LACUNE) {
+        for (unsigned i = 0; i < e->candidats; ++i)
+            if (identique(p, &e->reserve[i].phrase)) return;
+    }
     for (unsigned i = 0; i < e->nombre; ++i)
         if (identique(p, &e->solutions[i].modele->phrases[r->n])) return;
     if (!e->essai) {
@@ -207,15 +221,24 @@ void essayer(Exploration *e, const PhraseRelation *p, Origine origine, unsigned 
     }
     Relations *essai = e->essai;
     essai->phrases[r->n] = *p;
-    ++e->essais;
-    if (!saturer_relations(essai, e->budget)) {
-        e->limite = true;
-        return;
+    if (!recalculer(e, essai) || !compatible(r, essai)) return;
+    SourceRelation source = {.origine = origine, .indice = indice, .carte = carte,
+                             .tours = essai->tours};
+    if (origine == TRANSFERT) {
+        const PropositionRelation *modele = &e->reserve[indice];
+        source.apprise = &modele->phrase;
+        source.indice = modele->source.indice;
+        source.tours = modele->source.tours;
     }
-    e->budget -= essai->essais;
+    if (origine != LACUNE) {
+        if (e->candidats < RESERVE)
+            e->reserve[e->candidats++] = (PropositionRelation){*p, source};
+        else e->tronque = true;
+    }
     unsigned question = 0, fait = resoudre(r, essai, &question);
-    if (fait == FAITS || !compatible(r, essai)) return;
-    e->solutions[e->nombre++] = (Solution){essai, origine, question, fait, indice, carte};
+    if (fait == FAITS) return;
+    e->solutions[e->nombre++] = (Solution){.modele = essai, .question = question,
+        .fait = fait, .taille = 1, .sources = {source}};
     e->essai = NULL;
 }
 
@@ -231,9 +254,9 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
         fputs("-- Recherche de règles limitée\n", sortie);
         return 0;
     }
-    transferer_regles(&e);
+    transferer_regles(&e, false);
     bool complet = enumerer(r, liste, &n);
-    for (unsigned longueur = 1; longueur <= 2; ++longueur) {
+    for (unsigned longueur = 1; complet && longueur <= 2; ++longueur) {
         for (unsigned j = 0; j < n && poursuivre(&e); ++j) {
             const Schema *s = &liste[j];
             if (s->nombre < 2 || (s->b.verbe ? 2u : 1u) != longueur) continue;
@@ -242,8 +265,10 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
         }
     }
     generaliser_exemples(&e);
-    chercher_lacunes(&e);
-    if (e.limite || !complet) fputs("-- Recherche de règles limitée\n", sortie);
+    transferer_regles(&e, true);
+    relever_lacunes(&e, r, NULL);
+    composer_relations(&e);
+    if (e.limite || e.tronque || !complet) fputs("-- Recherche de règles limitée\n", sortie);
     for (i = 0; i < e.nombre && !e.erreur; ++i)
         e.erreur = emettre_hypothese(sortie, &e.solutions[i], i + 1);
     if (!e.erreur) distinguer(sortie, &e);

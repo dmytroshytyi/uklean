@@ -54,6 +54,8 @@ bool ir_ecart(RecitIR *t, EtapeIR *e);
 bool ir_comparaison(RecitIR *t, EtapeIR *e);
 bool ir_travail(const RecitIR *t);
 bool ir_cadence_agent(RecitIR *t, EtapeIR *e, bool dernier);
+RefIR ir_propager(RecitIR *t, RefIR source, Dim cible);
+bool ir_repetitions(RecitIR *t);
 bool ir_proportions(const RecitIR *t);
 bool ir_proportion(RecitIR *t, EtapeIR *e, bool dernier);
 bool ir_age(RecitIR *t, EtapeIR *e, bool dernier);

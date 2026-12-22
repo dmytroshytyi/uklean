@@ -30,6 +30,60 @@ Le bouton « Produire le code Lean 4 » permet de revenir à la compilation.
 
 ![Activités de l’analyse libre](lecture.svg)
 
+## Déterminer ce qui tient dans une durée ou un budget
+
+Saisir « Скільки можна разів стрибнути за хвилину якщо 1 стрибок займає 15 секунд? ».
+Une minute vaut 60 secondes. Quatre sauts prennent 60 secondes. Cinq en
+prendraient 75. Pour la durée disponible T et la durée unitaire d, le
+registre vérifie les deux bornes `n × d ≤ T < (n + 1) × d` dans Lean 4.
+
+Le même calcul s'applique à un coût, une longueur, une masse, un volume
+ou une quantité d'objets. Les liens peuvent se suivre dans les deux sens.
+La formulation détermine la grandeur inconnue et la règle d'arrondi.
+
+| Question | Exemple | Réponse |
+| --- | --- | --- |
+| Maximum entier | Скільки разів можна стрибнути за хвилину, якщо один стрибок триває 17 секунд? | 3 |
+| Minimum entier | Одна коробка вміщує 6 яблук. Скільки коробок потрібно для 25 яблук? | 5 |
+| Durée totale | Якщо один стрибок займає 15 секунд, скільки секунд потрібно на 5 стрибків? | 75 |
+| Durée unitaire | Скільки секунд триває один стрибок, якщо 4 стрибки займають 1 хвилину? | 15 |
+| Production à cadence constante | За 2 хвилини виготовляють 4 деталі. Скільки деталей можна виготовити за 5 хвилин? | 10 |
+| Reste après le maximum | Скільки секунд залишиться з хвилини, якщо один стрибок триває 17 секунд? | 9 |
+| Solde après une quantité imposée | Скільки секунд залишиться після 3 стрибків за хвилину, якщо один стрибок триває 15 секунд? | 15 |
+| Manque pour un objectif | Скільки секунд бракує для 5 стрибків за хвилину, якщо один стрибок триває 15 секунд? | 15 |
+| Faisabilité | Чи вистачить хвилини на 4 стрибки, якщо один стрибок триває 15 секунд? | true |
+| Chaîne de rapports | На одну іграшку потрібно 3 деталі. Одна деталь коштує 5 грн. Скільки іграшок можна виготовити за 100 грн? | 6 |
+
+Les actions se succèdent à cadence constante, sans pause ni chevauchement.
+Un tarif par groupe est proportionnel. Le modèle ne déduit pas de remise,
+de coût fixe ou d'obligation de commander un groupe entier. Un mois civil
+ne donne pas une durée fixe en secondes. Si le texte demande « скільки
+часу », la réponse garde l'unité de l'unique durée déclarée.
+
+La question peut précéder la condition, suivre la condition ou former
+une phrase distincte. « За хвилину скільки разів можна стрибнути, якщо
+стрибок триває 15 секунд? » et « Якщо один стрибок триває 15 секунд,
+то скільки разів ти зможеш стрибнути за хвилину? » donnent le même
+résultat. La durée peut aussi être exprimée en millisecondes.
+
+Le [lecteur](../src/registre_repetitions.c) rapproche les formes d'un nom
+avec VESUM. Il accepte aussi le même verbe dans les deux propositions,
+comme « Щоб свиснути, потрібно 10 секунд. Скільки разів можна свиснути за хвилину? ».
+Le passage d'un verbe à un nom différent, par exemple de « стрибнути »
+à « стрибок », nécessite un lien linguistique connu. Deux activités
+différentes, une durée nulle, des devises incompatibles ou une condition
+incomplète empêchent cette lecture. La preuve vérifie le calcul issu
+de la lecture retenue.
+
+Pour reproduire les essais, consulter le [diagramme UML](repetitions.puml)
+et les [questions de contrôle](../tests/registre.tsv). Après la construction,
+lancer `make test-atelier`. Dans le terminal, une question seule suffit.
+
+~~~sh
+printf '%s\n' 'Скільки можна разів стрибнути за хвилину якщо 1 стрибок займає 15 секунд?' |
+    build/uklean semantique --auto > build/Sauts.lean && lean build/Sauts.lean
+~~~
+
 ## Interroger les faits du texte
 
 Pour relier plusieurs sujets et compléments ou raisonner sur des mots

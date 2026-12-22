@@ -1,0 +1,24 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+title uklean | Dmytro Shytyi
+start
+:Séparer la question et les faits;
+:Identifier les lemmes et les unités;
+:Parcourir les rapports dans les deux sens;
+if (Tous les liens sont cohérents ?) then (oui)
+  switch (Grandeur demandée)
+  case (maximum ou minimum)
+    :Vérifier deux entiers voisins;
+  case (mesure)
+    :Convertir le résultat exact;
+  case (reste ou manque)
+    :Calculer la différence;
+  case (faisabilité)
+    :Comparer le coût au budget;
+  endswitch
+  :Produire les obligations Lean 4;
+else (non)
+  :Refuser la lecture;
+endif
+stop
+@enduml

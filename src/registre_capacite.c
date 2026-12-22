@@ -12,24 +12,7 @@ typedef enum { COMPLETS, SUFFISANTS } Choix;
 static RefIR lots(const Releve *r, RefIR besoin, RefIR taille, Choix choix)
 {
     RegistreIR *g=&r->c->t.graphe;
-    if (!ir_controle(g,r->zero,'L',besoin) || !ir_controle(g,r->zero,'<',taille)) return 0;
-    Rat t=rat_div(g->noeuds[besoin].q.valeur,g->noeuds[taille].q.valeur);
-    if (!t.d) return 0;
-    int64_t n=t.n/t.d;
-    if (choix==SUFFISANTS && t.n%t.d) ++n;
-    RefIR k=ir_constante(g,rat(n,1));
-    RefIR quantite=ir_calcul(g,k,'*',taille);
-    if (choix==SUFFISANTS) {
-        if (!ir_controle(g,besoin,'L',quantite)) return 0;
-        if (!n) return k;
-        RefIR avant=ir_calcul(g,k,'-',r->un);
-        if (!ir_controle(g,ir_calcul(g,avant,'*',taille),'<',besoin)) return 0;
-    } else {
-        if (!ir_controle(g,quantite,'L',besoin)) return 0;
-        RefIR apres=ir_calcul(g,k,'+',r->un);
-        if (!ir_controle(g,besoin,'<',ir_calcul(g,apres,'*',taille))) return 0;
-    }
-    return k;
+    return ir_lots(g,besoin,taille,r->zero,r->un,choix==SUFFISANTS);
 }
 
 RefIR lots_complets(const Releve *r, RefIR besoin, RefIR taille)

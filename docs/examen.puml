@@ -1,0 +1,24 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+start
+:Lire la question ukrainienne;
+if (Examen demandé et applicable ?) then (oui)
+  :Relever les quantités et les unités;
+  fork
+    :Calculer avec la relation initiale;
+  fork again
+    :Calculer avec la modification signalée;
+  end fork
+  :Produire le témoin et la question;
+  if (Réponse explicite ?) then (oui)
+    :Conserver le choix pour ce texte et ce témoin;
+    :Publier la preuve des deux valeurs et du choix;
+  else (non)
+    :Laisser le résultat ouvert;
+  endif
+else (non)
+  :Poursuivre la lecture ordinaire;
+endif
+stop
+@enduml

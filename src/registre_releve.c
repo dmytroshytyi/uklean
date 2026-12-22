@@ -296,7 +296,7 @@ static int confirmer(const char *texte, size_t n, bool accepte, bool scolaire, F
 
 typedef enum { QUESTION, PREMIERE, SECONDE_LECTURE, SCOLAIRE } Decision;
 
-static int comparer(const char *texte, size_t n, NatureChoix mode, Decision decision, FILE *sortie)
+static int comparer(const char *texte, size_t n, NatureChoix mode, Decision decision, bool examen, FILE *sortie)
 {
     Convention profil={0};
     const char *question=NULL;
@@ -305,7 +305,8 @@ static int comparer(const char *texte, size_t n, NatureChoix mode, Decision deci
     Releve r={.c=c};
     RefIR a=0, b=0;
     if (ir_tokeniser(&c->t,texte,n) && relever(&r,mode==HYPOTHESE?AVEC_CHOIX:LECTURE_SIMPLE)) {
-        if (mode==HYPOTHESE) question=hypotheses(&r,&a,&b,&profil);
+        if (examen) question=examiner_relations(&r,&a,&b,&profil.motif);
+        else if (mode==HYPOTHESE) question=hypotheses(&r,&a,&b,&profil);
         else if (mode==NOMBRE_SEMAINES) {
             profil=(Convention){true,"Compter quatre semaines par mois."};
             RefIR q=quantite_hebdomadaire(&r);
@@ -327,6 +328,7 @@ static int comparer(const char *texte, size_t n, NatureChoix mode, Decision deci
             RefIR choisi=decision==PREMIERE?a:decision==SECONDE_LECTURE?b:0;
             if (decision==SCOLAIRE && profil.motif) choisi=profil.premiere?a:b;
             if (decision!=SCOLAIRE || choisi) {
+                if (examen) fprintf(sortie,"-- Modification examinée. %s\n",profil.motif);
                 code=ir_alternative(sortie,g,a,b,choisi,mode,question)?0:5;
                 if (!code && decision==SCOLAIRE &&
                     fprintf(sortie,"-- Convention scolaire. %s\n",profil.motif)<0) code=5;
@@ -346,6 +348,11 @@ int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sorti
         {"?semaines","?semaines 4","?semaines 5",NOMBRE_SEMAINES},
         {"?lecture","?lecture oui","?lecture non",HYPOTHESE}
     };
+    if (!strcmp(choix,"?examen") || !strcmp(choix,"?examen oui") || !strcmp(choix,"?examen non")) {
+        Decision d=!strcmp(choix,"?examen")?QUESTION:
+                   !strcmp(choix,"?examen oui")?PREMIERE:SECONDE_LECTURE;
+        return comparer(texte,n,HYPOTHESE,d,true,sortie);
+    }
     bool scolaire=!strcmp(choix,"?scolaire");
     for (unsigned i=0;i<sizeof options/sizeof *options;++i) {
         Decision decision;
@@ -354,7 +361,7 @@ int preciser_lecture(const char *texte, size_t n, const char *choix, FILE *sorti
         else if (!strcmp(choix,options[i].oui)) decision=PREMIERE;
         else if (!strcmp(choix,options[i].non)) decision=SECONDE_LECTURE;
         else continue;
-        int code=comparer(texte,n,options[i].mode,decision,sortie);
+        int code=comparer(texte,n,options[i].mode,decision,false,sortie);
         if (!scolaire || code!=2) return code;
     }
     if (scolaire || !strcmp(choix,"?condition") || !strcmp(choix,"?condition oui"))

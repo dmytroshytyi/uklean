@@ -354,7 +354,7 @@ int compiler_formule(FILE *entree, FILE *sortie)
     if (!strcmp(texte, "?don")) return certifier_don(ligne,strlen(ligne),sortie);
     if (!strcmp(texte, "?ferme")) return ferme_autonome(ligne,strlen(ligne),NULL,sortie);
     if (!strcmp(texte, "?registre")) return registre_texte(ligne,strlen(ligne),NULL,sortie);
-    if (!strncmp(texte, "?scolaire", 9) || !strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||
+    if (!strncmp(texte, "?examen", 7) || !strncmp(texte, "?scolaire", 9) || !strncmp(texte, "?base", 5) || !strncmp(texte, "?semaines", 9) ||
         !strncmp(texte, "?lecture", 8) || !strncmp(texte, "?condition", 10))
         return preciser_lecture(ligne,strlen(ligne),texte,sortie);
     if (!strcmp(texte, "?donnees")) return lire_donnees(ligne,strlen(ligne),NULL,sortie);

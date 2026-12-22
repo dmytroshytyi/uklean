@@ -4,17 +4,23 @@ title uklean | Dmytro Shytyi
 start
 :Séparer la question et les faits;
 :Identifier les lemmes et les unités;
-:Parcourir les rapports dans les deux sens;
-if (Tous les liens sont cohérents ?) then (oui)
+:Former la demande et les bornes par dimension;
+:Propager les rapports une fois dans les deux sens;
+if (Liens cohérents et données suffisantes ?) then (oui)
   switch (Grandeur demandée)
   case (maximum ou minimum)
-    :Vérifier deux entiers voisins;
+    :Comparer les quotients exacts;
+    if (Objets comptés ?) then (oui)
+      :Vérifier toutes les contraintes\net exclure l'entier voisin;
+    else (non)
+      :Conserver la limite rationnelle;
+    endif
   case (mesure)
     :Convertir le résultat exact;
   case (reste ou manque)
     :Calculer la différence;
   case (faisabilité)
-    :Comparer le coût au budget;
+    :Vérifier simultanément tous les budgets;
   endswitch
   :Produire les obligations Lean 4;
 else (non)

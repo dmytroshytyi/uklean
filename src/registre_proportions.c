@@ -39,25 +39,30 @@ static bool rapport(RecitIR *t, EtapeIR *e)
     return t->i==t->fin;
 }
 
-static RefIR atteindre(const RegistreIR *r, const RefIR *connus, unsigned n, Dim cible)
+RefIR ir_atteindre(const RegistreIR *r, const ReseauIR *reseau, Dim cible)
 {
-    for (unsigned i=0;i<n;++i)
-        if (ir_meme_dim(r->noeuds[connus[i]].q.dim,cible)) return connus[i];
+    for (unsigned i=0;i<reseau->n;++i)
+        if (ir_meme_dim(r->noeuds[reseau->mesures[i]].q.dim,cible)) return reseau->mesures[i];
     return 0;
 }
 
 /* Parcours en largeur depuis la donnée de la question. Pour un lien
    a vers b et une quantité x connue, calculer y = (x/a)*b. Si y existe
    déjà, prouver son accord. Un cycle incohérent provoque un refus. */
-RefIR ir_propager(RecitIR *t, RefIR source, Dim cible)
+bool ir_deployer(RecitIR *t, RefIR source, ReseauIR *reseau)
 {
     RegistreIR *r=&t->graphe;
-    RefIR connus[IR_PHRASES+1]={source};
+    if (!source || source>r->n || t->nb_etapes>IR_PHRASES) return false;
+    /* Multiplier tous les rapports par zéro cacherait un cycle contradictoire.
+       Dans ce cas, vérifier le réseau sur une unité, puis appliquer le zéro. */
+    Grandeur depart=r->noeuds[source].q;
+    RefIR base=depart.valeur.n?source:ir_nombre(r,(Grandeur){rat(1,1),depart.dim});
+    if (!base) return false;
+    *reseau=(ReseauIR){.mesures={base},.n=1};
     bool utilises[IR_PHRASES]={0};
-    unsigned n=1;
     AncreIR question=r->ancre;
-    for (unsigned i=0;i<n;++i) {
-        RefIR x=connus[i];
+    for (unsigned i=0;i<reseau->n;++i) {
+        RefIR x=reseau->mesures[i];
         Dim d=r->noeuds[x].q.dim;
         for (unsigned j=0;j<t->nb_etapes;++j) {
             if (utilises[j]) continue;
@@ -73,8 +78,8 @@ RefIR ir_propager(RecitIR *t, RefIR source, Dim cible)
             RefIR facteur=ir_calcul(r,x,'/',a);
             RefIR y=ir_calcul(r,facteur,'*',b);
             if (!y) return 0;
-            RefIR precedent=atteindre(r,connus,n,r->noeuds[b].q.dim);
-            if (!precedent) connus[n++]=y;
+            RefIR precedent=ir_atteindre(r,reseau,r->noeuds[b].q.dim);
+            if (!precedent) reseau->mesures[reseau->n++]=y;
             else if (!ir_controle(r,y,'=',precedent)) return 0;
             RefIR retour=ir_calcul(r,y,'/',b);
             if (!ir_controle(r,facteur,'=',retour)) return 0;
@@ -83,7 +88,13 @@ RefIR ir_propager(RecitIR *t, RefIR source, Dim cible)
     }
     r->ancre=question;
     for (unsigned j=0;j<t->nb_etapes;++j) if (!utilises[j]) return 0;
-    return atteindre(r,connus,n,cible);
+    if (source!=base) {
+        RefIR facteur=ir_calcul(r,source,'/',base);
+        for (unsigned j=1;j<reseau->n;++j)
+            reseau->mesures[j]=ir_calcul(r,reseau->mesures[j],'*',facteur);
+        reseau->mesures[0]=source;
+    }
+    return !r->erreur;
 }
 
 bool ir_proportion(RecitIR *t, EtapeIR *e, bool dernier)
@@ -116,7 +127,9 @@ bool ir_proportion(RecitIR *t, EtapeIR *e, bool dernier)
     Dim cible=r->noeuds[e->facteur].q.dim;
     if (donnee.valeur.n<=0 || (donnee.dim.objet && donnee.valeur.d!=1) ||
         ir_meme_dim(donnee.dim,cible)) return false;
-    RefIR y=ir_propager(t,e->valeur,cible);
+    ReseauIR reseau;
+    if (!ir_deployer(t,e->valeur,&reseau)) return false;
+    RefIR y=ir_atteindre(r,&reseau,cible);
     if (!y || (cible.objet && r->noeuds[y].q.valeur.d!=1)) return false;
     e->action="proportionFinale";
     e->resultat=ir_convertir(r,y,e->facteur);

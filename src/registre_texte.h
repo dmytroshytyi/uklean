@@ -54,7 +54,19 @@ bool ir_ecart(RecitIR *t, EtapeIR *e);
 bool ir_comparaison(RecitIR *t, EtapeIR *e);
 bool ir_travail(const RecitIR *t);
 bool ir_cadence_agent(RecitIR *t, EtapeIR *e, bool dernier);
-RefIR ir_propager(RecitIR *t, RefIR source, Dim cible);
+/* Une propagation par demande, partagée entre toutes les ressources. */
+typedef struct { RefIR mesures[IR_PHRASES+1]; unsigned n; } ReseauIR;
+bool ir_deployer(RecitIR *t, RefIR source, ReseauIR *reseau);
+RefIR ir_atteindre(const RegistreIR *r, const ReseauIR *reseau, Dim cible);
+typedef enum {
+    EXACT_IR, MAXIMUM_IR, MINIMUM_IR, RESTE_IR, SUFFISANT_IR, SOLDE_IR, MANQUE_IR
+} ButIR;
+typedef struct {
+    ButIR but;
+    RefIR unite, objectif, bornes[IR_PHRASES];
+    unsigned n;
+} DemandeIR;
+bool ir_ressources(RecitIR *t, const DemandeIR *d);
 bool ir_repetitions(RecitIR *t);
 bool ir_proportions(const RecitIR *t);
 bool ir_proportion(RecitIR *t, EtapeIR *e, bool dernier);

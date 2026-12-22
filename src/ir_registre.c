@@ -225,13 +225,27 @@ bool ir_preuve(FILE *f, const RegistreIR *r, RefIR cible)
 {
     if (!f || r->erreur || !cible || cible>r->n) return false;
     graphe(f,r);
-    if (r->disponible && r->requis) {
-        fprintf(f,"def compatible : Bool := decide (q%u ≤ q%u)\n"
-                  "theorem controle : compatible = %s := by decide +kernel\n"
+    if (r->optimum) {
+        fputs("def admissible (x : Rat) : Prop := 0 ≤ x",f);
+        for (unsigned i=0;i<r->nb_limites;++i) {
+            LimiteIR l=r->limites[i];
+            if (r->plafond) fprintf(f," ∧ q%u ≤ x * q%u",l.borne,l.cout);
+            else fprintf(f," ∧ x * q%u ≤ q%u",l.cout,l.borne);
+        }
+        fprintf(f,"\ntheorem optimalite : admissible q%u ∧ ¬ admissible (q%u %c 1)"
+                  " := by unfold admissible; decide +kernel\n",r->optimum,r->optimum,r->plafond?'-':'+');
+    }
+    if (r->decision) {
+        fputs("def compatible : Bool := decide (",f);
+        for (unsigned i=0;i<r->nb_limites;++i) {
+            LimiteIR l=r->limites[i];
+            fprintf(f,"%sq%u ≤ q%u",i?" ∧ ":"",l.cout,l.borne);
+        }
+        fprintf(f,")\ntheorem controle : compatible = %s := by decide +kernel\n"
                   "theorem reponseUnique : ∃ x : Bool, x = compatible ∧ ∀ y, y = compatible → y = x :=\n"
                   "  ⟨compatible, rfl, fun _ h => h⟩\n"
                   "#eval compatible\nend Registre\n",
-                  r->requis,r->disponible,r->noeuds[cible].q.valeur.n?"true":"false");
+                  r->noeuds[cible].q.valeur.n?"true":"false");
         return !ferror(f);
     }
     return conclure(f,r,cible);

@@ -21,6 +21,7 @@ typedef struct {
     AncreIR ancre;
 } EtatIR;
 typedef struct { RefIR gauche, droite; char relation; } ControleIR;
+typedef struct { RefIR cout, borne; } LimiteIR;
 /* Relation a*x + b = c*x + d. Les deux coefficients sont sans unité. */
 typedef struct { RefIR a, b, c, d, x; } RelationIR;
 typedef struct {
@@ -33,8 +34,11 @@ typedef struct {
     unsigned n, nb_etats, nb_controles;
     /* Une inconnue au plus par récit. La preuve conserve son équation. */
     RefIR coefficient, fixe, total, racine;
-    /* Une question de faisabilité compare directement ces deux nœuds. */
-    RefIR disponible, requis;
+    /* Coûts unitaires pour un optimum, coûts totaux pour une décision. */
+    LimiteIR limites[IR_CONTROLES];
+    unsigned nb_limites;
+    RefIR optimum;
+    bool plafond, decision;
     bool erreur;
 } RegistreIR;
 

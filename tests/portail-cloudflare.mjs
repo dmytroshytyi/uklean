@@ -10,10 +10,12 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   const origine = "https://uklean.example.workers.dev";
   const cle = hasard();
   const appels = [];
+  let redirection = true;
   function simuler(req) {
     appels.push(req.url);
     switch (req.url) {
     case "https://github.com/login/oauth/access_token":
+      if (redirection) return Response.redirect("https://autre.example/", 307);
       return Response.json({access_token: "essai"});
     case "https://api.github.com/user":
       return Response.json({id: 55, login: "essai"});
@@ -53,7 +55,13 @@ test("Worker autonome et D1 local, du refus anonyme au retour GitHub", async t =
   assert.equal(url.origin, "https://github.com");
   const etat = url.searchParams.get("state");
   const cookie = depart.headers.get("Set-Cookie").split(";")[0];
-  const retour = await requete("/retour/github?code=essai&state=" + etat, {headers: {Cookie: cookie}});
+  const rappeler = code => requete("/retour/github?code=" + code + "&state=" + etat, {headers: {Cookie: cookie}});
+  assert.equal((await rappeler("redirection")).status, 403);
+  assert.deepEqual(appels, ["https://github.com/login/oauth/access_token"]);
+  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM inscription").first("n"), 0);
+  appels.length = 0;
+  redirection = false;
+  const retour = await rappeler("essai");
   assert.equal(retour.status, 303);
   assert.equal(appels.length, 3);
   const ligne = await db.prepare("SELECT etape, profil FROM inscription").first();

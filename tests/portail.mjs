@@ -38,6 +38,7 @@ function contexte(t, site = origine) {
   const profil = {iss: "https://oauth.telegram.org", aud: "42", sub: "7", phone_number: "380500000001", phone_number_verified: true,
     exp: maintenant+3600, iat: maintenant};
   async function fournisseur(url, {headers, body, method, redirect}) {
+    assert.equal(redirect, "manual");
     const {hostname, pathname} = new URL(url);
     if (url === "https://github.com/login/oauth/access_token") {
       assert.equal(body.get("client_secret"), env.GH_SECRET);
@@ -73,7 +74,6 @@ function contexte(t, site = origine) {
       return Response.json(pathname === "/user" ? {id: 55, login: "test-uklean"}
         : [{email: "a@example.org", primary: true, verified: options.verifie}]);
     }
-    assert.equal(redirect, "manual");
     assert.equal(headers.Cookie, undefined);
     if (hostname === "github.com") {
       assert.equal(headers.Authorization, "Basic " + btoa("x-access-token:" + env.GH_LECTURE));

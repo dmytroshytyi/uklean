@@ -42,6 +42,17 @@ python3 -B tests/scolaire.py --ecrire
 python3 -B scripts/suivi.py --ecrire
 ~~~
 
+## Comparer deux calculs sur le même texte
+
+Le filtre [Deux calculs contestés](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#examen)
+réunit les 14 paires du [rejeu conditionnel](corpus.md#rejouer-les-textes-initiaux-sans-formule-annotée).
+Ouvrir le texte initial, l’insérer et cocher « Comparer les calculs contestés ».
+Choisir une valeur après lecture de la modification. Les deux variables
+sans valeur restent dans le filtre « Écart après hypothèses ».
+
+Après `make test-examen`, le relevé peut être régénéré avec
+`python3 -B tests/examen.py --ecrire` puis `python3 -B scripts/suivi.py --ecrire`.
+
 ## Examiner une décision
 
 Le filtre [Décision attendue](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#guidage)

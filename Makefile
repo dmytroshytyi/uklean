@@ -345,3 +345,13 @@ test-diagnostic: dictionnaire $(OUT)/diagnostic-lecteurs
 verification: test-diagnostic
 
 include distribution/distribution.mk
+
+# Les trois lectures restent indépendantes. Les deux valeurs manquantes
+# ne sont fournies qu'au dernier passage. Aucune formule annotée en entrée.
+.PHONY: test-examen
+test-examen:
+	python3 -B scripts/gsm8k.py
+	python3 -B scripts/evaluer.py --travailleurs 2 build/corpus-uk/gsm8k.jsonl build/corpus-uk/resultats.jsonl
+	python3 -B scripts/evaluer.py --travailleurs 2 --scolaire build/corpus-uk/gsm8k.jsonl build/corpus-uk/scolaire.jsonl
+	python3 -B scripts/evaluer.py --travailleurs 2 --strict --examen --km-tour 0.25 --salaire-horaire 5 build/corpus-uk/gsm8k.jsonl build/corpus-uk/examen.jsonl
+	python3 -B tests/examen.py

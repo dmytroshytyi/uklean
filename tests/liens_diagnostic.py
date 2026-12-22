@@ -71,6 +71,27 @@ with sync_playwright() as outil:
         assert page.inner_text("#compte") == f"1 à {min(n,20)} sur {n}"
     assert page.inner_text("#liste").count("Donnée manquante.") == 2
     assert page.inner_text("#liste").count("Écart persistant.") == 14
+    page.select_option("#etat", "examen")
+    assert page.inner_text("#compte") == "1 à 14 sur 14"
+    page.fill("#recherche", "455")
+    assert "Première lecture | 240. Avec modification | 150." in page.inner_text("#liste")
+    with contexte.expect_page() as ouverture:
+        page.click("article > a")
+    cible = ouverture.value
+    cible.click("#importer")
+    assert not cible.is_checked("#examen")
+    cible.check("#examen")
+    cible.wait_for_selector("#solde")
+    assert not cible.inner_text("#code")
+    for bouton, valeur in [("initiale", "240"), ("solde", "150")]:
+        cible.click("#" + bouton)
+        cible.wait_for_selector("#lancer:enabled")
+        assert cible.inner_text("#formule").split()[-1] == valeur
+    cible.fill("#uk", cible.input_value("#uk").replace("30", "35"))
+    cible.click("#compiler")
+    cible.wait_for_selector("#solde")
+    assert not cible.inner_text("#code")
+    cible.close()
     page.select_option("#etat", "scolaire")
     page.fill("#recherche", "douzaines de douze")
     assert page.inner_text("#compte") == "1 à 3 sur 3"

@@ -41,7 +41,10 @@ en retrouve 1 297. Le [profil scolaire facultatif](docs/corpus.md#activer-les-co
 retrouve 1 303 références avec 32 hypothèses explicites, dont
 [six reformulations](docs/bilans.md#conserver-deux-calculs).
 Les [16 écarts restants](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Diagnostic.html#restant)
-demandent deux données absentes et quatorze calculs annotés.
+peuvent être examinés sans formule annotée. Le [rejeu conditionnel](docs/corpus.md#rejouer-les-textes-initiaux-sans-formule-annotée)
+atteint 1 319 accords numériques en ajoutant deux données du corrigé
+et en changeant une prémisse dans 14 calculs. Exécuter `make test-examen`.
+Le résultat autonome reste de 1 271 sur les textes initiaux.
 [`make test-scolaire`](docs/corpus.md#vérifier-les-16-écarts) vérifie la provenance
 des 1 319 résultats. Le [parcours guidé](docs/corpus.md#contrôler-les-1-319-parcours)
 reste disponible pour tester les décisions manuelles.

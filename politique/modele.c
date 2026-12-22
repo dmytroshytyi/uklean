@@ -237,14 +237,48 @@ static int charger(char ligne[CAPACITE], const char *nom)
     return code;
 }
 
+/* Les quatre syntaxes partagent le même arbre. Garder les octets de
+   chaque version, même quand sa phrase ukrainienne doit être produite. */
+static bool version(FILE *s, unsigned i, const char *texte, Politique *p)
+{
+    unsigned langue=0;
+    while (langue<4 && !lire_politique(texte,langue,p)) ++langue;
+    if (langue==4) return false;
+    char uk[256];
+    exprimer(uk,p);
+    certifier(s,i==1?"v1":"v2",uk,p);
+    fprintf(s,"namespace Version%u\n",i);
+    octets(s,"original",texte);
+    fprintf(s,"def langue : Nat := %u\n"
+              "theorem lecture : Grammaire.relire langue original = some v%u := by decide +kernel\n"
+              "def sens (t l : Nat) : Prop :=\n"
+              "  ∃ p, Grammaire.relire langue original = some p ∧ accepte p t l\n"
+              "theorem retour (t l : Nat) : sens t l ↔ accepte v%u t l := by simp [sens, lecture]\n"
+              "theorem traduction (t l : Nat) : sens t l ↔ analyserAvecLexique source_v%u extrait t l :=\n"
+              "  (retour t l).trans (sens_v%u t l).symm\n"
+              "end Version%u\n",langue,i,i,i,i,i);
+    return true;
+}
+
 static int comparer(FILE *s, const char *x, const char *y)
 {
     Politique a,b;
-    if (!lire_politique(x,0,&a) || !lire_politique(y,0,&b)) return 2;
     if (!preambule_politique(s)) return 5;
-    certifier(s,"v1",x,&a);
-    certifier(s,"v2",y,&b);
+    if (!version(s,1,x,&a) || !version(s,2,y,&b)) return 2;
     ecrire_delta(s,&a,&b);
+    fputs("theorem direction12 : (∀ t l, Version1.sens t l → Version2.sens t l) ↔ Delta.inclusion v1 v2 := by\n"
+          "  simp only [Version1.retour, Version2.retour, Delta.inclusion]\n"
+          "theorem direction21 : (∀ t l, Version2.sens t l → Version1.sens t l) ↔ Delta.inclusion v2 v1 := by\n"
+          "  simp only [Version1.retour, Version2.retour, Delta.inclusion]\n",s);
+    unsigned t,l;
+    if (separer_politiques(&a,&b,&t,&l)) {
+        fputs("theorem premiereDivergence : Delta.premier (fun t l =>\n"
+              "    (Version1.sens t l ∧ ¬ Version2.sens t l) ∨ (Version2.sens t l ∧ ¬ Version1.sens t l)) Delta.temoin := by\n"
+              "  simpa only [Delta.premier, Version1.retour, Version2.retour, Delta.ecart, Delta.exclusif] using Delta.minimum_temoin\n",s);
+    } else {
+        fputs("theorem memesTextes (t l : Nat) : Version1.sens t l ↔ Version2.sens t l :=\n"
+              "  (Version1.retour t l).trans ((Delta.equivalence t l).trans (Version2.retour t l).symm)\n",s);
+    }
     return ferror(s)?5:0;
 }
 

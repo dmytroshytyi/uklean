@@ -74,6 +74,22 @@ for faute in ("", texte, texte + "\n" + autre + "\n" + texte):
     produire("comparer", faute, False)
 print("Équivalence, deux raffinements, incompatibilité et minimalité vérifiés.")
 
+# Comparer directement des versions rédigées dans deux syntaxes différentes.
+for i, version in enumerate(formes):
+    suivante = formes[(i+1) % len(formes)]
+    module = produire("comparer", version + "\n" + suivante)
+    assert "theorem memesTextes" in module
+    assert "Politiques équivalentes." in lean(module)
+    assert f"def langue : Nat := {i}" in module
+delta = produire("comparer", formes[1] + "\n" + formes[2].replace("1500", "1200"))
+assert "theorem premiereDivergence" in delta
+assert "Premier écart. TTL 2, longueur 1201." in lean(delta)
+assert "def original : List UInt8 := [65," in delta
+lean(delta.replace("def original : List UInt8 := [65,", "def original : List UInt8 := [66,", 1), False)
+lean(delta.replace("def langue : Nat := 1", "def langue : Nat := 2", 1), False)
+produire("comparer", formes[0] + "\n" + formes[3] + "\n#eval 0", False)
+print("Origine, sens et premier désaccord de deux versions multilingues vérifiés.")
+
 consigne = "Пропусти пакет IPv4, якщо TTL > 1 і довжина від 20 до 1500 байтів"
 assert produire("proposer", consigne + " включно.") == texte + "\n"
 assert produire("proposer", "Якщо 1 < TTL ≤ 255 та довжина 20–1500 байтів, то прийми пакет IPv4.") == texte + "\n"

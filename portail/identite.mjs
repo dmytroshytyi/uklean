@@ -71,7 +71,7 @@ async function mobile(jwt, client, maintenant) {
     && p.iat >= maintenant - 600 && p.iat <= maintenant + 60
     && (p.nbf === undefined || (Number.isSafeInteger(p.nbf) && p.nbf <= maintenant)));
   exiger(typeof p.phone_number === "string" && /^\+?[1-9]\d{6,14}$/.test(p.phone_number)
-    && p.phone_number_verified !== false,
+    && p.phone_number_verified === true,
     "Дозвольте Telegram підтвердити номер телефону, щоб продовжити.");
   return {telegram: p.sub, numero: "+" + p.phone_number.replace(/^\+/, "")};
 }

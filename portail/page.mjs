@@ -23,7 +23,7 @@ button,.action,input{font:inherit;padding:13px 16px;border:1px solid #111;border
 button,.action{display:block;background:#111;color:#fff;text-align:center;font-weight:600;cursor:pointer;text-decoration:none}
 button:hover,.action:hover{background:#383838}.liens>*{flex:1;min-width:190px}
 input:not([type=checkbox]){width:100%;margin:7px 0 18px}input[type=checkbox]{width:21px;height:21px;accent-color:#111;flex:none;margin:2px 0}
-label{display:flex;gap:12px}blockquote,pre,code{overflow-wrap:anywhere;white-space:pre-wrap}
+label{display:flex;gap:12px}p{overflow-wrap:anywhere}blockquote,pre,code{overflow-wrap:anywhere;white-space:pre-wrap}
 blockquote,pre{margin:14px 0 22px;padding:18px 20px;background:#f4f4f4;border-left:3px solid #111}
 pre,code{font:14px/1.6 monospace;user-select:all}form button{width:100%;margin:18px 0}
 footer{border-top:1px solid #ddd;margin-top:32px;padding-top:16px}
@@ -65,6 +65,7 @@ function contenu(etape, p, version, origine, acces) {
     <details><summary>Показати тимчасовий пароль Git</summary>
     <p>Вставте цей пароль, коли Git запитає його для користувача uklean. Тримайте пароль у таємниці.</p>
     <pre>${acces.mot}</pre></details>
+    <p><a href="/declaration.txt">Зберегти свою декларацію</a></p>
     <p><small>Номер підписаної декларації<br><code>${acces.recu}</code></small></p>`;
   }
 }

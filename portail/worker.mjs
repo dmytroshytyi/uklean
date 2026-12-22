@@ -75,6 +75,17 @@ async function traiter(requete, env) {
     exiger(ligne?.etape === 3, "Спочатку зареєструйтеся й підпишіть декларацію.");
     return fichier(env, chemin);
   }
+  if (methode === "GET" && chemin === "/declaration.txt") {
+    exiger(ligne?.etape === 3);
+    const p = await ouvrir(env.CLE, ligne.profil);
+    exiger(p.id === id && p.recu === ligne.recu && p.version === version);
+    const document = ["uklean · Декларація про використання", "", p.declaration, "",
+      "Підпис  " + p.nom, "GitHub  @" + p.compte, "Пошта  " + p.email, "Телефон  " + p.numero,
+      "Час  " + new Date(p.signe * 1000).toISOString(), "Номер  " + p.recu,
+      "SHA-256 (base64url)  " + p.version, ""].join("\n");
+    return reponse(document, 200, {"Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="uklean-declaration.txt"'});
+  }
   if (methode === "POST" && chemin === "/sortir") {
     if (id) await env.DB.prepare("UPDATE inscription SET fin=0 WHERE id=?").bind(id).run();
     return rediriger("/", session, "", 0);

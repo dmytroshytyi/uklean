@@ -34,7 +34,7 @@ function contexte(t) {
     TG_SECRET: hasard(), CLE: hasard(), GH_LECTURE: hasard()};
   const cookies = new Map();
   const options = {verifie: true, erreurs: [], claims: {}, git: null};
-  const profil = {iss: "https://oauth.telegram.org", aud: "42", sub: "7", phone_number: "380500000001",
+  const profil = {iss: "https://oauth.telegram.org", aud: "42", sub: "7", phone_number: "380500000001", phone_number_verified: true,
     exp: maintenant+3600, iat: maintenant};
   async function fournisseur(url, {headers, body, method, redirect}) {
     const {hostname, pathname} = new URL(url);
@@ -119,7 +119,7 @@ test("Aucune autorisation par défaut, même en cas de configuration absente", a
   assert.match(await (await appel("/")).text(), /Увійти через GitHub/);
   assert.equal((await appel(infos)).status, 401);
   assert.equal((await appel("/entree/github", {}, {Origin: "https://autre.example"})).status, 403);
-  for (const url of [binaire, "/uklean.zip", "/retour/telegram?code=x"])
+  for (const url of [binaire, "/uklean.zip", "/declaration.txt", "/retour/telegram?code=x"])
     assert.equal((await appel(url)).status, 403);
   assert.equal((await appel("/signer", accord)).status, 403);
   delete env.GH_LECTURE;
@@ -139,7 +139,8 @@ test("Courriel, liaison au navigateur, signature Telegram et numéro obligatoire
   assert.equal(await identite("telegram"), 403);
   options.faux = false;
   for (const claims of [{iss: "autre"}, {aud: "43"}, {exp: 1}, {phone_number: undefined},
-      {phone_number_verified: false}, {iat: maintenant+800}]) {
+      {phone_number_verified: false}, {phone_number_verified: undefined}, {phone_number_verified: "true"},
+      {iat: maintenant+800}]) {
     options.claims = claims;
     assert.equal(await identite("telegram"), 403);
   }
@@ -174,6 +175,9 @@ test("Preuve chiffrée, archives sans fuite de jeton, expiration, purge et déco
   assert.equal(preuve.email, "a@example.org");
   assert.equal(preuve.declaration, declaration);
   assert.equal(preuve.recu, ligne.recu);
+  const recu = await (await appel("/declaration.txt")).text();
+  for (const valeur of [accord.nom, declaration, accord.version, ligne.recu]) assert.ok(recu.includes(valeur));
+  assert.equal((await appel("/declaration.txt", undefined, {Cookie: ""})).status, 403);
   for (const [url, type] of [["/uklean.zip","ZIP"], [binaire,"ELF"]]) {
     const r = await appel(url);
     assert.equal(r.status, 200);

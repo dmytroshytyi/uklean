@@ -142,9 +142,9 @@ static void attribuer(Clause *c)
     unsigned places=0;
     for (unsigned i=0;i<c->n;++i)
         if (c->args[i].role==ALTERNATIVE) ++places;
-    /* Un troisième argument nominal doit occuper le datif. Sans cette
-       contrainte, « Олені » pourrait aussi désigner plusieurs cerfs. */
-    if (places==3) {
+    /* Compter aussi la place vide de « що » ou « кого ». Le troisième
+       argument doit être au datif, même dans une question inversée. */
+    if (places+(c->cible==OBJET)==3) {
         for (unsigned i=0;i<c->n;++i) {
             if (c->args[i].role!=ALTERNATIVE || !nom_vesum(c->args[i].forme,'d',NULL))
                 continue;
@@ -719,9 +719,10 @@ static void conclure(Lecture *l, Mots *m, unsigned debut, unsigned fin,
 {
     if (question && emploi==LIBRE) {
         if (!virgule && suite_question(l,m,debut,fin)) return;
-        /* Une incise de demande n'est pas un fait. Une virgule et une
-           interrogation explicite sont nécessaires pour la détacher. */
-        if (virgule==1 && m->n>=3 && est(m->mot[0],"підкажи підкажіть скажи скажіть поясни поясніть") &&
+        /* Détacher une relance ou une incise de demande uniquement
+           devant une interrogation explicite. */
+        if (m->n>=3 && ((!virgule && est(m->mot[0],"а")) ||
+            (virgule==1 && est(m->mot[0],"підкажи підкажіть скажи скажіть поясни поясніть"))) &&
             (place(m->mot[1])!=INCONNU || est(m->mot[1],"чи хто"))) {
             --m->n;
             memmove(m->mot,m->mot+1,m->n*sizeof *m->mot);
@@ -877,6 +878,9 @@ static void resoudre(Lecture *l)
         MentionIR mentions[CLAUSES];
         unsigned n=0;
         bool bloque=false;
+        /* En l'absence d'objet direct, une propriété ou une action peut
+           concerner l'objet précédent. Son genre n'est pas indexé. */
+        bool sans_objet=c->cible!=OBJET && (c->n==1 || c->args[1].role!=OBJET);
         for (unsigned j=i;j && !bloque;--j) {
             const Clause *avant=l->clauses+j-1;
             const Proposition *q=l->texte+j-1;
@@ -891,7 +895,8 @@ static void resoudre(Lecture *l)
                 const Argument *a=avant->args+k;
                 if (a->role==INFINITIF || a->role==CIRCONSTANCE) continue;
                 if (!nom_vesum(a->lemme,'n',NULL)) {
-                    if (a->role==SUJET || nom_vesum(a->lemme,'a',NULL) ||
+                    if (a->role==SUJET || (sans_objet && a->role==OBJET) ||
+                        nom_vesum(a->lemme,'a',NULL) ||
                         etiquette(a->forme) || !*a->lemme) bloque=true;
                     continue;
                 }

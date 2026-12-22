@@ -17,6 +17,8 @@ lean -DwarningAsError=true build/Recit.lean
 | Олена читає книжку. Вона слухає музику. Олена що слухає? | музику |
 | Марта малює квітку. Підкажіть, що вона малює? | квітку |
 | Петро бачить Марію. Кого бачить Петро? | марію |
+| Андрій подарував Олені квітку. Олені що подарував Андрій? | квітку |
+| Олена купила машину. Вона нова. Олена нова? | réponse ouverte, préciser le sujet |
 | Олена працює. Марія не працює. Олена працює? А Марія? | oui, puis non |
 | Іван іде до школи. Куди іде Іван? Де іде Іван? | до школи, puis réponse ouverte |
 | Олена дала Марії книжку. Вона співає. Марія співає? | réponse ouverte, prénom à préciser |
@@ -32,7 +34,9 @@ dans les phrases précédentes du passage. Il tient aussi compte du
 destinataire et de l’objet. Dans une conséquence, la recherche se limite
 aux conditions de la même règle. La reprise reste une hypothèse de lecture.
 Un prénom absent, un concurrent ou un contexte interrompu peuvent empêcher
-la résolution. Remplacer alors le pronom par le nom voulu et relancer.
+la résolution. Si la phrase ne contient pas d'objet direct, un objet
+antérieur peut aussi recevoir la propriété ou effectuer l'action. Le lecteur
+demande alors une précision. Remplacer le pronom par le nom voulu et relancer.
 Une question courte « А Марія? » reprend uniquement une question fermée
 simple portant sur un prénom.
 

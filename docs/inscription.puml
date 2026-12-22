@@ -1,0 +1,35 @@
+' Author : Dmytro Shytyi , date 22:12:2026
+@startuml
+skinparam monochrome true
+hide footbox
+title Accès en lecture au projet uklean
+actor Visiteur
+participant "README public" as Accueil
+participant "Portail" as Service
+participant "GitHub OAuth" as GitHub
+participant "Telegram Login" as Telegram
+database "D1" as Base
+participant "Dépôt privé" as Depot
+
+Visiteur -> Accueil : Lire le projet et la déclaration
+Accueil --> Visiteur : Lien du portail
+Visiteur -> Service : Commencer
+Service -> GitHub : Autorisation avec PKCE
+GitHub --> Service : Identifiant et adresse principale vérifiée
+Service -> Base : Inscription chiffrée, étape 1
+Service -> Telegram : Autorisation avec PKCE
+Telegram --> Service : Identité et numéro dans le jeton signé
+Service -> Service : Vérifier signature, émetteur, audience et dates
+Service -> Base : Étape 2 si le numéro est confirmé
+Visiteur -> Service : Nom, accord et version de la déclaration
+Service -> Base : Enregistrer le reçu et ouvrir la session en une écriture
+Visiteur -> Service : Demander un clone, une archive ou le binaire
+Service -> Base : Vérifier étape 3, version et durée
+alt Accès valide en lecture
+  Service -> Depot : Opération autorisée avec le secret de lecture
+  Depot --> Service : Flux Git, ZIP ou binaire
+  Service --> Visiteur : Flux sans le secret ni le lien GitHub temporaire
+else Accès absent, expiré ou écriture
+  Service --> Visiteur : Refus
+end
+@enduml

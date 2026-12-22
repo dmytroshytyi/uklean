@@ -375,3 +375,8 @@ verification: test-accord
 test-publication: $(OUT)/uklean
 	+sh tests/publication.sh
 verification: test-publication
+
+.PHONY: test-portail
+test-portail:
+	node --test tests/portail.mjs
+verification: test-portail

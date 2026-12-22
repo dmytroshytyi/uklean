@@ -6,15 +6,15 @@ skinparam backgroundColor white
 hide footbox
 title Installation de l’atelier local
 participant "Script Bash" as Script
-participant "GitHub Releases" as Depot
+participant "Utilisateur local" as Depot
 participant "systemd" as Systeme
 participant "Atelier C17" as Atelier
 
 alt Fichier local fourni
   Script -> Script : Copier dans un dossier privé
-else Première installation par Internet
-  Script -> Depot : Télécharger le binaire de la version fixée
-  Depot --> Script : Fichier Linux x86-64
+else Première installation sans fichier
+  Script -> Depot : Demander le fichier après inscription
+  Depot --> Script : Relance avec fichier
 end
 Script -> Script : Vérifier SHA-256
 break Empreinte incorrecte

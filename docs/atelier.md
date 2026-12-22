@@ -117,6 +117,15 @@ Une action peut être définie dans le texte, puis reprise par son lemme.
 le calcul. La construction « Щоб надрукувати один плакат, потрібно
 3 аркуші та 2 хвилини » relie de même une action à son produit.
 
+Dans une cadence simple, « За 5 хвилин редагують 5 статей. Скільки статей
+можна редагувати за 12 хвилин? » donne 12. Même si « статей » a plusieurs
+lectures, le calcul reste identique. Pour un génitif pluriel ambigu ou
+absent de VESUM, le lecteur garde un terme local si la forme est répétée
+à l'identique et le prédicat est confirmé. La trace indique
+`cadenceLocale`. Cette lecture n'ajoute aucune entrée au dictionnaire.
+Une variante verbale en « ое » peut reprendre la graphie « оє » si le
+dictionnaire confirme la fonction grammaticale attendue.
+
 Les limites portent sur un seul produit à la fois, avec des rapports
 constants entre dimensions distinctes. Pour un maximum, chaque ressource
 terminale doit avoir une borne. Une conversion intermédiaire peut relier

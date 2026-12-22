@@ -326,3 +326,8 @@ ou la minimalité du premier désaccord sur ces deux lignes.
 Le [diagramme UML](comparaison-langues.puml) montre les deux parcours.
 La syntaxe Lean admise est le littéral à quatre bornes. Le lecteur
 n’exécute aucune déclaration fournie dans une version.
+
+Le [contrôle de la demande initiale](attestation.md#vérifier-aussi-la-demande-qui-précède-une-proposition)
+permet de soumettre un candidat et, en cas d’ambiguïté, son reçu à un
+second lecteur écrit en Lean. Le fragment accepté est volontairement
+plus étroit que celui de `politique proposer`.

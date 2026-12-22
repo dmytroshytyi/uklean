@@ -296,6 +296,7 @@ static void usage(FILE *flux)
           "  uklean politique dossier|livrer ancienne.txt [decision.txt] < nouvelle.txt\n"
           "  uklean politique comparer [v1.txt v2.txt]\n"
           "  uklean politique proposer|question < consigne.txt\n"
+          "  uklean politique garantir consigne.txt proposition.txt [decision.txt]\n"
           "  uklean politique verifier consigne.txt proposition.txt\n"
           "  uklean politique choisir oui|non < consigne.txt > decision.txt\n"
           "  uklean politique rejouer decision.txt < consigne.txt\n"

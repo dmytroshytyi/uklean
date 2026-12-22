@@ -428,9 +428,47 @@ static int livrer(FILE *s, FILE *resultat, const char *ancienne, const char *rec
     return code?code:controler_c(resultat);
 }
 
+/* Le certificat doit permettre de rejouer aussi les fins de ligne.
+   Aucun octet externe n'entre dans le module comme instruction Lean. */
+static int fichier_brut(char brut[CAPACITE+1], const char *nom)
+{
+    FILE *f=fopen(nom,"rb");
+    if (!f) return 5;
+    size_t n=fread(brut,1,CAPACITE,f);
+    bool erreur=ferror(f);
+    if (fclose(f) || erreur) return 5;
+    if (!n || n>=CAPACITE || memchr(brut,0,n)) return 2;
+    brut[n]=0;
+    return 0;
+}
+
+static int garantir(FILE *s, const char *source, const char *candidat, const char *recu)
+{
+    char demande[CAPACITE+1], brut[CAPACITE+1], decision[CAPACITE+1]={0}, ligne[CAPACITE];
+    int code=fichier_brut(demande,source);
+    if (!code) code=fichier_brut(brut,candidat);
+    if (!code && recu) code=fichier_brut(decision,recu);
+    if (!code) code=copier(ligne,brut,strlen(brut));
+    if (!code) code=documenter(s,ligne,false);
+    if (code) return code;
+    octets(s,"demande",demande);
+    octets(s,"decision",decision);
+    octets(s,"fichier",brut);
+    fputs("namespace Candidat\n",s);
+    code=attester_vesum(s);
+    if (code) return code;
+    fputs("\nend Candidat\nopen Candidat\n",s);
+    fwrite(accordsource,1,sizeof accordsource,s);
+    return verifier(s);
+}
+
 static int traiter(int argc, char **argv, FILE *s, FILE *resultat, bool *module)
 {
     const char *op=argv[0];
+    if (!strcmp(op,"garantir")) {
+        if (argc!=3 && argc!=4) return 2;
+        return garantir(s,argv[1],argv[2],argc==4?argv[3]:NULL);
+    }
     if (!strcmp(op,"livrer") || !strcmp(op,"dossier")) {
         if (argc!=2 && argc!=3) return 2;
         *module=!strcmp(op,"dossier");

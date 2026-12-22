@@ -166,7 +166,7 @@ test-attestation: $(OUT)/uklean build/ControleDonnees.lean
 	sh tests/attestation.sh $(OUT)/uklean
 verification: test-attestation
 
-build/politique.inc: politique/Certificat.lean politique/Extraction.lean politique/Automate.lean scripts/politique.py | build
+build/politique.inc: politique/Certificat.lean politique/Extraction.lean politique/Automate.lean politique/AccordSource.lean scripts/politique.py | build
 	python3 -B scripts/politique.py
 
 POLITIQUE = $(wildcard politique/*.c politique/*.h)
@@ -355,3 +355,8 @@ test-examen:
 	python3 -B scripts/evaluer.py --travailleurs 2 --scolaire build/corpus-uk/gsm8k.jsonl build/corpus-uk/scolaire.jsonl
 	python3 -B scripts/evaluer.py --travailleurs 2 --strict --examen --km-tour 0.25 --salaire-horaire 5 build/corpus-uk/gsm8k.jsonl build/corpus-uk/examen.jsonl
 	python3 -B tests/examen.py
+
+.PHONY: test-accord
+test-accord: $(OUT)/uklean
+	sh tests/accord-source.sh $(OUT)/uklean
+verification: test-accord

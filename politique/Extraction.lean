@@ -81,6 +81,16 @@ theorem zoneLisible (ttl : UInt8) (entete total champ taille : Nat)
   simp only [fragment, Bool.and_eq_true, decide_eq_true_eq] at h
   omega
 
+-- Un indice relatif à la charge ne peut désigner ni l’en-tête ni le
+-- bourrage. La dernière inégalité porte sur la position réassemblée.
+theorem indiceCharge (ttl : UInt8) (entete total champ taille i : Nat)
+    (h : fragment ttl entete total champ = true) (lu : total ≤ taille)
+    (indice : i < total - entete) :
+    entete ≤ entete + i ∧ entete + i < total ∧ entete + i < taille ∧
+    8 * (champ % 8192) + i < 65535 - entete := by
+  have borne := zoneLisible ttl entete total champ taille h lu
+  omega
+
 -- Le harnais reste absent du programme compilé sans UKLEAN_CBMC.
 -- Les vingt premiers octets suffisent même si le datagramme est plus long.
 def harnais (p : Politique) : String :=
@@ -93,11 +103,13 @@ int main(void)
     __CPROVER_havoc_object(&n);
     assert(!uklean_accepte(NULL, n));
     assert(!uklean_fragment(NULL, n).valide);
+    assert(!uklean_charge(NULL, n).valide);
     if (n < 20u) {
         unsigned char court[n ? n : 1u];
         __CPROVER_havoc_object(court);
         assert(!uklean_accepte(court, n));
         assert(!uklean_fragment(court, n).valide);
+        assert(!uklean_charge(court, n).valide);
         return 0;
     }
     unsigned char b[20];
@@ -125,6 +137,29 @@ int main(void)
         assert(v.debut <= n && v.longueur <= n - v.debut);
     } else {
         assert(!v.debut && !v.longueur && !v.position && !v.suite);
+    }
+    /* La première vérification garde le tampon minimal de vingt octets.
+       Une zone distincte couvre tous les décalages de données possibles. */
+    unsigned char zone[65535];
+    zone[0] = b[0];
+    zone[2] = b[2];
+    zone[3] = b[3];
+    zone[6] = b[6];
+    zone[7] = b[7];
+    zone[8] = b[8];
+    const struct uklean_charge c = uklean_charge(zone, n);
+    assert(c.valide == valide);
+    if (valide && total > entete) {
+        assert(c.donnees == zone + entete && c.longueur == total - entete);
+        unsigned i;
+        __CPROVER_havoc_object(&i);
+        if (i < c.longueur) {
+            assert(entete + i < total && entete + i < n);
+            assert(c.donnees + i == zone + entete + i);
+            assert(position + i < 65535u - entete);
+        }
+    } else {
+        assert(!c.donnees && !c.longueur);
     }
     return 0;
 }
@@ -198,6 +233,21 @@ struct uklean_vue uklean_fragment(const unsigned char *paquet, size_t taille)
         (suite && longueur % 8u) ||
         ((suite || position) && ((champ & 16384u) || !longueur))) return rejet;
     return (struct uklean_vue){entete, longueur, 8u * position, suite, true};
+}
+
+/* Vue empruntée. Le tampon doit rester lisible pendant toute la durée
+   d’utilisation. Un paquet valide sans données garde un pointeur nul. */
+struct uklean_charge {
+    const unsigned char *donnees;
+    unsigned longueur;
+    bool valide;
+};
+
+struct uklean_charge uklean_charge(const unsigned char *paquet, size_t taille)
+{
+    const struct uklean_vue v = uklean_fragment(paquet, taille);
+    if (!v.valide || !v.longueur) return (struct uklean_charge){NULL, 0u, v.valide};
+    return (struct uklean_charge){paquet + v.debut, v.longueur, true};
 }
 "# ++ harnais p
 

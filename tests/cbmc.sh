@@ -43,6 +43,8 @@ lean -DwarningAsError=true "$tmp/Liaison.lean"
 echo "$regle" | "$app" politique c > "$tmp/fragment.c"
 sed 's/position > (65535u/position >= (65535u/' "$tmp/fragment.c" > "$tmp/faute.c"
 refuser
+sed 's/paquet + v.debut,/paquet + v.debut + 1u,/' "$tmp/fragment.c" > "$tmp/faute.c"
+refuser
 cc -std=c17 -Wall -Wextra -Wpedantic -Werror -I"$tmp" tests/fragments.c -o "$tmp/valider"
 "$tmp/valider"
 

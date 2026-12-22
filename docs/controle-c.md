@@ -22,7 +22,7 @@ Recommencer après chaque modification et vérifier le code de sortie.
 Le générateur et les contrôles ne contiennent aucune boucle en C.
 CBMC explore les entrées symboliques de ces fonctions sur sa cible Linux
 64 bits. La cible de test traite trois règles, un automate et la calculatrice.
-Elle exige aussi le rejet de quatre altérations volontaires.
+Elle exige aussi le rejet de cinq altérations volontaires.
 
 - Le filtre lit les octets en place. La taille est libre. Le pointeur nul,
   les petits tampons et les vingt premiers octets d’un paquet plus long
@@ -122,3 +122,32 @@ avant de publier le moindre octet de C. Le contrat du tampon, l'outil
 CBMC et le compilateur de la cible restent à contrôler pour le déploiement.
 Le [test](../tests/livraison.sh) couvre aussi un reçu altéré et une panne
 du vérificateur.
+
+## Lire les données sans copie
+
+Le fichier produit par `uklean politique c-verifie` expose aussi
+`uklean_charge(paquet, taille)`. Cette fonction réutilise le contrôle
+des fragments et renvoie une vue en lecture seule. La durée de vie de
+cette vue est celle du tampon fourni par l’appelant.
+
+| État | valide | donnees | longueur |
+| --- | --- | --- | --- |
+| Rejet | faux | NULL | 0 |
+| Paquet valide sans charge | vrai | NULL | 0 |
+| Charge présente | vrai | Adresse après l’en-tête | Longueur IPv4 moins en-tête |
+
+~~~c
+struct uklean_charge c = uklean_charge(paquet, taille);
+if (c.valide && indice < c.longueur)
+    traiter(c.donnees[indice]);
+~~~
+
+Utiliser un indice non signé. Les octets de bourrage ne font jamais partie
+de la vue. L’indice zéro désigne le début du fragment courant. Pour obtenir
+sa position dans les données réassemblées, ajouter `uklean_fragment(...).position`.
+
+Le théorème Lean `indiceCharge` borne les deux positions. Le harnais CBMC
+compare le pointeur et la longueur au décodage de référence et vérifie
+un indice symbolique. Les tests natifs couvrent les en-têtes de 20, 24 et
+60 octets. Un test négatif décale volontairement la vue d’un octet et
+exige un échec. Le [diagramme UML](charge.puml) résume les trois sorties.

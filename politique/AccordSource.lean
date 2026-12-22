@@ -45,9 +45,49 @@ def consigne (s : List UInt8) : Option (Politique × Bool) := do
   guard (reste == octets " байтів." || reste == octets " байтів")
   return (p, true)
 
+-- Deux réponses indépendantes, dans l’ordre longueur puis TTL.
+def choix (p : Politique) (longueur ttl : Bool) : Politique :=
+  {p with longueurMax := if longueur then p.longueurMax else p.longueurMax - 1
+          ttlMax := if ttl then p.ttlMax else p.ttlMax - 1}
+
+theorem independance (p : Politique) (ht : p.ttlMin < p.ttlMax)
+    (hl : p.longueurMin < p.longueurMax) (l t : Bool) :
+    (accepte (choix p l t) p.ttlMin p.longueurMax ↔ l = true) ∧
+    (accepte (choix p l t) p.ttlMax p.longueurMin ↔ t = true) := by
+  cases l <;> cases t <;> simp [choix, accepte] <;> omega
+
+theorem premierTTL (p : Politique) (t l : Nat)
+    (h : ¬ (accepte p t l ↔ accepte (choix p true false) t l)) :
+    p.ttlMax < t ∨ (p.ttlMax = t ∧ p.longueurMin ≤ l) := by
+  simp [choix, accepte] at h
+  omega
+
+-- La syntaxe canonique reste fermée. Seule cette autre construction
+-- déclenche les deux questions. Chaque branche doit rester non vide.
+def deuxBornes (s decision : List UInt8) : Option Politique := do
+  let (t, reste) ← borne s "Прийми пакет IPv4 з TTL від "
+  let (u, reste) ← borne reste " до "
+  let (a, reste) ← borne reste " та довжиною від "
+  let (b, reste) ← borne reste " до "
+  guard (reste == octets " байтів." || reste == octets " байтів")
+  guard (t < u ∧ u ≤ 255 ∧ a < b ∧ b ≤ 65535)
+  let p : Politique := ⟨t, u, a, b⟩
+  let prefixe := octets "uklean/2\n" ++ s ++ octets "\n" ++
+    octets (ukrainien p) ++ octets "\n" ++
+    octets (ukrainien (choix p false true)) ++ octets "\n" ++
+    octets (ukrainien (choix p true false)) ++ octets "\n" ++
+    octets (ukrainien (choix p false false)) ++ octets s!"\n{t} {b}\n{u} {a}\n"
+  guard (decision.take prefixe.length == prefixe)
+  let reponses := decision.drop prefixe.length
+  if reponses == octets "oui,oui\n" then return p
+  if reponses == octets "non,oui\n" then return choix p false true
+  if reponses == octets "oui,non\n" then return choix p true false
+  guard (reponses == octets "non,non\n")
+  return choix p false false
+
 def lire (brut decision : List UInt8) : Option Politique := do
   let s := Attestation.ligne brut
-  let (p, ambigu) ← consigne s
+  let some (p, ambigu) := consigne s | deuxBornes s decision
   if !ambigu then
     guard decision.isEmpty
     return p

@@ -8,6 +8,11 @@ GitHub дозволяє клонувати код і отримувати фай
 з’явиться в публічному README після підключення сервісів і перевірки доступу.
 Не надсилайте особисті дані через Issues або pull requests.
 
+Перед входом прочитайте повідомлення про обробку даних. Пошта та номер
+перевіряються без запису їхніх значень у базу. Під час сеансу доступні
+завантаження ваших даних у JSON та видалення запису. Вихід теж видаляє
+запис із робочої бази. Збережіть свою декларацію до виходу.
+
 1. Увійдіть через GitHub. Потрібна підтверджена основна адреса електронної пошти.
 2. Увійдіть у LinkedIn. Цей крок обов’язковий. Додатково можна порівняти
    посилання на профіль LinkedIn із публічними посиланнями вашого GitHub.
@@ -27,6 +32,11 @@ GitHub дозволяє клонувати код і отримувати фай
 Документи, КЕП і контроль SIM-картки через нове SMS не перевіряються.
 
 ## Exploitation
+
+Avant toute collecte, suivre la [fiche de protection des données](confidentialite.md).
+Compléter les champs publics et documenter la décision avant activation.
+Appliquer le schéma à jour qui crée aussi la table `entretien`.
+Une purge périodique réussie doit précéder la première inscription.
 
 Le compilateur C17 et Lean restent hors du circuit d’inscription. Le portail
 peut fonctionner directement sur Linux avec SQLite, sans compte Cloudflare,
@@ -92,7 +102,7 @@ sudo node /opt/uklean-portail/serveur.mjs --preparer /etc/uklean-portail.env htt
 
 2. La préparation affiche les URL de rappel et crée un fichier privé
    avec une clé aléatoire. Elle refuse de remplacer un fichier existant.
-   Compléter les identifiants et secrets avec `sudoedit /etc/uklean-portail.env`.
+   Compléter la notice, les identifiants et les secrets avec `sudoedit /etc/uklean-portail.env`.
    Utiliser les paramètres des fournisseurs indiqués ci-dessous. Conserver
    `SOURCE=uklean` pendant la recette. Garder la clé hors du dépôt et des
    sauvegardes de la base. Sa perte empêche de relire les reçus.
@@ -227,17 +237,15 @@ de la page de résultats. L’affichage éventuel d’un aperçu IA dépend de G
 
 ## Conservation des données
 
-La session de préparation expire au bout de 15 minutes. Un enregistrement signé
-contient le nom déclaré, les identifiants des comptes, les contacts, les dates,
-le texte et son empreinte SHA-256. Le contenu est chiffré par AES-GCM.
-La base indexe des empreintes distinctes pour le navigateur et Git.
-Les jetons OAuth des visiteurs ne sont pas enregistrés. La tâche horaire
-efface les inscriptions expirées sans signature et les reçus de plus de
-90 jours. Les sauvegardes du fournisseur suivent leur propre calendrier.
-Valider la durée, la notice et le canal privé de contact de l’exploitant
-avant ouverture. L’opérateur peut révoquer un reçu en mettant `fin` à 0
-dans `inscription` pour le numéro `recu` concerné. Une modification du texte
-de la déclaration invalide les anciennes sessions.
+Le profil chiffré contient le compte GitHub, les heures des vérifications et,
+après signature, le nom, le texte et les références du reçu. Aucun jeton OAuth,
+numéro, courriel ou identifiant LinkedIn ou Telegram n'y est conservé.
+La base indexe séparément les empreintes des secrets du navigateur et de Git.
+Les droits expirent après 15 minutes de préparation ou une heure après signature.
+La sortie ou la suppression efface la ligne. Le traitement horaire supprime
+les lignes périmées, même sans visite. Une modification de la notice ou du
+texte de la déclaration invalide les autorisations précédentes.
+Les sauvegardes et journaux sont à encadrer séparément.
 
 Les deux téléchargements passent par le portail en flux continu. Le ZIP
 GitHub ne contient pas les sous-modules. Pour inclure les dépendances,

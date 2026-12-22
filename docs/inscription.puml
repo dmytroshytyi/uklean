@@ -15,13 +15,15 @@ participant "Dépôt privé" as Depot
 
 Visiteur -> Accueil : Lire le projet et la déclaration
 Accueil --> Visiteur : Lien du portail
+Visiteur -> Service : Lire la notice et le contact privé
+Service -> Base : Vérifier la dernière purge horaire
 Visiteur -> Service : Commencer
 Service -> GitHub : Autorisation avec PKCE
 GitHub --> Service : Identifiant et adresse principale vérifiée
-Service -> Base : Inscription chiffrée, étape 1
+Service -> Base : Compte GitHub et heure, sans adresse
 Service -> LinkedIn : Autorisation et lecture de UserInfo
 LinkedIn --> Service : Identifiant du compte connecté
-Service -> Base : Étape 2 si cet identifiant existe
+Service -> Base : Heure du contrôle, sans identifiant LinkedIn
 opt Comparaison indépendante de la décision
   Visiteur -> Service : URL publique LinkedIn
   Service -> GitHub : Liens publics du compte connecté
@@ -30,7 +32,7 @@ end
 Service -> Telegram : Autorisation avec PKCE
 Telegram --> Service : Identité et numéro dans le jeton signé
 Service -> Service : Vérifier signature, émetteur, audience et dates
-Service -> Base : Étape 3 si le numéro est confirmé
+Service -> Base : Heure du contrôle, sans numéro ni identifiant Telegram
 Visiteur -> Service : Nom, accord et version de la déclaration
 Service -> Base : Enregistrer le reçu et ouvrir la session en une écriture
 Visiteur -> Service : Demander un clone, une archive ou le binaire
@@ -41,5 +43,14 @@ alt Accès valide en lecture
   Service --> Visiteur : Flux sans le secret ni le lien GitHub temporaire
 else Accès absent, expiré ou écriture
   Service --> Visiteur : Refus
+end
+opt Droits sur la session
+  Visiteur -> Service : Télécharger une copie JSON
+  Service --> Visiteur : Données de sa seule session, sans secrets
+  Visiteur -> Service : Effacer ou quitter
+  Service -> Base : Supprimer la ligne et révoquer les accès
+end
+loop Chaque heure sans visite
+  Service -> Base : Effacer les lignes expirées puis dater la purge
 end
 @enduml

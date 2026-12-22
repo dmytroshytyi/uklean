@@ -13,26 +13,26 @@ const langues = [
   ["README.md", "S’inscrire et télécharger uklean",
     "Confirmez votre adresse avec GitHub, connectez-vous à LinkedIn puis confirmez votre numéro avec Telegram. Signez la déclaration d’usage exclusivement positif avec votre nom complet. L’accès est automatique, sans approbation manuelle.",
     "Le portail propose le clonage Git en lecture seule, une archive ZIP et le binaire Linux x86-64. Le bouton Code de cette page ne récupère que la présentation publique.",
-    "Déclaration à signer en ukrainien"],
+    "Déclaration à signer en ukrainien", "Auteur"],
   ["README.uk.md", "Зареєструватися й завантажити uklean",
     "Підтвердьте пошту через GitHub, увійдіть у LinkedIn і підтвердьте номер через Telegram. Підпишіть декларацію своїм повним ім’ям. Доступ відкриється автоматично для кожного, хто виконає ці кроки.",
     "На порталі можна клонувати код для читання, завантажити ZIP-архів або програму для Linux x86-64. Кнопка Code на цій сторінці завантажує лише публічний опис.",
-    "Декларація про використання"],
+    "Декларація про використання", "Автор"],
   ["README.en.md", "Register and download uklean",
     "Confirm your email with GitHub, sign in with LinkedIn and confirm your phone number through Telegram. Sign the declaration of exclusively positive use with your full name. Access is automatic for everyone who completes these steps.",
     "The portal offers read-only Git cloning, a ZIP archive and the Linux x86-64 binary. The Code button on this page downloads only the public overview.",
-    "Declaration to sign in Ukrainian"]
+    "Declaration to sign in Ukrainian", "Author"]
 ];
 
-for (const [fichier, titre, invitation, contenu, sousTitre] of langues) {
+for (const [fichier, titre, invitation, contenu, sousTitre, auteur] of langues) {
   const source = readFileSync(fichier, "utf8");
   const resume = source.split("\n# uklean\n\n")[1]?.split("\n\n")[0];
   if (!resume || /[[\]<>`]|https?:/.test(resume)) throw new Error("Vérifier le résumé public.");
   const lignes = [
     "<!-- Author : Dmytro Shytyi , date 22:12:2026 -->",
     "[Українська](README.uk.md) | [Français](README.md) | [English](README.en.md)",
-    "# uklean", resume, "## [" + titre + "](" + origine + "/)", invitation, contenu,
-    "## " + sousTitre, "> " + declaration, "Dmytro Shytyi · uklean\n"
+    "# uklean", resume, auteur + " — Dmytro Shytyi", "## [" + titre + "](" + origine + "/)", invitation, contenu,
+    "## " + sousTitre, "> " + declaration + "\n"
   ];
   writeFileSync(dossier + "/" + fichier, lignes.join("\n\n"), {flag: "wx"});
 }
@@ -41,6 +41,7 @@ for (const [fichier, titre, invitation, contenu, sousTitre] of langues) {
 mkdirSync(dossier + "/docs");
 writeFileSync(dossier + "/docs/index.html", `<!-- Author : Dmytro Shytyi , date 22:12:2026 -->
 <!doctype html><html lang="uk"><meta charset="utf-8">
+<meta name="author" content="Dmytro Shytyi">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -52,5 +53,5 @@ writeFileSync(dossier + "/docs/index.html", `<!-- Author : Dmytro Shytyi , date 
 <h2>Декларація про використання</h2><blockquote>${declaration}</blockquote>
 <a class="action" href="${origine}/">Перейти до реєстрації</a>
 <p>Після підписання можна клонувати код для читання, завантажити ZIP-архів або програму для Linux x86-64.</p>
-<footer>uklean · Dmytro Shytyi</footer></main></html>
+<footer>uklean | Автор — Dmytro Shytyi</footer></main></html>
 `, {flag: "wx"});

@@ -30,11 +30,13 @@ refuser
 sudo unlink "$programme"
 refuser README.md
 [[ ! -e $programme && ! -e $unite ]]
+bash install-service.sh --help | grep -F 'Dmytro Shytyi'
 refuser
 installer "$RUNNER_TEMP/uklean-linux-x86_64"
 sudo systemd-analyze verify "$unite"
+grep -F 'Description=Atelier local uklean | Auteur : Dmytro Shytyi' "$unite"
 controle
-"$programme" --version
+"$programme" --version | grep -F "uklean v0.1.1 | Auteur : Dmytro Shytyi"
 sudo test -d "$cache"
 cp "$programme" "$RUNNER_TEMP/copie locale"
 refuser README.md
@@ -52,4 +54,22 @@ if systemctl is-active --quiet uklean.service; then exit 1; fi
 sudo unshare --net bash install-service.sh "$RUNNER_TEMP/copie locale"
 controle
 installer --uninstall
-echo "Installation avec le binaire vérifié puis hors ligne, preuve, redémarrage et retrait vérifiés."
+# Reconstituer l’installation précédente et la mettre à jour hors ligne.
+ancien="$RUNNER_TEMP/v0.1.0/uklean-linux-x86_64"
+printf '%s  %s\n' 4146fb196444cb590728d4e04a48ad1883361814922721f376f6786f11bc8a6a "$ancien" |
+    sha256sum --check --status
+bash install-service.sh --unit | sed '1d;s/^Description=.*/Description=Atelier local uklean/' > "$RUNNER_TEMP/v010.service"
+sudo install -m 0755 "$ancien" "$programme"
+sudo install -m 0644 "$RUNNER_TEMP/v010.service" "$unite"
+sudo systemctl daemon-reload
+sudo systemctl enable --now uklean.service
+controle
+refuser README.md
+cmp "$ancien" "$programme"
+sudo unshare --net bash install-service.sh "$RUNNER_TEMP/copie locale"
+[[ $pid != "$(systemctl show -p MainPID --value uklean.service)" ]]
+controle
+cmp "$RUNNER_TEMP/copie locale" "$programme"
+bash install-service.sh --unit | cmp - "$unite"
+installer --uninstall
+echo "Installation avec le binaire vérifié puis hors ligne, migration, preuve, redémarrage et retrait vérifiés."

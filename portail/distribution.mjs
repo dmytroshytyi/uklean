@@ -3,7 +3,7 @@
 // L'ancien nom est utilisable pendant la recette qui précède le transfert.
 const depot = env => env.SOURCE === "uklean" ? "dmytroshytyi/uklean" : "dmytroshytyi/uklean-source";
 const binaire = "uklean-linux-x86_64";
-const version = "v0.1.0";
+const version = "v0.1.1";
 export const fichiers = new Set(["/uklean.zip", "/" + binaire]);
 
 export function reponse(corps, status = 200, entetes = {}) {

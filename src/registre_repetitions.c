@@ -3,6 +3,8 @@
 #include "noms.h"
 #include "numeraux.h"
 #include <string.h>
+#include <wchar.h>
+#include <wctype.h>
 
 /* Une proposition donne deux mesures liées. La question fournit une
    mesure et désigne l'autre. Leur ordre dans le texte est indifférent. */
@@ -70,8 +72,23 @@ typedef struct {
     DemandeIR demande;
     char verbe[64];
     unsigned produit;
+    const char *terme;
     bool confirmer;
 } Lecture;
+
+/* Pour une graphie absente, ne retenir la variante après voyelle que
+   si VESUM lui attribue effectivement le rôle verbal demandé. */
+static bool predicat(const char *mot, char role, char lemme[64])
+{
+    if (nom_vesum(mot,role,lemme)) return true;
+    const char *oe=strstr(mot,"ое");
+    if (!oe || strstr(oe+strlen("ое"),"ое") || nom_vesum(mot,'h',NULL)) return false;
+    char variante[64];
+    if (strlen(mot)>=sizeof variante) return false;
+    strcpy(variante,mot);
+    memcpy(variante+(oe-mot),"оє",strlen("оє"));
+    return nom_vesum(variante,role,lemme);
+}
 
 static bool lier(Lecture *l, unsigned produit, const char *verbe)
 {
@@ -93,6 +110,31 @@ static bool bornes(RecitIR *t, DemandeIR *d)
     return true;
 }
 
+/* Dans « За T V-pluriel N X. Скільки X можна V за T ? », la réponse
+   ne dépend pas du choix d'un lemme pour X. Le symbole reste local à
+   cet unique rapport. La même forme et le même prédicat sont exigés. */
+static RefIR production(RecitIR *t, Lecture *l)
+{
+    const char *mot=t->mots[t->fin-1].texte;
+    LectureMot lectures[MAX_LECTURES];
+    if (t->nb_etapes || t->i+1>=t->fin || ir_unite(mot).valeur.d ||
+        (!nom_vesum(mot,'c',NULL) && lectures_vesum(mot,lectures))) return mesure(t);
+    mbstate_t etat={0};
+    wchar_t lettre;
+    size_t taille=mbrtowc(&lettre,mot,strlen(mot),&etat);
+    if (!taille || taille>strlen(mot) || !iswalpha((wint_t)lettre)) return 0;
+    RefIR n=ir_lire_nombre(t);
+    if (!n || t->i+1!=t->fin) return 0;
+    Rat x=t->graphe.noeuds[n].q.valeur;
+    if (x.n<=0 || x.d!=1 || accord_nombre((uint64_t)x.n)!='m') return 0;
+    l->terme=mot;
+    AncreIR avant=t->graphe.ancre;
+    t->graphe.ancre=t->mots[t->i++].ancre;
+    RefIR unite=occurrence(t,ir_nom(t,mot));
+    t->graphe.ancre=avant;
+    return ir_calcul(&t->graphe,n,'*',unite);
+}
+
 static bool fait(RecitIR *t, Lecture *l)
 {
     bool personnel=ir_prendre(t,"у в");
@@ -106,7 +148,7 @@ static bool fait(RecitIR *t, Lecture *l)
     bool prefixe=intervalle || (!verbe && ir_prendre(t,"на для з із"));
     if (verbe) {
         char v[64];
-        if (!nom_vesum(ir_mot(t),'v',v)) return false;
+        if (!predicat(ir_mot(t),'v',v)) return false;
         ++t->i;
         if (ir_est(ir_mot(t),",") || ir_est(ir_mot(t),besoins))
             source=occurrence(t,ir_nom(t,v));
@@ -133,14 +175,14 @@ static bool fait(RecitIR *t, Lecture *l)
     if (!verbe && !temps && !prix && !masse && !ir_prendre(t,"вміщує вміщують містить містять потребує потребують =") &&
         !(prefixe && ir_prendre(t,"потрібно треба необхідно йде іде витрачають витрачається витрачаються виходить отримують виготовляють виробляють"))) {
         /* Pour un prédicat libre, exiger la même action dans la question. */
-        if (!intervalle || !a.dim.exposant[TEMPS_IR] || !nom_vesum(ir_mot(t),'y',cadence)) return false;
+        if (!intervalle || !a.dim.exposant[TEMPS_IR] || !predicat(ir_mot(t),'y',cadence)) return false;
         ++t->i;
     }
     if (a.valeur.n<=0 || (a.dim.objet && a.valeur.d!=1)) return false;
     unsigned premier=t->nb_etapes;
     do {
         if (t->nb_etapes>=IR_PHRASES-1) return false;
-        RefIR facteur=mesure(t);
+        RefIR facteur=*cadence?production(t,l):mesure(t);
         if (!facteur) return false;
         Grandeur b=t->graphe.noeuds[facteur].q;
         if (*cadence) {
@@ -152,7 +194,7 @@ static bool fait(RecitIR *t, Lecture *l)
         if (b.valeur.n<=0 || ir_meme_dim(a.dim,b.dim) || (b.dim.objet && b.valeur.d!=1) ||
             (masse && !b.dim.exposant[MASSE_IR]) || (prix && !b.dim.devise) ||
             (temps && (!a.dim.objet || !b.dim.exposant[TEMPS_IR]))) return false;
-        t->etapes[t->nb_etapes++]=(EtapeIR){.ancre=t->graphe.ancre,.action="proportion",
+        t->etapes[t->nb_etapes++]=(EtapeIR){.ancre=t->graphe.ancre,.action=l->terme?"cadenceLocale":"proportion",
             .valeur=source,.facteur=facteur,.objet=a.dim.objet};
     } while (ir_prendre(t,"і та й ,"));
     return t->i==t->fin;
@@ -188,7 +230,7 @@ static RefIR action(RecitIR *t)
 {
     if (ir_prendre(t,execution)) return ir_mesure(t,false);
     char v[64];
-    if (!nom_vesum(ir_mot(t),'v',v)) return 0;
+    if (!predicat(ir_mot(t),'v',v)) return 0;
     ++t->i;
     unsigned objet=0;
     for (unsigned i=1;i<=t->nb_noms;++i) {
@@ -203,7 +245,7 @@ static bool operation(RecitIR *t, Lecture *l, unsigned objet)
 {
     if (l->produit && objet==l->produit) {
         char v[64];
-        if (!nom_vesum(ir_mot(t),'v',v)) return true;
+        if (!predicat(ir_mot(t),'v',v)) return true;
         if (strcmp(v,l->verbe)) return false;
         ++t->i;
         l->confirmer=false;
@@ -217,7 +259,7 @@ static bool objectif(RecitIR *t, Lecture *l)
 {
     DemandeIR *d=&l->demande;
     d->objectif=mesure(t);
-    if (!d->objectif || l->confirmer) return false;
+    if (!d->objectif || l->confirmer || l->terme) return false;
     if (!d->n && !(ir_prendre(t,"за з із на") && bornes(t,d))) return false;
     return t->i==t->fin && ir_ressources(t,d);
 }
@@ -251,7 +293,11 @@ static bool question(RecitIR *t, Lecture *l)
     if (fois && ir_prendre(t,"за протягом") && !bornes(t,d)) return false;
     if (fois && !maximum) maximum=possibilite(t);
     bool avant=!fois && maximum && !l->produit && ir_prendre(t,execution);
-    if (!fois && ir_prendre(t,"часу")) {
+    if (l->terme) {
+        if (fois || t->nb_etapes!=1 || strcmp(ir_mot(t),l->terme)) return false;
+        ++t->i;
+        d->unite=occurrence(t,l->produit);
+    } else if (!fois && ir_prendre(t,"часу")) {
         /* Sans unité demandée, garder celle de l'unique durée déclarée. */
         for (unsigned i=0;i<t->nb_etapes;++i) {
             RefIR x=t->etapes[i].facteur;

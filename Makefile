@@ -57,7 +57,9 @@ build/relations.inc: lean/Relations.lean | build
 
 build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
-build/don.inc build/ferme.inc:
+build/pareto.inc: lean/Pareto.lean | build
+$(OUT)/obj/registre_preuve_pareto.o: build/pareto.inc
+build/don.inc build/ferme.inc build/pareto.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -199,6 +201,7 @@ $(OUT)/uklean: distribution/version $(POLITIQUE) build/politique.inc src/main.c 
 .PHONY: integration verification
 integration: dictionnaire $(OUT)/uklean
 	python3 -B tests/auteur.py $(OUT)/uklean
+	python3 -B tests/pareto.py $(OUT)/uklean
 	python3 -B tests/propositions_ir.py $(OUT)/uklean
 	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean

@@ -4,8 +4,12 @@ const assert = require("node:assert/strict");
 const {execFileSync} = require("node:child_process");
 
 module.exports = async function(compiler) {
+  const ancien="Нехай синій дорівнює 3 та жовтий дорівнює 5. Обчисли синій помножити на жовтий.";
+  assert.equal(await compiler(ancien,false,7),"(a*b)");
   for (const texte of [
     "Обчисли (3-5)^3 + 2.",
+    "Обчисли модуль(-4).",
+    "Нехай f(t) = t*t. Обчисли f(3).",
     "Знайди максимум x^2+y та мінімум x для x від 0 до 4 і y від 0 до 4 за умови x+y <= 4?",
     "Нехай f(t) = t^3. Нехай x від -2 до 2 з кроком 0,5. Мінімізувати модуль(f(x) - 1).",
     "Змінна ціна від 0 до 3. Таблиця ризик = [3; 7; 2; 4]. Максимізувати ціна і мінімізувати ризик."

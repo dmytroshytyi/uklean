@@ -19,6 +19,12 @@ def verifier(texte, attendu=None):
     return p.stdout
 
 
+# Les verbes communs aux deux lecteurs ne suffisent pas à changer de modèle.
+ancien = "Нехай синій дорівнює 3 та жовтий дорівнює 5. Обчисли синій помножити на жовтий."
+lecture = lancer([sys.argv[1], "semantique", "--auto"], ancien)
+assert not lecture.returncode and "namespace Pareto" not in lecture.stdout
+assert lancer(["lean", "--stdin"], lecture.stdout).stdout == "15\n"
+
 texte = ("Нехай x від 0 до 4. Нехай y від 0 до 4. Умова x + y ≤ 4. "
          "Максимізувати x^2 + y. Мінімізувати x.")
 front = "0 4 | 4 0\n2 2 | 6 2\n3 1 | 10 3\n4 0 | 16 4"
@@ -31,6 +37,8 @@ for remplacement in ["", "  ([1, 3], [4, 1]),\n", "  ([2, 2], [7, 2]),\n"]:
     assert altere != source and lancer(["lean", "--stdin"], altere).returncode
 
 verifier("Обчисли (3-5)^3 + 2.", "-6")
+verifier("Обчисли модуль(-4).", "4")
+verifier("Нехай f(t) = t*t. Обчисли f(3).", "9")
 verifier("Нехай f(t) = t^2 + 1. Нехай g(t) = f(t)*2. Нехай x від -2 до 2. Мінімізуй g(f(x)).", "0 | 4")
 verifier("Нехай x від -3 до 3. Умова x^2 = 4. Обчисли x.", "-2 | -2\n2 | 2")
 verifier("Змінна x від -1 до 1 з кроком 0,5. Мінімізувати модуль(x^2 - 1/4).", "-1/2 | 0\n1/2 | 0")

@@ -209,6 +209,7 @@ $(OUT)/uklean: distribution/version $(POLITIQUE) build/politique.inc src/main.c 
 integration: dictionnaire $(OUT)/uklean
 	python3 -B tests/auteur.py $(OUT)/uklean
 	python3 -B tests/pareto.py $(OUT)/uklean
+	python3 -B tests/continu.py $(OUT)/uklean
 	python3 -B tests/propositions_ir.py $(OUT)/uklean
 	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean

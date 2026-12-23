@@ -134,6 +134,104 @@ avec « або » ou un cycle contradictoire provoquent un refus. Le modèle
 ne planifie pas les tâches parallèles et ne répartit pas un stock partagé
 entre plusieurs produits concurrents.
 
+## Encadrer un minimum ou un maximum global sur un domaine continu
+
+Pour chercher entre les points d'une grille, écrire une demande comme
+celle-ci dans le champ ukrainien ou la transmettre à `uklean semantique --auto`.
+
+```text
+Знайди глобальний мінімум функції (x^2-2)^2 на відрізку [0; 2] з точністю 0,000001.
+```
+
+Le résultat est `181/128 | 0 49/268435456`. La partie gauche donne un
+point du domaine. Les deux valeurs de droite encadrent le minimum global.
+La valeur au point proposé vaut 49/268435456, à moins de 0,000001 du
+minimum. Le minimum exact est atteint en √2. Le témoin rationnel est
+donc une approximation. La tolérance porte sur **la valeur de la
+fonction**. Elle ne donne aucune distance au point optimal.
+
+```text
+Знайди глобальний максимум x*(1-x) для x від 0 до 1 з точністю 0,01?
+```
+
+Pour un maximum, la valeur au point proposé est la borne inférieure.
+Pour un minimum, c'est la borne supérieure. Quand elles coïncident,
+la valeur optimale est exacte. Plusieurs variables sont possibles.
+
+```text
+Неперервна оптимізація.
+Нехай x від 0 до 1.
+Нехай y від 0 до 1.
+Мінімізуй (x-0,25)^2 + (y-0,75)^2.
+```
+
+La réponse `1/4 3/4 | 0 0` indique un minimum exact de zéro. Les
+fonctions nommées, les opérations et les puissances du lecteur
+d'expressions sont utilisables ici. Sans précision explicite, le mode
+continu utilise 0,001. Les bornes sont finies, incluses et données par
+des entiers ou des décimaux. Le raccourci `на [a; b]` emploie la
+variable x. L'intervalle peut aussi être réduit à un point.
+
+Le mode continu accepte un objectif et jusqu'à huit axes indépendants.
+Les conditions supplémentaires, les tables de valeurs isolées et le
+pas de grille sont refusés. Une fonction inconnue entre deux mesures
+peut y avoir un minimum très étroit. Sans information supplémentaire,
+ces mesures ne permettent donc pas de certifier la réponse.
+Le mode discret ci-dessous reste disponible pour plusieurs objectifs.
+
+### Déroulement du calcul et portée de la preuve
+
+1. Évaluer une enveloppe de la fonction sur toute la boîte et essayer
+   ses deux sommets opposés et son centre.
+2. Retenir la meilleure valeur atteinte et la comparer à la meilleure
+   borne encore possible sur toutes les boîtes.
+3. Si l'écart est trop grand, couper la boîte la plus prometteuse sur
+   son axe le plus large. Les deux moitiés partagent la frontière.
+4. Publier le point, les deux bornes et le certificat seulement si la
+   largeur de l'encadrement respecte la tolérance.
+
+Lean 4 rejoue les coupes, vérifie que le témoin appartient au domaine,
+recalcule sa valeur et contrôle l'écart. Le théorème `optimalite`
+porte sur **tous** les points rationnels de la boîte. Le théorème
+`extensionContinue` établit la même inégalité à la limite pour les
+suites qui approchent l'image rationnelle au sens de `Approche`.
+La densité des rationnels et la continuité donnent ce passage pour
+les valeurs réelles. Le module emploie `Std` et les fractions. Il
+ne construit pas les nombres réels de Mathlib. La page autonome génère
+le certificat. Le serveur local le soumet au noyau avant publication.
+
+Chaque dénominateur doit être séparé de zéro sur chaque boîte finale.
+Une évaluation indéfinie, un dépassement arithmétique ou un budget
+épuisé interrompt le calcul. Les fractions réduites ont des composantes
+signées de 64 bits. Le lecteur limite la profondeur à 60 et le nombre
+de boîtes finales au minimum de 256 et du quotient entier de 4 096 par
+le nombre de nœuds de calcul. Il ne rend aucun optimum partiel.
+
+### Fournir une autre fonction en C17
+
+L'[interface de calcul](../src/optimisation_continue.h) accepte deux
+représentations. Elles permettent d'utiliser une fonction absente de
+la grammaire sans ajouter un mot au lecteur.
+
+- `uklean_optimiser` reçoit une fonction qui encadre toutes les valeurs
+  sur chaque boîte fermée. Les encadrements doivent se resserrer quand
+  la boîte rétrécit. Une réponse négative demande une subdivision,
+  sauf pour une évaluation ponctuelle où le calcul échoue.
+- `uklean_optimiser_module` reçoit une évaluation ponctuelle avec
+  erreur bornée et un majorant de variation ω. Si chaque coordonnée
+  varie d'au plus r, alors la variation de la fonction doit être au
+  plus ω(r). Une valeur comprise entre a et b au centre fournit
+  l'enveloppe [a − ω(r), b + ω(r)].
+
+Le [test C17](../tests/continu.c) traite √|x − 1/3| avec ω(r) = √r.
+Il fournit lui-même les bornes par dichotomie. Lancer
+`make build/test-continu && build/test-continu` pour reproduire le test.
+L'API C admet jusqu'à 4 096 boîtes finales. Elle suppose les bornes
+fournies par l'appelant correctes. Lean ne certifie pas du code C
+externe. Vérifier `CONTINU_OK` avant de lire la sortie.
+
+Voir le [diagramme d'activité](continu.puml).
+
 ## Calculer une dépendance non linéaire et comparer plusieurs objectifs
 
 Une variable de décision parcourt une grille finie. Les deux bornes sont

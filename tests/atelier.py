@@ -70,6 +70,10 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         assert requete("/executer-formule", 200, probleme.replace("≤ 4".encode(), b"< 0")) == b"[]\n"
         for route in ("/formule", "/executer-formule"):
             requete(route, 422, probleme.replace(b"x^2", b"1/x"))
+        continu = "?pareto\nЗнайди глобальний максимум x*(1-x) для x від 0 до 1 з точністю 0,01?".encode()
+        assert b"theorem extensionContinue" in requete("/formule", 200, continu)
+        assert requete("/executer-formule", 200, continu) == b"1/2 | 1/4 133/512\n"
+        requete("/executer-formule", 422, continu.replace(b"x*(1-x)", b"1/x"))
         lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
         vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()
         assert requete("/executer-formule", 200, b"?base\n" + vente) == b"90\n105\n"

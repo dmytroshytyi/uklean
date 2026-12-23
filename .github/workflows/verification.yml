@@ -40,27 +40,3 @@ jobs:
         run: |
           export PATH="$JAVA_HOME_21_X64/bin:$PATH"
           make test-tagtext
-
-  atelier:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Lire les sources du projet
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Reconstruire la page avec le lecteur C17 de la demande
-        run: |
-          make vesum
-          sh demo/wasm/construire.sh
-          python3 scripts/atelier.py --ecrire
-      - name: Conserver la page autonome pour les essais
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: uklean-atelier
-          path: demo/Atelier.html
-          if-no-files-found: error
-          retention-days: 1

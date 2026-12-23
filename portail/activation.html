@@ -1,0 +1,148 @@
+<!-- Author : Dmytro Shytyi , date 22:12:2026 -->
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uklean · Налаштування доступу</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#181818;font:16px/1.53 system-ui,sans-serif}
+main{width:min(100% - 36px,720px);margin:24px auto}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:2px solid #111}header b{font:700 25px monospace;letter-spacing:-.06em}
+footer{padding-top:16px;border-top:1px solid #aaa;margin-top:32px}
+h1{font-size:clamp(28px,5vw,39px);line-height:1.13;letter-spacing:-.045em;margin:28px 0 16px}
+h2{font-size:20px;letter-spacing:-.025em;margin:0}
+small,footer,header span,.step{font:14px/1.5 system-ui;color:#555}
+a{color:inherit;text-underline-offset:3px}
+p{margin:12px 0 20px}
+.step{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.step span{border-top:3px solid #ddd;padding-top:6px}
+.step [aria-current]{color:black;border-color:black;font-weight:650}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input,textarea,select,button{padding:12px;font:inherit;width:100%;border:1px solid #777;border-radius:4px;background:white;color:#111;min-width:0}
+textarea{resize:vertical;min-height:84px}
+button{background:#121212;color:white;cursor:pointer;width:auto;font-weight:600;border-color:black;padding:11px 20px}
+button:disabled{opacity:.55}
+button.light{background:white;color:#111}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px double;outline-offset:3px}
+details{border-bottom:1px solid #bbb;padding:15px 0}summary{cursor:pointer;font-weight:650}
+.copy{display:flex;align-items:center;gap:8px;background:#f3f3f3;padding:10px;margin-top:10px}
+code{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;flex:1}
+.copy button{font-size:14px;padding:8px}
+.agree{display:flex;gap:12px;font-weight:400}.agree input{flex:none;width:21px;height:21px;accent-color:#111}
+aside{padding:14px 18px;background:#f4f4f4;border-left:3px solid;margin:24px 0;overflow-wrap:anywhere}
+nav{margin-top:24px}#msg:empty{display:none}
+@media(max-width:460px){.copy{flex-wrap:wrap}.copy code{flex-basis:100%}button{padding:10px 12px}.row a{font-size:14px}}
+</style></head>
+<body><main><header><b>uklean</b><span>Локальне налаштування</span></header>
+<div id="steps" class="step"><span>1. Сервер</span><span>2. Вхід</span><span>3. Дані</span></div>
+<form autocomplete="off" method="post" action="/disabled">
+<section>
+<h1>Доступ до uklean</h1>
+<p>Відвідувач підтвердить пошту в GitHub, увійде в LinkedIn, підтвердить телефон у Telegram і підпише декларацію. Ви керуєте сервером локально.</p>
+<label for="host">Ваша публічна HTTPS-адреса</label>
+<input id="host" type="url" name="ORIGINE" placeholder="https://access.example.org" required>
+<small>Потрібен ваш домен з HTTPS. Вкажіть його без шляху, порту та параметрів.</small>
+<label for="repo">Репозиторій GitHub</label>
+<select id="repo" name="SOURCE"><option value="uklean">dmytroshytyi/uklean</option><option value="uklean-source">dmytroshytyi/uklean-source</option></select>
+<aside>Публічний код можна клонувати напряму. Перевірте весь процес до переведення коду в приватний репозиторій.</aside>
+<details><summary>Як підключити HTTPS</summary>
+<p>Сервер слухає 127.0.0.1 на порту 8787. Передайте запити туди з вашого HTTPS-сервера зі збереженням Host. Для Caddy після налаштування буде створено окремий Caddyfile.</p>
+<p>Якщо є сертифікат і ключ, задайте шляхи через UKLEAN_CERT і UKLEAN_KEY перед запуском. Тоді сервер сам приймає HTTPS на порту 443.</p></details>
+</section>
+<section hidden>
+<h1>Підключення сервісів</h1>
+<p>Скопіюйте адреси повернення у відповідні застосунки. Ключі залишаються на вашому сервері. Не надсилайте їх у чат.</p>
+<div id="providers"></div>
+</section>
+<section hidden>
+<h1>Персональні дані</h1>
+<p>Ці відомості побачать відвідувачі до входу. Заповніть їх після правової перевірки. <a href="/guide" target="_blank" rel="noreferrer">Порядок перевірки</a></p>
+<div id="info"></div>
+<aside>Після перевірки пошта й телефон не записуються. Вихід видаляє запис із робочої бази. Незавершений сеанс діє 15 хвилин, підписаний — одну годину.</aside>
+<label class="agree"><input type="checkbox" required name="VALIDATION_RGPD" value="revue-v1">Я перевірив підстави й необхідність кожної перевірки, передачу даних та відомості для відвідувачів. Дозволяю запустити сервер з цими налаштуваннями.</label>
+</section>
+<aside id="msg" role="alert"></aside>
+<nav><button type="button" class="light" id="back">Назад</button><button type="submit" id="go">Далі</button></nav>
+</form>
+<section hidden id="done"><h1>Сервер працює</h1>
+<p>Збережено локальну конфігурацію. Перед відкриттям доступу перевірте HTTPS та всі три входи на справжніх облікових записах.</p>
+<p><a id="open" target="_blank" rel="noreferrer">Відкрити портал</a></p></section>
+<footer>uklean · Автор — Dmytro Shytyi</footer>
+</main><script nonce="NONCE_ICI">
+const q=s=>document.querySelector(s), form=q("form"), key=location.hash.slice(1);
+history.replaceState(null,"","/");
+const panels=Array.from(form.querySelectorAll("section"));
+let current=0;
+function element(parent,type,txt) {
+ const x=document.createElement(type);
+ if(txt)x.textContent=txt;
+ parent.append(x);
+ return x;
+}
+function field(parent,name,label,type="text") {
+ const l=element(parent,"label",label);
+ const i=element(parent,type==="area"?"textarea":"input");
+ i.name=i.id=l.htmlFor=name;
+ if(type!=="area")i.type=type;
+ i.autocomplete=type==="password"?"new-password":"off";
+ i.spellcheck=false;i.required=true;i.maxLength=4096;
+ if(name==="TG_ID") {i.pattern="[0-9]+";i.inputMode="numeric";}
+}
+for(const [title,slug,prefix,link,hint] of [
+ ["GitHub","github","GH","https://github.com/settings/applications/new","Створіть OAuth App. Вкажіть адресу порталу як Homepage URL."],
+ ["LinkedIn","linkedin","LI","https://www.linkedin.com/developers/apps","Увімкніть Sign In with LinkedIn using OpenID Connect."],
+ ["Telegram","telegram","TG","https://t.me/BotFather","У BotFather налаштуйте Telegram Login і RS256. Введіть секрет OIDC, а не токен бота."],
+ ["Код і релізи","","","https://github.com/settings/personal-access-tokens/new","Токен лише для вибраного репозиторію з дозволом Contents — Read-only."]
+]) {
+ const d=element(q("#providers"),"details");d.open=true;
+ element(d,"summary",title);
+ const p=element(d,"p",hint+" "),a=element(p,"a","Відкрити налаштування");
+ a.href=link;a.target="_blank";a.rel="noreferrer";
+ if(slug) {
+  const box=element(d,"div");box.className="copy";
+  const code=element(box,"code");code.dataset.slug=slug;
+  const b=element(box,"button","Копіювати");b.type="button";b.className="light";
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);b.textContent="Скопійовано";setTimeout(()=>b.textContent="Копіювати",1500)}catch{getSelection().selectAllChildren(code)}};
+  field(d,prefix+"_ID","Client ID");
+  field(d,prefix+"_SECRET","Client secret","password");
+ } else field(d,"GH_LECTURE","Токен читання GitHub","password");
+}
+for(const [name,title] of [
+ ["RESPONSABLE","Відповідальний, країна та контакти"],
+ ["CONTACT_RGPD","Пошта для приватних звернень"],
+ ["BASE_RGPD","Мета та правова підстава кожної операції"],
+ ["HEBERGEMENT","Хостинг, одержувачі, журнали, строки копій"],
+ ["TRANSFERTS","Передавання за межі ЄЕЗ і гарантії"],
+ ["MENTIONS_LEGALES","Відомості про видавця та хостинг"]
+]) field(q("#info"),name,title,name==="CONTACT_RGPD"?"email":"area");
+function show(i){
+ current=i;
+ panels.forEach((s,j)=>s.hidden=j!==i);
+ document.querySelectorAll(".step span").forEach((s,j)=>{if(j===i)s.setAttribute("aria-current","step");else s.removeAttribute("aria-current")});
+ q("#go").textContent=i===2?"Зберегти й запустити":"Далі";
+ q("#back").style.visibility=i?"visible":"hidden";
+ q("#msg").textContent="";window.scrollTo(0,0);
+}
+form.noValidate=true;
+q("#back").onclick=()=>show(current-1);
+form.onsubmit=async ev=>{
+ ev.preventDefault();
+ for(const x of panels[current].querySelectorAll("input,textarea,select")){
+  if(!x.checkValidity()){if(x.closest("details"))x.closest("details").open=true;x.reportValidity();return;}
+ }
+ const host=q("#host").value.trim().toLowerCase().replace(/\/$/,"");
+ if(!/^https:\/\/[a-z\d.-]+\.[a-z]{2,63}$/.test(host)){q("#msg").textContent="Перевірте домен HTTPS.";return;}
+ q("#host").value=host;
+ document.querySelectorAll("[data-slug]").forEach(c=>c.textContent=host+"/retour/"+c.dataset.slug);
+ if(current<2){show(current+1);return;}
+ q("#go").disabled=q("#back").disabled=true;
+ try{
+  const r=await fetch("/setup",{method:"POST",headers:{"X-Setup":key,"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+  if(!r.ok){q("#msg").textContent=await r.text();return;}
+  form.reset();form.hidden=true;q("#steps").hidden=true;q("#open").href=host;q("#done").hidden=false;
+ }catch{q("#msg").textContent="Перевірте стан сервера в терміналі."}
+ finally{q("#go").disabled=q("#back").disabled=false;}
+};
+show(0);
+if(!/^[A-Za-z0-9_-]{43}$/.test(key)){form.querySelectorAll("input,textarea,button,select").forEach(x=>x.disabled=true);q("#msg").textContent="Відкрийте повне одноразове посилання з термінала.";}
+</script></body></html>

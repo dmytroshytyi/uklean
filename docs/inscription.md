@@ -84,6 +84,11 @@ d’installation de Playwright Core du workflow depuis la racine, puis
 
 ## Héberger le portail sur Linux
 
+Le [paquet autonome et son assistant local](activation.md) permettent une installation
+sans connexion à ChatGPT ou Cloudflare. Pour construire et vérifier le paquet,
+exécuter `node portail/assembler.mjs uklean-access.mjs` puis `node uklean-access.mjs --test`.
+La procédure manuelle ci-dessous reste disponible.
+
 Utiliser Node.js 24 à jour, installé dans `/usr/local/bin` ou `/usr/bin`,
 un serveur Linux avec systemd et un domaine HTTPS sous votre contrôle.
 Le service écoute seulement sur `127.0.0.1:8787`. Il ne demande aucun

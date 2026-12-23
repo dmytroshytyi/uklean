@@ -16,10 +16,17 @@ if (Préambule Відношення. ?) then (oui)
     if (Question fermée indéterminée ?) then (oui)
       :Transposer les règles par correspondances explicites;
       :Généraliser les exemples par paires de valeurs;
-      :Remonter les règles pour isoler un fait manquant;
-      :Tester chaque ajout avec le texte;
-      :Transposer aussi les règles apprises;
-      :Combiner les règles avec les faits manquants;
+      :Tester les règles puis transposer les règles apprises;
+      :Inscrire les deux signes des questions ouvertes;
+      repeat
+        :Relier un sous-but aux prémisses encore manquantes;
+        :Réutiliser les sous-buts déjà inscrits;
+      repeat while (Sous-but à traiter et budget disponible ?) is (oui) not (non)
+      repeat
+        :Unir les hypothèses des branches;
+        :Écarter les doublons et les surensembles;
+      repeat while (Changement et budget disponible ?) is (oui) not (non)
+      :Recalculer chaque groupe avec le seul texte initial;
       :Rejouer les retraits pour vérifier la minimalité;
       :Conserver les solutions sans conflit nouveau;
       :Démontrer chaque résultat sous hypothèse;

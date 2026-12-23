@@ -47,7 +47,7 @@ unsigned indice_fait(const Relations *r, const Motif *m);
 bool saturer_relations(Relations *r, unsigned budget);
 bool instancier(Motif *m, const Liens *e);
 
-enum { HYPOTHESES = 4, SCHEMAS = 512, RESERVE = 24 };
+enum { HYPOTHESES = 4, SCHEMAS = 512, RESERVE = 24, OPTIONS = 6 };
 typedef enum { INDUCTION, ANALOGIE, LACUNE, TRANSFERT } Origine;
 
 typedef struct {
@@ -68,7 +68,15 @@ typedef struct {
     unsigned retraits[ENONCES];
 } Solution;
 
+/* Les ajouts proposés restent séparés des corrections d'observations. */
 typedef struct {
+    PropositionRelation ajouts[OPTIONS];
+    unsigned positions[OPTIONS], n;
+    bool retrait, limite;
+} Options;
+
+typedef struct {
+    Options options;
     const Relations *base;
     Solution solutions[HYPOTHESES];
     Relations *essai;
@@ -89,6 +97,10 @@ void transferer_regles(Exploration *e, bool induites);
 void tester_groupe(Exploration *e, Relations *sans, const PropositionRelation *choix, unsigned taille);
 bool compatible(const Relations *base, const Relations *essai);
 bool recalculer(Exploration *e, Relations *r);
+void retenir_option(Exploration *e, const PropositionRelation *p);
+int comparer_options(FILE *s, const Relations *r, Options *o);
+void ecrire_option(FILE *s, const PropositionRelation *p);
+void ecrire_libelle(FILE *s, const PhraseRelation *p);
 void composer_relations(Exploration *e);
 unsigned statut_relation(const Relations *r, Motif m);
 int examiner_retraits(FILE *s, const Relations *r);

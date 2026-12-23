@@ -5,6 +5,23 @@ static const unsigned char modele[] = {
 #include "relations.inc"
 };
 
+static const unsigned char module_choix[] = {
+#include "choix.inc"
+};
+
+/* Réserver le module de comparaison aux tâches qui peuvent en avoir
+   besoin. Une longue preuve à une seule question garde sa taille usuelle. */
+static bool collectif(const Relations *r)
+{
+    unsigned n = 0;
+    for (unsigned i = 0; i < r->total; ++i) {
+        const Reponse *a = &r->reponses[i];
+        if (!a->liens.n && a->oui != FAITS && a->non != FAITS) return true;
+        if (r->n < ENONCES && ouverte(r, i) && ++n == 2) return true;
+    }
+    return false;
+}
+
 /* Le lecteur limite les symboles aux lettres, chiffres et liaisons internes.
    Les noms des théorèmes ne dépendent que des indices du graphe. */
 static void motif(FILE *s, const Motif *m)
@@ -123,7 +140,7 @@ static void mots(FILE *s, const Motif *m)
     for (unsigned i = 0; i < m->n; ++i) fprintf(s, "%s%s", i ? " " : "", m->mots[i]);
 }
 
-void ecrire_regle(FILE *s, const PhraseRelation *p)
+void ecrire_libelle(FILE *s, const PhraseRelation *p)
 {
     if (p->n) {
         fputs("Якщо ", s);
@@ -134,7 +151,13 @@ void ecrire_regle(FILE *s, const PhraseRelation *p)
         fputs(", то ", s);
     }
     mots(s, &p->conclusion);
-    fputs(".\n", s);
+    fputc('.', s);
+}
+
+void ecrire_regle(FILE *s, const PhraseRelation *p)
+{
+    ecrire_libelle(s, p);
+    fputc('\n', s);
 }
 
 static void seul(FILE *s, const Solution *solution, unsigned numero, const char *statut_prevu)
@@ -176,6 +199,29 @@ static void seul(FILE *s, const Solution *solution, unsigned numero, const char 
     fprintf(s, "\"%s\"\n", statut_prevu);
 }
 
+static void origine(FILE *s, SourceRelation source)
+{
+    switch (source.origine) {
+    case INDUCTION: fprintf(s, ".induction %u", source.indice); break;
+    case ANALOGIE: fprintf(s, ".analogie %u %u", source.indice, source.carte); break;
+    case LACUNE: fputs(".lacune", s); break;
+    case TRANSFERT:
+        fputs(".transfert ", s);
+        phrase(s, source.apprise);
+        fprintf(s, " %u %u %u", source.indice, source.carte, source.tours);
+        break;
+    }
+}
+
+void ecrire_option(FILE *s, const PropositionRelation *p)
+{
+    fputc('(', s);
+    phrase(s, &p->phrase);
+    fputs(", ", s);
+    origine(s, p->source);
+    fputc(')', s);
+}
+
 static void ensemble(FILE *s, const Solution *a, unsigned numero, const char *statut_prevu)
 {
     const Relations *r = a->modele;
@@ -204,17 +250,7 @@ static void ensemble(FILE *s, const Solution *a, unsigned numero, const char *st
                " ajouts apres %u \"%s\"\n  [", r->tours, a->question, statut_prevu);
     for (unsigned j = 0; j < a->taille; ++j) {
         if (j) fputs(", ", s);
-        SourceRelation source = a->sources[j];
-        switch (source.origine) {
-        case INDUCTION: fprintf(s, ".induction %u", source.indice); break;
-        case ANALOGIE: fprintf(s, ".analogie %u %u", source.indice, source.carte); break;
-        case LACUNE: fputs(".lacune", s); break;
-        case TRANSFERT:
-            fputs(".transfert ", s);
-            phrase(s, source.apprise);
-            fprintf(s, " %u %u %u", source.indice, source.carte, source.tours);
-            break;
-        }
+        origine(s, a->sources[j]);
     }
     fputs("] [", s);
     for (unsigned j = 0; j < a->taille; ++j)
@@ -346,6 +382,7 @@ void distinguer(FILE *s, const Exploration *e)
 int emettre_relations(FILE *s, const Relations *r)
 {
     fwrite(modele, 1, sizeof modele, s);
+    if (collectif(r)) fwrite(module_choix, 1, sizeof module_choix, s);
     programme(s, r);
     unsigned regles = 0;
     for (unsigned i = 0; i < r->n; ++i) if (r->phrases[i].n) {
@@ -363,6 +400,8 @@ int emettre_relations(FILE *s, const Relations *r)
     }
     unsigned nombre = 0;
     int code = examiner_retraits(s, r);
+    Options corrections = {.retrait = true};
+    if (!code) code = comparer_options(s, r, &corrections);
     if (!code) code = proposer_relations(s, r, &nombre);
     if (code) return code;
     fputs("\n-- Statut proposé ", s);
@@ -374,7 +413,9 @@ int emettre_relations(FILE *s, const Relations *r)
           "    throw (IO.userError \"Lecture différente du texte.\")\n"
           "  if !sature programme deductions then\n"
           "    throw (IO.userError \"Déductions incomplètes.\")\n", s);
-    fputs("  if !retraitsValides then\n"
+    fputs("  if !valideAjouts || !valideCorrections then\n"
+          "    throw (IO.userError \"Comparaison de scénarios incorrecte.\")\n"
+          "  if !retraitsValides then\n"
           "    throw (IO.userError \"Retrait non justifié.\")\n", s);
     for (unsigned i = 1; i <= nombre; ++i)
         fprintf(s, "  if !Essai%u.valide then\n"

@@ -128,6 +128,19 @@ module.exports = async compiler => {
   const position = partiel.match(/^  \((\d+), (\d+), "лампа", true, false\)/m);
   assert.ok(position);
   assert.equal(Array.from(phrase).slice(+position[1],+position[2]).join(""), "червона лампа");
+  const lien = partiel.match(/^  \(0, (\d+), (\d+), "блимати", true\)/m);
+  assert.ok(lien);
+  assert.equal(Array.from(phrase).slice(+lien[1],+lien[2]).join(""), "блимає");
+  const actif = await analyser("Будуємо новий міст. Що будуємо?", "новий міст = affirmé");
+  assert.match(actif, /^-- Підмет за дієсловом 1 ми$/m);
+  assert.match(actif, /^  \(0, 0, 7, "будувати", false\)/m);
+  const reprise = await analyser("Червона лампа блимає. Вона згасла. Яка лампа згасла?", "червона лампа = affirmé");
+  assert.match(reprise, /^-- Займенник 2 вона червона лампа$/m);
+  for (const saisie of ["Червона лампа, блимає.", "Ми їдемо через великий міст.",
+                         "Червона лампа блимає світиться.", "Старий ключ відкриває новий замок."]) {
+    const sansLien = await compiler("?discours\n" + saisie, false, 5);
+    assert.doesNotMatch(sansLien, /^  \(\d+, \d+, \d+, "/m);
+  }
   for (const saisie of ["Червона, лампа.", "Червона. Лампа.", "Червоний лампа."]) {
     const sansAccord = await compiler("?discours\n" + saisie, false, 5);
     assert.doesNotMatch(sansAccord, /^  \(\d+, \d+, "лампа",/m);

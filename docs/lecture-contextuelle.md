@@ -80,7 +80,7 @@ mots et compare des modules natifs et WebAssembly avant leur contrôle par Lean.
    demande qui accomplit l’action. Il faut reformuler le texte pour lever
    le doute. Aucune des deux attributions ne devient un fait par défaut.
 
-Le premier index occupe 133 239 327 octets contre 99 465 841 auparavant.
+Le premier index occupe 133 245 247 octets contre 99 465 841 auparavant.
 Une reconstruction avec `make` remplace les anciennes données. La page
 autonome inclut l'index compressé. Le service doit utiliser la même révision.
 
@@ -142,24 +142,49 @@ forme dans la même phrase, le lemme et un cas admis. Le contrôle consomme
 chaque correspondance une seule fois. La mesure concerne les groupes,
 sans valider les relations de la phrase entière.
 
-Un second contrôle exige une proposition complète avec la fonction de
-sujet ou d'objet attendue. Il ne retrouve que 2 des 248 cas annotés
-`nsubj` ou `obj` dans cet échantillon. La priorité suivante est de séparer
-les propositions enchâssées et de résoudre le rattachement au verbe avant
-de conclure.
+## Du groupe au verbe
 
-Le même contrôle sur les transcriptions de
-[UD Ukrainian-ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-test.conllu)
-(SHA-256 `fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628`)
-donne 201 correspondances sur 277 références en 792 phrases, pour
-339 propositions de groupes. Aucune des 131 fonctions attendues n'est
-retrouvée dans une proposition complète. Les groupes isolés facilitent
-la relecture. Ces mesures ne permettent pas d'annoncer un taux de
-compréhension des phrases ou d'exactitude des réponses.
+| Difficulté | Méthode adaptée | Comportement vérifiable |
+| --- | --- | --- |
+| Plusieurs verbes ou une incise | [Analyse partielle par contraintes](https://aclanthology.org/L10-1569/) et [contraintes locales](https://aclanthology.org/1991.iwpt-1.23/) | Couper aux signes de ponctuation et aux conjonctions. Demander un seul verbe candidat dans le segment et exclure les groupes prépositionnels. |
+| Sujet et objet de même forme | [Traits et relations UD](https://universaldependencies.org/uk/) | Combiner cas, nombre et genre au passé. Dans « Високий будинок затулило старе дерево », le neutre de « затулило » sélectionne « старе дерево ». |
+| Place de la question | [QA-SRL](https://aclanthology.org/D15-1076/) | Tester quelle place peut être laissée libre en conservant les autres arguments. « Куди йде Олена? » restitue « у нову школу » sans en faire un objet direct. |
+| Sujet omis | [Sujets nuls en langues slaves](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-slavic-linguistics/null-subjects/7BF29732A476CCAF1401CBE03B839465) | Dans une phrase libre, rétablir la première ou la deuxième personne du présent ou du futur quand la flexion est unique. « Будуємо новий міст. Що будуємо? » donne « новий міст ». Ne pas deviner la personne au passé. |
+| Sujet partagé ou pronominal | [Filtres successifs de coréférence](https://web.stanford.edu/~jurafsky/emnlp10.pdf) | Garder les épithètes lors de la coordination. Pour « він », « вона », « воно », « вони », essayer un unique groupe sujet compatible dans une suite de propositions simples. Avec deux lampes, demander laquelle. |
+| Faux succès par mémorisation | [CheckList](https://aclanthology.org/2020.acl-main.442/) | Les 22 nouveaux cas de `tests/discours.tsv` varient l'ordre, la personne, la date et les concurrents. Un autre millésime doit laisser la question ouverte. |
 
-Pour la suite, comparer le rattachement de chaque nom à son verbe avec
-les annotations de dépendances, y compris les coordinations et les
-subordonnées. Mesurer séparément la fonction et le verbe gouverneur.
-Un analyseur tel qu'[UDPipe](https://aclanthology.org/K17-3009/) peut
-servir de comparaison hors ligne. Ses suggestions doivent rester hors des
-prémisses de la preuve. Réserver de nouveaux textes pour la validation.
+Le lecteur complet conserve les compléments. Un infinitif abrégé en
+« -сь » garde sa fonction. Un nombre devant un nom au locatif reste
+dans la circonstance. Le lecteur partiel produit séparément
+`Discours.dependances`. Chaque entrée contient l'indice du groupe à
+partir de zéro, le début et la fin exclusive du verbe en caractères
+Unicode, son lemme et un booléen vrai pour le sujet, faux pour l'objet.
+Lean contrôle l'existence du groupe, la séparation des intervalles et
+la compatibilité du cas. Une hypothèse locale ne fournit ni un fait ni
+une transition. Ce contrôle ne garantit pas le choix du verbe.
+
+### Mesure sur les deux fichiers de test
+
+Le second fichier est [UD Ukrainian-ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-test.conllu)
+(SHA-256 `fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628`).
+Utiliser la même commande avec `build/uk_parlamint-ud-test.conllu`.
+
+| Corpus | Phrases | Groupes retrouvés | Rôles de référence | Rôles en proposition complète avant puis après | Liens proposés | Rôle local correct | Rôle et verbe corrects |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| IU | 898 | 323 / 427 | 248 | 2 puis 3 | 86 | 75 | 71 |
+| ParlaMint | 792 | 201 / 277 | 131 | 0 puis 1 | 52 | 44 | 41 |
+
+La référence retient les paires adjectif et nom décrites plus haut,
+avec un nom annoté `nsubj` ou `obj`. La comparaison historique sur les
+propositions complètes vérifie la forme, le lemme et le rôle. Le contrôle
+local exige aussi les positions exactes du groupe. La dernière colonne
+exige en plus les positions et le lemme du gouverneur. Un mot non aligné
+reste au dénominateur. Les 112 correspondances sur 138 propositions locales
+couvrent 112 des 379 rôles de référence. Ces résultats portent sur des
+données consultées pendant le développement. Ils ne mesurent pas la
+justesse des réponses en général.
+
+La principale limite reste la composition des propositions longues.
+Évaluer séparément les subordonnées, les compléments du nom et les verbes
+coordonnés sur de nouveaux textes. Comparer les erreurs de rattachement à
+celles d'[UDPipe](https://aclanthology.org/K17-3009/) hors ligne.

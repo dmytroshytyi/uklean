@@ -13,12 +13,12 @@ typedef struct {
 } Index;
 
 static Index noms = {
-    NULL, 133239327, "build/noms.tsv",
-    "bdfb13f1bc9c45efdc08a7910b27b26483844635d5a2af3e1542a361b29aa589"
+    NULL, 133245247, "build/noms.tsv",
+    "0e5b8d99467416b99e3f53858bfc0fed58b27b2099fc95952eafa35d0aa2275c"
 };
 static Index verbes = {
     NULL, 56230719, "build/lemmes.tsv",
-    "ee317e9b9fbf9de6a2108b12ef208e9be7f5d03f62c8f4a1bb249a462c6e63a1"
+    "8408cbc6f89035db7dffff0c576d069d1add3edc073ad365364bb29d97511cb2"
 };
 
 #ifdef __wasm__
@@ -95,8 +95,9 @@ static const char *premiere_ligne(Index *d, const char *forme, size_t n)
 
 /* Les rôles historiques restent indépendants des traits d'accord.
    Même ordre que dans scripts/noms.py. */
-static char usage(char code)
+static char usage(const Index *d, char code)
 {
+    if (d==&verbes) return (code>='0' && code<='9') || (code>='A' && code<='D') ? 'v' : code;
     if (code>='1' && code<='6') return '?';
     if (code>='S' && code<='V') return '!';
     if (code<'A' || code>'R') return code;
@@ -113,10 +114,10 @@ unsigned lectures_vesum(const char *forme, LectureMot liste[MAX_LECTURES])
         if (!s) continue;
         for (; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
             const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-            char role = usage(sep[1]);
+            char role = usage(index[j],sep[1]);
             /* Les propriétés du lemme et les marques de conjugaison
                répètent une entrée déjà présente dans le même index. */
-            if (strchr("aoeykx", role)) continue;
+            if (strchr("aoeykxW0", role)) continue;
             char categorie = strchr("vhjb", role) ? role : strchr("J?!",role) ? 'j' : role == 't' ? 'v' : 'n';
             size_t k = strchr("huc", role) ? 0 : (size_t)(sep - mot);
             if (k >= sizeof liste[0].lemme) continue;
@@ -143,8 +144,8 @@ static char chercher(const char *forme, char role, char lemme[64], const char *a
         return false;
     for (const char *s = debut; !strncmp(s, forme, n) && s[n] == '\t'; s = strchr(s, '\n') + 1) {
         const char *mot = s + n + 1, *sep = strchr(mot, '\t');
-        char type = usage(sep[1]);
-        if (role ? type!=role : strchr("iraogujtbdzqcwxJ?!XYZ",type)!=NULL)
+        char type = usage(d,sep[1]);
+        if (role ? type!=role : strchr("iraogujtbdzqcwxJ?!XYZW0",type)!=NULL)
             continue;
         if (attendu && ((size_t)(sep-mot)!=strlen(attendu) || memcmp(mot,attendu,strlen(attendu))))
             continue;
@@ -165,6 +166,35 @@ bool nom_vesum(const char *forme, char role, char lemme[64])
     /* L'ensemble des candidats ne fournit pas de premier choix. */
     if ((role=='w' || role=='x') && lemme) return false;
     return chercher(forme,role,lemme,NULL);
+}
+
+unsigned flexion_verbe(const char *forme)
+{
+    char code=chercher(forme,'v',NULL,NULL);
+    if (code=='9') return VERBE_INFINITIF;
+    if (code>='A' && code<='D') return 0;
+    return code>='0' && code<='8' ? (unsigned)(code-'0') : VERBE_INCERTAIN;
+}
+
+const char *personne_verbe(const char *forme)
+{
+    static const char *const pronoms[]={"я","ми","ти","ви"};
+    char code=chercher(forme,'v',NULL,NULL);
+    return code>='A' && code<='D' ? pronoms[code-'A'] : NULL;
+}
+
+unsigned genre_nom(const char *nom)
+{
+    char genre=chercher(nom,'q',NULL,NULL);
+    return genre>='A' && genre<='D' ? 1u<<(genre-'A') : 0;
+}
+
+bool accord_sujet(const char *nom, unsigned flexion)
+{
+    if (flexion==VERBE_INCERTAIN) return true;
+    if (!flexion || flexion==VERBE_INFINITIF) return false;
+    unsigned genre=genre_nom(nom);
+    return !genre || (flexion & genre);
 }
 
 bool accord_epithete(const char *adj, const char *nom, char cas, char lemme[64])

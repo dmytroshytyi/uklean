@@ -4,10 +4,10 @@ import gzip
 import hashlib
 from pathlib import Path
 
-EMPREINTE = "bdfb13f1bc9c45efdc08a7910b27b26483844635d5a2af3e1542a361b29aa589"
+EMPREINTE = "0e5b8d99467416b99e3f53858bfc0fed58b27b2099fc95952eafa35d0aa2275c"
 
 
-VERBES = "ee317e9b9fbf9de6a2108b12ef208e9be7f5d03f62c8f4a1bb249a462c6e63a1"
+VERBES = "8408cbc6f89035db7dffff0c576d069d1add3edc073ad365364bb29d97511cb2"
 
 
 def ajouter(bloc, reference, mot):

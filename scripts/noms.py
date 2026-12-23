@@ -95,6 +95,14 @@ def extraire(source):
             if not lemme:
                 continue
             mot, balises = ligne.split(maxsplit=2)[:2]
+            # Les mots de liaison bornent la recherche des dépendances.
+            if balises.startswith((b"prep", b"conj:")):
+                if not (EXCLUS | VARIANTES).intersection(balises.decode().split(":")):
+                    forme = normaliser(mot)
+                    if forme:
+                        usage = "W" if balises.startswith(b"prep") else "0"
+                        index[forme, usage] = (0, forme, usage)
+                continue
             if not balises.startswith((b"noun:", b"adv", b"adj:", b"verb:")):
                 continue
             if (balises.startswith(b"adj:") and b":v_naz" not in balises and b":v_zna" not in balises) or (

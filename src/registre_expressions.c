@@ -1,5 +1,5 @@
 /* Author : Dmytro Shytyi , date 23:12:2026 */
-#include "registre_pareto.h"
+#include "registre_continu.h"
 #include <string.h>
 #include <wchar.h>
 #include <wctype.h>
@@ -149,6 +149,16 @@ static unsigned somme(Analyse *a)
     return x;
 }
 
+static unsigned segment(Analyse *a, const char *nom, Rat debut, Rat fin)
+{
+    ProgrammePareto *p=a->p;
+    if (!debut.d || !fin.d || comparer_rat(debut,fin)>0 || p->na>=P_AXES) return 0;
+    unsigned x=ajouter(a,'x',p->na,0,(Rat){0});
+    p->bornes[p->na]=fin;
+    p->axes[p->na++]=(AxePareto){nom,debut,rat(1,1),1,1,x};
+    return x;
+}
+
 static unsigned plage(Analyse *a, const char *nom)
 {
     RecitIR *t=a->t;
@@ -157,6 +167,7 @@ static unsigned plage(Analyse *a, const char *nom)
     Rat debut=litteral(t);
     if (!debut.d || !ir_prendre(t,"до")) return 0;
     Rat fin=litteral(t),pas=rat(1,1);
+    if (p->continu) return segment(a,nom,debut,fin);
     if (ir_prendre(t,"з із")) {
         if (!ir_prendre(t,"кроком")) return 0;
         pas=litteral(t);
@@ -177,7 +188,7 @@ static unsigned plage(Analyse *a, const char *nom)
 static unsigned table(Analyse *a)
 {
     ProgrammePareto *p=a->p;
-    if (!p->na || p->nt>=P_TABLES || !ir_prendre(a->t,"[")) return 0;
+    if (p->continu || !p->na || p->nt>=P_TABLES || !ir_prendre(a->t,"[")) return 0;
     for (unsigned i=0;i<p->taille;++i) {
         if (i && !ir_prendre(a->t,";")) return 0;
         Rat v=litteral(a->t);
@@ -264,6 +275,7 @@ static bool instruction(Analyse *a)
               ir_prendre(t,"обчислити обчисли обчисліть")?'=':0;
     if (!sens || (p->nb && p->enumerer!=(sens=='=')) || p->nb>=P_CIBLES) return false;
     ir_prendre(t,":");
+    if (p->continu) ir_prendre(t,"функції функцію");
     unsigned x=somme(a);
     if (!x) return false;
     p->enumerer=sens=='=';
@@ -279,7 +291,7 @@ static bool demande(Analyse *a)
     RecitIR *t=a->t;
     bool chercher=ir_prendre(t,"знайди знайдіть знайти");
     unsigned debut=t->i;
-    while (t->i<t->fin && !ir_est(ir_mot(t),"для при")) ++t->i;
+    while (t->i<t->fin && !ir_est(ir_mot(t),a->p->continu?"для при на":"для при")) ++t->i;
     if (t->i==t->fin) {
         t->i=debut;
         return !chercher;
@@ -287,7 +299,21 @@ static bool demande(Analyse *a)
     unsigned fin=t->i++;
     if (ir_est(t->mots[t->fin-1].texte,". ?")) --t->fin;
     if (t->i>=t->fin) return false;
-    do {
+    if (ir_est(t->mots[fin].texte,"на")) {
+        ir_prendre(t,"відрізку проміжку");
+        if (!ir_prendre(t,"[")) return false;
+        Rat bas=litteral(t);
+        if (!ir_prendre(t,";")) return false;
+        Rat haut=litteral(t);
+        if (!ir_prendre(t,"]")) return false;
+        const char *nom="x";
+        for (unsigned j=debut;j<fin;++j)
+            if (ir_est(t->mots[j].texte,"х")) nom="х";
+        unsigned ref=segment(a,nom,bas,haut);
+        if (!ref) return false;
+        a->noms[a->n]=nom;
+        a->refs[a->n++]=ref;
+    } else do {
         if (!declaration(a,false)) return false;
     } while (ir_prendre(t,"і та й ,"));
     if (ir_prendre(t,"за")) {
@@ -306,14 +332,37 @@ bool lire_pareto(RecitIR *t, ProgrammePareto *p)
 {
     Analyse a={.t=t,.p=p};
     p->taille=1;
-    if (ir_prendre(t,"оптимізація")) ir_prendre(t,". :");
-    if (ir_est(ir_mot(t),"знайди знайдіть знайти обчисли обчисліть обчислити") && !demande(&a)) return false;
+    if (ir_prendre(t,"глобальна неперервна")) {
+        p->continu=true;
+        if (!ir_prendre(t,"оптимізація")) return false;
+        ir_prendre(t,". :");
+    } else if (ir_prendre(t,"оптимізація")) ir_prendre(t,". :");
+    if (t->i+1<t->fin && ir_est(ir_mot(t),"знайди знайдіть знайти") &&
+        ir_est(t->mots[t->i+1].texte,"глобальний")) {
+        p->continu=true;
+        t->i+=2;
+        if (!ir_est(ir_mot(t),"мінімум максимум")) return false;
+    }
+    p->tolerance=rat(1,1000);
+    unsigned fin=t->fin;
+    if (fin && ir_est(t->mots[fin-1].texte,". ?")) --fin;
+    if (fin>=t->i+3 && ir_est(t->mots[fin-3].texte,"з із") &&
+        ir_est(t->mots[fin-2].texte,"точністю")) {
+        p->continu=true;
+        const char *s=t->mots[fin-1].texte;
+        p->tolerance=rat_lire(s,strlen(s));
+        if (p->tolerance.n<=0 || !p->tolerance.d) return false;
+        t->fin=fin-3;
+    }
+    if ((ir_est(ir_mot(t),"знайди знайдіть знайти обчисли обчисліть обчислити") ||
+         (p->continu && ir_est(ir_mot(t),"максимум мінімум"))) && !demande(&a)) return false;
     while (t->i<t->fin) {
         if (!instruction(&a)) return false;
         if (t->i<t->fin && !ir_prendre(t,". ; ?")) {
             if (!p->nb || !ir_prendre(t,"і та й") || t->i==t->fin) return false;
         }
     }
+    if (p->continu) return p->na && p->nb==1 && !p->enumerer && !p->nt && !p->nc;
     unsigned rang=1;
     for (unsigned i=p->na;i>0;--i) {
         p->axes[i-1].rang=rang;

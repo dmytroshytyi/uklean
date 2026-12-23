@@ -1,20 +1,11 @@
 /* Author : Dmytro Shytyi , date 23:12:2026 */
-#include "registre_pareto.h"
+#include "registre_continu.h"
 #include <stdlib.h>
 #include <string.h>
 
-/* Comparer deux fractions sans les convertir en flottants. Les deux
-   produits de composantes signées de 64 bits tiennent sur 128 bits. */
-static int comparer(Rat a, Rat b)
-{
-    __extension__ typedef __int128 Large;
-    Large x=(Large)a.n*b.d,y=(Large)b.n*a.d;
-    return (x>y)-(x<y);
-}
-
 static bool accepte(const ConditionPareto *c, const Rat *q)
 {
-    int k=comparer(q[c->a],q[c->b]);
+    int k=comparer_rat(q[c->a],q[c->b]);
     switch (c->op) {
         case '<': return k<0;
         case '>': return k>0;
@@ -47,8 +38,8 @@ static Rat calcul(const ProgrammePareto *p, CalculPareto e, const Rat *q, unsign
         case '/': return rat_div(a,b);
         case '~': return rat_sub(rat(0,1),a);
         case 'a': return a.n<0?rat_sub(rat(0,1),a):a;
-        case 'm': return comparer(a,b)<0?a:b;
-        case 'M': return comparer(a,b)>0?a:b;
+        case 'm': return comparer_rat(a,b)<0?a:b;
+        case 'M': return comparer_rat(a,b)>0?a:b;
         default: return (Rat){0};
     }
 }
@@ -59,7 +50,7 @@ static bool domine(const ProgrammePareto *p, const PointPareto *a, const PointPa
 {
     bool strict=false;
     for (unsigned j=0;j<p->nb;++j) {
-        int c=comparer(a->y[j],b->y[j]);
+        int c=comparer_rat(a->y[j],b->y[j]);
         if (p->sens[j]=='-') c=-c;
         if (c<0) return false;
         if (c>0) strict=true;
@@ -130,7 +121,7 @@ static bool indices(const RecitIR *t)
     bool question=ir_est(ir_mot(t),"знайди знайдіть знайти обчисли обчисліть обчислити");
     for (unsigned j=1;j<t->n;++j) {
         const char *s=t->mots[j].texte;
-        if (ir_est(s,"^ максимізуй максимізувати мінімізуй мінімізувати максимум мінімум")) return true;
+        if (ir_est(s,"^ глобальний точністю максимізуй максимізувати мінімізуй мінімізувати максимум мінімум")) return true;
         if (j+1<t->n && ir_est(s,"модуль abs мін min макс max") &&
             ir_est(t->mots[j+1].texte,"(")) return true;
         if (question && ir_est(s,"для при") && j+2<t->n &&
@@ -146,7 +137,8 @@ static bool indices(const RecitIR *t)
 bool est_pareto(const char *texte, size_t taille)
 {
     while (taille && strchr(" \t\r\n",*texte)) { ++texte; --taille; }
-    if (commence(texte,taille,"Оптимізація оптимізація Змінна змінна Функція функція")) return true;
+    if (commence(texte,taille,"Оптимізація оптимізація Змінна змінна Функція функція "
+                              "Неперервна неперервна Глобальна глобальна")) return true;
     if (!commence(texte,taille,"Нехай нехай Знайди знайди Знайдіть знайдіть Знайти знайти "
                              "Обчисли обчисли Обчисліть обчисліть Обчислити обчислити")) return false;
     RecitIR *t=calloc(1,sizeof *t);
@@ -163,8 +155,11 @@ int compiler_pareto(FILE *sortie, const char *texte, size_t taille)
     int code=5;
     if (t && p && f) {
         if (!ir_tokeniser(t,texte,taille) || !lire_pareto(t,p)) {
-            fputs("Pareto. Vérifier les noms, les bornes, le pas et les expressions. Grille limitée à 256 points.\n",stderr);
+            if (p->continu) fputs("Continu. Préciser un domaine fermé, une seule cible et une tolérance positive, sans pas ni table.\n",stderr);
+            else fputs("Pareto. Vérifier les noms, les bornes, le pas et les expressions. Grille limitée à 256 points.\n",stderr);
             code=3;
+        } else if (p->continu) {
+            code=optimiser_continu(sortie,p);
         } else {
             code=resoudre(p,f);
             if (!code) code=preuve_pareto(sortie,p,f);

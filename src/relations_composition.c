@@ -11,34 +11,29 @@ unsigned statut_relation(const Relations *r, Motif m)
     return pour | ((unsigned)(indice_fait(r, &m) != FAITS) << 1);
 }
 
-typedef struct {
-    Exploration *e;
-    Relations *contexte, *sans;
-    PropositionRelation choix[AJOUTS];
-    Motif lacunes[RESERVE];
-    unsigned n, taille;
-} Recherche;
-
-/* Repartir du programme initial pour chaque sous-ensemble. Les témoins
+/* Repartir du texte initial pour chaque sous-ensemble. Les témoins
    d'un autre modèle pourraient reposer sur la proposition retirée. */
-static bool calculer(Recherche *t, Relations *r, unsigned n, unsigned retirer)
+static bool calculer(Exploration *e, Relations *r, const PropositionRelation *choix,
+                     unsigned taille, unsigned retirer)
 {
-    const Relations *base = t->e->base;
+    const Relations *base = e->base;
     memcpy(r->phrases, base->phrases, base->n * sizeof *r->phrases);
     r->n = base->n;
-    for (unsigned j = 0; j < n; ++j)
-        if (j != retirer) r->phrases[r->n++] = t->choix[j].phrase;
-    return recalculer(t->e, r);
+    for (unsigned j = 0; j < taille; ++j)
+        if (j != retirer) r->phrases[r->n++] = choix[j].phrase;
+    return recalculer(e, r);
 }
 
-static void evaluer(Recherche *t)
+/* Le graphe suggère des ensembles. Seule leur réévaluation complète
+   détermine la réponse, sa compatibilité et ses appuis. */
+void tester_groupe(Exploration *e, Relations *sans, const PropositionRelation *choix, unsigned taille)
 {
-    Exploration *e = t->e;
     const Relations *base = e->base;
+    if (!taille || taille > ENONCES - base->n || !poursuivre(e)) return;
     if (!e->essai) e->essai = calloc(1, sizeof *e->essai);
     if (!e->essai) { e->erreur = 5; return; }
     Relations *r = e->essai;
-    if (!calculer(t, r, t->taille, AJOUTS)) return;
+    if (!calculer(e, r, choix, taille, taille)) return;
     unsigned buts[REPONSES], n = 0;
     for (unsigned i = 0; i < base->total; ++i) {
         if (!ouverte(base, i)) continue;
@@ -49,16 +44,16 @@ static void evaluer(Recherche *t)
 
     /* Une combinaison est minimale par inclusion si chaque retrait
        individuel rouvre la même question. Les règles sont monotones. */
-    Solution s = {.modele = r, .taille = t->taille};
-    for (unsigned j = 0; j < t->taille; ++j) {
-        if (!calculer(t, t->sans, t->taille, j)) return;
+    Solution s = {.modele = r, .taille = taille};
+    for (unsigned j = 0; j < taille; ++j) {
+        if (!calculer(e, sans, choix, taille, j)) return;
         unsigned restants = 0;
         for (unsigned k = 0; k < n; ++k)
-            if (!statut_relation(t->sans, base->phrases[buts[k]].conclusion))
+            if (!statut_relation(sans, base->phrases[buts[k]].conclusion))
                 buts[restants++] = buts[k];
         if (!(n = restants)) return;
-        s.retraits[j] = t->sans->tours;
-        s.sources[j] = t->choix[j].source;
+        s.retraits[j] = sans->tours;
+        s.sources[j] = choix[j].source;
     }
     s.question = buts[0];
     Motif m = base->phrases[s.question].conclusion;
@@ -67,57 +62,22 @@ static void evaluer(Recherche *t)
         m.negatif = !m.negatif;
         s.fait = indice_fait(r, &m);
     }
+    if (taille == 1) {
+        /* La première conséquence nouvelle dépend uniquement de la lacune
+           et des faits déjà établis. Lean rejoue cette règle précise. */
+        bool utile[FAITS] = {0};
+        utile[s.fait] = true;
+        for (unsigned j = s.fait + 1; j-- > 0;) {
+            if (!utile[j]) continue;
+            const EtapeRelation *t = &r->etapes[j];
+            if (t->phrase >= base->n || indice_fait(base, &t->fait) != FAITS) continue;
+            s.sources[0].indice = t->phrase;
+            for (unsigned k = 0; k < base->phrases[t->phrase].n; ++k)
+                utile[t->appuis[k]] = true;
+        }
+    }
     e->solutions[e->nombre++] = s;
     e->essai = NULL;
-}
-
-static void choisir_faits(Recherche *t, unsigned k, unsigned debut)
-{
-    if (k == t->taille) { evaluer(t); return; }
-    for (unsigned i = debut; i + t->taille - k <= t->n && poursuivre(t->e); ++i) {
-        t->choix[k] = (PropositionRelation){.phrase.conclusion = t->lacunes[i],
-                                             .source.origine = LACUNE};
-        choisir_faits(t, k + 1, i + 1);
-    }
-}
-
-static void choisir_regles(Recherche *t, unsigned regles, unsigned k, unsigned debut)
-{
-    Exploration *e = t->e;
-    if (k < regles) {
-        for (unsigned i = debut; i + regles - k <= e->candidats && poursuivre(e); ++i) {
-            t->choix[k] = e->reserve[i];
-            choisir_regles(t, regles, k + 1, i + 1);
-        }
-        return;
-    }
-    if (k == t->taille) { evaluer(t); return; }
-
-    /* Les règles proposées ouvrent à leur tour de nouveaux sous-buts.
-       Un conflit dans un préfixe persisterait dans toutes ses extensions. */
-    const Relations *modele = e->base;
-    if (k) {
-        if (!calculer(t, t->contexte, k, AJOUTS) || !compatible(e->base, t->contexte)) return;
-        modele = t->contexte;
-    }
-    t->n = relever_lacunes(e, modele, t->lacunes);
-    choisir_faits(t, k, 0);
-}
-
-void composer_relations(Exploration *e)
-{
-    if (!poursuivre(e)) return;
-    Recherche t = {.e = e};
-    t.contexte = calloc(1, sizeof *t.contexte);
-    t.sans = calloc(1, sizeof *t.sans);
-    if (!t.contexte || !t.sans) e->erreur = 5;
-    for (t.taille = 2; t.taille <= AJOUTS && poursuivre(e); ++t.taille) {
-        if (t.taille + e->base->n > ENONCES) { e->tronque = true; break; }
-        for (unsigned faits = 0; faits <= t.taille && poursuivre(e); ++faits)
-            choisir_regles(&t, t.taille - faits, 0, 0);
-    }
-    free(t.sans);
-    free(t.contexte);
 }
 
 /* Contrefactuel local, sans changement du texte. Chercher d'abord les

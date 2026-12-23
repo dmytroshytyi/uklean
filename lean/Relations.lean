@@ -348,7 +348,7 @@ def compositionValide (ps : List Phrase) (fs : List Motif) (ajouts : List Phrase
   match ps[indice]? with
   | none => false
   | some q =>
-    ajouts.length >= 2 && ajouts.length <= 3 &&
+    ajouts.length >= 2 && ps.length + ajouts.length <= 128 &&
     sources.length == ajouts.length && retraits.length == ajouts.length &&
     resout ps fs ajouts apres indice annonce &&
     (List.range ajouts.length).all fun i =>

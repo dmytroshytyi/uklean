@@ -145,7 +145,7 @@ with tempfile.TemporaryDirectory() as dossier:
     # Les groupes sont des hypothèses conjointes. Chaque retrait doit
     # rouvrir le but et les propositions ne servent jamais d'observations.
     guide3 = Path("docs/raisonnement.md").read_text(encoding="utf-8")
-    mixte, deux, appris, cas, revise = re.findall(r"~~~text\n(.*?)~~~", guide3, re.S)
+    mixte, deux, appris, cas, revise, partage = re.findall(r"~~~text\n(.*?)~~~", guide3, re.S)
     plan = verifier(mixte, "ouvert")
     assert "-- Composition 2 11 3 affirmé" in plan
     morceaux = re.findall(r"^-- Élément 2 (\w+) \d+ (.*)$", plan, re.M)
@@ -177,8 +177,43 @@ with tempfile.TemporaryDirectory() as dossier:
     assert "-- Composition" not in verifier(deux + "R2 заблокований.", "ouvert")
     assert "-- Composition" not in verifier(
         deux + "Якщо $x працює, то $x онлайн. Не R1 онлайн.", "ouvert")
-    assert "-- Composition" not in verifier(
-        titre + "Якщо $x p і $x q і $x r і $x s, то $x t. Чи A t?", "ouvert")
+    # Le nombre de conditions découle du texte, sans coupure à trois.
+    quatre = titre + "Якщо $x p і $x q і $x r і $x s, то $x t. Чи A t?"
+    groupe = verifier(quatre, "ouvert")
+    assert "-- Composition 1 2 4 affirmé" in groupe
+    alterer(groupe, "[.lacune, .lacune, .lacune, .lacune]", "[.lacune, .lacune, .lacune]")
+    assert "-- Composition" not in verifier(quatre + " Не A s.", "ouvert")
+    # Les cinq observations incluent une négation et deux appuis communs.
+    commun = verifier(partage, "ouvert")
+    assert "-- Composition 1 5 2 affirmé" in commun
+    numero = re.search(r"-- Composition (\d+) 5 5 affirmé", commun)[1]
+    faits = re.findall(r"^-- Élément " + numero + r" lacune 0 (.*)$", commun, re.M)
+    assert len(faits) == 5 and set(faits) == {
+        "R1 бачить R2.", "не R1 заблокований.", "R1 має маршрут.",
+        "R1 має живлення.", "R1 налаштовано."}
+    verifier(partage + " ".join(faits), "affirmé")
+    for i in range(len(faits)):
+        verifier(partage + " ".join(faits[:i] + faits[i+1:]), "ouvert")
+    # Une chaîne profonde, une conjonction à onze feuilles et une boucle
+    # fermée dont aucun membre ne peut être repris comme observation.
+    # La question et la lacune occupent les deux dernières places du lecteur.
+    chaine = titre + " ".join(f"Якщо $x a{i}, то $x a{i+1}." for i in range(126))
+    long = verifier(chaine + " Чи A a126?", "ouvert")
+    assert "-- Lacune 127 1 affirmé A a0." in long
+    assert "-- Recherche de règles limitée" in long
+    large = titre + " ".join(f"Якщо $x a{i} і $x b{i}, то $x a{i+1}." for i in range(10))
+    onze = verifier(large + " Чи A a10?", "ouvert")
+    assert re.search(r"-- Composition \d+ 11 11 affirmé", onze)
+    cycle = titre + "Якщо $x p, то $x q. Якщо $x q, то $x p. Чи A p? Чи A q?"
+    boucle = verifier(cycle, "ouvert / ouvert")
+    assert "-- Lacune" not in boucle and "-- Composition" not in boucle
+    assert "-- Lacune 3 5 affirmé A початок." in verifier(
+        cycle + " Якщо $x початок, то $x q.", "ouvert / ouvert")
+    # Une variable peut être liée par la dernière prémisse de la règle.
+    tard = titre + "R бачить S. Якщо $y p і $y q і $x бачить $y, то $x t. Чи R t?"
+    ancre = verifier(tard, "ouvert")
+    assert "-- Élément 1 lacune 0 S p." in ancre and "-- Élément 1 lacune 0 S q." in ancre
+    assert "-- Composition" not in verifier(tard.replace("R бачить S.", ""), "ouvert")
     # Les signes ne sont pas exhaustifs par défaut.
     disjonction = verifier(cas, "ouvert")
     assert "-- Cas 1 2 3 R1 онлайн" in disjonction and "theorem parCas1_2" in disjonction

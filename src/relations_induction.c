@@ -264,9 +264,14 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
             essayer(&e, &p, INDUCTION, s->nombre, 0);
         }
     }
+    /* Réserver une part du parcours aux sous-buts, même si les paires
+       d'exemples épuisent la part consacrée à la généralisation. */
+    unsigned reste = e.parcours / 2;
+    e.parcours -= reste;
     generaliser_exemples(&e);
+    if (!e.parcours) { e.tronque = true; e.limite = false; }
+    e.parcours += reste;
     transferer_regles(&e, true);
-    relever_lacunes(&e, r, NULL);
     composer_relations(&e);
     if (e.limite || e.tronque || !complet) fputs("-- Recherche de règles limitée\n", sortie);
     for (i = 0; i < e.nombre && !e.erreur; ++i)

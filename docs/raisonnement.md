@@ -158,6 +158,12 @@ but, ses extensions sont écartées. Un cycle retrouve une entrée existante.
 Il ne peut pas justifier une réponse à lui seul. Les observations proposées
 restent des hypothèses, y compris dans un cycle.
 
+## Comparer plusieurs solutions
+
+Le [guide des choix](choix.md) explique comment résoudre plusieurs questions
+à la fois, identifier les hypothèses communes, départager les variantes et
+examiner les corrections qui préservent les autres réponses.
+
 ## Garanties et limites
 
 - La profondeur dépend du graphe. Le texte et les ajouts doivent tenir

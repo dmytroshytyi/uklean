@@ -214,6 +214,45 @@ with tempfile.TemporaryDirectory() as dossier:
     ancre = verifier(tard, "ouvert")
     assert "-- Élément 1 lacune 0 S p." in ancre and "-- Élément 1 lacune 0 S q." in ancre
     assert "-- Composition" not in verifier(tard.replace("R бачить S.", ""), "ouvert")
+    # Le vérificateur doit retrouver exactement chaque solution de même
+    # rang et chaque arbitrage, y compris les réponses indéterminées.
+    guide4 = Path("docs/choix.md").read_text(encoding="utf-8")
+    un, choix, trois, induit, redondant, verrou = re.findall(r"~~~text\n(.*?)~~~", guide4, re.S)
+    ensemble = verifier(un, "ouvert / ouvert")
+    assert "[[2,1,4,0,0,0],[5,6],[4,1,1]]" in ensemble
+    assert "theorem choixOptimal" in ensemble and "theorem choixOptimal" not in long
+    commun = verifier(choix, "ouvert / ouvert")
+    assert "[[2,2,1,2,1,1],[4,5],[3,1,1],[5,2,1]]" in commun
+    assert "[[1,1,1,0,1]]" in commun
+    alterer(commun, "[3,1,1],[5,2,1]", "[3,1,1]")
+    alterer(commun, "[2,2,1,2,1,1]", "[2,2,1,1,1,1]")
+    alterer(commun, "[[1,1,1,0,1]]", "[[1,1,1,1,1]]")
+    alterer(commun, '["R1 має живлення.",', '["R2 має живлення.",')
+    verifier(choix + "R1 має живлення.", "ouvert / affirmé")
+    verifier(choix + "R1 має живлення. Не R1 активний.", "nié / affirmé")
+    silencieux = verifier(trois, "ouvert / ouvert")
+    assert "[[2,2,4,2,2,2],[5,6],[5,1,1],[6,2,1],[12,1,1]]" in silencieux
+    appris = verifier(induit, "ouvert / ouvert")
+    assert "[[2,1,1,0,0,0],[7,8],[1,1,1]]" in appris
+    assert ".induction 2" in appris
+    corrige = verifier(redondant, "conflit / affirmé")
+    assert "[[1,2,10,0,0,0],[9],[10,1]]" in corrige
+    alterer(corrige, "[9],[10,1]", "[9],[5,2]")
+    assert "[[0,0,0,0,0,0],[5]]" in verifier(verrou, "conflit / affirmé / affirmé")
+    # Les deux occurrences d'une même observation restent distinctes.
+    doublons = titre + "R p. R p. Не R p. Не R p. Чи R p?"
+    assert "[[1,2,0,0,0,0],[5],[5,2],[10,1]]" in verifier(doublons, "conflit")
+    # Un effet négatif indirect exclut l'union. Les mentions répétées ou
+    # de signe contraire ne modifient pas le poids d'une question.
+    obstacle = titre + ("Якщо $x p, то $x t. Якщо $x q, то $x u. Якщо $x p і $x q, то $x v. "
+                        "Не A v. Чи A t? Чи A u? Чи A t? Чи не A t?")
+    assert "[[1,1,0,0,0,0],[5,6],[1,1,0],[2,0,1]]" in verifier(
+        obstacle, "ouvert / ouvert / ouvert / ouvert")
+    # Sept hypothèses indépendantes dépassent la réserve de comparaison.
+    sept = titre + " ".join(f"Якщо A p{i}, то A t{i}. Чи A t{i}?" for i in range(7))
+    borne = verifier(sept, " / ".join(["ouvert"] * 7))
+    assert "-- Comparaison limitée Ajouts" in borne
+    assert "bilanAjouts : List (List Nat) := [[6,6,63,0,0,0]" in borne
     # Les signes ne sont pas exhaustifs par défaut.
     disjonction = verifier(cas, "ouvert")
     assert "-- Cas 1 2 3 R1 онлайн" in disjonction and "theorem parCas1_2" in disjonction

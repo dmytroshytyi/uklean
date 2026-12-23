@@ -81,6 +81,49 @@ module.exports = async compiler => {
     assert.equal((await analyse(texte)).match(/^-- Statut proposé (.+)$/m)[1],
       masque === 2047 ? "affirmé" : "ouvert", texte);
   }
+  const choix = require("node:fs").readFileSync("docs/choix.md", "utf8");
+  const cas = Array.from(choix.matchAll(/~~~text\n([\s\S]*?)~~~/g), x => x[1]);
+  assert.equal(cas.length, 6);
+  for (const input of cas)
+    assert.equal(await analyse(input), execFileSync("build/uklean", ["analyser"], {input,encoding:"utf8"}));
+  // Oracle indépendant. Les trois observations peuvent chacune être absentes,
+  // positives, négatives ou contradictoires. Rejouer les 64 textes.
+  const nomsEtats = ["ouvert","affirmé","nié","conflit"];
+  for (let masque=0; masque<64; ++masque) {
+    const [alim,actif,reserve] = [0,2,4].map(i=>(masque>>i)&3);
+    const faits = ["живиться","активний","автономний"].flatMap((mot,i)=>
+      [0,1].map(s=>masque & (1<<(2*i+s)) ? (s?"не ":"")+"R "+mot+". " : ""));
+    const entree = titre + faits.join("") +
+      "Якщо R живиться і R активний, то R доступний. " +
+      "Якщо R живиться і не R активний, то не R доступний. " +
+      "Якщо R автономний, то R доступний. Чи R доступний? Чи R живиться?";
+    const etat = ((alim & 1) ? actif : 0) | (reserve & 1);
+    const code = await analyse(entree);
+    assert.equal(code.match(/^-- Statut proposé (.+)$/m)[1],
+      nomsEtats[etat]+" / "+nomsEtats[alim]);
+    const ligne = code.match(/^def bilanCorrections .* := (.+)$/m);
+    if (!ligne) { assert.notEqual(etat,3); assert.notEqual(alim,3); continue; }
+    const indices = JSON.parse(code.match(/^def libellesCorrections .* := (.+)$/m)[1]);
+    const [[gain,cout],questions,...gagnants] = JSON.parse(ligne[1]);
+    const positions = Array.from({length:6},(_,i)=>i).filter(i=>masque&(1<<i));
+    const possibles = [];
+    for (let choix=0; choix<(1<<indices.length); ++choix) {
+      let apres=masque, prix=0;
+      indices.forEach((n,j)=>{if(choix&(1<<j)){apres &= ~(1<<positions[n-1]); ++prix;}});
+      const [a,b,c] = [0,2,4].map(i=>(apres>>i)&3);
+      const sortie = [((a&1)?b:0)|(c&1),a];
+      const avant = [etat,alim];
+      if (avant.some((v,i)=>v===3?!sortie[i]:v!==sortie[i])) continue;
+      const cible = sortie.filter((v,i)=>avant[i]===3);
+      const score = cible.filter(v=>v===1||v===2).length;
+      if (score) possibles.push({score,prix,ligne:[choix,...cible]});
+    }
+    const meilleur = Math.max(0,...possibles.map(x=>x.score));
+    const minimum = meilleur ? Math.min(...possibles.filter(x=>x.score===meilleur).map(x=>x.prix)) : 0;
+    assert.deepEqual([gain,cout],[meilleur,minimum]);
+    assert.deepEqual(gagnants,possibles.filter(x=>x.score===gain&&x.prix===cout).map(x=>x.ligne));
+    assert.equal(questions.length, Number(etat===3)+Number(alim===3));
+  }
   // Comparer tous les graphes orientés à trois sommets à la fermeture de Warshall.
   // Une boucle exige un chemin non vide. La diagonale ne part donc pas à vrai.
   const noms = ["R1", "R2", "R3"];

@@ -6,7 +6,7 @@
 
 /* Un identifiant inférieur à RESERVE désigne une règle proposée.
    Les autres désignent les faits manquants, dédoublonnés par motif signé. */
-enum { PLANS = 8, ARCS = 2 * FAITS };
+enum { PLANS = 32, ARCS = 8 * FAITS };
 typedef struct {
     uint16_t ids[ENONCES];
     unsigned n;
@@ -20,7 +20,7 @@ typedef struct {
 
 typedef struct {
     Motif motif;
-    Table table;
+    Table *table;
     bool producteur;
 } But;
 
@@ -41,6 +41,9 @@ static unsigned inscrire(Graphe *g, Motif m)
     for (unsigned i = 0; i < g->n; ++i)
         if (meme_motif(&g->buts[i].motif, &m)) return i;
     if (g->n == FAITS) { g->e->tronque = true; return FAITS; }
+    /* Les tables sont allouées uniquement pour les buts atteints. */
+    g->buts[g->n].table = calloc(1, sizeof(Table));
+    if (!g->buts[g->n].table) { g->e->erreur = 5; return FAITS; }
     g->buts[g->n].motif = m;
     return g->n++;
 }
@@ -76,7 +79,7 @@ static void relier(Graphe *g, unsigned cible, const PhraseRelation *p, unsigned 
     g->buts[cible].producteur = true;
 }
 
-/* La seule récursion porte sur les huit prémisses d'une règle.
+/* La seule récursion porte sur les seize prémisses d'une règle.
    Une prémisse ultérieure peut fournir la valeur encore inconnue. */
 static void ancrer(Graphe *g, unsigned cible, const PhraseRelation *p, unsigned regle,
                    unsigned k, Liens *liens)
@@ -178,7 +181,7 @@ static bool propager(Graphe *g, const Arc *a)
     Table t = {.n = 1};
     if (a->regle < RESERVE) t.plans[0] = (Plan){.ids = {a->regle}, .n = 1};
     for (unsigned i = 0; i < a->n && t.n; ++i) {
-        const Table *b = &g->buts[a->besoins[i]].table;
+        const Table *b = g->buts[a->besoins[i]].table;
         Table suite = {0};
         for (unsigned j = 0; j < t.n; ++j)
             for (unsigned k = 0; k < b->n; ++k) {
@@ -189,7 +192,7 @@ static bool propager(Graphe *g, const Arc *a)
     }
     bool change = false;
     for (unsigned i = 0; i < t.n; ++i)
-        change |= retenir(g->e, &g->buts[a->cible].table, &t.plans[i]);
+        change |= retenir(g->e, g->buts[a->cible].table, &t.plans[i]);
     return change;
 }
 
@@ -199,9 +202,9 @@ static void resoudre(Graphe *g)
        Un autre sous-but peut être confirmé explicitement par l'utilisateur. */
     for (unsigned i = g->racines; i < g->n; ++i) {
         But *b = &g->buts[i];
-        b->table.plans[0] = (Plan){.ids = {RESERVE + i}, .n = 1,
+        b->table->plans[0] = (Plan){.ids = {RESERVE + i}, .n = 1,
                                     .intermediaires = b->producteur};
-        b->table.n = 1;
+        b->table->n = 1;
     }
     bool change;
     do {
@@ -218,11 +221,11 @@ static void verifier_plans(Graphe *g, Relations *sans)
     Plan retenus[HYPOTHESES];
     PropositionRelation *choix = calloc(ENONCES, sizeof *choix);
     if (!choix) { e->erreur = 5; return; }
-    /* La comparaison collective peut réunir plus de quatre réponses.
+    /* La comparaison collective peut réunir plus de huit réponses.
        Recueillir aussi les plans qui ne seront pas affichés isolément. */
     for (unsigned k = 0; k < PLANS && !e->options.limite; ++k)
         for (unsigned i = 0; i < g->racines && !e->options.limite; ++i) {
-            const Table *t = &g->buts[i].table;
+            const Table *t = g->buts[i].table;
             if (k >= t->n) continue;
             const Plan *p = &t->plans[k];
             for (unsigned j = 0; j < p->n && !e->options.limite; ++j) {
@@ -239,7 +242,7 @@ static void verifier_plans(Graphe *g, Relations *sans)
        seconde explication pour une même cible. */
     for (unsigned k = 0; k < PLANS; ++k) {
         for (unsigned i = 0; i < g->racines; ++i) {
-            const Table *t = &g->buts[i].table;
+            const Table *t = g->buts[i].table;
             if (k >= t->n) continue;
             const Plan *p = &t->plans[k];
             if (!p->n || (p->n == 1 && p->ids[0] < RESERVE)) continue;
@@ -247,7 +250,9 @@ static void verifier_plans(Graphe *g, Relations *sans)
             bool vu = false;
             for (unsigned j = debut; j < n; ++j)
                 if (retenus[j].n == p->n && inclus(&retenus[j], p)) vu = true;
-            if (vu || !poursuivre(e)) continue;
+            if (vu) continue;
+            if (e->nombre == HYPOTHESES) { e->tronque = true; break; }
+            if (!poursuivre(e)) break;
             for (unsigned j = 0; j < p->n; ++j) {
                 unsigned id = p->ids[j];
                 if (id < RESERVE) choix[j] = e->reserve[id];
@@ -298,5 +303,6 @@ void composer_relations(Exploration *e)
     verifier_plans(g, tmp);
 fin:
     free(tmp);
+    if (g) for (unsigned i = 0; i < g->n; ++i) free(g->buts[i].table);
     free(g);
 }

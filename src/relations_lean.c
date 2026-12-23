@@ -54,7 +54,11 @@ static void phrase(FILE *s, const PhraseRelation *p)
 
 static void programme(FILE *s, const Relations *r)
 {
-    fputs("\nnamespace Relations\n\ndef programme : List Phrase := [\n", s);
+    fputs("\nnamespace Relations\n", s);
+    /* Une longue série de preuves peut épuiser la mémoire si Lean
+       conserve leurs tâches en parallèle. Le réglage reste local. */
+    if (r->n >= 64) fputs("set_option Elab.async false\n", s);
+    fputs("\ndef programme : List Phrase := [\n", s);
     for (unsigned i = 0; i < r->n; ++i) {
         const PhraseRelation *p = &r->phrases[i];
         if (i) fputs(",\n", s);
@@ -79,9 +83,11 @@ static bool prouver(FILE *s, const Relations *r, unsigned i)
     }
     fprintf(s, "\ntheorem etape%u {v : Motif → Prop} (h : respecte v programme) : v ", i + 1);
     motif(s, &t->fait);
-    /* Calculer la borne dans le noyau, y compris pour la phrase 128.
-       La tactique decide seule atteint sa limite en dépliant cette liste. */
-    fprintf(s, " :=\n  h _ (List.get_mem programme ⟨%u, by decide +kernel⟩) rfl ", t->phrase);
+    /* Nommer la phrase pour éviter de redéplier le programme à
+       chaque vérification de prémisse. L'indice est vérifié par réduction. */
+    fputs(" :=\n  h ", s);
+    phrase(s, p);
+    fprintf(s, " (List.mem_of_getElem? (i := %u) rfl) rfl ", t->phrase);
     liens(s, &e);
     for (unsigned j = 0; j < p->n; ++j) {
         e.n = tailles[j];

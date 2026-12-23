@@ -101,6 +101,24 @@ def verifier(page):
     page.locator("#analyser").click()
     expect(plan).to_contain_text("немає допустимого поліпшення")
     expect(plan.get_by_role("button")).to_have_count(0)
+    # Les opérations au-delà du 32e bit doivent conserver leur identité.
+    large = "Відношення. Якщо $x p, то $x t. " + " ".join(f"Чи A{i} t?" for i in range(52))
+    texte.fill(large)
+    page.locator("#analyser").click()
+    expect(plan).to_contain_text("Локальних комбінацій · 104")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    plan.get_by_text("Варіант 1", exact=True).click()
+    cliquer("Додати й перевірити")
+    expect(code).to_contain_text("-- Statut proposé " + " / ".join(["affirmé"] * 52))
+    for k in range(52):
+        assert texte.input_value().count(f"A{k} p.") == 1
+    annuler(large)
+    conflits = "Відношення. " + " ".join(f"A{i} p. Не A{i} p. Чи A{i} p?" for i in range(10))
+    texte.fill(conflits)
+    page.locator("#analyser").click()
+    expect(plan).to_contain_text("Показано перші варіанти · 64")
+    expect(plan).not_to_contain_text("Однакові відповіді")
+    expect(plan).not_to_contain_text("Спільні зміни")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

@@ -169,12 +169,15 @@ unsigned indice_fait(const Relations *r, const Motif *m)
 
 /* Parcourir uniquement les faits déjà établis. Revenir aux liaisons du
    préfixe avant chaque essai, y compris après un échec en milieu de motif. */
-static bool joindre(Relations *r, EtapeRelation *t, unsigned k, Liens *e, unsigned avant)
+static bool joindre(Relations *r, EtapeRelation *t, unsigned k, Liens *e,
+                    unsigned premier, unsigned avant,
+                    VisiteRelation visite, void *contexte)
 {
     const PhraseRelation *p = &r->phrases[t->phrase];
     if (k == p->n) {
         t->fait = p->conclusion;
         if (!instancier(&t->fait, e)) return false;
+        if (visite) return visite(contexte, t);
         if (indice_fait(r, &t->fait) != FAITS) return true;
         if (r->faits == FAITS) return false;
         r->etapes[r->faits++] = *t;
@@ -182,21 +185,34 @@ static bool joindre(Relations *r, EtapeRelation *t, unsigned k, Liens *e, unsign
     }
     const Motif *m = &p->conditions[k];
     unsigned n = e->n;
-    for (unsigned i = 0; i < avant; ++i) {
+    for (unsigned i = premier; i < avant; ++i) {
         if (r->essais == r->limite) return false;
         ++r->essais;
         const Motif *f = &r->etapes[i].fait;
         e->n = n;
         if (m->negatif != f->negatif || !lier_mots(m, f, e)) continue;
         t->appuis[k] = i;
-        if (!joindre(r, t, k + 1, e, avant)) return false;
+        if (!joindre(r, t, k + 1, e, 0, avant, visite, contexte)) return false;
     }
     e->n = n;
     return true;
 }
 
+bool visiter_relations(Relations *r, VisiteRelation visite, void *contexte)
+{
+    r->essais = 0;
+    for (unsigned i = 0; i < r->n; ++i) {
+        if (r->phrases[i].question) continue;
+        EtapeRelation t = {.phrase = i};
+        Liens e = {0};
+        if (!joindre(r, &t, 0, &e, 0, r->faits, visite, contexte)) return false;
+    }
+    return true;
+}
+
 bool saturer_relations(Relations *r, unsigned budget)
 {
+    unsigned debut_tour = 0;
     r->tours = r->faits = r->essais = 0;
     r->limite = budget < ESSAIS ? budget : ESSAIS;
     for (;;) {
@@ -206,9 +222,13 @@ bool saturer_relations(Relations *r, unsigned budget)
             if (p->question || (!p->n && r->tours)) continue;
             EtapeRelation t = {.phrase = i};
             Liens e = {0};
-            if (!joindre(r, &t, 0, &e, avant)) return false;
+            /* Les règles à une condition ne relisent que les faits
+               du dernier tour. Les jointures conservent le préfixe. */
+            unsigned premier = p->n == 1 ? debut_tour : 0;
+            if (!joindre(r, &t, 0, &e, premier, avant, NULL, NULL)) return false;
         }
         if (avant == r->faits) return true;
+        debut_tour = avant;
         ++r->tours;
     }
 }

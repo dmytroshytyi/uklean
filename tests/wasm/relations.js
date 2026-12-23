@@ -86,6 +86,31 @@ module.exports = async compiler => {
   assert.equal(cas.length, 6);
   for (const input of cas)
     assert.equal(await analyse(input), execFileSync("build/uklean", ["analyser"], {input,encoding:"utf8"}));
+  // Vérifier les indices supérieurs à 31, le produit des groupes et la
+  // distinction entre les 64 exemples affichés et toutes les solutions.
+  const suite = (n, f) => Array.from({length:n}, (_, i) => f(i)).join(" ");
+  const grand = titre + "Якщо $x p, то $x t. " + suite(52, i => `Чи A${i} t?`);
+  const grandCode = await analyse(grand);
+  assert.match(grandCode, /couvertureAjouts : List Nat := \[4503599627370496,104,1,/);
+  assert.match(grandCode, /bilanAjouts : List \(List Nat\) := \[\[52,52,4503599627370495,/);
+  const disjoints = titre + suite(10, i => `A${i} p. Не A${i} p. Чи A${i} p?`);
+  const produit = await analyse(disjoints);
+  const extraire = (code, cle) => JSON.parse(code.match(new RegExp("^def "+cle+" .* := (.+)$","m"))[1]);
+  assert.deepEqual(extraire(produit,"couvertureCorrections"), [2**20,40,1024,...Array(10).fill(0)]);
+  const resultats = extraire(produit,"bilanCorrections").slice(2);
+  assert.equal(resultats.length,64);
+  for (const [i,[masque,...etats]] of resultats.entries()) {
+    const retraits = Array.from({length:10}, (_,j) => 1+((i>>j)&1));
+    assert.equal(masque,retraits.reduce((a,x,j)=>a+x*4**j,0));
+    assert.deepEqual(etats,retraits.map(x=>3-x));
+  }
+  const lies = titre + suite(22,i=>`Якщо A p${i}, то A t.`) + " Якщо A p0, то A u. Чи A t? Чи A u?";
+  assert.deepEqual(extraire(await analyse(lies),"couvertureAjouts"), [2**22,2**22,1,1,1]);
+  // Une hypothèse hors du groupe trop dense reste disponible après réduction.
+  const sature = lies + " Якщо A p22, то A t. Якщо B libre, то B у. Чи B у?";
+  const limite = await analyse(sature);
+  assert.ok(extraire(limite,"libellesAjouts").includes("B libre."));
+  assert.match(limite, /^-- Comparaison limitée Ajouts$/m);
   // Oracle indépendant. Les trois observations peuvent chacune être absentes,
   // positives, négatives ou contradictoires. Rejouer les 64 textes.
   const nomsEtats = ["ouvert","affirmé","nié","conflit"];

@@ -70,7 +70,7 @@ moteur rapproche les faits intermédiaires et propose la règle suivante.
 Une paire de mots égaux reste constante. Chaque paire ordonnée de mots
 différents conserve sa variable dans toute la règle. La recherche étendue
 fixe le prédicat au deuxième mot, écarte les prémisses de même prédicat que
-la conclusion et relie une à quatre prémisses par des variables communes.
+la conclusion et relie une à huit prémisses par des variables communes.
 Elle complète la recherche binaire directe. Les signes peuvent être négatifs.
 Deux conclusions explicites distinctes et non contestées doivent être
 attestées par les faits explicites. Une déduction ne vaut pas un exemple.
@@ -122,8 +122,8 @@ correspondances et les prédictions des témoins. Le fichier HTML autonome
 génère le code sans exécuter le noyau. Le terminal vérifie avant publication.
 
 La recherche est déterministe et incomplète. Elle vise les questions
-sans variable, dans la limite de quatre propositions, de 512 essais
-de modèles, de 500 000 étapes de parcours et de quatre millions de
+sans variable, dans la limite de huit propositions individuelles, de 2 048 essais
+de modèles, de trois millions d’étapes de parcours et de douze millions de
 tentatives de jointure entre modèles. Un avertissement signale une
 interruption sur budget. Les [bornes de lecture et de déduction](relations.md)
 s’appliquent aussi. Les correspondances, puis les schémas binaires,

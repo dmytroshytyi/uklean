@@ -167,13 +167,13 @@ examiner les corrections qui préservent les autres réponses.
 ## Garanties et limites
 
 - La profondeur dépend du graphe. Le texte et les ajouts doivent tenir
-  ensemble dans les 128 phrases du lecteur. Chaque règle accepte jusqu’à
-  huit prémisses. Les [budgets communs](exploration.md) restent applicables.
-- Le graphe accepte 1 024 sous-buts signés et 2 048 arcs. Il conserve
-  jusqu’à 24 règles candidates et huit ensembles incomparables par table,
+  ensemble dans les 256 phrases du lecteur. Chaque règle accepte jusqu’à
+  seize prémisses. Les [budgets communs](exploration.md) restent applicables.
+- Le graphe accepte 1 024 sous-buts signés et 8 192 arcs. Il conserve
+  jusqu’à 64 règles candidates et 32 ensembles incomparables par table,
   y compris lors des unions partielles. Les ensembles sans confirmation
   intermédiaire ont priorité, puis les plus petits. Le moteur propose
-  jusqu’à quatre scénarios et les présente par taille croissante.
+  jusqu’à huit scénarios et les présente par taille croissante.
   Une limite de ressources peut laisser des scénarios inexplorés. L’absence
   de scénario ne démontre pas l’impossibilité.
 - Un groupe est minimal par inclusion pour la question citée. Cela ne
@@ -185,7 +185,7 @@ examiner les corrections qui préservent les autres réponses.
   dérivations conditionnelles, la preuve par cas et le lemme sousEnsemble.
   Les contrôles de calcul sur chaque entrée sont exécutés par #eval.
 - Pour les réponses établies sans variable, le moteur examine jusqu’à
-  64 retraits de phrases justificatives et signale jusqu’à huit changements.
+  256 retraits de phrases justificatives et signale jusqu’à 32 changements.
   Il commence par les contradictions et dispose d’un budget séparé de
   deux millions de tentatives de jointure.
 - Le moteur ne prête aucun sens extérieur aux identifiants. Les liens

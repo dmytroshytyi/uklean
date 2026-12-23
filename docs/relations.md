@@ -123,8 +123,8 @@ choisie pour la réutiliser.
 - Lean recalcule les exemples, la saturation et le statut conditionnel.
   Le théorème `siHypothese` sépare les prémisses fournies par le texte et
   la nouvelle règle. Deux exemples ne démontrent pas une loi universelle.
-- Le lecteur essaie au plus 512 schémas avec un budget global de quatre
-  millions d’essais de jointure, et affiche au plus quatre propositions.
+- Le lecteur essaie au plus 2 048 schémas avec un budget global de douze
+  millions d’essais de jointure, et affiche au plus huit propositions individuelles.
   Il réserve une phrase pour tester la règle. Il signale les recherches
   interrompues. Les limites de la déduction ordinaire restent applicables.
 
@@ -177,8 +177,18 @@ module localement et distingue cette génération de son exécution dans Lean.
 Le sens des symboles vient des hypothèses écrites. Le lecteur ne garantit
 ni leur vérité extérieure, ni une interprétation de toute prose possible.
 
-Le bloc accepte au plus 16 000 unités UTF-16, 128 phrases, 8 conditions par
-règle, 32 variables par phrase, 1 024 faits signés, 128 réponses et 2 000 000
+Pour une règle à une seule condition, le moteur ne relit que les faits
+du dernier tour. Les règles à plusieurs conditions gardent les faits
+précédents pour les joindre aux nouveaux. Cette forme d’[évaluation
+semi-naïve](https://pages.cs.wisc.edu/~paris/lecture-notes/lecture9.pdf)
+est appliquée dans les deux moteurs. Lean vérifie à la fin que chaque
+règle est satisfaite sur la totalité des faits. Pour les blocs de 64
+phrases ou plus, il traite les preuves successivement afin de contenir
+la mémoire. Le test de profondeur porte sur une chaîne de 254 règles,
+une question et un fait à préciser.
+
+Le bloc accepte au plus 16 000 unités UTF-16, 256 phrases, 16 conditions par
+règle, 32 variables par phrase, 1 024 faits signés, 256 réponses et 2 000 000
 d’essais de jointure. Un dépassement interrompt la production. Les limites
 de temps et de mémoire de Lean et la taille de sortie de l’atelier s’appliquent
 également. La construction du projet complet conserve ses dépendances VESUM.

@@ -79,21 +79,37 @@ def produire (ps : List Phrase) (fs : List Motif) : List Motif :=
   ps.flatMap fun p => if p.question then [] else
     (joindre fs p.conditions []).map fun e => remplacer e p.conclusion
 
-def tour (ps : List Phrase) (fs : List Motif) : List Motif :=
-  (fs ++ produire ps fs).eraseDups
+-- Pour une seule prémisse, les anciens faits ont déjà donné toutes
+-- leurs conséquences. Pour une jointure, garder aussi les anciens témoins.
+def entreeTour (fs recents : List Motif) (p : Phrase) :=
+  if p.conditions.length == 1 then recents else fs
 
-def calcul (ps : List Phrase) : Nat → List Motif
-  | 0 => []
-  | n + 1 => tour ps (calcul ps n)
+def calculAux (ps : List Phrase) : Nat → List Motif × Nat
+  | 0 => ([], 0)
+  | n + 1 =>
+    let (fs,taille) := calculAux ps n
+    let recents := fs.drop taille
+    let candidats := ps.flatMap fun p => if p.question then [] else
+      (joindre (entreeTour fs recents p) p.conditions []).map fun e => remplacer e p.conclusion
+    (fs ++ (candidats.filter fun m => !fs.contains m).eraseDups, fs.length)
+
+def calcul (ps : List Phrase) (n : Nat) := (calculAux ps n).1
+
+theorem inclusTour (fs : List Motif) (n : Nat) (p : Phrase) {m : Motif}
+    (h : m ∈ entreeTour fs (fs.drop n) p) : m ∈ fs := by
+  unfold entreeTour at h
+  split at h
+  · exact List.mem_of_mem_drop h
+  · exact h
 
 theorem deductionsValides {v : Motif → Prop} {ps : List Phrase}
     (h : respecte v ps) (n : Nat) : ∀ f ∈ calcul ps n, v f := by
   induction n with
-  | zero => simp [calcul]
+  | zero => simp [calcul, calculAux]
   | succ n ih =>
     intro f hf
-    rw [calcul, tour, List.mem_eraseDups, List.mem_append] at hf
-    rcases hf with ancien | nouveau
+    simp only [calcul, calculAux, List.mem_append, List.mem_eraseDups, List.mem_filter] at hf
+    rcases hf with ancien | ⟨nouveau,-⟩
     · exact ih f ancien
     obtain ⟨p, hp, produit⟩ := List.mem_flatMap.mp nouveau
     cases q : p.question with
@@ -108,7 +124,7 @@ theorem deductionsValides {v : Motif → Prop} {ps : List Phrase}
       generalize p.conditions = ps0 at accord ⊢
       induction accord with
       | fin => exact .fin _
-      | suite hf a _ suite => exact .suite (ih _ hf) a suite
+      | suite hf a _ suite => exact .suite (ih _ (inclusTour _ _ _ hf)) a suite
 
 def sature (ps : List Phrase) (fs : List Motif) : Bool :=
   (produire ps fs).all fs.contains
@@ -209,7 +225,7 @@ def exemples (ps : List Phrase) (fs : List Motif) : List Motif :=
 
 def schemaEtendu (p : Phrase) : Bool :=
   let pred := p.conclusion.mots[1]?
-  !p.conditions.isEmpty && p.conditions.length <= 4 &&
+  !p.conditions.isEmpty && p.conditions.length <= 8 &&
   p.conclusion.mots.contains "$v1" &&
   (p.conclusion :: p.conditions).all (fun m =>
     m.mots.length >= 2 && !(m.mots[1]?.getD "").startsWith "$" &&
@@ -348,7 +364,7 @@ def compositionValide (ps : List Phrase) (fs : List Motif) (ajouts : List Phrase
   match ps[indice]? with
   | none => false
   | some q =>
-    ajouts.length >= 2 && ps.length + ajouts.length <= 128 &&
+    ajouts.length >= 2 && ps.length + ajouts.length <= 256 &&
     sources.length == ajouts.length && retraits.length == ajouts.length &&
     resout ps fs ajouts apres indice annonce &&
     (List.range ajouts.length).all fun i =>

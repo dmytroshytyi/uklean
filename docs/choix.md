@@ -148,26 +148,89 @@ les effets des suppressions à titre de diagnostic.
    garantie départage les égalités. Sans élimination garantie, aucune
    question prioritaire n’est posée.
 6. Le [module Lean](../lean/Choix.lean) vérifie les origines, les libellés,
-   la saturation de chaque scénario, les scores, les paliers, la liste
-   complète des ex æquo, leur intersection et la précision choisie. Le
-   théorème `choixOptimal` établit le critère de classement sur la liste
-   évaluée. Les vérifications sur les données du texte utilisent `#eval`.
-   L’atelier autonome génère ce module. Le terminal le vérifie avec Lean.
+   la séparation des groupes, les conséquences, les scores, les paliers,
+   le nombre exact de solutions, les exemples et la précision choisie.
+   Le théorème `choixOptimal` établit le critère de classement sur la liste
+   évaluée. Le théorème `optimumProduit` établit que deux optimums restent
+   optimaux lorsque leurs gains et coûts s’additionnent. Les vérifications
+   sur les données du texte utilisent `#eval`. L’atelier autonome génère
+   ce module. Le terminal le vérifie avec Lean.
 
-Le domaine comprend au plus six changements distincts par mode, donc au
-plus 64 combinaisons par comparaison. Le budget de 500 000 unités par mode
-compte les jointures et estime aussi le coût de vérification des listes.
-Si le budget est épuisé, le classement incomplet est écarté et une limite
-est signalée. Si les candidats sont tronqués, seuls les candidats affichés
-font partie de la comparaison. L’optimalité porte sur ce domaine fini.
-Les [autres limites](raisonnement.md) restent applicables.
+## Examiner davantage de combinaisons
+
+Considérons trois magasins indépendants. Chacun possède deux observations
+incompatibles. Une correction peut conserver l’une ou l’autre.
+
+```text
+Відношення.
+Північ працює. Не Північ працює. Чи Північ працює?
+Центр працює. Не Центр працює. Чи Центр працює?
+Захід працює. Не Захід працює. Чи Захід працює?
+```
+
+Six suppressions possibles donnent 64 combinaisons. Le moteur calcule
+trois tables de quatre lignes, soit douze lignes locales. Il trouve
+huit corrections de même rang. Chacune retire trois observations.
+Aucune des trois réponses ne fait l’unanimité.
+
+1. Le [compilateur de groupes](../src/relations_lots.c) calcule les
+   faits possibles avec tous les ajouts ou avant tout retrait. Il recense
+   les justifications de chaque fait, y compris les chemins redondants.
+2. Chaque application d’une règle relie ses prémisses variables et sa
+   conclusion. Les deux signes d’un même fait restent ensemble. Une
+   règle proposée relie toutes ses applications. En mode ajout, un fait
+   initial déjà établi reste disponible sans réunir les groupes.
+3. Chaque groupe est calculé par blocs de 64 combinaisons. Un bit à 1
+   signifie que le fait est présent. La conjonction utilise ET, les
+   preuves alternatives utilisent OU. La propagation continue tant
+   qu’un fait gagne au moins une combinaison.
+4. Le moteur additionne les gains et les coûts indépendants. Il multiplie
+   les effectifs et combine les paliers pour chaque coût. Les masques
+   globaux suivent l’ordre des opérations du texte affiché.
+5. Lean reconstruit les applications de règles, refuse une séparation
+   injustifiée et recalcule les tables sur des entiers de précision
+   arbitraire. Il contrôle aussi les réponses communes et les deux
+   branches d’une clarification sur la totalité des meilleurs scénarios.
+
+| Situation testée | Combinaisons couvertes | Lignes locales | Résultat |
+| --- | ---: | ---: | --- |
+| 52 conditions indépendantes | 4 503 599 627 370 496 | 104 | 52 réponses pour 52 ajouts |
+| 22 conditions liées | 4 194 304 | 4 194 304 | 2 réponses pour un seul ajout |
+| 10 conflits indépendants | 1 048 576 | 40 | 1 024 solutions de coût 10 |
+
+La couverture indique la taille du produit cartésien. Le nombre de lignes
+locales mesure la somme des tailles des tables. Pour 52 conditions
+indépendantes, le moteur évalue 104 lignes. Il ne parcourt pas le produit
+ligne par ligne.
+
+## Limites et restitution
+
+Le domaine contient jusqu’à 52 changements par mode. Les masques entiers
+restent exacts dans JavaScript. Un groupe peut contenir 22 changements.
+Les tables C17 disposent de 24 Mio, de 8 192 instances de règles et de
+32 millions d’opérations sur blocs pour la propagation par tentative.
+La mémoire requise dépend du nombre de faits dans chaque groupe.
+Si un groupe dépasse la largeur admise, le moteur écarte l’opération
+excédentaire, reconstruit les groupes et signale la réduction. Si la
+mémoire ou le calcul manque, il réduit le domaine ou écarte la comparaison.
+Seules les opérations de la liste affichée font partie du classement.
+L’optimalité porte sur ce domaine fini. Le moteur conserve les
+[autres limites](raisonnement.md).
+
+Les 64 premiers exemples au plus sont affichés, par masque croissant.
+Le calcul des accords, des effectifs, des ajouts communs et de la
+question prioritaire tient compte de toutes les solutions optimales.
+Les détails de chaque exemple sont créés à sa première ouverture.
 
 Dans le fichier Lean, chaque bit d’un masque correspond à une opération
-dans l’ordre des libellés, à partir du bit de poids faible. Le bilan
-contient le gain, le coût, le masque commun, l’indice de la précision
-(0 si absente), puis les deux comptes de compatibilité. La ligne suivante
-donne les numéros des questions. Chaque autre ligne donne un masque et
-les états correspondants (0 ouvert, 1 affirmé, 2 nié, 3 conflit).
+dans l’ordre des libellés, à partir du bit de poids faible. La liste
+`couverture` donne la taille du produit, les lignes locales, l’effectif
+optimal et les états communs. Un zéro signale une réponse ouverte ou
+non unanime. La liste `bilan` contient le gain, le coût, le masque commun,
+l’indice de la précision (0 si absente), puis les deux comptes de
+compatibilité. La ligne suivante donne les numéros des questions.
+Chaque autre ligne donne un masque et les états correspondants
+(0 ouvert, 1 affirmé, 2 nié, 3 conflit).
 
 Voir le [diagramme UML](relations.puml). Lancer `make test-relations`,
 `node tests/wasm/test.js --page` et, avec Playwright et Chromium,
@@ -177,3 +240,5 @@ Voir le [diagramme UML](relations.puml). Lancer `make test-relations`,
 
 - M. Arenas, L. Bertossi et J. Chomicki, [Consistent Query Answers in Inconsistent Databases](https://marceloarenas.cl/publications/pods99.pdf), 1999. Le guide reprend l’idée de comparer les réponses entre réparations. Le critère de coût et les contraintes de conservation sont propres à uklean.
 - P. Rodler et al., [RIO, Minimizing User Interaction in Ontology Debugging](https://isbi.aau.at/ontodebug/Rodler-etal_rr2013.pdf), 2013. Les prédictions positives, négatives et absentes inspirent la sélection d’une question. Le calcul local maximise l’élimination garantie en un pas.
+- T. Sang et al., [Combining Component Caching and Clause Learning for Effective Model Counting](https://homes.cs.washington.edu/~beame/papers/cachet.pdf). La décomposition en composantes indépendantes motive le calcul du produit des effectifs.
+- S. Ramprasath, [Exhaustive Bit-Parallel Simulation Using SIMD Extensions](https://arxiv.org/abs/2612.07223). Le moteur utilise des mots C17 portables de 64 bits.

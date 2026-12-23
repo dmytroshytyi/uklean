@@ -197,10 +197,12 @@ with tempfile.TemporaryDirectory() as dossier:
     # Une chaîne profonde, une conjonction à onze feuilles et une boucle
     # fermée dont aucun membre ne peut être repris comme observation.
     # La question et la lacune occupent les deux dernières places du lecteur.
-    chaine = titre + " ".join(f"Якщо $x a{i}, то $x a{i+1}." for i in range(126))
-    long = verifier(chaine + " Чи A a126?", "ouvert")
-    assert "-- Lacune 127 1 affirmé A a0." in long
+    chaine = titre + " ".join(f"Якщо $x a{i}, то $x a{i+1}." for i in range(254))
+    long = verifier(chaine + " Чи A a254?", "ouvert")
+    assert "-- Lacune 255 1 affirmé A a0." in long
     assert "-- Recherche de règles limitée" in long
+    seize = " і ".join(f"A p{i}" for i in range(16))
+    assert "-- Composition 1 2 16 affirmé" in verifier(titre + f"Якщо {seize}, то A t. Чи A t?", "ouvert")
     large = titre + " ".join(f"Якщо $x a{i} і $x b{i}, то $x a{i+1}." for i in range(10))
     onze = verifier(large + " Чи A a10?", "ouvert")
     assert re.search(r"-- Composition \d+ 11 11 affirmé", onze)
@@ -248,11 +250,31 @@ with tempfile.TemporaryDirectory() as dossier:
                         "Не A v. Чи A t? Чи A u? Чи A t? Чи не A t?")
     assert "[[1,1,0,0,0,0],[5,6],[1,1,0],[2,0,1]]" in verifier(
         obstacle, "ouvert / ouvert / ouvert / ouvert")
-    # Sept hypothèses indépendantes dépassent la réserve de comparaison.
-    sept = titre + " ".join(f"Якщо A p{i}, то A t{i}. Чи A t{i}?" for i in range(7))
-    borne = verifier(sept, " / ".join(["ouvert"] * 7))
+    # Le domaine représente 2^52 mondes. Une même règle appliquée à 52
+    # objets distincts ne demande que 104 lignes locales.
+    libre = titre + "Якщо $x p, то $x t. " + " ".join(f"Чи A{i} t?" for i in range(52))
+    borne = verifier(libre, " / ".join(["ouvert"] * 52))
+    assert "-- Comparaison limitée Ajouts" not in borne
+    assert "couvertureAjouts : List Nat := [4503599627370496,104,1," in borne
+    assert "bilanAjouts : List (List Nat) := [[52,52,4503599627370495,0,0,0]" in borne
+    alterer(borne, "4503599627370496,104,1,", "4503599627370496,103,1,")
+    # Une conclusion commune lie toutes les variables dans le même lot.
+    lie = titre + " ".join(f"Якщо A p{i}, то A t." for i in range(22))
+    fin = " Якщо A p0, то A u. Чи A t? Чи A u?"
+    dense = verifier(lie + fin, "ouvert / ouvert")
+    assert "couvertureAjouts : List Nat := [4194304,4194304,1,1,1]" in dense
+    assert "-- Comparaison limitée Ajouts" not in dense
+    borne = verifier(lie + " Якщо A p22, то A t." + fin, "ouvert / ouvert")
     assert "-- Comparaison limitée Ajouts" in borne
-    assert "bilanAjouts : List (List Nat) := [[6,6,63,0,0,0]" in borne
+    assert "couvertureAjouts : List Nat := [4194304,4194304,1,1,1]" in borne
+    # Les statistiques ne sont jamais établies sur le seul extrait affiché.
+    conflits = titre + " ".join(f"A{i} p. Не A{i} p. Чи A{i} p?" for i in range(10))
+    produit = verifier(conflits, " / ".join(["conflit"] * 10))
+    assert "couvertureCorrections : List Nat := [1048576,40,1024," + "0," * 9 + "0]" in produit
+    assert "bilanCorrections : List (List Nat) := [[10,10,0,0,0,0]" in produit
+    alterer(produit, "1048576,40,1024,", "1048576,40,64,")
+    # Séparer les prémisses de la même règle doit faire échouer le contrôle.
+    alterer(commun, "] 2 [0,0,0] [", "] 2 [0,1,0] [")
     # Les signes ne sont pas exhaustifs par défaut.
     disjonction = verifier(cas, "ouvert")
     assert "-- Cas 1 2 3 R1 онлайн" in disjonction and "theorem parCas1_2" in disjonction
@@ -288,11 +310,11 @@ with tempfile.TemporaryDirectory() as dossier:
     for mauvais in ["", "$х читає.", "A r $.", "A r B. Чи A r B.", "A r B. Слово",
                     "A r B. Якщо $x r B, то $y s B.", "Якщо A, то .", "Якщо A то B.",
                     "Якщо $x і , то $x.", "A. Чи A? #eval 88", 'A "x".', "A.\0B.",
-                    "A. " * 129, "x" * 64 + ".", "x " * 17 + ".",
-                    "Якщо " + " і ".join(["A"] * 9) + ", то B."]:
+                    "A. " * 257, "x" * 64 + ".", "x " * 17 + ".",
+                    "Якщо " + " і ".join(["A"] * 17) + ", то B."]:
         test = lancer([app, "analyser"], titre + mauvais)
         assert test.returncode == 2 and not test.stdout, (mauvais, test)
-    for n in (12, 33):
+    for n in (17, 33):
         faits = " ".join(f"N{i} наявний." for i in range(n))
         test = lancer([app, "analyser"], titre + faits +
                       " Якщо $x наявний і $y наявний, то $x r $y. Чи $x r $y?")

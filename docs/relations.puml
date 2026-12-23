@@ -39,11 +39,19 @@ if (Préambule Відношення. ?) then (oui)
     :Recalculer les réponses sans chaque appui examiné;
     if (Plusieurs buts ouverts ou un conflit ?) then (oui)
       :Séparer les ajouts des retraits de faits;
-      :Rejouer les sous-ensembles du domaine annoncé;
+      :Recenser les applications de règles et les deux signes;
+      :Réunir les opérations dépendantes;
+      while (Groupe trop large et réduction possible ?) is (oui)
+        :Signaler la limite et réduire le domaine;
+        :Recalculer les groupes;
+      endwhile (non)
+      :Propager les faits par blocs de 64 combinaisons;
       if (Comparaison complète ?) then (oui)
         :Préserver les réponses acquises;
         :Maximiser les réponses puis minimiser les changements;
-        :Conserver les ex æquo et les paliers;
+        :Combiner les paliers et multiplier les effectifs;
+        :Calculer les accords sur tous les ex æquo;
+        :Préparer les 64 premiers exemples au plus;
         :Comparer les prévisions et choisir une précision;
       else (non)
         :Signaler la limite sans publier de classement partiel;
@@ -54,7 +62,8 @@ if (Préambule Відношення. ?) then (oui)
       :Vérifier les témoins dans le noyau Lean;
     fork again
       :Relire les mots et la ponctuation;
-      :Recalculer et contrôler la saturation et les réponses;
+      :Vérifier la séparation des groupes;
+      :Recalculer la saturation, les réponses et les effectifs;
     end fork
     :Publier après accord de tous les contrôles;
     :Permettre un export des règles explicites;

@@ -4,8 +4,8 @@
 
 #include "relations.h"
 
-enum { PLACES = 16, CONDITIONS = 8, VARIABLES = 32, ENONCES = 128,
-       FAITS = 1024, REPONSES = 128, ESSAIS = 2000000 };
+enum { PLACES = 16, CONDITIONS = 16, VARIABLES = 32, ENONCES = 256,
+       FAITS = 1024, REPONSES = 256, ESSAIS = 2000000 };
 
 typedef struct {
     const char *mots[PLACES];
@@ -45,9 +45,12 @@ typedef struct {
 bool lier_mots(const Motif *motif, const Motif *fait, Liens *liens);
 unsigned indice_fait(const Relations *r, const Motif *m);
 bool saturer_relations(Relations *r, unsigned budget);
+/* Énumérer toutes les justifications sur une clôture déjà calculée. */
+typedef bool (*VisiteRelation)(void *, const EtapeRelation *);
+bool visiter_relations(Relations *r, VisiteRelation visite, void *contexte);
 bool instancier(Motif *m, const Liens *e);
 
-enum { HYPOTHESES = 4, SCHEMAS = 512, RESERVE = 24, OPTIONS = 6 };
+enum { HYPOTHESES = 8, SCHEMAS = 2048, RESERVE = 64, OPTIONS = 52 };
 typedef enum { INDUCTION, ANALOGIE, LACUNE, TRANSFERT } Origine;
 
 typedef struct {

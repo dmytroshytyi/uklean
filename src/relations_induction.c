@@ -192,7 +192,7 @@ void retenir_option(Exploration *e, const PropositionRelation *p)
 bool poursuivre(Exploration *e)
 {
     if (e->erreur || e->limite) return false;
-    if (!e->parcours || e->nombre == HYPOTHESES || e->essais == SCHEMAS || !e->budget) {
+    if (!e->parcours || e->essais == SCHEMAS || !e->budget) {
         e->limite = true;
         return false;
     }
@@ -246,6 +246,7 @@ void essayer(Exploration *e, const PhraseRelation *p, Origine origine, unsigned 
     }
     unsigned question = 0, fait = resoudre(r, essai, &question);
     if (fait == FAITS) return;
+    if (e->nombre == HYPOTHESES) { e->tronque = true; return; }
     e->solutions[e->nombre++] = (Solution){.modele = essai, .question = question,
         .fait = fait, .taille = 1, .sources = {source}};
     e->essai = NULL;
@@ -260,40 +261,55 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
         fputs("\ndef valideAjouts := true\n", sortie);
         return 0;
     }
-    Schema liste[SCHEMAS];
+    /* Les réserves de recherche ne doivent pas occuper la pile WebAssembly. */
+    Schema *liste = calloc(SCHEMAS, sizeof *liste);
+    Exploration *etat = calloc(1, sizeof *etat);
+    if (!liste || !etat) { free(liste); free(etat); return 5; }
     unsigned n = 0;
-    Exploration e = {.base = r, .budget = 4000000, .parcours = 500000};
-    transferer_regles(&e, false);
+    etat->base = r;
+    etat->budget = 12000000;
+    etat->parcours = 2000000;
+    transferer_regles(etat, false);
     bool complet = enumerer(r, liste, &n);
     for (unsigned longueur = 1; complet && longueur <= 2; ++longueur) {
-        for (unsigned j = 0; j < n && poursuivre(&e); ++j) {
+        for (unsigned j = 0; j < n && poursuivre(etat); ++j) {
             const Schema *s = &liste[j];
             if (s->nombre < 2 || (s->b.verbe ? 2u : 1u) != longueur) continue;
             PhraseRelation p = generaliser(s);
-            essayer(&e, &p, INDUCTION, s->nombre, 0);
+            essayer(etat, &p, INDUCTION, s->nombre, 0);
         }
     }
     /* Réserver une part du parcours aux sous-buts, même si les paires
        d'exemples épuisent la part consacrée à la généralisation. */
-    unsigned reste = e.parcours / 2;
-    e.parcours -= reste;
-    generaliser_exemples(&e);
-    if (!e.parcours) { e.tronque = true; e.limite = false; }
-    e.parcours += reste;
-    transferer_regles(&e, true);
-    for (unsigned j = 0; j < e.nombre; ++j) {
-        const Solution *a = &e.solutions[j];
+    unsigned reste = etat->parcours / 2;
+    etat->parcours -= reste;
+    generaliser_exemples(etat);
+    if (!etat->parcours) { etat->tronque = true; etat->limite = false; }
+    etat->parcours += reste;
+    transferer_regles(etat, true);
+    for (unsigned j = 0; j < etat->nombre; ++j) {
+        const Solution *a = &etat->solutions[j];
         PropositionRelation p = {a->modele->phrases[r->n], a->sources[0]};
-        retenir_option(&e, &p);
+        retenir_option(etat, &p);
     }
-    composer_relations(&e);
-    if (e.limite || e.tronque || !complet) fputs("-- Recherche de règles limitée\n", sortie);
-    for (i = 0; i < e.nombre && !e.erreur; ++i)
-        e.erreur = emettre_hypothese(sortie, &e.solutions[i], i + 1);
-    if (!e.erreur) distinguer(sortie, &e);
-    if (!e.erreur) e.erreur = comparer_options(sortie, r, &e.options);
-    *nombre = e.nombre;
-    free(e.essai);
-    for (i = 0; i < e.nombre; ++i) free(e.solutions[i].modele);
-    return e.erreur;
+    /* La liste des explications individuelles peut être pleine. Le graphe
+       des sous-buts et la comparaison gardent leur propre part du budget. */
+    if (etat->nombre == HYPOTHESES || etat->limite) {
+        etat->tronque = true;
+        etat->limite = false;
+    }
+    etat->parcours += 1000000;
+    composer_relations(etat);
+    if (etat->limite || etat->tronque || !complet) fputs("-- Recherche de règles limitée\n", sortie);
+    for (i = 0; i < etat->nombre && !etat->erreur; ++i)
+        etat->erreur = emettre_hypothese(sortie, &etat->solutions[i], i + 1);
+    if (!etat->erreur) distinguer(sortie, etat);
+    if (!etat->erreur) etat->erreur = comparer_options(sortie, r, &etat->options);
+    *nombre = etat->nombre;
+    free(etat->essai);
+    for (i = 0; i < etat->nombre; ++i) free(etat->solutions[i].modele);
+    int erreur = etat->erreur;
+    free(liste);
+    free(etat);
+    return erreur;
 }

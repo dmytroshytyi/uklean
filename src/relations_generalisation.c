@@ -39,7 +39,7 @@ static uint32_t rapprocher(const Motif *a, const Motif *b, Couples *c, Motif *m)
     return variables;
 }
 
-enum { PREMISSES = 4 };
+enum { PREMISSES = 8 };
 typedef struct {
     Exploration *e;
     const Motif *faits[ENONCES];

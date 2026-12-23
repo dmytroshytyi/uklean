@@ -105,7 +105,7 @@ int examiner_retraits(FILE *s, const Relations *r)
             }
             for (unsigned i = 0; i < r->n; ++i) {
                 if (!utiles[i]) continue;
-                if (nombre == 8 || essais++ == 64 || !budget) goto limite;
+                if (nombre == 32 || essais++ == 256 || !budget) goto limite;
                 if (!sans) sans = calloc(1, sizeof *sans);
                 if (!sans) return 5;
                 sans->n = 0;

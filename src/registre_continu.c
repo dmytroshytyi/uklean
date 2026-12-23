@@ -22,7 +22,7 @@ static Intervalle module(Intervalle a)
     return (Intervalle){grand(rat(0,1),grand(a.bas,x)),grand(a.haut,y)};
 }
 
-static Intervalle calculer(const Intervalle *axes, const Intervalle *v, CalculPareto e)
+Intervalle intervalle_instruction(const Intervalle *axes, const Intervalle *v, CalculPareto e)
 {
     if (e.op=='x') return axes[e.a];
     if (e.op=='#') return fixe(e.k);
@@ -64,14 +64,14 @@ static bool evaluer(void *contexte, const Intervalle *axes, unsigned n,
     if (n!=p->na) return false;
     Intervalle v[IR_MOTS+1]={0};
     for (unsigned i=1;i<=p->n;++i) {
-        v[i]=calculer(axes,v,p->calculs[i]);
+        v[i]=intervalle_instruction(axes,v,p->calculs[i]);
         if (!v[i].bas.d || !v[i].haut.d) return false;
     }
     *image=v[p->cibles[0]];
     return true;
 }
 
-int optimiser_continu(FILE *f, const ProgrammePareto *p)
+int subdiviser_avec_preuve(FILE *f, const ProgrammePareto *p, const CertificatVariation *v)
 {
     /* Borner aussi le travail du noyau qui rejoue chaque feuille. */
     unsigned budget=4096/p->n;
@@ -84,7 +84,7 @@ int optimiser_continu(FILE *f, const ProgrammePareto *p)
     Optimum r;
     EtatContinu e=subdiviser(domaine,p->na,p->sens[0]=='+',p->tolerance,budget,evaluer,&lecture,&r,plan);
     int code;
-    if (e==CONTINU_OK) code=preuve_continue(f,p,&r,plan);
+    if (e==CONTINU_OK) code=prouver_optimum(f,p,&r,plan,v);
     else {
         if (e==CONTINU_INDEFINI)
             fputs("Continu. Division par zéro ou capacité arithmétique dépassée. Aucun certificat.\n",stderr);
@@ -93,4 +93,9 @@ int optimiser_continu(FILE *f, const ProgrammePareto *p)
     }
     free(plan);
     return code;
+}
+
+int optimiser_continu(FILE *f, const ProgrammePareto *p)
+{
+    return subdiviser_avec_preuve(f,p,NULL);
 }

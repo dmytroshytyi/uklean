@@ -1,5 +1,6 @@
 /* Author : Dmytro Shytyi , date 20:12:2026 */
 #include "relations.h"
+#include "apprentissage.h"
 #include "ressources.h"
 #include "entete.h"
 #include "ancrage.h"
@@ -326,6 +327,8 @@ static void usage(FILE *flux)
           "  uklean don verifier certificat.lean < question.txt\n"
           "  uklean ferme proposer|auto < question.txt\n"
           "  uklean ferme verifier candidat.txt < question.txt\n"
+          "  uklean apprendre --memoire dossier [--source identifiant] [--exact] [--zero] [--rejouer] < objectif.txt\n"
+          "  uklean semantique --auto --memoire dossier < objectif.txt\n"
           "  uklean formule < formule-et-enonce.txt\n"
           "  uklean texte < original.txt\n"
           "  uklean analyser [--bibliotheque regles.txt | --exporter-regles] < original.txt\n"
@@ -349,6 +352,9 @@ int main(int argc, char **argv)
     /* Le lanceur du fichier unique affiche déjà la signature avant l’extraction. */
     if (isatty(STDERR_FILENO)) fputs(SIGNATURE_UKLEAN "\n", stderr);
 #endif
+    if (argc>=2 && !strcmp(argv[1],"apprendre")) return apprendre_cli(argc-2,argv+2);
+    if (argc>=4 && !strcmp(argv[1],"semantique") && !strcmp(argv[2],"--auto") &&
+        !strcmp(argv[3],"--memoire")) return apprendre_cli(argc-3,argv+3);
     if (argc==5 && !strcmp(argv[1],"seuils") && !strcmp(argv[2],"comparer"))
         return comparer_seuils(argv[3],argv[4]);
     if (argc >= 2 && !strcmp(argv[1], "proposer")) return proposition_ir(NULL,argc-2,argv+2);

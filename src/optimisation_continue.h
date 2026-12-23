@@ -36,4 +36,18 @@ typedef bool (*VariationContinue)(void *contexte, Rat rayon, Rat precision, Rat 
 EtatContinu uklean_optimiser_module(const Intervalle *domaine, unsigned n, bool maximum,
                                    Rat tolerance, unsigned budget, ValeurContinue valeur,
                                    VariationContinue variation, void *contexte, Optimum *resultat);
+
+/* Une expression fournie comme donnée est analysée sans exécuter de code
+   externe. Le majorant L porte sur la norme infinie, sur tout le domaine.
+   Le résultat reste inchangé si la borne n'a pas pu être établie.
+   L'appelant initialise LC_CTYPE avec une locale UTF-8. */
+typedef struct {
+    Intervalle image;
+    Rat lipschitz;
+    unsigned dimensions;
+} VariationAutomatique;
+EtatContinu uklean_variation_expression(const char *texte, size_t taille,
+                                         VariationAutomatique *resultat);
+EtatContinu uklean_optimiser_expression(const char *texte, size_t taille,
+                                        unsigned budget, Optimum *resultat);
 #endif

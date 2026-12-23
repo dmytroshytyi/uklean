@@ -9,8 +9,9 @@ COMPILE = $(LIER) -o $@
 LDLIBS += -lcrypto
 
 .PHONY: test
-test: test-ir $(OUT)/test-continu dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+test: test-ir $(OUT)/test-continu $(OUT)/test-variation dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
 	$(OUT)/test-continu
+	$(OUT)/test-variation
 	$(OUT)/test-formule
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
@@ -65,7 +66,8 @@ build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
 build/pareto.inc: lean/Pareto.lean | build
 build/continu.inc: lean/Continu.lean | build
-build/don.inc build/ferme.inc build/pareto.inc build/continu.inc:
+build/variation.inc: lean/Variation.lean | build
+build/don.inc build/ferme.inc build/pareto.inc build/continu.inc build/variation.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -99,7 +101,7 @@ build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 # son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
 SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
 OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
-INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/continu.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/continu.inc build/variation.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
 
 $(OUT)/obj:
 	mkdir -p $@
@@ -108,6 +110,9 @@ $(OUT)/obj/%.o: src/%.c Makefile | $(OUT)/obj
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -MMD -MP -c $< -o $@
 
 -include $(OBJETS:.o=.d)
+
+$(OUT)/test-variation: tests/variation.c $(OBJETS) $(wildcard src/*.h) | $(OUT)
+	$(COMPILE)
 
 $(OUT)/test-formule: tests/formule.c
 $(OUT)/diagnostic-lecteurs: tests/diagnostic.c
@@ -210,6 +215,7 @@ integration: dictionnaire $(OUT)/uklean
 	python3 -B tests/auteur.py $(OUT)/uklean
 	python3 -B tests/pareto.py $(OUT)/uklean
 	python3 -B tests/continu.py $(OUT)/uklean
+	python3 -B tests/apprentissage.py $(OUT)/uklean
 	python3 -B tests/propositions_ir.py $(OUT)/uklean
 	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean

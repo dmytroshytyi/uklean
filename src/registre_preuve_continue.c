@@ -53,7 +53,8 @@ static void ecrire_plan(FILE *f, const Coupe *plan, unsigned i)
     fputc(')',f);
 }
 
-int preuve_continue(FILE *f, const ProgrammePareto *p, const Optimum *r, const Coupe *plan)
+int prouver_optimum(FILE *f, const ProgrammePareto *p, const Optimum *r,
+                    const Coupe *plan, const CertificatVariation *v)
 {
     bool maximum=p->sens[0]=='+';
     fputs((const char *)preuve,f);
@@ -68,13 +69,18 @@ int preuve_continue(FILE *f, const ProgrammePareto *p, const Optimum *r, const C
         nombre(f,p->bornes[j]);
         fputs(", true⟩",f);
     }
-    fputs("]\ndef objectif : Formule :=\n",f);
-    for (unsigned j=1;j<=p->n;++j) {
-        fprintf(f,"  let _v%u := ",j);
-        instruction(f,p->calculs[j]);
-        fputc('\n',f);
+    fputs("]\n",f);
+    if (v) v->ecrire(f,p,v->lip);
+    else {
+        fputs("def objectif : Formule :=\n",f);
+        for (unsigned j=1;j<=p->n;++j) {
+            fprintf(f,"  let _v%u := ",j);
+            instruction(f,p->calculs[j]);
+            fputc('\n',f);
+        }
+        fprintf(f,"  _v%u\n",p->cibles[0]);
     }
-    fprintf(f,"  _v%u\ndef partition : Plan := ",p->cibles[0]);
+    fputs("def partition : Plan := ",f);
     ecrire_plan(f,plan,0);
     fputs("\ndef tolerance : Rat := ",f);
     nombre(f,p->tolerance);

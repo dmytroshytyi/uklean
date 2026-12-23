@@ -207,6 +207,12 @@ signées de 64 bits. Le lecteur limite la profondeur à 60 et le nombre
 de boîtes finales au minimum de 256 et du quotient entier de 4 096 par
 le nombre de nœuds de calcul. Il ne rend aucun optimum partiel.
 
+### Calculer la variation et apprendre une procédure
+
+Pour une formule explicite, le moteur natif peut déduire une borne de
+Lipschitz, chercher un optimum exact et conserver les étapes vérifiées.
+Voir [l’apprentissage, les exemples TeX et les limites](apprentissage.md).
+
 ### Fournir une autre fonction en C17
 
 L'[interface de calcul](../src/optimisation_continue.h) accepte deux

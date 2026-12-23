@@ -1,0 +1,33 @@
+' Author : Dmytro Shytyi , date 23:12:2026
+@startuml
+skinparam monochrome true
+title uklean | Auteur — Dmytro Shytyi
+start
+:Lire une question ukrainienne ou une définition TeX;
+:Construire le graphe et les intervalles;
+:Déduire une borne de variation si possible;
+:Lire les procédures de même structure;
+if (Une procédure atteint la borne globale ?) then (oui)
+  :Recalculer le témoin;
+else (non)
+  if (Lecture seule ?) then (oui)
+    stop
+  endif
+  :Explorer les sous-expressions et l'ordre des axes;
+endif
+if (Témoin exact ?) then (oui)
+  :Construire le certificat exact;
+else (non)
+  if (Mode exact ou zéro ?) then (oui)
+    stop
+  endif
+  :Tenter la subdivision avec tolérance;
+endif
+if (Certificat accepté par Lean 4 ?) then (oui)
+  if (Procédure exacte et écriture autorisée ?) then (oui)
+    :Relire sous verrou et enregistrer les étapes;
+  endif
+  :Publier la preuve;
+endif
+stop
+@enduml

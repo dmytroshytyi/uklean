@@ -58,7 +58,6 @@ build/relations.inc: lean/Relations.lean | build
 build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
 build/pareto.inc: lean/Pareto.lean | build
-$(OUT)/obj/registre_preuve_pareto.o: build/pareto.inc
 build/don.inc build/ferme.inc build/pareto.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
@@ -92,7 +91,7 @@ build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 # son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
 SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
 OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
-INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
 
 $(OUT)/obj:
 	mkdir -p $@

@@ -134,6 +134,99 @@ avec « або » ou un cycle contradictoire provoquent un refus. Le modèle
 ne planifie pas les tâches parallèles et ne répartit pas un stock partagé
 entre plusieurs produits concurrents.
 
+## Calculer une dépendance non linéaire et comparer plusieurs objectifs
+
+Une variable de décision parcourt une grille finie. Les deux bornes sont
+incluses. Sans pas explicite, les bornes sont entières et le pas vaut 1.
+Un pas positif doit atteindre exactement la dernière borne.
+
+```text
+Знайди максимум x^2+y та мінімум x для x від 0 до 4 і y від 0 до 4 за умови x+y <= 4?
+```
+
+Le même modèle peut se lire dans l'ordre des calculs.
+
+```text
+Нехай x від 0 до 4.
+Нехай y від 0 до 4.
+Умова x + y ≤ 4.
+Максимізувати x^2 + y.
+Мінімізувати x.
+```
+
+La grille contient 25 décisions. On en conserve 15 après la contrainte.
+Le front de Pareto contient les quatre lignes suivantes.
+
+| x | y | Maximiser x² + y | Minimiser x |
+|---:|---:|---:|---:|
+| 0 | 4 | 4 | 0 |
+| 2 | 2 | 6 | 2 |
+| 3 | 1 | 10 | 3 |
+| 4 | 0 | 16 | 4 |
+
+Par exemple, (1, 3) donne 4 au premier critère. La décision (0, 4)
+donne aussi 4 et coûte moins sur le second critère. Elle domine donc
+(1, 3). Une décision domine une autre quand elle est au moins aussi
+bonne sur chaque critère et strictement meilleure sur au moins un.
+Les ex æquo restent visibles. Le moteur ne choisit aucun poids.
+
+Pour évaluer des fonctions composées, donner un seul paramètre à chaque
+fonction et définir les noms avant de les utiliser. Les identifiants
+sont des mots et la casse est ignorée. Les appels récursifs sont refusés.
+
+```text
+Нехай f(t) = t^2 + 1. Нехай g(t) = f(t)*2.
+Нехай x від -2 до 2 з кроком 0,5.
+Мінімізуй g(f(x)).
+```
+
+Le minimum vaut 4 en x = 0. Pour obtenir toutes les valeurs admissibles,
+remplacer la dernière phrase par `Обчисли g(f(x)).` On peut aussi écrire
+`Обчисли (3-5)^3 + 2.` pour obtenir −6 sans construire de grille.
+Les expressions acceptent les parenthèses, les quatre opérations,
+`^` suivi d'un entier de −32 à 32, `модуль(x)`, `мін(x;y)` et `макс(x;y)`.
+Une puissance précède le signe unaire. Écrire `(-x)^2` pour élever
+l'opposé au carré. La virgule et le point servent de séparateur décimal.
+
+Une table représente une dépendance quelconque connue aux points
+de la grille, même si on ne dispose d'aucune formule.
+
+```text
+Змінна ціна від 0 до 3.
+Таблиця ризик = [3; 7; 2; 4].
+Максимізувати ціна і мінімізувати ризик.
+```
+
+On obtient les couples (prix, risque) égaux à (2, 2) et (3, 4).
+Déclarer tous les axes avant la table. Fournir une valeur entière ou
+décimale par combinaison avant filtrage, en faisant varier le dernier
+axe le plus vite. Une table peut aussi intervenir dans un calcul.
+
+Les contraintes `Умова` et `Обмеження` précèdent les objectifs et
+s'appliquent dans l'ordre du texte. Comparer avec `<`, `≤`, `=`, `≠`,
+`≥`, `>`, `<=`, `!=` ou `>=`. Placer `Умова x != 0.` avant `1/x`
+pour écarter zéro. Si une division par zéro reste possible ou si un
+calcul dépasse la capacité des fractions signées sur 64 bits, la demande
+échoue entièrement. Un modèle valide sans décision admissible donne `[]`.
+
+Le mode automatique du terminal (`uklean semantique --auto`) et la page
+produisent le même module. Lean 4 vérifie le domaine des divisions et
+recalcule les valeurs du modèle traduit. Pour une optimisation, il prouve
+que chaque décision éliminée est dominée et qu'aucune décision retenue ne
+l'est. La page autonome présente le calcul avant l'exécution de Lean.
+Le serveur local exécute Lean avant de publier le module.
+
+Cette garantie porte sur la grille déclarée. Elle ne s'étend ni aux
+valeurs entre deux pas ni à l'interprétation linguistique du texte.
+Le lecteur accepte au plus 256 jetons, 8 axes, 8 tables, 16 fonctions,
+32 contraintes, 8 objectifs et 256 points avant filtrage. Le produit du
+nombre de points par le nombre de nœuds de calcul est limité à 8 192.
+Pour l'optimisation, le produit des nombres de points admissibles, de
+décisions retenues et de critères est limité à 4 096. En cas de
+dépassement, aucun front partiel n'est publié.
+
+Voir le [diagramme d'activité](pareto.puml).
+
 ## Interroger les faits du texte
 
 Pour relier plusieurs sujets et compléments ou raisonner sur des mots

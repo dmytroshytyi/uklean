@@ -19,6 +19,7 @@ async function tester() {
   await require("./texte.js")(compiler);
   await require("../analyse.js")(compiler);
   await require("./registre.js")(compiler);
+  await require("./pareto.js")(compiler);
   await require("./base.js")(compiler);
   await require("./hypotheses.js")(compiler);
   await require("./conditions.js")(compiler);

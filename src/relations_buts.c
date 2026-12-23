@@ -218,6 +218,23 @@ static void verifier_plans(Graphe *g, Relations *sans)
     Plan retenus[HYPOTHESES];
     PropositionRelation *choix = calloc(ENONCES, sizeof *choix);
     if (!choix) { e->erreur = 5; return; }
+    /* La comparaison collective peut réunir plus de quatre réponses.
+       Recueillir aussi les plans qui ne seront pas affichés isolément. */
+    for (unsigned k = 0; k < PLANS && !e->options.limite; ++k)
+        for (unsigned i = 0; i < g->racines && !e->options.limite; ++i) {
+            const Table *t = &g->buts[i].table;
+            if (k >= t->n) continue;
+            const Plan *p = &t->plans[k];
+            for (unsigned j = 0; j < p->n && !e->options.limite; ++j) {
+                unsigned id = p->ids[j];
+                if (id < RESERVE) retenir_option(e, &e->reserve[id]);
+                else {
+                    PropositionRelation ajout = {.phrase.conclusion = g->buts[id - RESERVE].motif,
+                                                  .source.origine = LACUNE};
+                    retenir_option(e, &ajout);
+                }
+            }
+        }
     /* Alterner les questions et les deux signes avant de montrer une
        seconde explication pour une même cible. */
     for (unsigned k = 0; k < PLANS; ++k) {

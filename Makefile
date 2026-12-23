@@ -51,7 +51,9 @@ build/proposition.inc: lean/Proposition.lean | build
 build/inference.inc: lean/Inference.lean scripts/inference.py | build
 	python3 -B scripts/inference.py
 
-build/relations.inc: lean/Relations.lean | build
+build/relations.inc: lean/Relations.lean | build build/choix.inc
+build/choix.inc: lean/Choix.lean | build
+build/relations.inc build/choix.inc:
 	sed '1,2d' $< | od -An -v -tu1 | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -63,7 +65,8 @@ build/don.inc build/ferme.inc:
 
 .PHONY: test-relations
 test-relations: $(OUT)/uklean
-	lean -DwarningAsError=true lean/Relations.lean
+	lean -DwarningAsError=true -o $(OUT)/Relations.olean lean/Relations.lean
+	LEAN_PATH=$(OUT) lean -DwarningAsError=true lean/Choix.lean
 	python3 -B tests/relations.py $(OUT)/uklean
 verification: test-relations
 

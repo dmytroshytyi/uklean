@@ -180,6 +180,15 @@ static bool identique(const PhraseRelation *a, const PhraseRelation *b)
            memes_conditions(a, b, 0, 0, &ab, &ba);
 }
 
+void retenir_option(Exploration *e, const PropositionRelation *p)
+{
+    Options *o = &e->options;
+    for (unsigned j = 0; j < o->n; ++j)
+        if (identique(&o->ajouts[j].phrase, &p->phrase)) return;
+    if (o->n == OPTIONS || e->base->n + o->n == ENONCES) o->limite = true;
+    else o->ajouts[o->n++] = *p;
+}
+
 bool poursuivre(Exploration *e)
 {
     if (e->erreur || e->limite) return false;
@@ -246,14 +255,14 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
 {
     unsigned i = 0;
     while (i < r->total && !ouverte(r, i)) ++i;
-    if (i == r->total) return 0;
+    if (i == r->total || r->n == ENONCES) {
+        if (i < r->total) fputs("-- Recherche de règles limitée\n", sortie);
+        fputs("\ndef valideAjouts := true\n", sortie);
+        return 0;
+    }
     Schema liste[SCHEMAS];
     unsigned n = 0;
     Exploration e = {.base = r, .budget = 4000000, .parcours = 500000};
-    if (r->n == ENONCES) {
-        fputs("-- Recherche de règles limitée\n", sortie);
-        return 0;
-    }
     transferer_regles(&e, false);
     bool complet = enumerer(r, liste, &n);
     for (unsigned longueur = 1; complet && longueur <= 2; ++longueur) {
@@ -272,11 +281,17 @@ int proposer_relations(FILE *sortie, const Relations *r, unsigned *nombre)
     if (!e.parcours) { e.tronque = true; e.limite = false; }
     e.parcours += reste;
     transferer_regles(&e, true);
+    for (unsigned j = 0; j < e.nombre; ++j) {
+        const Solution *a = &e.solutions[j];
+        PropositionRelation p = {a->modele->phrases[r->n], a->sources[0]};
+        retenir_option(&e, &p);
+    }
     composer_relations(&e);
     if (e.limite || e.tronque || !complet) fputs("-- Recherche de règles limitée\n", sortie);
     for (i = 0; i < e.nombre && !e.erreur; ++i)
         e.erreur = emettre_hypothese(sortie, &e.solutions[i], i + 1);
     if (!e.erreur) distinguer(sortie, &e);
+    if (!e.erreur) e.erreur = comparer_options(sortie, r, &e.options);
     *nombre = e.nombre;
     free(e.essai);
     for (i = 0; i < e.nombre; ++i) free(e.solutions[i].modele);

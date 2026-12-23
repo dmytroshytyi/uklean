@@ -37,6 +37,18 @@ if (Préambule Відношення. ?) then (oui)
       endif
     endif
     :Recalculer les réponses sans chaque appui examiné;
+    if (Plusieurs buts ouverts ou un conflit ?) then (oui)
+      :Séparer les ajouts des retraits de faits;
+      :Rejouer les sous-ensembles du domaine annoncé;
+      if (Comparaison complète ?) then (oui)
+        :Préserver les réponses acquises;
+        :Maximiser les réponses puis minimiser les changements;
+        :Conserver les ex æquo et les paliers;
+        :Comparer les prévisions et choisir une précision;
+      else (non)
+        :Signaler la limite sans publier de classement partiel;
+      endif
+    endif
     :Émettre les preuves dans l'ordre des dépendances;
     fork
       :Vérifier les témoins dans le noyau Lean;

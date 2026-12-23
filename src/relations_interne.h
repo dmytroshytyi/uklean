@@ -47,7 +47,7 @@ unsigned indice_fait(const Relations *r, const Motif *m);
 bool saturer_relations(Relations *r, unsigned budget);
 bool instancier(Motif *m, const Liens *e);
 
-enum { HYPOTHESES = 4, SCHEMAS = 512, AJOUTS = 3, RESERVE = 24 };
+enum { HYPOTHESES = 4, SCHEMAS = 512, RESERVE = 24 };
 typedef enum { INDUCTION, ANALOGIE, LACUNE, TRANSFERT } Origine;
 
 typedef struct {
@@ -64,8 +64,8 @@ typedef struct {
 typedef struct {
     Relations *modele;
     unsigned question, fait, taille;
-    SourceRelation sources[AJOUTS];
-    unsigned retraits[AJOUTS];
+    SourceRelation sources[ENONCES];
+    unsigned retraits[ENONCES];
 } Solution;
 
 typedef struct {
@@ -86,7 +86,7 @@ bool meme_motif(const Motif *a, const Motif *b);
 void essayer(Exploration *e, const PhraseRelation *p, Origine origine, unsigned indice, unsigned carte);
 void generaliser_exemples(Exploration *e);
 void transferer_regles(Exploration *e, bool induites);
-unsigned relever_lacunes(Exploration *e, const Relations *modele, Motif *faits);
+void tester_groupe(Exploration *e, Relations *sans, const PropositionRelation *choix, unsigned taille);
 bool compatible(const Relations *base, const Relations *essai);
 bool recalculer(Exploration *e, Relations *r);
 void composer_relations(Exploration *e);

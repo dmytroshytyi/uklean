@@ -120,14 +120,56 @@ aucun changement n’est annoncé. Une suppression n’est appliquée que sur
 décision de l’utilisateur. Cette analyse mesure une dépendance logique
 dans le texte et ne démontre aucune causalité physique.
 
+## Remonter jusqu’aux observations
+
+~~~text
+Відношення.
+Якщо $x має живлення і $x налаштовано, то $x готовий.
+Якщо $x готовий і $x бачить R2 і не $x заблокований, то $x пересилає пакети.
+Якщо $x готовий і $x має маршрут, то $x досягає мети.
+Якщо $x пересилає пакети і $x досягає мети, то $x доставляє пакет.
+Чи R1 доставляє пакет?
+~~~
+
+Les deux branches utilisent la même condition « R1 готовий ». Le moteur
+la traite une seule fois. La première proposition demande de confirmer les
+deux conclusions intermédiaires. Le groupe de cinq faits permet de repartir
+des observations. Il suffit de confirmer une seule fois que R1 a une
+alimentation et qu’il est configuré. Ces deux faits servent aux deux branches.
+
+Dans l’atelier, ouvrir « Préciser cette hypothèse » sous une condition.
+Ajouter cette condition seule, ou lire puis ajouter le fait contraire. Le
+moteur reprend le texte et recalcule les possibilités. Pour une règle,
+seul l’ajout est proposé. Une règle rejetée ne donne aucune règle inverse.
+« Rétablir le texte précédent » permet d’annuler le dernier changement.
+
+Le [graphe de recherche](../src/relations_buts.c) part des deux signes
+de chaque question ouverte sans variable. Chaque sous-but signé occupe
+une seule entrée. Une règle relie le but à toutes les conditions qui
+lui manquent. Deux règles différentes offrent des chemins alternatifs.
+Une variable doit prendre sa valeur dans le but ou dans une liaison trouvée.
+Les conséquences possibles des règles candidates peuvent suggérer une
+liaison. Le moteur vérifie chaque groupe depuis le texte original, sans
+ajouter les conséquences de règles absentes de ce groupe.
+
+Les ensembles d’hypothèses remontent dans le graphe jusqu’à stabilisation.
+L’union élimine les doublons. Lorsqu’un ensemble suffit déjà pour le même
+but, ses extensions sont écartées. Un cycle retrouve une entrée existante.
+Il ne peut pas justifier une réponse à lui seul. Les observations proposées
+restent des hypothèses, y compris dans un cycle.
+
 ## Garanties et limites
 
-- La [recherche C17](../src/relations_composition.c) essaie les groupes par
-  taille croissante, jusqu’à trois ajouts et quatre scénarios affichés.
-  Les budgets de l’[exploration](exploration.md) restent partagés. Chaque
-  réserve contient jusqu’à 24 candidats. Le parcours des sous-buts est
-  limité à six niveaux. Une limite de ressources peut laisser des scénarios
-  inexplorés. L’absence de scénario ne démontre pas l’impossibilité.
+- La profondeur dépend du graphe. Le texte et les ajouts doivent tenir
+  ensemble dans les 128 phrases du lecteur. Chaque règle accepte jusqu’à
+  huit prémisses. Les [budgets communs](exploration.md) restent applicables.
+- Le graphe accepte 1 024 sous-buts signés et 2 048 arcs. Il conserve
+  jusqu’à 24 règles candidates et huit ensembles incomparables par table,
+  y compris lors des unions partielles. Les ensembles sans confirmation
+  intermédiaire ont priorité, puis les plus petits. Le moteur propose
+  jusqu’à quatre scénarios et les présente par taille croissante.
+  Une limite de ressources peut laisser des scénarios inexplorés. L’absence
+  de scénario ne démontre pas l’impossibilité.
 - Un groupe est minimal par inclusion pour la question citée. Cela ne
   garantit pas le minimum absolu du nombre de conditions. Le retrait d’une
   hypothèse ne crée aucune déduction nouvelle dans ce langage monotone.
@@ -145,10 +187,22 @@ dans le texte et ne démontre aucune causalité physique.
   issues d’un scénario ne constituent jamais des exemples pour un autre.
 
 Voir le [diagramme UML](relations.puml). Lancer la cible make test-relations
-pour rejouer les cinq exemples, leurs variantes et les tentatives de falsification.
+pour rejouer les six exemples, leurs variantes et les tentatives de falsification.
+
+Le test `node tests/wasm/test.js --page` parcourt les 2 048 sous-ensembles
+des onze observations d’une chaîne de dix règles. Seul l’ensemble complet
+permet d’affirmer la conclusion. Pour tester les actions dans la page à
+deux largeurs avec Playwright et Chromium installés, exécuter
+
+    python3 -B tests/relations_atelier.py
+
+La variable d’environnement `CHROMIUM` peut indiquer le chemin du navigateur.
 
 ## Références
 
+- [Exécution tabulée](https://www.swi-prolog.org/pldoc/man?section=tabling).
+  Le moteur réutilise le principe de mémorisation des sous-buts.
+  Le calcul est local en C17 et les tables sont recréées à chaque analyse.
 - O. Ray, [HAIL, Hybrid Abductive-Inductive Learning](https://www.doc.ic.ac.uk/research/technicalreports/2003/DTR03-6.pdf),
   2003. Le moteur reprend l’idée de combiner l’induction et l’abduction.
 - J. de Kleer, [An Assumption-Based TMS](https://dekleer.org/Publications/An%20Assumption-Based%20TMS.pdf),

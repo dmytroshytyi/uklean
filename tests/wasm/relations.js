@@ -43,7 +43,7 @@ module.exports = async compiler => {
   assert.doesNotMatch(await analyse(blocs[0]), /^-- Bibliothèque de règles$/m);
   const exemples = require("node:fs").readFileSync("docs/raisonnement.md", "utf8");
   const groupes = Array.from(exemples.matchAll(/~~~text\n([\s\S]*?)~~~/g), x => x[1]);
-  assert.equal(groupes.length, 5);
+  assert.equal(groupes.length, 6);
   for (const input of groupes) {
     const module = await analyse(input);
     assert.equal(module, execFileSync("build/uklean", ["analyser"], {input,encoding:"utf8"}));
@@ -54,6 +54,33 @@ module.exports = async compiler => {
   for (let i=0; i<ajouts.length; ++i)
     assert.match(await analyse(groupes[0]+ajouts.filter((_,k)=>k!==i).join("\n")),
       /^-- Statut proposé ouvert$/m);
+  // Un même fait alimente deux branches. Rejouer chaque retrait.
+  const partage = await analyse(groupes[5]);
+  const numero = partage.match(/^-- Composition (\d+) 5 5 affirmé$/m)[1];
+  const communs = Array.from(partage.matchAll(/^-- Élément (\d+) lacune 0 (.*)$/gm))
+    .filter(x => x[1] === numero).map(x => x[2]);
+  assert.equal(new Set(communs).size, 5);
+  assert.match(await analyse(groupes[5] + communs.join(" ")), /^-- Statut proposé affirmé$/m);
+  for (let i=0; i<communs.length; ++i)
+    assert.match(await analyse(groupes[5] + communs.filter((_,k)=>k!==i).join(" ")),
+      /^-- Statut proposé ouvert$/m);
+  const chaine = titre + Array.from({length:12}, (_,k)=>`Якщо $x a${k}, то $x a${k+1}. `).join("") + "Чи A a12?";
+  assert.match(await analyse(chaine), /^-- Lacune 13 1 affirmé A a0\.$/m);
+  // Contrôler les 2 048 sous-ensembles des onze observations. Les
+  // suggestions de l’analyse précédente ne doivent jamais devenir des faits.
+  const arbre = titre + Array.from({length:10}, (_,k)=>
+    `Якщо $x a${k} і $x b${k}, то $x a${k+1}. `).join("") + "Чи A a10?";
+  const complet = await analyse(arbre);
+  const plan = complet.match(/^-- Composition (\d+) 11 11 affirmé$/m)[1];
+  const feuilles = Array.from(complet.matchAll(/^-- Élément (\d+) lacune 0 (.*)$/gm))
+    .filter(x => x[1] === plan).map(x => x[2]);
+  assert.equal(feuilles.length, 11);
+  assert.deepEqual(new Set(feuilles), new Set(["A a0.", ...Array.from({length:10}, (_,i)=>`A b${i}.`)]));
+  for (let masque=0; masque<2048; ++masque) {
+    const texte = arbre + " " + feuilles.filter((_,k)=>masque & (1<<k)).join(" ");
+    assert.equal((await analyse(texte)).match(/^-- Statut proposé (.+)$/m)[1],
+      masque === 2047 ? "affirmé" : "ouvert", texte);
+  }
   // Comparer tous les graphes orientés à trois sommets à la fermeture de Warshall.
   // Une boucle exige un chemin non vide. La diagonale ne part donc pas à vrai.
   const noms = ["R1", "R2", "R3"];
@@ -72,5 +99,5 @@ module.exports = async compiler => {
     assert.equal(source.match(/^-- Statut proposé (.+)$/m)?.[1],
       atteint.map(ok => ok ? "affirmé" : "ouvert").join(" / "), texte);
   }
-  console.log("Relations identiques en C17 et WebAssembly. 512 graphes comparés à Warshall.");
+  console.log("Relations identiques en C17 et WebAssembly. 2 048 sous-ensembles vérifiés, 512 graphes comparés à Warshall.");
 };

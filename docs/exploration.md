@@ -9,7 +9,7 @@ une entrée du terminal et lancer la commande suivante.
     build/uklean analyser < entree.txt > Probleme.lean
 
 Le statut initial reste « ouvert » jusqu’à ce que le texte suffise à décider.
-Le moteur essaie chaque ajout seul, puis [les groupes](raisonnement.md). Il rejette tout conflit nouveau,
+Le moteur examine les règles seules, puis les faits manquants et [les groupes](raisonnement.md). Il rejette tout conflit nouveau,
 même indirect. Chaque théorème nommé *siHypothese* précise ce qu’il faut
 admettre pour obtenir la réponse. Les essais ne se confirment pas entre eux.
 
@@ -27,9 +27,9 @@ En remontant les deux règles, le moteur identifie R2. La ligne
 « -- Lacune 4 2 affirmé R2 активний. » indique la question 4, la règle
 2 et la réponse conditionnelle. Ajouter ce fait suffit. Une autre solution
 est de confirmer directement que R1 est prêt. Aucune des deux observations
-n’est obligatoire. Pour cette recherche simple, le moteur cherche un fait à la fois sur un chemin de
-six règles au plus. Il écarte les variables non résolues, les cycles, les
-questions elles-mêmes et les faits déjà décidés.
+n’est obligatoire. Le moteur mémorise les sous-buts rencontrés au fil des règles. Il
+écarte les variables non résolues et les faits déjà décidés. Une question
+peut servir de sous-but, sans jamais être proposée comme un fait manquant.
 
 ## Départager deux règles
 

@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 import re
 import subprocess as sp
+import sys
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
@@ -56,7 +57,8 @@ def tagtext(phrases):
                 f"-Duser.home={tmp}", f"-Djava.io.tmpdir={tmp}",
                 "-cp", dependances(tmp), "ua.net.nlp.tools.tag.TagTextCore",
                 "--singleThread", "--sentencePerLine", "--allTokenReadings",
-                "--semanticTags", "-i", source, "-o", sortie], check=True, timeout=90)
+                "--semanticTags", "-i", source, "-o", sortie],
+               stdout=sys.stderr, check=True, timeout=90)
         return ET.parse(sortie).findall("sentence")
 
 

@@ -261,6 +261,16 @@ le nombre de réponses attendues passe de 45 à 89. Sur les 384 variantes
 de relatives dans `tests/analyse.js`, il passe de 192 à 384, dont 192 refus
 pour désaccord. Il s'agit de tests ciblés de comportement.
 
+Les partitions de développement déjà étudiées pour la première version
+des liens donnent les résultats suivants, avec les mêmes commandes.
+Les 143 liens exacts sur 183 proposés correspondent à une précision
+de 78,1 % et à un rappel de 43,2 % sur 331 références.
+
+| Partition | Phrases | Liens exacts sur les propositions | Rôles en proposition complète avant puis après |
+| --- | ---: | ---: | ---: |
+| [IU](https://github.com/UniversalDependencies/UD_Ukrainian-IU/blob/master/uk_iu-ud-dev.conllu) | 673 | 88 / 115 | 3 puis 3 sur 202 |
+| [ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-dev.conllu) | 739 | 55 / 68 | 1 puis 3 sur 129 |
+
 ### Comparaison externe hors ligne
 
 Le banc accepte un fichier CoNLL-U prédit, par exemple par
@@ -273,7 +283,8 @@ Aucun service distant n'est nécessaire.
 node tests/roles-ud.cjs "$corpus" --texte > build/phrases.txt
 udpipe --tokenizer=presegmented --tag --parse "$modele" < build/phrases.txt > build/udpipe.conllu
 node tests/roles-ud.cjs "$corpus" --udpipe build/udpipe.conllu
-python3 -B scripts/confronter.py build/udpipe.conllu build/tagtext.xml > build/diagnostic.jsonl
+make test-tagtext
+python3 -B scripts/confronter.py build/udpipe.conllu --tagtext > build/diagnostic.jsonl
 ```
 
 Le contrôle externe a utilisé l'API C++ UDPipe 1.2.1devel et le
@@ -284,11 +295,23 @@ Pour les groupes, il retrouve le rôle et le gouverneur dans 165 cas sur
 Cette comparaison utilise le même critère de position et de rôle.
 Les historiques d'entraînement et les versions des corpus diffèrent.
 
-Le dernier programme lit également le XML produit par TagText avec
+La cible `test-tagtext` télécharge et vérifie les archives à la première
+utilisation. L'option `--tagtext` lance ensuite TagText localement sur
+le texte des phrases, sans lui fournir les annotations. On peut remplacer
+cette option par le chemin d'un fichier XML produit par TagText avec
 `--sentencePerLine --allTokenReadings` pour les mêmes phrases. Chaque
 lecture doit réunir le lemme et le cas du nom ou le lemme et la catégorie
 du verbe. Une divergence, un trait absent et un découpage incompatible
 sont distingués. Le fichier CoNLL-U doit conserver `# text`.
-Le test `tests/test_confronter.py` utilise du XML de contrôle. Les mesures
-ci-dessus ne supposent aucune validation par TagText ou UDPipe 2.
+TagText transcrit certaines apostrophes et certains tirets. La comparaison
+du XML accepte ces substitutions caractère pour caractère. Les positions
+du texte original restent inchangées. Un mot différent interrompt le contrôle.
+
+Sur les sorties UDPipe 1 des fichiers de test, TagText 3.3.10 avec
+VESUM 6.8.6 présente des lectures compatibles pour les deux mots de
+1 047 liens sur 1 321 pour IU et de 825 sur 993 pour ParlaMint. Le contrôle
+porte sur les sujets et objets nominaux ou pronominaux avec gouverneur
+verbal. La compatibilité morphologique ne prouve pas le rattachement.
+Le test `tests/test_confronter.py` couvre le XML fixe, les divergences et,
+avec `--tagtext`, une exécution réelle. UDPipe 2 n'a pas été exécuté.
 Les modèles, les sorties et les corpus restent hors de la distribution.

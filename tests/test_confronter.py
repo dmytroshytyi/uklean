@@ -1,5 +1,5 @@
 # Author : Dmytro Shytyi , date 23:12:2026
-"""Vérifier le diagnostic sans modèle, sans Java et sans réseau."""
+"""Vérifier le diagnostic avec du XML fixe et, sur demande, avec TagText."""
 import json
 from pathlib import Path
 import subprocess
@@ -53,3 +53,22 @@ essai(lectures=xml.replace('value="книжку"', 'value="книгу"', 1), rej
 essai(lectures=xml.replace("Олена", "Марта"), rejet=True)
 essai(ud + "\n" + ud, xml, rejet=True)
 essai(ud + "\n" + ud, xml + xml.replace("Олена", "Марта"), rejet=True)
+
+# TagText transforme des signes typographiques sans déplacer les mots.
+for original, rendu in [("Мар’яна", "Мар'яна"), ("Марʼяна", "Мар'яна"), ("А–Б", "А-Б")]:
+    cas = ud.replace("Олена", original)
+    lectures = xml.replace("Олена", rendu)
+    sujet, objet = essai(cas, lectures)
+    assert sujet["nom"] == [0, len(original)] and sujet["lecture_nom"] == "accord"
+    assert objet["verbe"] == [len(original) + 1, len(original) + 6]
+    essai(cas, lectures.replace(rendu, rendu[1:]), rejet=True)
+    essai(cas.replace(original, rendu, 1), lectures, rejet=True)
+
+if "--tagtext" in sys.argv:
+    # La sortie standard est réservée au JSONL, même avec la JVM.
+    with tempfile.TemporaryDirectory() as dossier:
+        entree = Path(dossier, "ud.conllu")
+        entree.write_text(ud, encoding="utf-8")
+        resultat = subprocess.run([sys.executable, "-B", script, entree, "--tagtext"],
+                                  capture_output=True, encoding="utf-8", timeout=100, check=True)
+        assert [json.loads(l) for l in resultat.stdout.splitlines()] == essai()

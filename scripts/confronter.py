@@ -4,10 +4,17 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 CAS = {"Nom": "v_naz", "Acc": "v_zna", "Gen": "v_rod", "Dat": "v_dav",
        "Ins": "v_oru", "Loc": "v_mis", "Voc": "v_kly"}
+
+
+def typographie(chaine):
+    # TagText peut transcrire ces signes. Une seule position Unicode reste
+    # associée à chaque caractère. Ne jamais modifier le texte de référence.
+    return chaine.translate(str.maketrans("’ʼ–", "''-"))
 
 
 def aligner(texte, formes):
@@ -68,7 +75,7 @@ def lire_xml(texte, phrase):
         formes.append(variantes.pop())
         lectures.append([(c.get("lemma", "").casefold(), c.get("tags", "").split(":"))
                          for c in candidats])
-    return dict(zip(aligner(texte, formes), lectures))
+    return dict(zip(aligner(typographie(texte), map(typographie, formes)), lectures))
 
 
 def diagnostic(mot, plage, index, cas=None):
@@ -78,7 +85,7 @@ def diagnostic(mot, plage, index, cas=None):
     if mot[2] == "_" or (cas is not None and cas not in CAS):
         return "indetermine"
     for lemme, traits in candidats:
-        if lemme != mot[2].casefold():
+        if typographie(lemme) != typographie(mot[2].casefold()):
             continue
         if cas is not None:
             if traits[0] == "noun" and CAS[cas] in traits:
@@ -113,15 +120,34 @@ def confronter(conllu, phrases):
     return lignes
 
 
+def analyser_tagtext(source):
+    # L'installation des archives se fait séparément, via make test-tagtext.
+    import tagtext
+    for ligne in Path("scripts/tagtext.sha256").read_text(encoding="utf-8").splitlines():
+        if ligne and not ligne.startswith("#"):
+            archive = Path(ligne.split()[1]).name
+            if not (Path("build/tagtext") / archive).is_file():
+                raise ValueError(f"{archive} absent. Exécuter make test-tagtext.")
+    textes = [lire_ud(bloc)[0] for bloc in re.split(r"\n\s*\n", source.rstrip())]
+    return tagtext.tagtext(textes)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("conllu", type=Path)
-    cli.add_argument("xml", type=Path, help="Sortie de TagText avec --allTokenReadings")
+    cli.add_argument("xml", type=Path, nargs="?", help="Sortie de TagText avec --allTokenReadings")
+    cli.add_argument("--tagtext", action="store_true", help="Lancer TagText installé localement")
     args = cli.parse_args()
+    if args.tagtext == (args.xml is not None):
+        cli.error("Fournir le fichier XML ou demander --tagtext.")
     try:
-        racine = ET.parse(args.xml).getroot()
-        phrases = [racine] if racine.tag == "sentence" else racine.findall("sentence")
-        for ligne in confronter(args.conllu.read_text(encoding="utf-8"), phrases):
+        source = args.conllu.read_text(encoding="utf-8")
+        if args.tagtext:
+            phrases = analyser_tagtext(source)
+        else:
+            racine = ET.parse(args.xml).getroot()
+            phrases = [racine] if racine.tag == "sentence" else racine.findall("sentence")
+        for ligne in confronter(source, phrases):
             print(json.dumps(ligne, ensure_ascii=False))
-    except (OSError, ValueError, ET.ParseError) as erreur:
+    except (OSError, ValueError, ET.ParseError, subprocess.SubprocessError) as erreur:
         cli.error(str(erreur))

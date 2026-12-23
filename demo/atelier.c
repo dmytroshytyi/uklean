@@ -115,9 +115,48 @@ fin:
     return code;
 }
 
+/* Comparer chaque coordonnée et chaque objectif à la liste certifiée.
+   Une réponse tronquée ou une ligne supplémentaire invalide le résultat. */
+static bool sortie_pareto(const char *s, const char *source)
+{
+    const char prefixe[]="\ndef reponse : List Point := [\n";
+    const char *p=strstr(source,prefixe);
+    if (!p) return false;
+    p+=strlen(prefixe);
+    if (*p==']') return !strcmp(s,"[]\n");
+    while (!strncmp(p,"  ([",4)) {
+        p+=4;
+        bool axes=*p!=']';
+        for (int j=0;j<2;++j) {
+            if (j) {
+                if (strncmp(p,", [",3) || (axes && strncmp(s," | ",3))) return false;
+                p+=3;
+                if (axes) s+=3;
+            }
+            while (*p!=']') {
+                size_t n=strspn(p,"0123456789-/");
+                if (!n || strncmp(p,s,n)) return false;
+                p+=n;
+                s+=n;
+                if (!strncmp(p,", ",2)) {
+                    if (*s++!=' ') return false;
+                    p+=2;
+                }
+            }
+            ++p;
+        }
+        if (*p++!=')' || *s++!='\n') return false;
+        if (*p==',') ++p;
+        if (*p++!='\n') return false;
+    }
+    return *p==']' && !*s;
+}
+
 /* Une formule peut donner une fraction. Un récit donne deux effectifs naturels. */
 static bool sortie_valide(const char *s, bool question, bool rationnel, const char *source)
 {
+    if (rationnel && strstr(source,"\n#eval IO.println (rendre reponse)\nend Pareto\n"))
+        return sortie_pareto(s,source);
     if (rationnel && strstr(source, "\n#eval compatible\n"))
         return !strcmp(s, "true\n") || !strcmp(s, "false\n");
     if (rationnel && (strstr(source, "\n  IO.println Discours.statut\n") ||

@@ -1,0 +1,28 @@
+' Author : Dmytro Shytyi , date 23:12:2026
+@startuml
+skinparam monochrome true
+title uklean | Dmytro Shytyi
+start
+:Lire les axes, expressions, tables et contraintes;
+:Construire les calculs dans l'ordre des dépendances;
+if (Grille et expressions valides ?) then (oui)
+  :Évaluer les points en fractions exactes;
+  if (Calcul défini sur les points demandés ?) then (oui)
+    if (Optimiser ?) then (oui)
+      :Conserver toutes les décisions non dominées;
+    else (non)
+      :Conserver toutes les évaluations admissibles;
+    endif
+    if (Budget de vérification respecté ?) then (oui)
+      :Générer le modèle et la réponse candidate;
+      :Recalculer le domaine et les valeurs dans Lean 4;
+      if (Preuve acceptée par le noyau ?) then (oui)
+        :Publier la réponse vérifiée sur la grille;
+        stop
+      endif
+    endif
+  endif
+endif
+:Signaler un refus sans résultat partiel;
+stop
+@enduml

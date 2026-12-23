@@ -59,7 +59,8 @@ build/relations.inc build/choix.inc:
 
 build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
-build/don.inc build/ferme.inc:
+build/pareto.inc: lean/Pareto.lean | build
+build/don.inc build/ferme.inc build/pareto.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -93,7 +94,7 @@ build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 # son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
 SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
 OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
-INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
 
 $(OUT)/obj:
 	mkdir -p $@
@@ -202,6 +203,7 @@ $(OUT)/uklean: distribution/version $(POLITIQUE) build/politique.inc src/main.c 
 .PHONY: integration verification
 integration: dictionnaire $(OUT)/uklean
 	python3 -B tests/auteur.py $(OUT)/uklean
+	python3 -B tests/pareto.py $(OUT)/uklean
 	python3 -B tests/propositions_ir.py $(OUT)/uklean
 	python3 -B tests/ancrage.py $(OUT)/uklean
 	LC_ALL=C sh tests/parcours.sh $(OUT)/uklean

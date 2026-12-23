@@ -3,6 +3,7 @@
 #include "prose.h"
 #include "composition.h"
 #include "registre_texte.h"
+#include "registre_pareto.h"
 #include "scene.h"
 #include <string.h>
 #include <wchar.h>
@@ -157,6 +158,10 @@ static int explicite(const char *texte, size_t taille, Ligne *f)
 
 int ecole(const char *texte, size_t taille, Ligne *f)
 {
+    if (texte && f && est_pareto(texte,taille)) {
+        strcpy(f->texte,"?pareto");
+        return 0;
+    }
     if (texte && f && est_relations(texte, taille)) {
         strcpy(f->texte, "?discours");
         return 0;

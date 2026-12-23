@@ -62,6 +62,14 @@ with sp.Popen(["build/atelier"], stderr=sp.PIPE) as serveur:
         for route in ("/formule", "/executer-formule"):
             requete(route, 422, negatif)
         requete("/formule", 422, don.replace("має Олена".encode(), "має Оксана".encode()))
+        probleme = ("?pareto\nНехай x від 0 до 4. Нехай y від 0 до 4. Умова x + y ≤ 4. "
+                    "Максимізувати x^2 + y. Мінімізувати x.").encode()
+        assert b"theorem optimalite" in requete("/formule", 200, probleme)
+        assert requete("/executer-formule", 200, probleme) == b"0 4 | 4 0\n2 2 | 6 2\n3 1 | 10 3\n4 0 | 16 4\n"
+        assert requete("/executer-formule", 200, "?pareto\nОбчисли (3-5)^3 + 2.".encode()) == b"-6\n"
+        assert requete("/executer-formule", 200, probleme.replace("≤ 4".encode(), b"< 0")) == b"[]\n"
+        for route in ("/formule", "/executer-formule"):
+            requete(route, 422, probleme.replace(b"x^2", b"1/x"))
         lignes = Path("tests/fractions_liees.tsv").read_text(encoding="utf-8").splitlines()
         vente = next(l for l in lignes if "своєї землі" in l).split("\t")[1].encode()
         assert requete("/executer-formule", 200, b"?base\n" + vente) == b"90\n105\n"

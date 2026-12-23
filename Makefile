@@ -9,13 +9,17 @@ COMPILE = $(LIER) -o $@
 LDLIBS += -lcrypto
 
 .PHONY: test
-test: test-ir dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+test: test-ir $(OUT)/test-continu dictionnaire $(OUT)/test-formule $(OUT)/test-dag $(OUT)/test-morpho $(OUT)/test-miroir $(OUT)/test-langue $(OUT)/test-logique
+	$(OUT)/test-continu
 	$(OUT)/test-formule
 	$(OUT)/test-dag
 	$(OUT)/test-morpho
 	$(OUT)/test-miroir 2>$(OUT)/miroir.log || { cat $(OUT)/miroir.log; exit 1; }
 	$(OUT)/test-langue $(EXEMPLES)
 	$(OUT)/test-logique
+
+$(OUT)/test-continu: tests/continu.c src/registre_subdivision.c src/ir_rat.c $(wildcard src/*.h) | $(OUT)
+	$(COMPILE)
 
 .PHONY: test-ir
 test-ir: $(OUT)/test-ir $(OUT)/test-ir-lean
@@ -60,7 +64,8 @@ build/relations.inc build/choix.inc:
 build/don.inc: lean/Don.lean | build
 build/ferme.inc: lean/Ferme.lean | build
 build/pareto.inc: lean/Pareto.lean | build
-build/don.inc build/ferme.inc build/pareto.inc:
+build/continu.inc: lean/Continu.lean | build
+build/don.inc build/ferme.inc build/pareto.inc build/continu.inc:
 	od -An -v -tu1 $< | awk '{ for (i=1;i<=NF;i++) printf "%s,", $$i; print "" }' > $@.tmp
 	mv $@.tmp $@
 
@@ -94,7 +99,7 @@ build/ipv4.inc: lean/IPv4.lean scripts/ipv4.py | build
 # son répertoire pour ne jamais mélanger les contrôles mémoire et le binaire usuel.
 SOURCES = $(filter-out src/main.c,$(wildcard src/*.c))
 OBJETS = $(patsubst src/%.c,$(OUT)/obj/%.o,$(SOURCES))
-INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
+INCLUSIONS = build/relations.inc build/don.inc build/ancrage.inc build/ferme.inc build/pareto.inc build/continu.inc build/proposition.inc build/ipv4.inc build/inference.inc build/geometrie.inc $(FORMES)
 
 $(OUT)/obj:
 	mkdir -p $@

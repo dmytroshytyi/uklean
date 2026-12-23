@@ -155,7 +155,8 @@ static bool sortie_pareto(const char *s, const char *source)
 /* Une formule peut donner une fraction. Un récit donne deux effectifs naturels. */
 static bool sortie_valide(const char *s, bool question, bool rationnel, const char *source)
 {
-    if (rationnel && strstr(source,"\n#eval IO.println (rendre reponse)\nend Pareto\n"))
+    if (rationnel && (strstr(source,"\n#eval IO.println (rendre reponse)\nend Pareto\n") ||
+                       strstr(source,"\n#eval IO.println (rendre reponse)\nend Continu\n")))
         return sortie_pareto(s,source);
     if (rationnel && strstr(source, "\n#eval compatible\n"))
         return !strcmp(s, "true\n") || !strcmp(s, "false\n");

@@ -262,6 +262,8 @@ atelier-web: dictionnaire build/uklean
 
 .PHONY: test-atelier
 test-atelier: dictionnaire build/uklean build/atelier
+	node tests/roles-ud.cjs --test
+	python3 -B tests/test_confronter.py
 	python3 scripts/atelier.py
 	$(MAKE) -j2 verifier-page verifier-parametres
 	python3 tests/atelier.py

@@ -80,7 +80,7 @@ mots et compare des modules natifs et WebAssembly avant leur contrôle par Lean.
    demande qui accomplit l’action. Il faut reformuler le texte pour lever
    le doute. Aucune des deux attributions ne devient un fait par défaut.
 
-Le premier index occupe 133 239 327 octets contre 99 465 841 auparavant.
+Le premier index occupe 133 245 247 octets contre 99 465 841 auparavant.
 Une reconstruction avec `make` remplace les anciennes données. La page
 autonome inclut l'index compressé. Le service doit utiliser la même révision.
 
@@ -142,24 +142,153 @@ forme dans la même phrase, le lemme et un cas admis. Le contrôle consomme
 chaque correspondance une seule fois. La mesure concerne les groupes,
 sans valider les relations de la phrase entière.
 
-Un second contrôle exige une proposition complète avec la fonction de
-sujet ou d'objet attendue. Il ne retrouve que 2 des 248 cas annotés
-`nsubj` ou `obj` dans cet échantillon. La priorité suivante est de séparer
-les propositions enchâssées et de résoudre le rattachement au verbe avant
-de conclure.
+## Du groupe au verbe
 
-Le même contrôle sur les transcriptions de
-[UD Ukrainian-ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-test.conllu)
-(SHA-256 `fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628`)
-donne 201 correspondances sur 277 références en 792 phrases, pour
-339 propositions de groupes. Aucune des 131 fonctions attendues n'est
-retrouvée dans une proposition complète. Les groupes isolés facilitent
-la relecture. Ces mesures ne permettent pas d'annoncer un taux de
-compréhension des phrases ou d'exactitude des réponses.
+| Difficulté | Méthode adaptée | Comportement vérifiable |
+| --- | --- | --- |
+| Plusieurs verbes ou une incise | [Analyse partielle par contraintes](https://aclanthology.org/L10-1569/) et [contraintes locales](https://aclanthology.org/1991.iwpt-1.23/) | Isoler les incises et les propositions coordonnées. Comparer les prédicats du segment et exclure les groupes prépositionnels. |
+| Sujet et objet de même forme | [Traits et relations UD](https://universaldependencies.org/uk/) | Combiner cas, nombre et genre au passé. Dans « Високий будинок затулило старе дерево », le neutre de « затулило » sélectionne « старе дерево ». |
+| Place de la question | [QA-SRL](https://aclanthology.org/D15-1076/) | Tester quelle place peut être laissée libre en conservant les autres arguments. « Куди йде Олена? » restitue « у нову школу » sans en faire un objet direct. |
+| Sujet omis | [Sujets nuls en langues slaves](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-slavic-linguistics/null-subjects/7BF29732A476CCAF1401CBE03B839465) | Dans une phrase libre, rétablir la première ou la deuxième personne du présent ou du futur quand la flexion est unique. « Будуємо новий міст. Що будуємо? » donne « новий міст ». Ne pas deviner la personne au passé. |
+| Sujet partagé ou pronominal | [Filtres successifs de coréférence](https://web.stanford.edu/~jurafsky/emnlp10.pdf) | Garder les épithètes lors de la coordination. Pour « він », « вона », « воно », « вони », essayer un unique groupe sujet compatible dans une suite de propositions simples. Avec deux lampes, demander laquelle. |
+| Faux succès par mémorisation | [CheckList](https://aclanthology.org/2020.acl-main.442/) | Les 22 nouveaux cas de `tests/discours.tsv` varient l'ordre, la personne, la date et les concurrents. Un autre millésime doit laisser la question ouverte. |
 
-Pour la suite, comparer le rattachement de chaque nom à son verbe avec
-les annotations de dépendances, y compris les coordinations et les
-subordonnées. Mesurer séparément la fonction et le verbe gouverneur.
-Un analyseur tel qu'[UDPipe](https://aclanthology.org/K17-3009/) peut
-servir de comparaison hors ligne. Ses suggestions doivent rester hors des
-prémisses de la preuve. Réserver de nouveaux textes pour la validation.
+Le lecteur complet conserve les compléments. Un infinitif abrégé en
+« -сь » garde sa fonction. Un nombre devant un nom au locatif reste
+dans la circonstance. Le lecteur partiel produit séparément
+`Discours.dependances`. Chaque entrée contient l'indice du groupe à
+partir de zéro, le début et la fin exclusive du verbe en caractères
+Unicode, son lemme et un booléen vrai pour le sujet, faux pour l'objet.
+Lean contrôle l'existence du groupe, la séparation des intervalles et
+la compatibilité du cas. Une hypothèse locale ne fournit ni un fait ni
+une transition. Ce contrôle ne garantit pas le choix du verbe.
+
+### Deux verbes dans la même phrase
+
+| Texte | Comportement |
+| --- | --- |
+| Олена, яка прочитала книжку, намалювала квітку. Що прочитала Олена? Що намалювала Олена? | книжку puis квітку |
+| Марта бачить синю сукню, Петро не купує жовту книжку. Що купує Петро? | жовту книжку avec une réponse négative |
+| Марія купує колекцію листів. Що купує Марія? | колекцію листів |
+| Шановні колеги, прошу народних депутатів голосувати. Кого прошу голосувати? | народних депутатів |
+| Петро сказав, що Марія перевіряє нову схему. Що перевіряє Марія? | question ouverte, parole rapportée |
+| Марія хоче читати нову книжку. Що читає Марія? | question ouverte, l'intention ne suffit pas |
+
+Le traitement des relatives s'inspire des [dépendances enrichies](https://universaldependencies.org/u/overview/enhanced-syntax.html).
+Dans la vue locale, « яка » dépend de « прочитала » et « Олена » de
+« намалювала ». Pour le raisonnement, le lecteur rétablit le sujet
+commun si la relative est encadrée de deux virgules et suit directement
+un sujet identifié. Les deux verbes doivent être conjugués et compatibles
+avec le relatif, y compris au passé. Chaque négation garde sa portée.
+En cas de doute sur une partie, aucune des deux n'est ajoutée par cette règle.
+
+Deux propositions juxtaposées nécessitent chacune un sujet explicite et un
+prédicat autonome. Une adresse initiale formée d'un adjectif et d'un nom
+animé au pluriel peut précéder un verbe à la première ou à la deuxième
+personne. La personne du verbe donne alors le sujet. Cette règle reprend
+la distinction entre adresse et sujet étudiée par [Shvedova, Lukashevskyi
+et Rysin](https://aclanthology.org/2025.unlp-1.7/). Un complément au génitif
+pluriel sans autre cas retenu peut préciser un nom d'objet inanimé.
+Le lecteur conserve le groupe entier pour comparer deux réponses.
+
+### Positions et limites
+
+La liste `Discours.rattachements` décrit aussi les noms isolés et les pronoms.
+Chaque entrée indique le début du groupe, le début du nom, la fin commune,
+le début et la fin du verbe et la relation. Les cinq positions sont comptées
+en caractères Unicode à partir de zéro, bornes finales exclues. Les noms et les
+verbes homographes gardent ainsi leur position. Les étiquettes sont `nsubj`
+(sujet), `obj` (objet) et `nsubj|obj` (ambiguïté explicite, hors des succès).
+Les suggestions sont limitées à 128, avec au plus 48 mots par segment lu.
+`Discours.rattachementsTronques` signale une troncature.
+
+La ponctuation, les conjonctions et les flexions VESUM séparent les segments.
+Un infinitif peut gouverner un objet postposé pendant que le sujet dépend du
+verbe conjugué. Un verbe sans lecture nominale a priorité sur un homographe.
+Deux verbes de même rang empêchent un choix arbitraire. Le cas, l'accord et
+les autres participants limitent les places disponibles. Une préférence locale
+peut se tromper, par exemple avec une ellipse, une liste ou un homonyme.
+Lean vérifie l'ordre et la séparation des intervalles. La liste ne participe
+à aucune déduction. Seul le traitement complet des propositions peut modifier
+le résultat affiché. La preuve reste relative à cette formalisation.
+
+### Mesure sur les deux fichiers de test
+
+Le second fichier est [UD Ukrainian-ParlaMint](https://github.com/UniversalDependencies/UD_Ukrainian-ParlaMint/blob/master/uk_parlamint-ud-test.conllu)
+(SHA-256 `fca031d34175de322c45684b1a329b541ef9b153d6fedbc1edef25fe05db1628`).
+Utiliser ces commandes avec chacun des deux fichiers.
+
+```sh
+corpus=build/uk_iu-ud-test.conllu
+node tests/groupes-ud.cjs "$corpus"
+node tests/roles-ud.cjs "$corpus"
+```
+
+La référence historique retient les paires adjectif et nom décrites plus haut,
+avec un nom annoté `nsubj` ou `obj`. La comparaison sur les propositions
+complètes vérifie la forme, le lemme et le rôle. La version antérieure est
+`6af2ac7`. Les fichiers ont été consultés pendant le développement.
+
+| Corpus | Phrases | Groupes retrouvés | Rôles dans une proposition complète avant puis après |
+| --- | ---: | ---: | ---: |
+| IU | 898 | 323 / 427 | 2 puis 3 sur 248 |
+| ParlaMint | 792 | 201 / 277 | 0 puis 4 sur 131 |
+
+Le second programme compare les positions exactes du nom et du gouverneur,
+sans imposer leurs lemmes. Chaque occurrence ne compte qu'une fois pour
+chaque mesure. Les colonnes « Rôle » et « Gouverneur » sont indépendantes.
+La colonne « Ensemble » impose les deux simultanément. Les gouverneurs
+non verbaux restent dans les références. Les ambiguïtés explicites sont
+comptées séparément des propositions déterminées.
+
+| Ensemble évalué | Références | Propositions | Rôle | Gouverneur | Ensemble |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| IU, groupes | 248 | 125 | 105 | 101 | 97 |
+| ParlaMint, groupes | 131 | 80 | 68 | 64 | 60 |
+| IU, tous les sujets et objets | 1 618 | 1 037 | 721 | 713 | 668 |
+| ParlaMint, tous les sujets et objets | 1 153 | 825 | 655 | 625 | 599 |
+
+Pour les groupes, 157 liens sur 205 proposés sont exacts (précision de
+76,6 %). Ils couvrent 157 des 379 références (rappel de 41,4 %). Si l'on
+exige aussi le lemme, le cas et les positions de la paire dans
+`tests/groupes-ud.cjs`, 93 liens sur 120 proposés sont exacts sur IU
+et 54 sur 75 sur ParlaMint. Aucune de ces mesures ne représente un taux
+de réponses correctes à des questions ouvertes.
+
+La page de référence et la page reconstruite donnent les mêmes 154 résultats
+historiques dans `tests/discours.tsv`. Sur les 89 cas supplémentaires,
+le nombre de réponses attendues passe de 45 à 89. Sur les 384 variantes
+de relatives dans `tests/analyse.js`, il passe de 192 à 384, dont 192 refus
+pour désaccord. Il s'agit de tests ciblés de comportement.
+
+### Comparaison externe hors ligne
+
+Le banc accepte un fichier CoNLL-U prédit, par exemple par
+[UDPipe 2](https://aclanthology.org/K18-2020/). Conserver le même texte et
+le même ordre, une phrase par ligne. Ne fournir au parseur que la sortie
+de `--texte`. La commande suivante utilise le [programme UDPipe 1](https://ufal.mff.cuni.cz/udpipe/1/users-manual).
+Aucun service distant n'est nécessaire.
+
+```sh
+node tests/roles-ud.cjs "$corpus" --texte > build/phrases.txt
+udpipe --tokenizer=presegmented --tag --parse "$modele" < build/phrases.txt > build/udpipe.conllu
+node tests/roles-ud.cjs "$corpus" --udpipe build/udpipe.conllu
+python3 -B scripts/confronter.py build/udpipe.conllu build/tagtext.xml > build/diagnostic.jsonl
+```
+
+Le contrôle externe a utilisé l'API C++ UDPipe 1.2.1devel et le
+[modèle Ukrainian-IU 2.5](https://github.com/jwijffels/udpipe.models.ud.2.5/blob/master/inst/udpipe-ud-2.5-191206/ukrainian-iu-ud-2.5-191206.udpipe)
+(SHA-256 `ea48223c000cf6b6a33f981fbca63b645fdbc191d76eea0b35df286719d965cd`).
+Pour les groupes, il retrouve le rôle et le gouverneur dans 165 cas sur
+248 pour IU (250 propositions) et 80 sur 131 pour ParlaMint (175 propositions).
+Cette comparaison utilise le même critère de position et de rôle.
+Les historiques d'entraînement et les versions des corpus diffèrent.
+
+Le dernier programme lit également le XML produit par TagText avec
+`--sentencePerLine --allTokenReadings` pour les mêmes phrases. Chaque
+lecture doit réunir le lemme et le cas du nom ou le lemme et la catégorie
+du verbe. Une divergence, un trait absent et un découpage incompatible
+sont distingués. Le fichier CoNLL-U doit conserver `# text`.
+Le test `tests/test_confronter.py` utilise du XML de contrôle. Les mesures
+ci-dessus ne supposent aucune validation par TagText ou UDPipe 2.
+Les modèles, les sorties et les corpus restent hors de la distribution.

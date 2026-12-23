@@ -122,11 +122,24 @@ static bool commence(const char *texte, size_t taille, const char *liste)
     return false;
 }
 
-static bool contient_mot(const char *texte, size_t taille, const char *mot)
+/* « Нехай » et « Обчисли » appartiennent aussi au lecteur historique
+   des définitions. Chercher des constructions complètes ou des opérateurs
+   propres au modèle, jamais un fragment de verbe dans le texte. */
+static bool indices(const RecitIR *t)
 {
-    size_t n=strlen(mot);
-    for (size_t i=0;i+n<=taille;++i)
-        if (!memcmp(texte+i,mot,n)) return true;
+    bool question=ir_est(ir_mot(t),"знайди знайдіть знайти обчисли обчисліть обчислити");
+    for (unsigned j=1;j<t->n;++j) {
+        const char *s=t->mots[j].texte;
+        if (ir_est(s,"^ максимізуй максимізувати мінімізуй мінімізувати максимум мінімум")) return true;
+        if (j+1<t->n && ir_est(s,"модуль abs мін min макс max") &&
+            ir_est(t->mots[j+1].texte,"(")) return true;
+        if (question && ir_est(s,"для при") && j+2<t->n &&
+            ir_est(t->mots[j+2].texte,"від = дорівнює")) return true;
+        if (!question && j>=2 && ir_est(t->mots[j-2].texte,"нехай змінна функція") &&
+            ir_est(s,"від (")) return true;
+        if (!question && ir_est(t->mots[j-1].texte,". ;") &&
+            ir_est(s,"таблиця умова обмеження функція")) return true;
+    }
     return false;
 }
 
@@ -134,16 +147,12 @@ bool est_pareto(const char *texte, size_t taille)
 {
     while (taille && strchr(" \t\r\n",*texte)) { ++texte; --taille; }
     if (commence(texte,taille,"Оптимізація оптимізація Змінна змінна Функція функція")) return true;
-    if (commence(texte,taille,"Знайди знайди Знайдіть знайдіть Знайти знайти Обчисли обчисли Обчисліть обчисліть Обчислити обчислити"))
-        return contient_mot(texte,taille,"^") ||
-               ((contient_mot(texte,taille," для ") || contient_mot(texte,taille," при ")) &&
-               (contient_mot(texte,taille," від ") || contient_mot(texte,taille,"=")));
-    if (!commence(texte,taille,"Нехай нехай")) return false;
-    /* Laisser les anciennes définitions simples à leur lecteur. */
-    const char *const indices[]={" від ","^","аксиміз","ініміз","бчисл","аблиця"};
-    for (unsigned i=0;i<sizeof indices/sizeof *indices;++i)
-        if (contient_mot(texte,taille,indices[i])) return true;
-    return false;
+    if (!commence(texte,taille,"Нехай нехай Знайди знайди Знайдіть знайдіть Знайти знайти "
+                             "Обчисли обчисли Обчисліть обчисліть Обчислити обчислити")) return false;
+    RecitIR *t=calloc(1,sizeof *t);
+    bool trouve=t && ir_tokeniser(t,texte,taille) && indices(t);
+    free(t);
+    return trouve;
 }
 
 int compiler_pareto(FILE *sortie, const char *texte, size_t taille)

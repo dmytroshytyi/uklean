@@ -27,7 +27,8 @@ typedef struct {
     unsigned nc;
     unsigned cibles[P_CIBLES],nb;
     char sens[P_CIBLES];
-    bool enumerer;
+    bool enumerer, continu;
+    Rat tolerance, bornes[P_AXES];
 } ProgrammePareto;
 typedef struct { Rat x[P_AXES], y[P_CIBLES]; } PointPareto;
 typedef struct {
@@ -38,5 +39,6 @@ typedef struct {
 bool est_pareto(const char *texte, size_t taille);
 int compiler_pareto(FILE *sortie, const char *texte, size_t taille);
 bool lire_pareto(RecitIR *t, ProgrammePareto *p);
+int optimiser_continu(FILE *f, const ProgrammePareto *p);
 int preuve_pareto(FILE *f, const ProgrammePareto *p, const FrontPareto *front);
 #endif

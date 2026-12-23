@@ -1,0 +1,31 @@
+' Author : Dmytro Shytyi , date 23:12:2026
+@startuml
+skinparam monochrome true
+title uklean | Dmytro Shytyi
+start
+if (Formule ukrainienne ?) then (oui)
+  :Construire le graphe des calculs;
+else (non)
+  :Recevoir une enveloppe ou une évaluation avec module de continuité;
+endif
+:Initialiser la boîte fermée;
+repeat
+  :Encadrer les nouvelles boîtes et tester leurs témoins;
+  if (Évaluation ponctuelle impossible ?) then (oui)
+    :Signaler un refus;
+    stop
+  endif
+  :Comparer la meilleure garantie et la borne globale;
+  if (Tolérance atteinte ?) then (oui)
+    if (Formule ukrainienne ?) then (oui)
+      :Produire le témoin et la partition pour Lean 4;
+    else (non)
+      :Rendre les bornes sous le contrat des fonctions C;
+    endif
+    stop
+  endif
+  :Sélectionner la boîte à raffiner;
+repeat while (Subdivision possible ?) is (oui) not (non)
+:Refuser sans publier d'optimum partiel;
+stop
+@enduml

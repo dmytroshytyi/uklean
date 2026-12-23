@@ -247,6 +247,7 @@ sanitizers:
 .PHONY: test-tagtext
 test-tagtext: dictionnaire build/uklean
 	python3 scripts/tagtext.py
+	python3 -B tests/test_confronter.py --tagtext
 
 .PHONY: test-comparaisons
 test-comparaisons: dictionnaire build/uklean
@@ -268,6 +269,8 @@ atelier-web: dictionnaire build/uklean
 
 .PHONY: test-atelier
 test-atelier: dictionnaire build/uklean build/atelier
+	node tests/roles-ud.cjs --test
+	python3 -B tests/test_confronter.py
 	python3 scripts/atelier.py
 	$(MAKE) -j2 verifier-page verifier-parametres
 	python3 tests/atelier.py

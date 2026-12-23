@@ -20,6 +20,15 @@ bool lexique_texte(void);
    au nominatif, t une forme verbale impersonnelle en -но ou -то, b un adverbe. */
 bool nom_vesum(const char *forme, char role, char lemme[64]);
 
+/* W désigne une préposition et 0 une conjonction dans l’index nominal.
+   Flexion du verbe, un bit par genre au singulier et un pour le pluriel.
+   Zéro exclut un sujet nominal à la troisième personne. */
+enum { VERBE_INCERTAIN=15, VERBE_INFINITIF=16 };
+unsigned flexion_verbe(const char *forme);
+const char *personne_verbe(const char *forme);
+unsigned genre_nom(const char *nom);
+bool accord_sujet(const char *nom, unsigned flexion);
+
 /* J désigne un adjectif à l'accusatif. Les épithètes interrogatives
    se distinguent au nominatif (!) et à l'accusatif (?).
    X, Y, Z désignent des lieux au génitif, au locatif et à l'accusatif.

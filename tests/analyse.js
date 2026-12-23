@@ -114,6 +114,26 @@ module.exports = async compiler => {
       }
     }
   }
+  // La négation de la relative et celle de la principale varient
+  // indépendamment. Un relatif mal accordé invalide les deux lectures.
+  for (const [sujet, relatif] of [
+    ["Марія","яка"], ["Іван","який"], ["Олена","яка"], ["Петро","який"]
+  ]) {
+    for (const [v, o] of [["читає","книжку"], ["перевіряє","схему"], ["фотографує","вежу"]]) {
+      for (const [w, p] of [["купує","сукню"], ["малює","квітку"]]) {
+        for (const n of ["", "не "]) for (const m of ["", "не "]) {
+          for (const inverse of [false, true]) {
+            const sub = inverse ? o+" "+n+v : n+v+" "+o;
+            const principale = inverse ? p+" "+m+w : m+w+" "+p;
+            const recit = r => sujet+", "+r+" "+sub+", "+principale+
+              ". Що "+v+" "+sujet+"? Що "+w+" "+sujet+"?";
+            await statut(recit(relatif), o+" = "+(n?"nié":"affirmé")+" / "+p+" = "+(m?"nié":"affirmé"));
+            await statut(recit(relatif==="яка"?"який":"яка"), "ouvert / ouvert");
+          }
+        }
+      }
+    }
+  }
   await analyser("Петро бачить Марію. Кого Петро бачить?", "марію = affirmé");
   await analyser("Олена читає книжку. Вона слухає музику. Олена що слухає?", "музику = affirmé");
   await analyser("Олена працює. Марія не працює. Олена працює? А Марія?", "affirmé / nié");
@@ -128,9 +148,52 @@ module.exports = async compiler => {
   const position = partiel.match(/^  \((\d+), (\d+), "лампа", true, false\)/m);
   assert.ok(position);
   assert.equal(Array.from(phrase).slice(+position[1],+position[2]).join(""), "червона лампа");
+  const lien = partiel.match(/^  \(0, (\d+), (\d+), "блимати", true\)/m);
+  assert.ok(lien);
+  assert.equal(Array.from(phrase).slice(+lien[1],+lien[2]).join(""), "блимає");
+  const actif = await analyser("Будуємо новий міст. Що будуємо?", "новий міст = affirmé");
+  assert.match(actif, /^-- Підмет за дієсловом 1 ми$/m);
+  assert.match(actif, /^  \(0, 0, 7, "будувати", false\)/m);
+  const reprise = await analyser("Червона лампа блимає. Вона згасла. Яка лампа згасла?", "червона лампа = affirmé");
+  assert.match(reprise, /^-- Займенник 2 вона червона лампа$/m);
+  for (const saisie of ["Червона лампа, блимає.", "Ми їдемо через великий міст.",
+                         "Червона лампа блимає світиться.", "Старий ключ відкриває новий замок."]) {
+    const sansLien = await compiler("?discours\n" + saisie, false, 5);
+    assert.doesNotMatch(sansLien, /^  \(\d+, \d+, \d+, "/m);
+  }
   for (const saisie of ["Червона, лампа.", "Червона. Лампа.", "Червоний лампа."]) {
     const sansAccord = await compiler("?discours\n" + saisie, false, 5);
     assert.doesNotMatch(sansAccord, /^  \(\d+, \d+, "лампа",/m);
   }
+  // Deux occurrences du même verbe. Une permutation ou un caractère
+  // supplémentaire sur deux unités UTF-16 ne doit pas décaler les arcs.
+  async function arcs(texte, attendu) {
+    const code = await analyser(texte, attendu);
+    const s = Array.from(texte);
+    const extrait = (a,b) => s.slice(+a,+b).join("");
+    return Array.from(code.matchAll(/^  \((\d+), (\d+), (\d+), (\d+), (\d+), "(nsubj|obj|nsubj\|obj)"\)/gm),
+      ([,a,t,b,v,w,role]) => [extrait(a,b),extrait(t,b),extrait(v,w),+v,role]);
+  }
+  assert.deepEqual(await arcs("𝕏. Олена читає нову книжку, а Іван читає цікаву газету.", "description"), [
+    ["Олена","Олена","читає",9,"nsubj"], ["нову книжку","книжку","читає",9,"obj"],
+    ["Іван","Іван","читає",35,"nsubj"], ["цікаву газету","газету","читає",35,"obj"]
+  ]);
+  assert.deepEqual(await arcs("Олена, яка прочитала книжку, намалювала квітку.", "description"), [
+    ["яка","яка","прочитала",11,"nsubj"], ["книжку","книжку","прочитала",11,"obj"],
+    ["Олена","Олена","намалювала",29,"nsubj"], ["квітку","квітку","намалювала",29,"obj"]
+  ]);
+  assert.deepEqual(await arcs("Ірина каже, що резервний насос зупиняє головний двигун.", "description"), [
+    ["Ірина","Ірина","каже",6,"nsubj"], ["резервний насос","насос","зупиняє",31,"nsubj|obj"],
+    ["головний двигун","двигун","зупиняє",31,"nsubj|obj"]
+  ]);
+  assert.deepEqual(await arcs("Марія хоче читати нову книжку.", "description"), [
+    ["Марія","Марія","хоче",6,"nsubj"], ["нову книжку","книжку","читати",11,"obj"]
+  ]);
+  assert.deepEqual(await arcs("Ми їдемо через великий міст.", "description"), [
+    ["Ми","Ми","їдемо",3,"nsubj"]
+  ]);
+  const limite = await compiler("?discours\n" + "Олена читає книжку. ".repeat(65), false, 5);
+  assert.match(limite, /^def rattachementsTronques := true$/m);
+  assert.equal((limite.match(/^  \(\d+, \d+, \d+, \d+, \d+, "/gm)||[]).length,128);
   console.log("Analyse libre, lectures concurrentes et restitution UTF-8 vérifiées.");
 };

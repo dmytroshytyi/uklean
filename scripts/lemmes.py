@@ -8,8 +8,32 @@ from noms import EMPREINTE, EXPORT, normaliser
 from verbes import EXCLUS
 
 
+def accord(traits):
+    """Masque des sujets nominaux possibles. Le code 9 distingue l’infinitif."""
+    if b"inf" in traits:
+        return "9"
+    if b"past" in traits:
+        for genre, marque in zip((b"m", b"f", b"n", b"p"), "1248"):
+            if genre in traits:
+                return marque
+    if b"3" in traits:
+        if b"s" in traits:
+            return "7"
+        if b"p" in traits:
+            return "8"
+    if b"impr" in traits or b"impers" in traits:
+        return "0"
+    if traits & {b"pres", b"futr"} and traits & {b"s", b"p"}:
+        if b"1" in traits:
+            return "A" if b"s" in traits else "B"
+        if b"2" in traits:
+            return "C" if b"s" in traits else "D"
+    return "v"
+
+
 def extraire(source):
     index = {}
+    accords = {}
     flexions = {}
     empreinte = sha256()
     lemme = None
@@ -33,6 +57,9 @@ def extraire(source):
             # Les rôles e et y indiquent la troisième personne au présent.
             # Le passé singulier k permet l'accord avec plusieurs genres.
             traits = set(balises.split(b":"))
+            marque = accord(traits)
+            if accords.setdefault(forme, marque) != marque:
+                accords[forme] = "v"
             role = None
             if {b"pres", b"3"} <= traits:
                 role = "e" if b"s" in traits else "y" if b"p" in traits else None
@@ -49,7 +76,7 @@ def extraire(source):
             # La forme commune indique seulement un verbe possible.
             lignes.append(f"{forme}\t{forme}\th\n".encode())
             continue
-        lignes.append(f"{forme}\t{lemme}\tv\n".encode())
+        lignes.append(f"{forme}\t{lemme}\t{accords[forme]}\n".encode())
         if role := flexions.get(forme):
             lignes.append(f"{forme}\t{lemme}\t{role}\n".encode())
     return sorted(lignes)

@@ -359,7 +359,7 @@ La commande `make` construit [l’index des formes](../scripts/noms.py) après
 `make vesum`. Une forme peut garder plusieurs candidats à l’instrumental
 ou [au pluriel après un nombre](vesum.md#index-de-la-lecture-libre).
 La question doit départager les candidats pour un décompte par nom.
-Les 2 806 298 entrées sont communes au programme natif et au navigateur.
+Les 2 806 533 entrées sont communes au programme natif et au navigateur.
 Les [équivalents français et anglais](../src/etiquettes.c) servent à proposer
 des traductions. Un nom sans traduction enregistrée garde son lemme ukrainien.
 Ce lexique indique comment identifier un objet. Les règles de calcul déterminent

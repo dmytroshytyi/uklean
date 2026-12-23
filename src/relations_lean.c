@@ -62,7 +62,9 @@ static bool prouver(FILE *s, const Relations *r, unsigned i)
     }
     fprintf(s, "\ntheorem etape%u {v : Motif → Prop} (h : respecte v programme) : v ", i + 1);
     motif(s, &t->fait);
-    fprintf(s, " :=\n  h _ (List.get_mem programme ⟨%u, by decide⟩) rfl ", t->phrase);
+    /* Calculer la borne dans le noyau, y compris pour la phrase 128.
+       La tactique decide seule atteint sa limite en dépliant cette liste. */
+    fprintf(s, " :=\n  h _ (List.get_mem programme ⟨%u, by decide +kernel⟩) rfl ", t->phrase);
     liens(s, &e);
     for (unsigned j = 0; j < p->n; ++j) {
         e.n = tailles[j];

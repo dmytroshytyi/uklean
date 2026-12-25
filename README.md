@@ -8,6 +8,12 @@ uklean transforme des énoncés ukrainiens en code Lean 4. Le compilateur C17 s�
 
 Auteur — Dmytro Shytyi
 
+## L’arithmétique du soir
+
+<a href="https://github.com/dmytroshytyi/uklean"><img src="demo/ArithmetiqueDuSoir.svg#fr" width="100%" alt="Une fenêtre s’allume, puis trois de plus, puis cinq, puis sept… Les cent fenêtres restent allumées. Le regard en retient une seule."></a>
+
+[Lire le poème strophe par strophe et consulter les preuves Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#fr)
+
 ## Essayer dans le navigateur
 
 Collez cette question dans [l’atelier](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
@@ -49,7 +55,7 @@ make test-don
 
 ## Pour aller plus loin
 
-- [Exemples dans l’atelier](docs/atelier.md) · [Règles personnalisées](docs/relations.md) · [L’arithmétique du soir, un poème et ses preuves](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#fr)
+- [Exemples dans l’atelier](docs/atelier.md) · [Règles personnalisées](docs/relations.md)
 - [Terminal et service Linux](docs/distribution.md) · [Architecture](docs/architecture.md) · [Tests](docs/validation.md)
 
 Le code et la documentation d’origine sont sous [licence Apache-2.0](LICENSE). Les [données VESUM](docs/vesum.md) sont sous **CC BY-NC-SA 4.0**. Consultez les [mentions d’attribution](NOTICE) et les [licences des dépendances](docs/dependances.md).

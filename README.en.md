@@ -8,6 +8,12 @@ uklean turns Ukrainian statements into Lean 4 code. The C17 compiler uses the VE
 
 Author — Dmytro Shytyi
 
+## The Arithmetic of Dusk
+
+<a href="https://github.com/dmytroshytyi/uklean"><img src="demo/ArithmetiqueDuSoir.svg#en" width="100%" alt="One window lights up, then three more, then five, then seven… All hundred stay lit. The eye singles out one."></a>
+
+[Read the poem stanza by stanza and explore the Lean 4 proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+
 ## Try it in your browser
 
 Paste this question into the [workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
@@ -47,7 +53,7 @@ make test-don
 
 ## Explore further
 
-- [Workshop examples](docs/atelier.md) · [Custom rules](docs/relations.md) · [The Arithmetic of Dusk, a poem with proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+- [Workshop examples](docs/atelier.md) · [Custom rules](docs/relations.md)
 - [Command line and Linux service](docs/distribution.md) · [Architecture](docs/architecture.md) · [Tests](docs/validation.md) (guides in French)
 
 The original code and documentation use the [Apache-2.0 licence](LICENSE). [VESUM data](docs/vesum.md) is licensed separately under **CC BY-NC-SA 4.0**. See [attribution notices](NOTICE) and [third-party licences](docs/dependances.md).

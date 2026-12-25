@@ -8,6 +8,12 @@ uklean перетворює українські твердження на ко�
 
 Автор — Dmytro Shytyi
 
+## Арифметика вечора
+
+<a href="https://github.com/dmytroshytyi/uklean"><img src="demo/ArithmetiqueDuSoir.svg#uk" width="100%" alt="У будинку навпроти засвічується одне вікно, потім ще три, п’ять, сім… Світяться всі сто, а погляд вирізняє одне."></a>
+
+[Читати вірш строфа за строфою й переглянути доведення в Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
+
 ## Спробуйте в браузері
 
 Вставте це запитання в [майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
@@ -47,7 +53,7 @@ make test-don
 
 ## Додаткові матеріали
 
-- [Приклади для майстерні](docs/atelier.md) · [Власні правила](docs/relations.md) · [«Арифметика вечора» з доведеннями](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
+- [Приклади для майстерні](docs/atelier.md) · [Власні правила](docs/relations.md)
 - [Термінал і служба Linux](docs/distribution.md) · [Архітектура](docs/architecture.md) · [Тести](docs/validation.md) (посібники французькою)
 
 Вихідний код і документація проєкту поширюються за [ліцензією Apache-2.0](LICENSE). Для [даних ВЕСУМ](docs/vesum.md) діє окрема ліцензія **CC BY-NC-SA 4.0**. Див. [відомості про авторство](NOTICE) та [ліцензії залежностей](docs/dependances.md).

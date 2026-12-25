@@ -1,105 +1,53 @@
 <!-- Author : Dmytro Shytyi , date 20:12:2026 -->
 
-[Українська мова](README.uk.md) | [La langue française](README.md) | [English language](README.en.md)
+[Українська](README.uk.md) · [Français](README.md) · **English**
 
 # uklean
 
-The C17 compiler uses VESUM to analyse Ukrainian text and builds a model from the relations it recognises. Lean 4 checks the properties expressed in the model.
+uklean turns Ukrainian statements into Lean 4 code. The C17 compiler uses the VESUM dictionary to identify words and their relationships. Lean checks what follows from the resulting model. Check that the model captures what you meant.
 
 Author — Dmytro Shytyi
 
-[Registration and downloads](docs/inscription.md) | [Linux installation](docs/distribution.md)
+## Try it in your browser
 
-The portal requires a verified GitHub email, LinkedIn sign-in and a phone number confirmed by Telegram.
-Sign the declaration to use uklean exclusively for positive purposes.
-Read-only cloning and downloads open automatically. Enforcement across all
-downloads requires the planned transition to a private source repository.
+Paste this question into the [workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
 
-## The Arithmetic of Dusk
+> В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?
 
-[![One window lights up, then three more, then five, then seven… All hundred stay lit. The eye singles out one.](demo/ArithmetiqueDuSoir.svg#en)](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+Olena receives 5 apples and now has **17**. Replace the second sentence with `Олена віддала Оксані 5 яблук.` The endings of the names reverse the roles. This time Olena gives away 5 apples and has **7** left.
 
-[Read the poem stanza by stanza and explore the Lean 4 proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+The workshop generates code in your browser. To check it online, select “Run in Lean Playground”.
 
-The gold line marks the verse that matches the Lean 4 code below the scene. In `Recit.lean`, uklean reconstructs the count from nine lines of the poem. `Contexte.lean` contains the handwritten annotations for the imagery of evening and light.
+## Run offline on Linux x86-64
 
-## [Open the workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
+Download `uklean-linux-x86_64` from [GitHub Releases](https://github.com/dmytroshytyi/uklean/releases/latest). Compare the output of `sha256sum uklean-linux-x86_64` with the published checksum. Allow 2 GiB for the cache.
 
-Start with your own text. The input is empty and the workshop has no stored answers. Review the words, relations and assumptions whenever the meaning is uncertain.
+```sh
+chmod +x uklean-linux-x86_64
+./uklean-linux-x86_64 atelier
+```
 
-Free text is welcome. The available reasoning depends on the implemented rules. Reproducing the words of a statement does not prove its truth.
+Open the [local workshop](http://127.0.0.1:8765/). Lean checks the code on your machine. Press Ctrl+C to stop the server.
 
-[Trilingual analysis](docs/ancrage.md) | [Protocols and policies](docs/politiques.md) | [Coverage](docs/corpus.md)
+## Build from source
 
-Start a block with `Відношення.` to [define your own relations](docs/relations.md).
-Rules can join several facts, follow chains and bind an unfamiliar verb to a
-variable. This mode runs without querying VESUM. For an unresolved goal,
-the engine can suggest a rule from examples and prove what follows if the rule holds.
-[Worked examples](docs/exploration.md) show how to find a missing fact,
-distinguish competing hypotheses, generalize several premises, transfer a
-rule through explicit domain correspondences and reuse rules in another task.
-[Combined reasoning](docs/raisonnement.md) tests several assumptions together,
-shows each derivation and checks which individual removals change an answer.
+On Ubuntu 24.04 x86-64, allow 6 GB of free space and install the packages `build-essential git python3 libssl-dev curl bzip2 zstd`.
 
-## Architecture
-
-The Ukrainian statement determines the rule to be proved. The C17 compiler uses VESUM to analyse the words and a controlled grammar to interpret the sentence. It then looks for a witness, a set of values that satisfies all the hypotheses.
-
-The compiler uses the French and English translations for triangulation. For each translation, Lean 4 checks the hypotheses and the conclusion separately against the Ukrainian original. After checking all four equivalences, Lean proves the Ukrainian rule.
-
-The compiler writes the verified module to standard output. An unsupported word, an unresolved ambiguity, a disagreement or a missing witness stops compilation.
-
-![Ukrainian as the reference language with French and English for triangulation](docs/architecture.en.svg)
-
-## Getting started
-
-On x86_64 Linux, install Git, GNU Make 4.3+, Python 3, a C17 compiler, the C.UTF-8 locale, the OpenSSL 3 development headers (libssl-dev on Debian), curl, sha256sum, bzip2, tar and zstd. The installation script installs Lean 4.37.1 in the project directory and verifies its checksum. Allow 6 GB of free space for the build and its dependencies.
-
-Compiling sentences requires [VESUM 6.8.6](docs/vesum.md). Its data is licensed under CC BY-NC-SA 4.0. Check that you have the necessary rights before any commercial use.
-
-After cloning, save the Ukrainian text as UTF-8 in `entree.txt` at the repository root.
-
-~~~sh
-git clone https://github.com/dmytroshytyi/uklean.git
+```sh
+git clone --recurse-submodules=tiers/dict_uk --shallow-submodules https://github.com/dmytroshytyi/uklean.git
 cd uklean
-git submodule update --init --recursive --single-branch --depth=1 --jobs=4
 sh scripts/lean.sh
 export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 make vesum
 make
-build/uklean analyser < entree.txt > build/Analyse.lean && lean build/Analyse.lean
-build/uklean semantique --auto < entree.txt > build/Resultat.lean && lean build/Resultat.lean
-~~~
+make test-don
+```
 
-The `analyser` command preserves the text, lists possible lexical readings and examines the stated facts. In the workshop, select “Analyse Ukrainian text”. Use `semantique --auto` for calculations or models.
+`make test-don` checks the answer **17** and confirms that uklean rejects an altered proof. Run `make atelier` to start the local workshop from source.
 
-## Running the tests
+## Explore further
 
-~~~sh
-make test
-make verification
-make sanitizers
-~~~
+- [Workshop examples](docs/atelier.md) · [Custom rules](docs/relations.md) · [The Arithmetic of Dusk, a poem with proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
+- [Command line and Linux service](docs/distribution.md) · [Architecture](docs/architecture.md) · [Tests](docs/validation.md) (guides in French)
 
-The first command tests the C modules. The second adds Lean verification and end-to-end tests. The third rebuilds the project with AddressSanitizer and UndefinedBehaviorSanitizer.
-
-Two additional tests are available. The `make test-tagtext` command compares the Ukrainian analyses with those produced by TagText. The `make test-comparaisons` command checks all six relations using the values 0, 1 and 2. Both tests require Python 3. The first also requires Java 21.
-
-## Technical guides in French
-
-- [How the compiler processes a sentence and what the proof covers](docs/conformite.md)
-- [UML architecture and guide to making changes](docs/architecture.md)
-- [Semantic rules and proofs for counting problems](docs/semantique.md)
-- [Run the interactive demo](docs/atelier.md)
-- [Grammar, limits and diagnostics](docs/grammaire.md)
-- [Lexical graph condensation](docs/miroir.md)
-- [VESUM data and licence](docs/vesum.md)
-- [Verification and deployment requirements](docs/validation.md)
-- [Dependencies and third-party licences](docs/dependances.md)
-
-## Licence
-
-The original code and documentation are available under the [Apache-2.0 licence](LICENSE).
-See the [attribution notices](NOTICE) and [third-party terms](docs/dependances.md).
-The code licence grants no additional rights to the VESUM data.
-For commercial use of the compiler with this data, obtain the necessary rights from the rights holders.
+The original code and documentation use the [Apache-2.0 licence](LICENSE). [VESUM data](docs/vesum.md) is licensed separately under **CC BY-NC-SA 4.0**. See [attribution notices](NOTICE) and [third-party licences](docs/dependances.md).

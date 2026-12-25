@@ -107,7 +107,7 @@ fi
 
 if (( (! existant || migration) && ! $# )); then
     [[ -f ./uklean-linux-x86_64 ]] ||
-        erreur "Après inscription, fournir le fichier téléchargé : sudo bash install-service.sh ./uklean-linux-x86_64"
+        erreur "Télécharger $version depuis GitHub Releases puis exécuter sudo bash install-service.sh ./uklean-linux-x86_64"
     set -- ./uklean-linux-x86_64
 fi
 [[ -x /usr/bin/curl ]] || erreur "Installer curl."

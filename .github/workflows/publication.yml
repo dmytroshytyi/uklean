@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - name: Vérifier les dépendances et préparer le compilateur
         run: |
-          git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+          git submodule update --init --depth=1 --jobs=2 -- tiers/dict_uk tiers/cbmc
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libssl-dev libzstd-dev zlib1g-dev zstd
           sh scripts/lean.sh
@@ -43,11 +43,15 @@ jobs:
           set -eu
           version=$(tail -n1 distribution/version)
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test -z "$(git ls-remote --tags origin "refs/tags/$version")"
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$version" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$version" <<< "$tags"; then
+            echo "Le tag $version existe déjà." >&2
+            exit 1
+          fi
           fichier=build/uklean-linux-x86_64
           {
             cat distribution/publication.md
-            printf '\nRévision `%s`\n\nSHA-256 `%s`\n' "$GITHUB_SHA" "$(sha256sum "$fichier" | cut -d' ' -f1)"
+            printf '\nRévision %s\n\nSHA-256\n\n    %s\n' "$GITHUB_SHA" "$(sha256sum "$fichier" | cut -d' ' -f1)"
           } > build/notes.md
           gh release create "$version" "$fichier" --target "$GITHUB_SHA" --title "uklean $version" --notes-file build/notes.md
           gh release download "$version" --pattern uklean-linux-x86_64 --dir build/controle

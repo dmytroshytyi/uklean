@@ -18,8 +18,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Récupérer les révisions des sous-modules
-        run: git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+      - name: Vérifier les en-têtes et le pointeur Git LFS
+        run: sh tests/entetes.sh
+      - name: Récupérer les tables de VESUM
+        run: git submodule update --init --depth=1 -- tiers/dict_uk
       - name: Installer Lean et vérifier son empreinte
         run: |
           sh scripts/lean.sh
@@ -27,7 +29,7 @@ jobs:
       - name: Installer et vérifier VESUM 6.8.6
         run: make vesum
       - name: Contrôler le compilateur et les preuves
-        run: sh tests/entetes.sh && make -j2 verification
+        run: make -j2 verification
       - name: Contrôler symboliquement le C17 produit par Lean
         run: |
           sh scripts/cbmc.sh

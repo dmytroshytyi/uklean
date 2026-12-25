@@ -14,9 +14,9 @@ uklean перетворює українські твердження на ко�
 
 [Читати вірш строфа за строфою й переглянути доведення в Lean 4](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#uk)
 
-## Спробуйте в браузері
+## [Відкрити майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 
-Вставте це запитання в [майстерню](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
+Якщо raw.githack.com показує попередження, натисніть **Open the page**. Введіть власний текст українською або вставте цей приклад.
 
 > В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?
 

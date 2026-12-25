@@ -14,9 +14,9 @@ Author — Dmytro Shytyi
 
 [Read the poem stanza by stanza and explore the Lean 4 proofs](https://raw.githack.com/dmytroshytyi/uklean/main/demo/ArithmetiqueDuSoir.html#en)
 
-## Try it in your browser
+## [Open the workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html)
 
-Paste this question into the [workshop](https://raw.githack.com/dmytroshytyi/uklean/main/demo/Atelier.html).
+If raw.githack.com shows a notice, click **Open the page**. Enter your own Ukrainian text or paste this example.
 
 > В Олени було 12 яблук. Олені віддала Оксана 5 яблук. Скільки яблук тепер має Олена?
 

@@ -51,7 +51,7 @@ jobs:
           fichier=build/uklean-linux-x86_64
           {
             cat distribution/publication.md
-            printf '\nRévision `%s`\n\nSHA-256 `%s`\n' "$GITHUB_SHA" "$(sha256sum "$fichier" | cut -d' ' -f1)"
+            printf '\nRévision %s\n\nSHA-256\n\n    %s\n' "$GITHUB_SHA" "$(sha256sum "$fichier" | cut -d' ' -f1)"
           } > build/notes.md
           gh release create "$version" "$fichier" --target "$GITHUB_SHA" --title "uklean $version" --notes-file build/notes.md
           gh release download "$version" --pattern uklean-linux-x86_64 --dir build/controle

@@ -5,6 +5,10 @@ set -eu
 git ls-files --stage | awk '$1 != "160000" {sub(/^[^\t]*\t/, ""); print}' |
 while IFS= read -r fichier; do
     case "$fichier" in
+        bin/uklean-linux-x86_64)
+            # Vérifier le pointeur de l'index, même si Git LFS a extrait le binaire.
+            git cat-file blob ":$fichier" | git lfs pointer --check --stdin
+            continue ;;
         *.sh) ligne=2 ;;
         *) ligne=1 ;;
     esac

@@ -3,13 +3,18 @@
 
 uklean | Auteur — Dmytro Shytyi
 
-Obtenir `uklean-linux-x86_64` via [le portail du projet](inscription.md).
-Le fichier est destiné à Linux x86-64. La cible de référence est Ubuntu
-24.04 avec glibc et les bibliothèques système de GNU C++. La commande
-suivante affiche l’empreinte à comparer à celle de la publication v0.1.1, `daa0b963a230576cba2ffdb1ce92308f8a3dc6f1f347df8564d399d8edf1627b`.
+Téléchargez `uklean-linux-x86_64` depuis [GitHub Releases](https://github.com/dmytroshytyi/uklean/releases/latest).
+La plateforme de référence est Ubuntu 24.04 x86-64 avec glibc et les bibliothèques
+système de GNU C++. Avant de lancer le programme, comparez son empreinte SHA-256
+à celle indiquée dans les notes de la version téléchargée.
 
 ~~~sh
 sha256sum uklean-linux-x86_64
+~~~
+
+Si les deux empreintes correspondent, lancez l’atelier.
+
+~~~sh
 chmod +x uklean-linux-x86_64
 ./uklean-linux-x86_64 --version
 ./uklean-linux-x86_64 atelier
@@ -31,9 +36,9 @@ nécessaire. Arrêter toute instance manuelle sur le port 8765. Prévoir
 environ 400 Mio dans `/usr/local` et 2 Gio libres dans `/var/cache`.
 Le système doit autoriser l’exécution des outils dans ce cache.
 
-Après inscription, obtenir les sources et le binaire dans la même session.
-Depuis les sources, lire le [script d’installation](../install-service.sh)
-et lui fournir le chemin du fichier déjà téléchargé. Adapter ce chemin au dossier choisi.
+Le [script d’installation](../install-service.sh) est prévu pour le
+[binaire v0.1.1](https://github.com/dmytroshytyi/uklean/releases/download/v0.1.1/uklean-linux-x86_64).
+Depuis la racine du dépôt, indiquez le chemin de ce fichier.
 
 ~~~sh
 less install-service.sh
@@ -42,7 +47,6 @@ sudo bash install-service.sh ./uklean-linux-x86_64
 
 Le script vérifie l’empreinte SHA-256 de **v0.1.1** avant d’installer
 `/usr/local/bin/uklean` et `/etc/systemd/system/uklean.service`.
-Aucune donnée d’inscription n’est transmise à systemd.
 
 Pour passer de v0.1.0 à v0.1.1, lancer la même commande avec le nouveau
 script et le nouveau binaire. Le script contrôle les deux fichiers de
@@ -132,8 +136,9 @@ Git, curl, bzip2, zstd et les paquets de développement de zlib, Zstandard
 et OpenSSL. Depuis une copie neuve du dépôt, exécuter les commandes suivantes.
 
 ~~~sh
-git submodule update --init --recursive --single-branch --depth=1 --jobs=4
+git submodule update --init --depth=1 -- tiers/dict_uk tiers/cbmc
 sh scripts/lean.sh
+export PATH="$PWD/build/lean-4.37.1-linux/bin:$PATH"
 sh scripts/cbmc.sh
 make vesum
 make -j2 test-distribution

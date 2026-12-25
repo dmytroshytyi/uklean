@@ -17,7 +17,7 @@ end
 alt Fichier local fourni
   Script -> Script : Copier dans un dossier privé
 else Installation ou migration sans fichier
-  Script -> Depot : Demander le fichier après inscription
+  Script -> Depot : Demander le binaire de GitHub Releases
   Depot --> Script : Relance avec fichier
 end
 Script -> Script : Vérifier SHA-256

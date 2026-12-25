@@ -2,11 +2,7 @@
 /build/
 /.codex/
 __pycache__/
-/portail/.wrangler/
-/portail/wrangler.toml
-/portail/.dev.vars*
-/portail/.env*
-/portail/*.env
-/portail/*.sqlite*
-/portail/node_modules/
 /node_modules/
+
+# Ignorer les éventuels fichiers locaux de l’ancien portail.
+/portail/

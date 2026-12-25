@@ -1,1 +1,2 @@
+# Author : Dmytro Shytyi , date 23:12:2026
 /bin/uklean-linux-x86_64 filter=lfs diff=lfs merge=lfs -text
